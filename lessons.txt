@@ -1,0 +1,630 @@
+# Phonics practice: every lesson for the Reception year.
+#
+# After editing, run   node make.js   to check the words and rebuild the pages.
+#
+# How a lesson is written:
+#   == Autumn 1, Week 1          the heading (or "== Autumn 1, Review")
+#   card: s a t p                big text on the home page card (leave out to use the sounds)
+#   sound: s | sat | A line...   the sound, one example word, and a line for the adult
+#   words: at sat pat            the words to read, easiest first
+#   sentences:                   one per line, indented
+#     Dad sat.
+#   tricky: is the               the tricky words
+#
+# A word in two parts has a - in the middle (rock-et). It shows in two colours.
+# A caption is lower case with no full stop (a tap). A sentence starts with a
+# capital letter and ends with . ? or !
+# Lines starting with # are notes and do not show on the site.
+
+
+# ============================================================
+# AUTUMN 1
+# ============================================================
+
+== Autumn 1, Week 1
+sound: s | sat | A long hissing sound, like a snake: sss. Swipe up for the next card.
+sound: a | at | A short sound with the mouth wide open, as at the start of apple.
+sound: t | tap | A quick tap of the tongue behind the top teeth. Keep it short. Do not add uh.
+sound: p | pat | A quick puff of air from closed lips. Keep it short. Do not add uh.
+words: at sat pat tap
+sentences:
+  a tap
+
+== Autumn 1, Week 2
+sound: i | in | A short sound, as at the start of in.
+sound: n | nap | A long humming sound, with the tongue behind the top teeth: nnn.
+sound: m | man | Close your lips and hum: mmm, not muh.
+sound: d | dad | A quick sound, with the tongue behind the top teeth. Keep it short. Do not add uh.
+words: it in am an sit tip pin tin man map dad sad
+sentences:
+  Dad sat.
+  Tip it in a pan.
+  Did it tip?
+
+== Autumn 1, Week 3
+sound: g | dig | A quick sound from the back of the mouth, as at the start of get. Keep it short. Do not add uh.
+sound: o | on | A short sound with a round mouth, as at the start of on.
+sound: c | cat | A quick, quiet sound from the back of the mouth, as at the start of cat. Keep it short. Do not add uh.
+sound: k | kid | This letter makes the same sound as c.
+words: on not got dog top pot dig pig cat can kid kit
+sentences:
+  A dog can dig.
+  A cat sat on a mat.
+  Can a pig dig?
+tricky: is
+
+== Autumn 1, Week 4
+sound: ck | sock | Two letters, one sound. It is the same sound as c and k, and it comes at the end of a word.
+sound: e | ten | A short sound, as at the start of egg.
+sound: u | up | A short sound, as at the start of up.
+sound: r | red | A long growling sound: rrr, not ruh.
+words: up ten pen get red sun mum run cup duck sock rock
+sentences:
+  Mum is up.
+  A duck is on a rock.
+  Is it a red sock?
+tricky: I
+
+== Autumn 1, Week 5
+sound: h | hat | A quiet breath out, like panting: h. Do not add uh.
+sound: b | bed | A quick sound from closed lips. Keep it short. Do not add uh.
+sound: f | fun | A long, quiet sound. Put your top teeth on your bottom lip and blow: fff.
+sound: l | leg | A long sound, with the tongue behind the top teeth: lll, not luh.
+words: hat hen hug big bed bus fun fan fig leg lid log
+sentences:
+  I can hop.
+  A big bug is on a log.
+  I had fun on a bus.
+tricky: the
+
+== Autumn 1, Review
+sound: s | sat
+sound: a | at
+sound: t | tap
+sound: p | pat
+sound: i | in
+sound: n | nap
+sound: m | man
+sound: d | dad
+sound: g | dig
+sound: o | on
+sound: c | cat
+sound: k | kid
+sound: ck | sock
+sound: e | ten
+sound: u | up
+sound: r | red
+sound: h | hat
+sound: b | bed
+sound: f | fun
+sound: l | leg
+words: at sat tap pin man dad dog got cat kid up red
+  sun duck rock hat bed bus fun leg
+sentences:
+  A dog can dig.
+  Mum is up.
+  I had fun on the bus.
+  The duck is on a rock.
+  Is the pig in the mud?
+tricky: is I the
+
+
+# ============================================================
+# AUTUMN 2
+# ============================================================
+
+== Autumn 2, Week 1
+sound: ff | off | Two letters, one sound. It is the same fff as one f.
+sound: ll | bell | Two letters, one sound. It is the same lll as one l.
+sound: ss | kiss | Two letters, one sound. It is the same sss as one s.
+sound: j | jam | A quick sound, as at the start of jam. Keep it short. Do not add uh.
+words: off puff bell hill doll fell kiss miss mess jam jet jug
+sentences:
+  I fell off the bed.
+  The doll is in the cot.
+  Is the jam in the jug?
+tricky: put pull full as
+
+== Autumn 2, Week 2
+sound: v | van | A long buzzing sound. Put your top teeth on your bottom lip: vvv.
+sound: w | web | Make your lips small and round, then open them: w, as at the start of wet. Do not add uh.
+sound: x | box | Two quick sounds together, k then s, as at the end of box.
+sound: y | yes | A quick sound, as at the start of yes. Keep it short. Do not add uh.
+words: van vet wet web win wig box fox six mix yes yell
+sentences:
+  Put the fox in the box.
+  Is the box full?
+  The wig is wet.
+tricky: and has his her
+
+== Autumn 2, Week 3
+card: z zz qu ch
+sound: z | zip | A long buzzing sound, like a bee: zzz.
+sound: zz | buzz | Two z's together make the same buzzing zzz.
+sound: qu | quick | These two letters go together and say kw, as in quick.
+sound: ch | chip | Two letters, one sound: ch, like a steam train. Keep it short.
+sound: s | cats | An s added to the end of a word says sss, as in cats.
+words: zip buzz fizz quick quack chip chop chin much cats ducks chips
+sentences:
+  Zip up his bag.
+  The duck can quack!
+  Chop up the chips.
+tricky: go no to into
+
+== Autumn 2, Week 4
+sound: sh | ship | The quiet sound, as if hushing someone: shhh.
+sound: th | thin | Tip of the tongue between the teeth. It is soft and airy in thin, and it buzzes in this and that.
+sound: ng | ring | The sound at the end of sing. It comes from the back of the mouth.
+sound: nk | pink | The ng sound with a k straight after it, as at the end of pink.
+words: ship shop fish this that thin with ring king sing pink think
+sentences:
+  The king can sing.
+  I think the fish is pink.
+  Go to the shop with Dad.
+tricky: she push he of
+
+== Autumn 2, Week 5
+card: s on the end
+sound: s | hats | At the end of some words the s says sss, as in hats.
+sound: s | bags | At the end of other words the s makes a buzzing sound, zzz, as in bags.
+words: hats pots ducks socks bags dogs beds hens bells kings rings shells
+sentences:
+  She has six hens.
+  The dogs dig in the mud.
+  Push the bags into the shed!
+tricky: we me be
+
+== Autumn 2, Review
+sound: ff | off
+sound: ll | bell
+sound: ss | kiss
+sound: j | jam
+sound: v | van
+sound: w | web
+sound: x | box
+sound: y | yes
+sound: z | zip
+sound: zz | buzz
+sound: qu | quick
+sound: ch | chip
+sound: sh | ship
+sound: th | thin
+sound: ng | ring
+sound: nk | pink
+words: off bell kiss jam van web box yes zip buzz
+  quick chip ship fish thin ring pink cats bags dogs
+sentences:
+  I fell off the bed.
+  Put the fox in the box.
+  She has six pink fish.
+  Can he sing?
+  We will go to the shop!
+tricky: put pull full as and has his her go no to into she push he of we me be
+
+
+# ============================================================
+# SPRING 1
+# ============================================================
+
+== Spring 1, Week 1
+sound: ai | rain | Two letters, one sound: ai, the same as the name of the letter A.
+sound: ee | feet | A long eee, as in feet. Smile as you say it.
+sound: igh | night | Three letters, one sound: igh, the same as the name of the letter I.
+sound: oa | boat | A long oh, as in boat. Make your lips round.
+words: see rain tail wait feet sheep high night light boat goat coat
+sentences:
+  The goat is in the rain.
+  I can see a light at night.
+  Can we get in the boat?
+tricky: the to go she
+
+== Spring 1, Week 2
+card: oo oo ar or
+sound: oo | moon | A long ooo, as in moon. Push your lips forward.
+sound: oo | book | A short oo, as in book. Quicker than the oo in moon.
+sound: ar | car | Open your mouth wide: ar, as in car.
+sound: or | fork | Make your lips round: or, as in fork.
+words: zoo moon food book look good car park farm for fork corn
+sentences:
+  Look at the moon!
+  The car is in the park.
+  I put the fork in the jar.
+tricky: was you they
+
+== Spring 1, Week 3
+sound: ur | turn | Two letters, one sound: ur, as in turn.
+sound: ow | cow | Say ow, as if you have bumped your knee, as in cow.
+sound: oi | coin | Two letters, one sound: oi, as in coin.
+sound: ear | hear | Three letters, one sound: ear, as in hear.
+words: fur turn hurt now cow down owl oil coin ear hear near
+sentences:
+  Can you hear the owl?
+  They sat down near the cow.
+  Now turn the coin.
+tricky: my by all
+
+== Spring 1, Week 4
+card: air er
+sound: air | hair | Three letters, one sound: air, as in hair.
+sound: er | let-ter | A short, soft er, as at the end of letter.
+words: air hair fair chair pair ham-mer lad-der let-ter din-ner but-ter rab-bit kit-ten
+sentences:
+  Sit on the chair!
+  My kitten has long hair.
+  The rabbit is in the garden.
+tricky: are sure pure
+
+== Spring 1, Week 5
+card: longer words
+sound: ai | tail
+sound: ee | feet
+sound: igh | light
+sound: oa | coat
+sound: oo | food
+sound: ar | farm
+sound: or | fork
+sound: ur | turn
+words: sun-set lap-top pic-nic zig-zag rob-in cab-in rock-et pock-et jack-et nap-kin car-pet gar-den
+sentences:
+  We had a picnic in the garden.
+  Can the rocket go to the moon?
+  Put the napkin in my pocket.
+tricky: was you they my
+
+== Spring 1, Review
+sound: ai | rain
+sound: ee | feet
+sound: igh | night
+sound: oa | boat
+sound: oo | moon
+sound: oo | book
+sound: ar | car
+sound: or | fork
+sound: ur | turn
+sound: ow | cow
+sound: oi | coin
+sound: ear | hear
+sound: air | hair
+sound: er | let-ter
+words: rain feet night boat moon book farm fork turn cow
+  coin hear hair chair sheep down let-ter rab-bit rock-et gar-den
+sentences:
+  The goat is in the rain.
+  Can you hear the owl?
+  They had a picnic in the garden.
+  Look at the moon at night.
+  My kitten was on the chair.
+tricky: was you they my by all are sure pure
+
+
+# ============================================================
+# SPRING 2 (no new sounds or tricky words)
+# ============================================================
+
+== Spring 2, Week 1
+card: ai ee igh oa oo ar or ur ow oi ear
+sound: ai | wait
+sound: ee | see
+sound: igh | night
+sound: oa | boat
+sound: oo | moon
+sound: oo | book
+sound: ar | car
+sound: or | corn
+words: wait need light road food look card fork burn town join near
+sentences:
+  The sheep need food.
+  Look at the light on the road!
+  I can hear the owl at night.
+tricky: was you they all
+
+== Spring 2, Week 2
+card: air er, double letters
+sound: air | hair
+sound: er | let-ter
+sound: ar | park
+sound: or | horn
+sound: ur | fur
+sound: ear | hear
+sound: oi | coin
+sound: ow | cow
+words: fair hair chair pair let-ter bet-ter sum-mer kit-ten rab-bit ham-mer car-pet rock-et
+sentences:
+  The kitten sat on the chair.
+  Can you get the letter for me?
+  This hammer is better!
+tricky: are sure my by
+
+== Spring 2, Week 3
+card: sheep, torch
+sound: sh | shop
+sound: ch | chin
+sound: th | this
+sound: ng | ring
+sound: ee | sheep
+sound: oo | zoo
+sound: ar | shark
+sound: oa | coach
+words: sheep teeth cheek chain shark short torch coach shoot thing chair church
+sentences:
+  The shark has sharp teeth!
+  Look at the sheep on the hill.
+  Put the torch on the chair.
+tricky: you they all are
+
+== Spring 2, Week 4
+card: cooking, farmyard
+sound: ng | sing
+sound: ar | yard
+sound: oo | cook
+sound: or | corn
+sound: ur | burn
+sound: ai | sail
+sound: ee | feed
+sound: igh | high
+words: fish-ing kick-ing cook-ing look-ing feed-ing sail-ing farm-yard rain-coat pop-corn bed-room moon-light back-pack
+sentences:
+  The cow is in the farmyard.
+  Dad is cooking popcorn.
+  I am looking for my raincoat.
+tricky: was sure my all
+
+== Spring 2, Week 5
+card: visit, boxes
+sound: sh | dish
+sound: ch | much
+sound: ss | kiss
+sound: zz | buzz
+sound: th | thin
+sound: ng | long
+sound: x | box
+sound: oa | road
+words: box-es fox-es dish-es wish-es bus-es kiss-es coach-es torch-es kit-tens rock-ets vis-it rai-sin
+sentences:
+  The foxes visit the farm at night.
+  I had raisins for dinner.
+  Put the dishes in the sink.
+tricky: he she we be
+
+== Spring 2, Review
+sound: ai | rain
+sound: ee | sheep
+sound: igh | light
+sound: oa | coach
+sound: oo | moon
+sound: oo | book
+sound: ar | shark
+sound: or | torch
+sound: ur | burn
+sound: ow | town
+sound: oi | coin
+sound: ear | near
+sound: air | chair
+sound: er | let-ter
+words: wait road food town join near fair chair sum-mer kit-ten
+  teeth chain torch shoot cook-ing farm-yard rain-coat box-es dish-es vis-it
+sentences:
+  The sheep need food.
+  The kitten sat on the chair.
+  The shark has sharp teeth!
+  Dad is cooking popcorn.
+  The foxes visit the farm at night.
+tricky: was you they all
+
+
+# ============================================================
+# SUMMER 1 (no new sounds)
+# ============================================================
+
+== Summer 1, Week 1
+card: tent, milk
+sound: sh | shop
+sound: ch | chip
+sound: th | thin
+sound: ng | ring
+sound: nk | pink
+sound: ck | duck
+sound: ll | bell
+sound: ss | kiss
+words: tent nest best hand sand milk lamp jump desk gift belt pond
+sentences:
+  The tent is in the sand.
+  Jump in the pond!
+  Put the milk on the desk.
+tricky: said so have like
+
+== Summer 1, Week 2
+card: frog, crab
+sound: ai | rain
+sound: ee | feet
+sound: igh | night
+sound: oa | goat
+sound: oo | moon
+sound: ar | park
+sound: or | fork
+sound: ur | fur
+words: help jump stop step snap swim clap flag frog crab drum trip
+sentences:
+  The frog can swim in the pond.
+  I like the red flag.
+  Stop and clap!
+tricky: some come love do
+
+== Summer 1, Week 3
+card: stamp, strap
+sound: ow | cow
+sound: oi | oil
+sound: ear | ear
+sound: air | air
+sound: er | ham-mer
+sound: oo | book
+sound: ch | chin
+sound: sh | ship
+words: stamp crisp drink twist strap strip split splash string sprint scrunch spring
+sentences:
+  Come and splash in the pond!
+  Do you like crisps?
+  I love to sprint to the shop.
+tricky: were here little says
+
+== Summer 1, Week 4
+card: sandpit
+sound: ai | tail
+sound: ee | seed
+sound: igh | high
+sound: oa | road
+sound: oo | food
+sound: ar | star
+sound: or | storm
+sound: ur | burn
+words: sand-pit hand-bag pump-kin lunch-box hand-stand wind-mill drum-kit sun-burn trum-pet hel-met pop-corn dust-bin
+sentences:
+  The little crab is in the sandpit.
+  Here is my lunchbox.
+  I can do a handstand!
+tricky: there when what one
+
+== Summer 1, Week 5
+card: -ing -ed -est
+sound: ng | ring
+sound: ck | kick
+sound: ss | miss
+sound: ll | fill
+sound: ff | off
+sound: er | let-ter
+sound: ee | sleep
+sound: oo | cook
+words: jump-ing help-ing sing-ing jump-ed help-ed kiss-ed land-ed melt-ed rest-ed soft-est quick-est thick-est
+sentences:
+  The frog jumped into the pond.
+  The butter melted in the hot pan.
+  Dad is helping me.
+tricky: out today
+
+== Summer 1, Review
+sound: sh | shop
+sound: ch | chip
+sound: th | thin
+sound: ng | ring
+sound: nk | pink
+sound: ai | rain
+sound: ee | feet
+sound: oa | goat
+words: tent hand milk jump frog crab drum swim stamp drink
+  strap splash string sand-pit pump-kin lunch-box jump-ing land-ed jump-ed soft-est
+sentences:
+  The tent is in the sand.
+  The frog can swim in the pond.
+  Come and splash in the pond!
+  The little crab is in the sandpit.
+  The frog jumped into the pond.
+tricky: said so have like some come love do were here little says there when what one out today
+
+
+# ============================================================
+# SUMMER 2 (no new sounds or tricky words)
+# ============================================================
+
+== Summer 2, Week 1
+card: paint, train
+sound: ai | paint
+sound: oa | toast
+sound: oi | point
+sound: ur | burnt
+sound: ee | sleep
+sound: oo | spoon
+sound: ar | start
+sound: ow | clown
+words: paint toast point burnt coast train snail sleep float spoon start clown
+sentences:
+  I like hot toast.
+  The snail is on the train!
+  Can you paint a clown?
+tricky: said have like what
+
+== Summer 2, Week 2
+card: green, street
+sound: ee | tree
+sound: oo | spoon
+sound: ow | brown
+sound: ai | train
+sound: oa | float
+sound: igh | light
+sound: ar | dark
+sound: th | three
+words: tree three free green sweet brown street trains sweets starts floats spoons
+sentences:
+  I can see three green trees.
+  The brown dog ran down the street.
+  Are the sweets free?
+tricky: were there one some
+
+== Summer 2, Week 3
+card: chimps, benches
+sound: ch | bench
+sound: sh | brush
+sound: ss | dress
+sound: ck | truck
+sound: ng | string
+sound: nk | drink
+sound: th | thick
+sound: x | box
+words: frogs crabs drums tents chimps bench-es lunch-es brush-es dress-es pump-kins hel-mets trum-pets
+sentences:
+  The chimps sat on the benches.
+  Pack the brushes into the boxes.
+  Can you see the frogs and the crabs?
+tricky: little says out today
+
+== Summer 2, Week 4
+card: raining, rained
+sound: ai | rain
+sound: ee | sleep
+sound: oa | float
+sound: ur | turn
+sound: oi | boil
+sound: oo | cook
+sound: ng | sing
+sound: air | chair
+words: rain-ing sleep-ing float-ing stand-ing rain-ed sail-ed fill-ed turn-ed boil-ed cook-ed jump-ed land-ed
+sentences:
+  It rained and rained!
+  The boat sailed down the river.
+  The ducks are sleeping in the sun.
+tricky: what when there today
+
+== Summer 2, Week 5
+card: quicker, softest
+sound: er | let-ter
+sound: igh | high
+sound: ar | dark
+sound: ee | sheep
+sound: oo | moon
+sound: ur | fur
+sound: ear | near
+sound: oi | oil
+words: quick-er quick-est soft-er soft-est dark-er dark-est sharp-er sharp-est light-er high-er thun-der win-ter
+sentences:
+  A fox is quicker than a hen.
+  This is the softest bed.
+  It is darker in winter.
+tricky: said like some do
+
+== Summer 2, Review
+sound: ai | paint
+sound: ee | green
+sound: igh | light
+sound: oa | toast
+sound: oo | spoon
+sound: ar | dark
+sound: ur | burnt
+sound: er | let-ter
+words: paint toast train spoon clown tree green street sweets chimps
+  bench-es brush-es pump-kins rain-ing rain-ed sail-ed quick-er soft-est dark-er high-er
+sentences:
+  I like hot toast.
+  I can see three green trees.
+  The chimps sat on the benches.
+  It rained and rained!
+  A fox is quicker than a hen.
+tricky: said have like what

@@ -1,0 +1,18 @@
+# Never publish spreadsheets or other business files from this folder.
+# Everything committed here goes live on the website.
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+*.numbers
+*.docx
+*.pdf
+
+# Local tools, not part of the site. This includes .claude/CLAUDE.md,
+# the project notes: they name the company and people, so they must
+# never go online. GitHub Pages would publish them if committed.
+.claude/
+.DS_Store
+
+# A copy of the words for checking, not part of the site
+word-list.txt
