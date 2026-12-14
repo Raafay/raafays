@@ -1,4 +1,4 @@
-// make.js turns lessons.txt into the lesson pages and the home page.
+// make.js turns lessons.txt into the lesson pages and the phonics index.
 //
 // After editing lessons.txt, run:   node make.js
 //
@@ -260,7 +260,7 @@ function wordHtml(w) {
 }
 
 function lessonPage(l) {
-  const home = `../../../#${halfId(l)}`;
+  const home = `../../#${halfId(l)}`;
   const title = l.week === "Review" ? `${l.half}, Review` : `${l.name}: ${cardText(l)}`;
   const cards = [];
   l.sounds.forEach((s) => cards.push({ cls: "start", part: "Sounds", body:
@@ -304,12 +304,12 @@ ${sections.join("\n\n")}
 `;
 }
 
-function homePage(lessons) {
+function phonicsIndex(lessons) {
   const halves = [...new Set(lessons.map((l) => l.half))];
   const blocks = halves.map((h) => {
     const items = lessons.filter((l) => l.half === h).map((l) => l.week === "Review"
-      ? `    <li><a href="phonics/${l.slug}/"><small>Weeks 1 to 5</small> Review</a></li>`
-      : `    <li><a href="phonics/${l.slug}/"><small>${l.week}</small> ${esc(cardText(l))}</a></li>`);
+      ? `    <li><a href="${l.slug}/"><small>Weeks 1 to 5</small> Review</a></li>`
+      : `    <li><a href="${l.slug}/"><small>${l.week}</small> ${esc(cardText(l))}</a></li>`);
     return `  <h2 id="${h.toLowerCase().replace(" ", "-")}">${h}</h2>
   <ol class="lessons" role="list">
 ${items.join("\n")}
@@ -322,11 +322,12 @@ ${items.join("\n")}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Phonics practice: Reception</title>
 <meta name="description" content="Phonics practice for the Reception year. One big word on each screen.">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../style.css">
 </head>
 <body class="home">
 <main>
 
+  <a href="../" style="display:inline-block;padding:8px 0;color:inherit">← raafays.com</a>
   <h1>Phonics practice</h1>
   <p class="sub">Reception</p>
   <p>Practice for the sounds your child is learning at school. Pick a week and give the phone to your child. They read one thing on each screen, then swipe up for the next.</p>
@@ -376,9 +377,9 @@ const write = (file, html) => {
   fs.writeFileSync(file, html);
 };
 lessons.forEach((l) => write(path.join(ROOT, "phonics", l.slug, "index.html"), lessonPage(l)));
-write(path.join(ROOT, "index.html"), homePage(lessons));
+write(path.join(ROOT, "phonics", "index.html"), phonicsIndex(lessons));
 for (const [old, name] of Object.entries(OLD_ADDRESSES)) {
   const to = lessons.find((l) => l.name === name);
   if (to) write(path.join(ROOT, "phonics", old, "index.html"), redirectPage(to));
 }
-console.log(`\nAll checks passed. Wrote ${lessons.length} lessons, the home page and ${Object.keys(OLD_ADDRESSES).length} redirects.`);
+console.log(`\nAll checks passed. Wrote ${lessons.length} lessons, the phonics index and ${Object.keys(OLD_ADDRESSES).length} redirects.`);

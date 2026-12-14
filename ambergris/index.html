@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Ambergris Finder UK</title>
+<meta name="description" content="Compare forecast winds and ocean currents along the coasts of Britain and Ireland to plan a search for ambergris.">
+<link rel="canonical" href="https://raafays.com/ambergris/">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+ <div class="brand"><a href="../" title="Back to raafays.com" aria-label="Back to raafays.com"><svg width="35" height="35" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="16" stroke="#65e2d4" stroke-width="1.8" stroke-dasharray="46 5" fill="none" transform="rotate(28 19 19)"/><path d="M19 0v6m0 26v6M0 19h6m26 0h6" stroke="#65e2d4" stroke-width="1.8"/><path d="M9 25 24 8l-2 22-4-9Z" fill="#68ecdc"/><path d="m24 8-6 13 4 9Z" fill="#299c9c"/></svg></a><h1>Ambergris Finder UK</h1></div>
+ <div class="headTools"><span class="origin"><i data-icon="loc"></i>Bradford</span><button id="sync" title="Fetch new forecasts" onclick="refresh()"><i data-icon="sync"></i><span id="status" aria-live="polite">Connecting</span></button><button class="icon" onclick="info()" title="How it works and data sources" aria-label="How it works"><i data-icon="info"></i></button></div>
+</header>
+<main>
+ <aside>
+  <div class="filter">
+   <div class="select"><i data-icon="globe"></i><select aria-label="Search area" id="area" onchange="changeArea(this.value)">
+    <option value="all">Britain &amp; Ireland</option><option value="near">Within 125 mi of Bradford</option><option value="main">Mainland Great Britain</option><option value="ire">Ireland, whole island</option><option value="0">England</option><option value="1">Wales</option><option value="2">Scotland</option><option value="3">Northern Ireland</option><option value="4">Republic of Ireland</option><option value="saved">Saved stretches</option>
+   </select><i data-icon="chev"></i></div>
+   <button class="icon" aria-label="Find a coordinate" title="Find a latitude and longitude" onclick="findPoint()"><i data-icon="search"></i></button>
+  </div>
+  <div id="message"></div>
+  <div id="modes" hidden>
+   <div class="group"><button id="trip" onclick="updateMode('trip')">Search shortlist</button><button id="driftOnly" onclick="updateMode('drift')">Drift only</button></div>
+   <div class="toprow"><button class="plain" onclick="showWeek()">Compare week</button><button id="best" class="plain" onclick="pickBest()">Best day</button></div>
+  </div>
+  <div id="detail"></div>
+  <div id="other"></div>
+  <div class="foot"><button class="plain" onclick="logbook()"><i data-icon="book"></i>Search log</button><button class="plain" onclick="info()"><i data-icon="info"></i>How it works</button></div>
+ </aside>
+ <section id="map" aria-label="Coastline and flow map">
+  <canvas id="base" aria-hidden="true"></canvas><canvas id="flow" aria-hidden="true"></canvas>
+  <canvas id="pins" tabindex="0" aria-label="Select a stretch by clicking the coast. Use plus and minus to zoom, arrow keys to pan or the coordinate search for a precise location."></canvas>
+  <div class="layers" id="layers"></div>
+  <div class="controls">
+   <button class="icon" onclick="zoomBy(1.55)" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button>
+   <button class="icon" onclick="zoomBy(1/1.55)" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button>
+   <button class="icon" onclick="fitAll()" title="Show Britain and Ireland" aria-label="Fit full map"><i data-icon="fit"></i></button>
+   <button class="icon" onclick="locate()" title="Zoom to selected stretch" aria-label="Zoom to selection"><i data-icon="target"></i></button>
+  </div>
+  <div id="tooltip" hidden></div>
+  <div id="timeline"></div>
+  <div class="mapcredit"><span id="scale"></span><button class="plain" onclick="info()">World Borders · Open-Meteo · Sources</button></div>
+ </section>
+</main>
+<dialog id="dialog" aria-labelledby="dlgTitle"></dialog><div id="toast" role="status" hidden></div>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="map.js"></script>
+<script src="planner.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
