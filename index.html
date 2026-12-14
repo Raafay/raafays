@@ -77,17 +77,6 @@
 #destination>*{transform-origin:0 50%}
 .d6 a.departing{background:#1a406c}
 .d6 a.departing .arrow{opacity:0;transition:none}
-/* Match the real shelf's crop and header height while the shop opens. */
-#handoff .shelf{
- --height:min(56svh,470px);--gap:calc(56px + 41px + 26px + 50px + 15px);
- position:absolute;inset:0;overflow:hidden;opacity:0;
- background:linear-gradient(#f3e9d4 calc(var(--height) + var(--gap) - 8px),#171614 calc(var(--height) + var(--gap) + 7px))
-}
-#handoff .shelf img{display:block;position:absolute;top:56px;left:50%;width:calc(var(--height) * 3);height:var(--height);max-width:none;transform:translateX(-31.5%)}
-@media(min-width:560px){
- #handoff .shelf{--height:max(33.34vw,min(56svh,47vw));--gap:calc(56px + clamp(40px,var(--height) * .0873,46px) + 26px + 66px)}
- #handoff .shelf img{transform:translateX(-50%)}
-}
 @media(prefers-reduced-motion:reduce){#handoff{display:none}}
 
 </style>
@@ -288,10 +277,8 @@ function clear(){
  if(!scene)return;
  active=null;
  clearTimeout(scene.guard);clearTimeout(scene.release);cancelAnimationFrame(scene.frame);
- scene.probe?.abort();
  scene.link.classList.remove('departing');
  scene.hint?.remove();
- scene.shelf?.remove();
  paper.style.removeProperty('opacity');paper.style.removeProperty('transform');
  stage.hidden=true;copy.style.opacity='0';
  cvs.width=cvs.height=1;ctx=null;bg=null;
@@ -299,35 +286,11 @@ function clear(){
 function leave(scene,complete=false){
  if(active!==scene||scene.sent)return;
  scene.sent=true;clearTimeout(scene.guard);cancelAnimationFrame(scene.frame);
- scene.probe?.abort();
  // Restore the list if a browser policy or an interrupted request keeps the user here.
  scene.release=setTimeout(clear,4500);
  // A transient fragment keeps the referrer private and never reaches the server.
- const continueMotion=complete&&(!scene.shop||scene.receive)&&!reduce.matches&&!forced.matches&&!document.hidden;
+ const continueMotion=complete&&!reduce.matches&&!forced.matches&&!document.hidden;
  try{window.location.assign(scene.href+(continueMotion?'#arrive':''))}catch{clear()}
-}
-// D&R publishes separately. Inspect only the opening bytes of its public page
-// on a click. Don't execute the response, send a cookie, or delay navigation.
-async function checkShop(scene){
- try{
-  scene.probe=new AbortController();
-  const result=await fetch(scene.href,{
-   headers:{Range:'bytes=0-511'},credentials:'omit',referrerPolicy:'no-referrer',
-   redirect:'error',signal:scene.probe.signal
-  });
-  if(!result.ok||!result.body)return;
-  const reader=result.body.getReader(),decoder=new TextDecoder();
-  let prefix='';
-  while(prefix.length<455){
-   const part=await reader.read();
-   if(part.done)break;
-   prefix+=decoder.decode(part.value.subarray(0,512-prefix.length),{stream:true});
-  }
-  if(active===scene&&!scene.sent&&!scene.decided){
-   scene.receive=prefix.includes("location.hash !== '#arrive'")&&prefix.includes('history.replaceState(');
-  }
- }catch{/* Network and browser restrictions leave the photograph available. */}
- finally{scene.probe?.abort()}
 }
 function prepare(scene){
  try{
@@ -339,25 +302,15 @@ function prepare(scene){
    hint.rel='preconnect';hint.href=url.origin
   }
   scene.hint=hint;document.head.append(hint)
-  if(scene.shop){
-   checkShop(scene);
-   // The existing release uses the real shelf photograph as a fallback.
-   const layer=document.createElement('div'),photo=document.createElement('img');
-   layer.className='shelf';photo.alt='';photo.referrerPolicy='no-referrer';
-   photo.src=new URL('images/shelf-sidr.webp',url).href;
-   layer.append(photo);stage.append(layer);
-   scene.shelf=layer;scene.photo=photo
-  }
  }catch{/* Hints are optional. */}
 }
 function start(link,route){
  const ocean=route==='ambergris/';
- const shop=route==='https://dnrhoney.com/';
- const scene={link,route,ocean,shop,href:link.href,duration:ocean?840:600,sent:false};
+ const scene={link,route,ocean,href:link.href,duration:ocean?840:600,sent:false};
  active=scene;
  prepare(scene);
  // Navigation still happens if animation frames are suspended or drawing fails.
- scene.guard=setTimeout(()=>leave(scene),scene.duration+130+(shop?290:0));
+ scene.guard=setTimeout(()=>leave(scene),scene.duration+130);
  try{
   const arrow=link.querySelector('.arrow').getBoundingClientRect();
   ax=arrow.left+arrow.width/2;ay=arrow.top+arrow.height/2;
@@ -369,22 +322,8 @@ function start(link,route){
   const began=performance.now();
   function tick(now){
    if(active!==scene||scene.sent)return;
-   const elapsed=now-began,t=clamp(elapsed/scene.duration);
+   const t=clamp((now-began)/scene.duration);
    try{draw(scene,t)}catch{clearTimeout(scene.guard);leave(scene);return}
-   if(scene.shop&&t>.83&&!scene.decided){
-    scene.decided=true;scene.probe?.abort()
-   }
-   if(scene.shelf&&!scene.receive&&t>.83){
-    const ready=scene.photo.complete&&scene.photo.naturalWidth>0;
-    if(ready&&scene.shown==null)scene.shown=elapsed;
-    if(ready){
-     const u=clamp((elapsed-scene.shown)/380);
-     scene.shelf.style.opacity=String(smooth(u));
-     scene.shelf.style.transform='scale('+mix(1.025,1,out(u))+')';
-     copy.style.opacity=String(1-out(u));
-     if(u<1&&elapsed<895){scene.frame=requestAnimationFrame(tick);return}
-    }
-   }
    if(t>=1)leave(scene,true);
    else scene.frame=requestAnimationFrame(tick)
   }
