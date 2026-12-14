@@ -77,6 +77,17 @@
 #destination>*{transform-origin:0 50%}
 .d6 a.departing{background:#1a406c}
 .d6 a.departing .arrow{opacity:0;transition:none}
+/* Match the real shelf's crop and header height while the shop opens. */
+#handoff .shelf{
+ --height:min(56svh,470px);--gap:calc(56px + 41px + 26px + 50px + 15px);
+ position:absolute;inset:0;overflow:hidden;opacity:0;
+ background:linear-gradient(#f3e9d4 calc(var(--height) + var(--gap) - 8px),#171614 calc(var(--height) + var(--gap) + 7px))
+}
+#handoff .shelf img{display:block;position:absolute;top:56px;left:50%;width:calc(var(--height) * 3);height:var(--height);max-width:none;transform:translateX(-31.5%)}
+@media(min-width:560px){
+ #handoff .shelf{--height:max(33.34vw,min(56svh,47vw));--gap:calc(56px + clamp(40px,var(--height) * .0873,46px) + 26px + 66px)}
+ #handoff .shelf img{transform:translateX(-50%)}
+}
 @media(prefers-reduced-motion:reduce){#handoff{display:none}}
 
 </style>
@@ -127,7 +138,7 @@ const stage=document.getElementById('handoff'),cvs=stage.querySelector('canvas')
  reduce=matchMedia('(prefers-reduced-motion: reduce)'), forced=matchMedia('(forced-colors: active)');
 if(!window.Path2D || !window.requestAnimationFrame || !cvs.getContext)return;
 
-// The destination backgrounds are local constants. Nothing is fetched before the link opens.
+// Colours are local. Only prepare the chosen connection after an ordinary click.
 const landing={
  'https://karimsingleorigin.com/':'#faf8f2',
  'https://layaans.com/':'#1a1a1a',
@@ -153,6 +164,7 @@ function palette(route,ocean) {
  copy.style.setProperty('--caption',ink);
  // Feather the outside of the transition towards the starting navy.
  const base=blend(from,to,.36);
+ stage.style.backgroundImage='radial-gradient(circle farthest-corner,'+paperTone+' 13vmin,'+base+' 112%)';
  bg=ctx.createRadialGradient(CX,CY,Math.min(W,H)*.13,CX,CY,Math.hypot(W,H)*.56);
  bg.addColorStop(0,paperTone);bg.addColorStop(1,base);
 }
@@ -266,6 +278,9 @@ function draw(scene,t){
  ctx.clearRect(0,0,W,H);ctx.save();
  if(scene.ocean)wave(t);else launch(t);
  ctx.restore();
+ // Let the lines settle into the exact surface the new page paints first.
+ stage.style.backgroundSize=t<.81?'0 0':'100% 100%';
+ cvs.style.opacity=String(1-smooth(phase(t,.81,1)));
  copy.style.opacity='1'
 }
 function clear(){
@@ -274,36 +289,75 @@ function clear(){
  active=null;
  clearTimeout(scene.guard);clearTimeout(scene.release);cancelAnimationFrame(scene.frame);
  scene.link.classList.remove('departing');
+ scene.hint?.remove();
+ scene.shelf?.remove();
  paper.style.removeProperty('opacity');paper.style.removeProperty('transform');
  stage.hidden=true;copy.style.opacity='0';
  cvs.width=cvs.height=1;ctx=null;bg=null;
 }
-function leave(scene){
+function leave(scene,complete=false){
  if(active!==scene||scene.sent)return;
  scene.sent=true;clearTimeout(scene.guard);cancelAnimationFrame(scene.frame);
  // Restore the list if a browser policy or an interrupted request keeps the user here.
  scene.release=setTimeout(clear,4500);
- try{window.location.assign(scene.href)}catch{clear()}
+ // A transient fragment keeps the referrer private and never reaches the server.
+ const continueMotion=complete&&!scene.shop&&!reduce.matches&&!forced.matches&&!document.hidden;
+ try{window.location.assign(scene.href+(continueMotion?'#arrive':''))}catch{clear()}
+}
+function prepare(scene){
+ try{
+  const url=new URL(scene.href);
+  const hint=document.createElement('link');
+  if(url.origin===window.location.origin){
+   hint.rel='prefetch';hint.as='document';hint.href=scene.href
+  }else{
+   hint.rel='preconnect';hint.href=url.origin
+  }
+  scene.hint=hint;document.head.append(hint)
+  if(scene.shop){
+   // The direct-upload shop cannot yet receive the overlay. Bridge to its own
+   // photograph on this side, leaving the shop URL and controls untouched.
+   const layer=document.createElement('div'),photo=document.createElement('img');
+   layer.className='shelf';photo.alt='';photo.referrerPolicy='no-referrer';
+   photo.src=new URL('images/shelf-sidr.webp',url).href;
+   layer.append(photo);stage.append(layer);
+   scene.shelf=layer;scene.photo=photo
+  }
+ }catch{/* Hints are optional. */}
 }
 function start(link,route){
  const ocean=route==='ambergris/';
- const scene={link,route,ocean,href:link.href,duration:ocean?840:600,sent:false};
+ const shop=route==='https://dnrhoney.com/';
+ const scene={link,route,ocean,shop,href:link.href,duration:ocean?840:600,sent:false};
  active=scene;
+ prepare(scene);
  // Navigation still happens if animation frames are suspended or drawing fails.
- scene.guard=setTimeout(()=>leave(scene),scene.duration+130);
+ scene.guard=setTimeout(()=>leave(scene),scene.duration+130+(shop?290:0));
  try{
   const arrow=link.querySelector('.arrow').getBoundingClientRect();
   ax=arrow.left+arrow.width/2;ay=arrow.top+arrow.height/2;
   label.textContent=link.querySelector('.title').textContent;
   host.textContent=link.querySelector('.url').textContent;
+  cvs.style.opacity='1';stage.style.backgroundSize='0 0';
   stage.hidden=false;copy.style.opacity='0';link.classList.add('departing');
   size(scene);
   const began=performance.now();
   function tick(now){
    if(active!==scene||scene.sent)return;
-   const t=clamp((now-began)/scene.duration);
+   const elapsed=now-began,t=clamp(elapsed/scene.duration);
    try{draw(scene,t)}catch{clearTimeout(scene.guard);leave(scene);return}
-   if(t>=1)leave(scene);
+   if(scene.shelf&&t>.83){
+    const ready=scene.photo.complete&&scene.photo.naturalWidth>0;
+    if(ready&&scene.shown==null)scene.shown=elapsed;
+    if(ready){
+     const u=clamp((elapsed-scene.shown)/380);
+     scene.shelf.style.opacity=String(smooth(u));
+     scene.shelf.style.transform='scale('+mix(1.025,1,out(u))+')';
+     copy.style.opacity=String(1-out(u));
+     if(u<1&&elapsed<895){scene.frame=requestAnimationFrame(tick);return}
+    }
+   }
+   if(t>=1)leave(scene,true);
    else scene.frame=requestAnimationFrame(tick)
   }
   scene.frame=requestAnimationFrame(tick);
