@@ -288,6 +288,7 @@ function clear(){
  if(!scene)return;
  active=null;
  clearTimeout(scene.guard);clearTimeout(scene.release);cancelAnimationFrame(scene.frame);
+ scene.probe?.abort();
  scene.link.classList.remove('departing');
  scene.hint?.remove();
  scene.shelf?.remove();
@@ -298,11 +299,35 @@ function clear(){
 function leave(scene,complete=false){
  if(active!==scene||scene.sent)return;
  scene.sent=true;clearTimeout(scene.guard);cancelAnimationFrame(scene.frame);
+ scene.probe?.abort();
  // Restore the list if a browser policy or an interrupted request keeps the user here.
  scene.release=setTimeout(clear,4500);
  // A transient fragment keeps the referrer private and never reaches the server.
- const continueMotion=complete&&!scene.shop&&!reduce.matches&&!forced.matches&&!document.hidden;
+ const continueMotion=complete&&(!scene.shop||scene.receive)&&!reduce.matches&&!forced.matches&&!document.hidden;
  try{window.location.assign(scene.href+(continueMotion?'#arrive':''))}catch{clear()}
+}
+// D&R publishes separately. Inspect only the opening bytes of its public page
+// on a click. Don't execute the response, send a cookie, or delay navigation.
+async function checkShop(scene){
+ try{
+  scene.probe=new AbortController();
+  const result=await fetch(scene.href,{
+   headers:{Range:'bytes=0-511'},credentials:'omit',referrerPolicy:'no-referrer',
+   redirect:'error',signal:scene.probe.signal
+  });
+  if(!result.ok||!result.body)return;
+  const reader=result.body.getReader(),decoder=new TextDecoder();
+  let prefix='';
+  while(prefix.length<455){
+   const part=await reader.read();
+   if(part.done)break;
+   prefix+=decoder.decode(part.value.subarray(0,512-prefix.length),{stream:true});
+  }
+  if(active===scene&&!scene.sent&&!scene.decided){
+   scene.receive=prefix.includes("location.hash !== '#arrive'")&&prefix.includes('history.replaceState(');
+  }
+ }catch{/* Network and browser restrictions leave the photograph available. */}
+ finally{scene.probe?.abort()}
 }
 function prepare(scene){
  try{
@@ -315,8 +340,8 @@ function prepare(scene){
   }
   scene.hint=hint;document.head.append(hint)
   if(scene.shop){
-   // The direct-upload shop cannot yet receive the overlay. Bridge to its own
-   // photograph on this side, leaving the shop URL and controls untouched.
+   checkShop(scene);
+   // The existing release uses the real shelf photograph as a fallback.
    const layer=document.createElement('div'),photo=document.createElement('img');
    layer.className='shelf';photo.alt='';photo.referrerPolicy='no-referrer';
    photo.src=new URL('images/shelf-sidr.webp',url).href;
@@ -346,7 +371,10 @@ function start(link,route){
    if(active!==scene||scene.sent)return;
    const elapsed=now-began,t=clamp(elapsed/scene.duration);
    try{draw(scene,t)}catch{clearTimeout(scene.guard);leave(scene);return}
-   if(scene.shelf&&t>.83){
+   if(scene.shop&&t>.83&&!scene.decided){
+    scene.decided=true;scene.probe?.abort()
+   }
+   if(scene.shelf&&!scene.receive&&t>.83){
     const ready=scene.photo.complete&&scene.photo.naturalWidth>0;
     if(ready&&scene.shown==null)scene.shown=elapsed;
     if(ready){
