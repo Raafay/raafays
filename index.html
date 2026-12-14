@@ -6,17 +6,103 @@
 <title>raafays.com</title>
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
-<style>*{box-sizing:border-box}html{color-scheme:light;background:#faf9f6;color:#242520}body{margin:0;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}main{max-width:1130px;margin:auto;padding:clamp(32px,11vh,140px) 40px}ul{margin:0;padding:0;list-style:none;border-top:1px solid #cecec6}li{border-bottom:1px solid #cecec6}a{color:inherit;text-decoration:none;display:grid;grid-template-columns:1.25fr 2.05fr 1.28fr 22px;align-items:center;gap:20px;padding:25px 0}a:focus-visible{outline:3px solid currentColor;outline-offset:3px}a:hover .name,a:focus-visible .name{text-decoration:underline;text-underline-offset:.2em}.name{font:400 24px/1.22 Georgia,serif;letter-spacing:-.03em}.desc{color:#43453f;text-wrap:pretty}.host{color:#55584f;text-align:right;font-size:14px}.go{color:#42453d;font:23px/1 Arial,sans-serif}.num{display:none}
-@media(max-width:980px){a{grid-template-columns:220px 1fr 22px}.host{display:none}}
-@media(max-width:720px){main{padding:26px 6%}a{grid-template-columns:1fr 22px;gap:6px 14px;padding:21px 0}.name{font-size:22px}.desc{font-size:15px;grid-column:1}.go{grid-column:2;grid-row:1;align-self:center}}
+<style>*{box-sizing:border-box}body{margin:0;background:#0c2344}.view{--floor:100svh}.view{container:panel/inline-size;width:100%}
+.view *,.view *::before,.view *::after{box-sizing:border-box}
+.design{
+ --sans:"Helvetica Neue",Helvetica,Arial,-apple-system,BlinkMacSystemFont,sans-serif;
+ --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+ --ink:#f5f7fa;--muted:#c2cad2;--fine:#a8b7c7;--rule:#3a434b;--accent:#8dccff;--hover:#1c232c;
+ min-height:var(--floor,670px);display:flex;align-items:center;justify-content:center;
+ background:var(--paper);color:var(--ink);font:400 16px/1.42 var(--sans);
+ padding:54px 5.5%;text-align:left;-webkit-font-smoothing:antialiased;
+}
+.directory{width:100%;max-width:1320px;position:relative}
+.design ul,.design li{margin:0;padding:0;list-style:none}
+.design ul{border-top:1px solid var(--rule)}
+.design li{border-bottom:1px solid var(--rule)}
+.design a{display:grid;grid-template-columns:42px minmax(0,1.2fr) minmax(0,1.6fr) minmax(156px,.95fr) 24px;align-items:center;column-gap:24px;position:relative;min-height:97px;padding:23px 12px;color:inherit;text-decoration:none;transition:background-color .16s,color .16s;-webkit-tap-highlight-color:transparent}
+.design a:hover,.design a:focus-visible{background:var(--hover)}
+.design a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;z-index:3}
+.design .no,.design .url,.design .kind,.design .category{font:400 13px/1.38 var(--mono);letter-spacing:-.018em;color:var(--fine)}
+.design .no{font-variant-numeric:tabular-nums;color:var(--accent)}
+.design .title{font-size:clamp(21px,2.1cqw,32px);line-height:1.14;letter-spacing:-.041em;font-weight:500;text-wrap:balance}
+.design .detail{font-size:16px;line-height:1.44;color:var(--muted);letter-spacing:-.012em;text-wrap:pretty}
+.design .url{text-align:right;overflow-wrap:anywhere}
+.design .kind{display:none}
+.design .lock{font-size:14px;display:inline-block;width:.87em;height:.69em;border:1.5px solid currentColor;vertical-align:.06em;margin-left:10px;position:relative;border-radius:2px;color:var(--accent)}
+.design .lock::before{content:"";position:absolute;left:50%;transform:translateX(-50%);height:.55em;width:.57em;bottom:100%;border:1.5px solid currentColor;border-radius:6px 6px 0 0;border-bottom:0}
+.design .arrow{display:grid;place-items:center;justify-self:end;width:24px;height:24px;color:var(--accent);font-size:18px;transition:translate .16s}
+.design .arrow i{display:block;width:1em;height:1.6px;background:currentColor;position:relative}
+.design .arrow i::after{content:"";position:absolute;width:.55em;height:.55em;right:.02em;top:50%;border-top:1.6px solid currentColor;border-right:1.6px solid currentColor;transform:translateY(-50%) rotate(45deg)}
+.design .arrow i{transform:rotate(-45deg)}
+@media(hover:hover){.design a:hover .arrow{translate:2px -2px}}
+@media(prefers-reduced-motion:reduce){.design a,.design .arrow{transition:none}}
+@container panel (max-width:990px){
+ .design{padding:42px 4.7%}
+ .design a{grid-template-columns:40px minmax(0,1fr) minmax(0,1.25fr) 25px;gap:18px}
+ .design .url{display:none}
+}
+@container panel (max-width:720px){
+ .design{padding:28px 5%;align-items:flex-start}
+ .design a{min-height:0;grid-template-columns:23px minmax(0,1fr) 21px;gap:7px 12px;padding:22px 2px}
+ .design .title{font-size:21px;grid-area:1/2;letter-spacing:-.035em}
+ .design .detail{grid-area:2/2/3/4;font-size:15px;line-height:1.4}
+ .design .no{grid-area:1/1;font-size:12px}
+ .design .arrow{grid-area:1/3;font-size:16px}
+ .design .lock{font-size:12px;margin-left:8px}
+}
+
+.d6{--accent:#93d6ff;--ink:#f6fbff;--muted:#d1dff2;--fine:#add3ef;--rule:#517097;--hover:#193c69;--grid:#b6daff0a;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:36px 36px;background-position:center}
+.d6 .directory{max-width:1150px}
+.d6 ul{border-inline:1px solid var(--rule);background:#0c2344dd}
+.d6 a{grid-template-columns:1.24fr 1.75fr 94px 30px;gap:5px 29px;padding:20px 28px;min-height:105px}
+.d6 a::before,.d6 a::after,.d6 .directory::before,.d6 .directory::after{content:"";position:absolute;z-index:2;width:11px;height:11px;background:linear-gradient(var(--accent),var(--accent)) center/1px 100% no-repeat,linear-gradient(var(--accent),var(--accent)) center/100% 1px no-repeat}
+.d6 a::before,.d6 a::after{bottom:-6px}.d6 a::before{left:-6px}.d6 a::after{right:-6px}
+.d6 .directory::before,.d6 .directory::after{top:-5px}.d6 .directory::before{left:-5px}.d6 .directory::after{right:-5px}
+.d6 .no{display:none}
+.d6 .title{grid-area:1/1;align-self:end;font-size:clamp(20px,2.1cqw,30px)}
+.d6 .url{text-transform:uppercase;letter-spacing:.025em;grid-area:2/1;text-align:left;font-size:12px;align-self:start;display:block}
+.d6 .detail{grid-area:1/2/3/3}
+.d6 .kind{grid-area:1/3/3/4;display:block;text-align:right;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);font-size:11px;font-weight:600}
+.d6 .arrow{grid-area:1/4/3/5}
+@container panel (max-width:960px){.d6 a{grid-template-columns:1fr 1.45fr 24px;gap:6px 18px;padding:20px}.d6 .kind{display:none}.d6 .arrow{grid-area:1/3/3/4}}
+@container panel (max-width:720px){.d6{padding:30px 5.5%}.d6 a{grid-template-columns:1fr 22px;gap:7px 12px;padding:18px 15px}.d6 .title{font-size:20px}.d6 .detail{grid-area:2/1/3/3;font-size:14.5px}.d6 .url{font-size:11px;grid-area:3/1/4/3}.d6 .arrow{grid-area:1/2}}
 </style>
 <script>if(/^#(?:autumn|spring|summer)-[12]$/.test(location.hash))location.replace('phonics/'+location.hash)</script>
-</head>
-<body>
-<main aria-label="Projects and websites"><ul><li><a href="https://karimsingleorigin.com/"><span class="num" aria-hidden="true">01</span><span class="name">Karim Single Origin</span><span class="desc">Stories from the source, and trade enquiries wholesale &amp; partnerships</span><span class="host">karimsingleorigin.com</span><span class="go" aria-hidden="true">↗</span></a></li>
-<li><a href="https://layaans.com/"><span class="num" aria-hidden="true">02</span><span class="name">Layaans</span><span class="desc">retail rose oil, saffron &amp; olive oil</span><span class="host">layaans.com</span><span class="go" aria-hidden="true">↗</span></a></li>
-<li><a href="https://dnrhoney.com/"><span class="num" aria-hidden="true">03</span><span class="name">D&amp;R Honey</span><span class="desc">retail honey</span><span class="host">dnrhoney.com</span><span class="go" aria-hidden="true">↗</span></a></li>
-<li><a href="ambergris/"><span class="num" aria-hidden="true">04</span><span class="name">Ambergris Finder UK</span><span class="desc">See where wind and currents could bring ambergris ashore in Britain and Ireland.</span><span class="host">raafays.com/ambergris</span><span class="go" aria-hidden="true">→</span></a></li>
-<li><a href="phonics/"><span class="num" aria-hidden="true">05</span><span class="name">Phonics Practice</span><span class="desc">Practise Reception sounds, words and sentences together, one screen at a time.</span><span class="host">raafays.com/phonics</span><span class="go" aria-hidden="true">→</span></a></li></ul></main>
-</body>
-</html>
+</head><body><main><div class="view"><div class="design d6" style="--paper:#0c2344"><div class="directory" aria-label="Projects and websites" role="navigation">
+ <ul><li><a href="https://karimsingleorigin.com/" class="out">
+  <span class="no" aria-hidden="true">01</span>
+  <span class="title">Karim Single Origin</span>
+  <span class="detail">Stories from the source, and trade enquiries wholesale &amp; partnerships</span>
+  <span class="url">karimsingleorigin.com</span>
+  <span class="kind" aria-hidden="true">Website</span>
+  <span class="arrow" aria-hidden="true"><i></i></span></a></li>
+<li><a href="https://layaans.com/" class="out">
+  <span class="no" aria-hidden="true">02</span>
+  <span class="title">Layaans</span>
+  <span class="detail">Retail rose oil, saffron &amp; olive oil</span>
+  <span class="url">layaans.com</span>
+  <span class="kind" aria-hidden="true">Website</span>
+  <span class="arrow" aria-hidden="true"><i></i></span></a></li>
+<li><a href="https://dnrhoney.com/" class="out">
+  <span class="no" aria-hidden="true">03</span>
+  <span class="title">D&amp;R Honey</span>
+  <span class="detail">Retail honey</span>
+  <span class="url">dnrhoney.com</span>
+  <span class="kind" aria-hidden="true">Website</span>
+  <span class="arrow" aria-hidden="true"><i></i></span></a></li>
+<li><a href="ambergris/" class="local private">
+  <span class="no" aria-hidden="true">04</span>
+  <span class="title">Ambergris Finder UK<i class="lock" aria-label="Password required" role="img"></i></span>
+  <span class="detail">See where wind and currents could bring ambergris ashore in Britain and Ireland.</span>
+  <span class="url">raafays.com/ambergris</span>
+  <span class="kind" aria-hidden="true">Private</span>
+  <span class="arrow" aria-hidden="true"><i></i></span></a></li>
+<li><a href="phonics/" class="local">
+  <span class="no" aria-hidden="true">05</span>
+  <span class="title">Phonics Practice</span>
+  <span class="detail">Practise Reception sounds, words and sentences together, one screen at a time.</span>
+  <span class="url">raafays.com/phonics</span>
+  <span class="kind" aria-hidden="true">App</span>
+  <span class="arrow" aria-hidden="true"><i></i></span></a></li></ul>
+ </div></div></div></main></body></html>
