@@ -1,89 +1,22 @@
 <!doctype html>
 <html lang="en-GB">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#faf8f2">
-  <title>Raafay Karim | Projects and websites</title>
-  <meta name="description" content="Raafay Karim’s projects, from sourcing honey, rose oil and saffron to building Ambergris Finder UK and Phonics Practice.">
-  <link rel="canonical" href="https://raafays.com/">
-  <link rel="icon" href="sprig.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="home.css">
-  <script>
-    // Older phonics bookmarks pointed to the term on the homepage.
-    if (/^#(autumn|spring|summer)-[12]$/.test(location.hash)) location.replace('phonics/' + location.hash);
-  </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>raafays.com</title>
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<style>*{box-sizing:border-box}html{color-scheme:light;background:#faf9f6;color:#242520}body{margin:0;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}main{max-width:1130px;margin:auto;padding:clamp(32px,11vh,140px) 40px}ul{margin:0;padding:0;list-style:none;border-top:1px solid #cecec6}li{border-bottom:1px solid #cecec6}a{color:inherit;text-decoration:none;display:grid;grid-template-columns:1.25fr 2.05fr 1.28fr 22px;align-items:center;gap:20px;padding:25px 0}a:focus-visible{outline:3px solid currentColor;outline-offset:3px}a:hover .name,a:focus-visible .name{text-decoration:underline;text-underline-offset:.2em}.name{font:400 24px/1.22 Georgia,serif;letter-spacing:-.03em}.desc{color:#43453f;text-wrap:pretty}.host{color:#55584f;text-align:right;font-size:14px}.go{color:#42453d;font:23px/1 Arial,sans-serif}.num{display:none}
+@media(max-width:980px){a{grid-template-columns:220px 1fr 22px}.host{display:none}}
+@media(max-width:720px){main{padding:26px 6%}a{grid-template-columns:1fr 22px;gap:6px 14px;padding:21px 0}.name{font-size:22px}.desc{font-size:15px;grid-column:1}.go{grid-column:2;grid-row:1;align-self:center}}
+</style>
+<script>if(/^#(?:autumn|spring|summer)-[12]$/.test(location.hash))location.replace('phonics/'+location.hash)</script>
 </head>
 <body>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <symbol id="arrow" viewBox="0 0 24 24">
-        <path d="M3 12h17m-7-7 7 7-7 7" stroke="currentColor" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
-      </symbol>
-    </defs>
-  </svg>
-  <header id="top">
-    <a class="brand" href="./"><img width="36" height="40" src="sprig.svg" alt="">raafays.com</a>
-    <nav aria-label="Main"><a href="#projects">Projects</a><a href="#websites">Websites</a></nav>
-  </header>
-  <main>
-    <div class="intro">
-      <div>
-        <p class="eyebrow place">Bradford, West Yorkshire</p>
-        <h1>Raafay <em>Karim</em></h1>
-        <p class="about">I travel to meet the people who grow saffron, distil roses and keep bees. Back home, I build little tools for the things I’m curious about.</p>
-      </div>
-      <img class="coast" src="coast.svg" alt="A lighthouse above the sea, framed by olive branches" width="410" height="310">
-    </div>
-    <section id="projects" aria-labelledby="p-title">
-      <h2 id="p-title" class="eyebrow">Projects</h2>
-      <div class="apps">
-        <a href="ambergris/" class="app finder">
-          <div class="visual" aria-hidden="true">
-            <svg viewBox="0 0 160 136" fill="none" width="160" height="136">
-              <g stroke="#6fcfc2" stroke-width="1.15" stroke-linecap="round">
-                <path d="M-8 23C29-15 59 47 90 23s41-30 82-18M-8 32C33-7 58 58 92 31s40-27 80-15M-8 42C34 2 56 68 96 39s49-23 77-10"/>
-                <path d="M-8 52C32 13 55 78 100 47s48-20 74-5M-8 63C27 24 54 88 105 55s49-16 70 2M-8 74C26 38 55 98 110 64s53-7 65 6"/>
-                <path d="M-8 85C27 51 51 110 113 74s48-6 65 12M-8 96C30 64 53 121 118 84s50-2 59 15M-8 107C32 78 51 135 121 94s48 8 57 21"/>
-                <path d="M-8 118C33 91 49 149 126 104s44 16 54 29M-8 129C34 103 49 159 131 115s50 20 58 33M-8 140C34 118 50 169 136 126s51 18 58 34"/>
-              </g>
-              <circle cx="89" cy="62" r="24" fill="#163d3f" stroke="#f7d490" stroke-width="1.25"/>
-              <path d="M89 33v10m0 38v10M60 62h10m38 0h10" stroke="#f7d490" stroke-width="1.5"/>
-              <circle cx="89" cy="62" r="7" fill="#ffbd58"/>
-            </svg>
-          </div>
-          <div class="app-copy"><h3>Ambergris Finder UK</h3><p>See where wind and currents could bring ambergris ashore in Britain and Ireland.</p>
-          <span class="cta">Open the map <svg aria-hidden="true"><use href="#arrow"/></svg></span></div>
-        </a>
-        <a href="phonics/" class="app reading">
-          <div class="visual" aria-hidden="true">
-            <svg viewBox="0 0 160 136" width="160" height="136">
-              <g stroke="#be8e79" stroke-width="1" opacity=".8"><path d="M0 25H160M0 70H160M0 107H160M0 124H160"/><path d="M18 0V136"/></g>
-              <text x="78" y="106" fill="#742f28" font-size="101" text-anchor="middle" font-family="Georgia,serif" font-style="italic">Aa</text>
-            </svg>
-          </div>
-          <div class="app-copy"><h3>Phonics Practice</h3><p>Practise Reception sounds, words and sentences together, one screen at a time.</p>
-          <span class="cta">Choose a week <svg aria-hidden="true"><use href="#arrow"/></svg></span></div>
-        </a>
-      </div>
-    </section>
-    <section id="websites" aria-labelledby="w-title">
-      <h2 id="w-title" class="eyebrow">Websites</h2>
-      <a class="site" href="https://karimsingleorigin.com/">
-        <h3>Karim Single Origin</h3><p>Field notes from my sourcing trips.</p><span>karimsingleorigin.com</span>
-        <svg aria-hidden="true"><use href="#arrow"/></svg>
-      </a>
-      <a class="site" href="https://layaans.com/">
-        <h3>Layaans</h3><p>Rose oil, saffron and olive oil from the harvest.</p><span>layaans.com</span>
-        <svg aria-hidden="true"><use href="#arrow"/></svg>
-      </a>
-      <a class="site" href="https://dnrhoney.com/">
-        <h3>D&amp;R Honey</h3><p>Honey from Yorkshire, Scotland and Yemen.</p><span>dnrhoney.com</span>
-        <svg aria-hidden="true"><use href="#arrow"/></svg>
-      </a>
-    </section>
-  </main>
-  <footer><span>© Raafay Karim</span><a href="#top">Back to top <svg aria-hidden="true"><use href="#arrow"/></svg></a></footer>
+<main aria-label="Projects and websites"><ul><li><a href="https://karimsingleorigin.com/"><span class="num" aria-hidden="true">01</span><span class="name">Karim Single Origin</span><span class="desc">Stories from the source, and trade enquiries wholesale &amp; partnerships</span><span class="host">karimsingleorigin.com</span><span class="go" aria-hidden="true">↗</span></a></li>
+<li><a href="https://layaans.com/"><span class="num" aria-hidden="true">02</span><span class="name">Layaans</span><span class="desc">retail rose oil, saffron &amp; olive oil</span><span class="host">layaans.com</span><span class="go" aria-hidden="true">↗</span></a></li>
+<li><a href="https://dnrhoney.com/"><span class="num" aria-hidden="true">03</span><span class="name">D&amp;R Honey</span><span class="desc">retail honey</span><span class="host">dnrhoney.com</span><span class="go" aria-hidden="true">↗</span></a></li>
+<li><a href="ambergris/"><span class="num" aria-hidden="true">04</span><span class="name">Ambergris Finder UK</span><span class="desc">See where wind and currents could bring ambergris ashore in Britain and Ireland.</span><span class="host">raafays.com/ambergris</span><span class="go" aria-hidden="true">→</span></a></li>
+<li><a href="phonics/"><span class="num" aria-hidden="true">05</span><span class="name">Phonics Practice</span><span class="desc">Practise Reception sounds, words and sentences together, one screen at a time.</span><span class="host">raafays.com/phonics</span><span class="go" aria-hidden="true">→</span></a></li></ul></main>
 </body>
 </html>
