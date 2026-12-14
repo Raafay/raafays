@@ -183,6 +183,7 @@ section {
 /* The small link back to the list. First card only; the last card has the button. */
 .back {
   position: absolute;
+  z-index: 1; /* Keep All weeks above the full-width card label. */
   top: 8px;
   left: 8px;
   padding: 12px;
