@@ -11,6 +11,10 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT = __dirname;
+// Keep cached lessons in sync with the phonics styles after an update.
+const STYLE_VERSION = require("crypto").createHash("sha256")
+  .update(fs.readFileSync(path.join(ROOT, "style.css")))
+  .digest("hex").slice(0, 10);
 
 // ---------- Rules that switch on at a point in the year ----------
 
@@ -284,7 +288,7 @@ function lessonPage(l) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} | Phonics practice</title>
-<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="../../../style.css?v=${STYLE_VERSION}">
 </head>
 <body>
 <h1 class="hide">${esc(title)}</h1>
@@ -322,7 +326,7 @@ ${items.join("\n")}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Phonics practice: Reception</title>
 <meta name="description" content="Phonics practice for the Reception year. One big word on each screen.">
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=${STYLE_VERSION}">
 </head>
 <body class="home">
 <main>
@@ -349,7 +353,7 @@ function redirectPage(to) {
 <meta name="robots" content="noindex">
 <meta http-equiv="refresh" content="0; url=../${to.slug}/">
 <title>This page has moved | Phonics practice</title>
-<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../style.css?v=${STYLE_VERSION}">
 </head>
 <body class="home">
 <main>
