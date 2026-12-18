@@ -83,12 +83,11 @@
     const sheet = panel('Parent guide', onClose);
     if (note) sheet.append(el('p', 'tip', note));
     for (const [title,body] of [
-      ['Listen', 'Let your child try first. Tap a letter or the face to watch the mouth and hear the sound. Tap the example to hear the word.'],
-      ['Sound it out', 'Hold a word to hear each sound, then the whole word. Slide a finger across the letters to go at your own pace. Tricky words play as a whole.'],
+      ['Listen', 'Tap the big letter to hear its sound on its own.'],
+      ['Sound it out', 'Tap the speaker or the word once. Each sound lights up, then you hear the whole word. You can also slide across the letters at your own pace. Tricky words and sentences play in full.'],
       ['Move between cards', 'Tap the arrow or swipe up to move on. Swipe down to go back. Each finished card earns a gold star. Finish the lesson to keep a star beside its name.'],
       ['Practise again', 'Each card appears once. Cards you play aloud are saved for an optional review the next day.'],
-      ['Record & compare', 'Pause on a card and choose Record & compare. For sounds like m and n, you can get a hint about how long the sound lasted. A grown-up rates the pronunciation and sees a tip. The clip stays on this device and clears on closing.'],
-      ['On this device', writable ? 'This browser saves your place and revision cards. No account or microphone is needed.' : 'Storage is unavailable. Progress will last only until you leave this page.']
+      ['On this device', writable ? 'This browser saves your place and revision cards. No account is needed.' : 'Storage is unavailable. Progress will last only until you leave this page.']
     ]) sheet.append(el('h3','',title),el('p','',body));
     sheet.showModal();
   }

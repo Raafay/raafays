@@ -79,45 +79,50 @@
     const total = Math.floor(elapsed()/1000);
     return Math.floor(total/60) + 'm ' + (total%60) + 's';
   }
-  function cardElement(c) {
+  // The speaker and the printed word share one action, including examples.
+  // Only use the curated sound groups. Splitting the spelling would break sh, oo, etc.
+  function reading(c) {
+    const text = c.example || c.value;
+    const groups = (c.example || c.part === 'Words') && window.PhonicsBlends?.[text];
+    const sounds = groups && window.PhonicsSounds?.[text];
+    const blend = groups?.length > 1 && sounds?.length === groups.length;
+    return {text,groups:blend ? groups : null,sounds:blend ? sounds : null,
+      label:blend ? 'Sound out ' + text + ', then hear the whole word' : 'Hear ' + text};
+  }
+  const readings = cards.map(reading);
+  function cardElement(c, index) {
     const node = el('section','card');
     node.inert = true;
     node.setAttribute('aria-hidden','true');
-    const type = c.example ? 'mark' : ['Sentences','Captions'].includes(c.part) ? 'sentence' : 'word';
-    const value = el('button', type + ' target');
-    value.setAttribute('aria-label', c.example ? 'Hear the sound in ' + c.example : 'Hear ' + c.value);
-    const groups = type === 'word' && c.part !== 'Tricky words' && window.PhonicsBlends?.[c.value];
+    const {text,groups,label} = readings[index];
+    const type = c.example ? 'example' : ['Sentences','Captions'].includes(c.part) ? 'sentence target' : 'word target';
+    const word = el('button',type);
+    word.setAttribute('aria-label',label);
+    word.style.setProperty('--n',text.length);
     if (groups) {
       let offset = 0;
-      groups.forEach((letters,i) => {
+      groups.forEach(letters => {
         const unit = el('span','unit',letters);
-        unit.dataset.i = i;
-        if (c.suffix && offset >= c.value.length - c.suffix.length) unit.classList.add('tail');
+        if (c.suffix && offset >= text.length - c.suffix.length) unit.classList.add('tail');
         offset += letters.length;
-        value.append(unit);
+        word.append(unit);
       });
-      value.classList.add('blendable');
-    } else value.textContent = c.value;
-    value.style.setProperty('--n',c.value.length);
-    if (type === 'mark' && c.value.length > 2) value.classList.add('long-mark');
+      word.classList.add('blendable');
+      word.setAttribute('aria-description','Slide across the letters to hear them at your own pace.');
+    } else word.textContent = text;
     if (c.example) {
+      const mark = el('button','mark target',c.value);
+      mark.setAttribute('aria-label','Hear the sound in ' + c.example);
+      if (c.value.length > 2) mark.classList.add('long-mark');
       node.classList.add('sound-card');
-      const pronunciation = window.phonicsMarkSound?.(c.value,c.example) || c.value;
-      const example = el('button','example',c.example);
-      example.setAttribute('aria-label','Hear '+c.example);
-      const visual = el('div','letter-pair');
-      visual.append(value,example);
-      node.append(visual);
-      if (window.SoundMouth) node.append(SoundMouth.make(pronunciation));
-    } else {
-      node.append(value);
-      if (groups && groups.length > 1) value.setAttribute('aria-description','Hold to sound out, or slide across the letters.');
+      node.append(mark);
     }
+    node.append(word);
     return node;
   }
   const fragment = document.createDocumentFragment();
   for (const c of cards) {
-    const section = cardElement(c);
+    const section = cardElement(c,sections.length);
     sections.push(section);
     fragment.append(section);
   }
@@ -166,7 +171,7 @@
     track.setAttribute('aria-valuenow',pos+1);
     track.setAttribute('aria-valuemax',limit);
     next.setAttribute('aria-label',pos === limit-1 ? 'Finish lesson' : 'Next card');
-    listen.setAttribute('aria-label',c.example ? 'Play sound' : 'Listen');
+    listen.setAttribute('aria-label',readings[pos].label);
     document.body.dataset.tone = c.example ? 'sound' : c.part === 'Tricky words' ? 'tricky' : 'read';
   }
   function summary(complete) {
@@ -257,19 +262,13 @@
     let after = () => timer(true);
     const sheet = panel(deadline ? 'Five minutes done!' : 'Practice paused', () => after());
     const current = cards[pos];
-    sheet.classList.add('parent-menu');
     sheet.append(el('p','context',actualTitle+' · '+clock()));
-    const tip = current.example && window.SoundMouth?.tip(window.phonicsMarkSound?.(current.value,current.example));
-    if (tip) sheet.append(el('p','tip',tip));
     function option(name,cls,action) {
       const button = el('button',cls,name);
       button.onclick = () => { if (action) after = action; sheet.close(); };
       sheet.append(button);
     }
     option(deadline ? 'Keep going' : 'Continue','button');
-    if (window.PhonicsRecord) {
-      option('Record & compare','again record-entry',() => PhonicsRecord.open(current,() => timer(true)));
-    }
     if (pos > 0) option('Previous card','again',() => {timer(true);go(pos-1);});
     option('Parent guide','again',() => guide(current.note,() => timer(true)));
     option('Finish for now','again',() => complete(false));
@@ -292,35 +291,33 @@
     clearTimeout(held);
     stroke = null;
     audio.stop();
-    sections[pos]?.querySelector('.mouth-guide')?.guide.stop();
     resetHighlights();
   }
   function resetHighlights() {
     const section = sections[pos];
     listen.classList.remove('active');
-    section?.classList.remove('playing','separated','spoken-example');
+    section?.classList.remove('playing','separated','joined');
     section?.querySelector('.sounding')?.classList.remove('sounding');
   }
   function play(action, i) {
     const c = cards[pos], section = sections[pos];
     if (!c) return;
-    const parts = window.PhonicsSounds?.[c.value];
-    const mouth = section.querySelector('.mouth-guide')?.guide;
-    mouth?.stop();
+    const {text,sounds} = readings[pos];
     let sequence;
-    if (action === 'example') sequence = [{text:c.example}];
-    else if (c.example) sequence = [{sound:window.phonicsMarkSound?.(c.value,c.example) || c.value,mouth}];
-    else if (action === 'slide' && parts) sequence = [{sound:parts[i],i}];
-    else if (action === 'blend' && parts) {
-      sequence = parts.map((sound,i) => ({sound,i})).concat({text:c.value});
-    } else sequence = [{text:c.value}];
+    if (action === 'mark') {
+      sequence = [{sound:window.phonicsMarkSound?.(c.value,c.example) || c.value}];
+    } else if (action === 'slide' && sounds) {
+      sequence = [{sound:sounds[i],i}];
+    } else if (sounds) {
+      sequence = sounds.map((sound,i) => ({sound,i})).concat({text});
+    } else sequence = [{text}];
     resetHighlights();
     listen.classList.add('active');
     section.classList.add('playing');
-    section.classList.toggle('spoken-example', action === 'example');
     audio.play(sequence, item => {
       section.querySelector('.sounding')?.classList.remove('sounding');
       section.classList.toggle('separated',item.i != null);
+      section.classList.toggle('joined',!!item.text && !!sounds);
       if (item.i != null) section.querySelectorAll('.unit')[item.i]?.classList.add('sounding');
     }, ok => {
       listen.classList.remove('active');
@@ -334,7 +331,7 @@
     const btn = event.target.closest('button');
     if (!btn || !sections[pos]?.contains(btn)) return;
     if (event.detail && performance.now() < ignoreClick) return;
-    play(btn.matches('.example') ? 'example' : 'word');
+    play(btn.matches('.mark') ? 'mark' : 'word');
   });
   function point(x) {
     const units = stroke.units;
@@ -354,7 +351,7 @@
       if (!stroke) return;
       stroke.long = true;
       vibrate(12);
-      play('blend');
+      play('word');
     },430);
   });
   main.addEventListener('pointermove', event => {
@@ -391,7 +388,7 @@
       event.preventDefault();
       go(pos + (['ArrowRight','ArrowDown','PageDown'].includes(event.key) ? 1 : -1));
     }
-    if (event.key.toLowerCase() === 'b' && sections[pos].querySelector('.blendable')) play('blend');
+    if (event.key.toLowerCase() === 'b' && sections[pos].querySelector('.blendable')) play('word');
     if (event.key === 'Escape') { event.preventDefault(); pausePractice(); }
   });
   main.addEventListener('scroll', () => {

@@ -58,7 +58,7 @@
       synth.speak(utterance);
     });
   }
-  async function clip({sound, text, mouth}, token) {
+  async function clip({sound, text}, token, onStart) {
     const [file, start = 0, duration] = window.PhonicsWords?.[text] || [];
     try {
       const url = sound ? window.PhonicsAudio?.[sound] : file != null &&
@@ -78,17 +78,14 @@
           source.disconnect();
           resolve();
         };
-        const seconds = duration ?? buffer.duration;
-        // Form the consonant just before the audio begins. Use the real clip
-        // duration so a network delay cannot put the mouth ahead of the sound.
-        const lead = mouth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 225 : 0;
-        mouth?.speak(seconds*1000,lead);
-        source.start(context.currentTime + lead/1000, start, seconds);
+        source.start(0, start, duration ?? buffer.duration);
+        onStart();
       });
     } catch (err) {
       if (token !== epoch) return;
       // Never pass a letter or digraph to a voice that would spell it out.
       if (!text) throw err;
+      onStart();
       await speak(text);
     }
   }
@@ -97,12 +94,19 @@
     unlock();
     const token = epoch;
     try {
-      for (const item of sequence) {
+      // Start fetching the whole word during the first sound, even on a cold visit.
+      const last = sequence[sequence.length - 1];
+      const file = window.PhonicsWords?.[last.text]?.[0];
+      if (sequence.length > 1 && context && file != null) {
+        load(file,new URL('audio/words-' + file + '.mp3',base).href).catch(() => {});
+      }
+      for (let i = 0; i < sequence.length; i++) {
         if (epoch !== token) return;
-        highlight(item);
-        await clip(item, token);
+        const item = sequence[i];
+        await clip(item,token,() => highlight(item));
         if (epoch !== token) return;
-        if (sequence.length > 1 && item.sound) await new Promise(resolve => setTimeout(resolve,110));
+        const next = sequence[i+1];
+        if (next) await new Promise(resolve => setTimeout(resolve,next.text ? 260 : 110));
       }
       if (epoch === token) finish(true);
     } catch {

@@ -108,17 +108,11 @@ footer a {text-decoration:underline;text-underline-offset:3px}
 .track {height:8px;flex:1;background:#dce3f0;border-radius:8px;overflow:hidden}
 .track div {height:100%;background:var(--sound);transform-origin:left;border-radius:6px;transition:transform .3s var(--ease)}
 .card {padding:calc(76px + env(safe-area-inset-top)) 15px calc(112px + 4dvh + env(safe-area-inset-bottom));gap:clamp(18px,3vh,36px)}
-.letter-pair {display:grid;justify-items:center;gap:clamp(8px,1.4vh,16px)}
-.mouth-guide {width:min(71vw,32dvh,306px);aspect-ratio:260/222;display:block;flex:none}
-.mouth-guide svg {width:100%;height:100%;overflow:visible}
-.hum-lines {opacity:0}
-.mouth-guide.voicing .hum-lines {opacity:1;animation:pulse .32s ease-in-out infinite alternate;transform-origin:center}
-@keyframes pulse {to {transform:scaleX(1.05);opacity:.44}}
-.mouth-guide:focus-visible {border-radius:50%}
+.sound-card {gap:clamp(24px,5dvh,56px)}
 .target,.card .example {cursor:pointer;color:var(--ink);background:none;flex:none}
-.target.mark {color:var(--sound);font-size:min(47vw,21dvh,196px);letter-spacing:-.02em;min-width:120px}
-.target.mark.long-mark {font-size:min(38vw,20dvh,186px)}
-.card .example {font-size:min(12vw,6vh,55px);line-height:1.22;margin:0;min-height:46px;min-width:100px}
+.target.mark {color:var(--sound);font-size:min(53vw,29dvh,232px);letter-spacing:-.02em;min-width:120px}
+.target.mark.long-mark {font-size:min(38vw,26dvh,210px)}
+.card .example {font-size:min(15vw,9dvh,78px);line-height:1.22;margin:0;min-height:54px;min-width:110px;white-space:nowrap}
 .target.word {font-size:min(calc((100vw - 48px) / (var(--n) * .75)),28vh,206px);line-height:1.22;letter-spacing:.01em}
 .target.sentence {max-width:17em;font-size:min(11vw,7vh,74px);line-height:1.35}
 .blendable {touch-action:pan-y pinch-zoom}
@@ -128,7 +122,8 @@ footer a {text-decoration:underline;text-underline-offset:3px}
 .separated .unit:after {opacity:1}
 .unit.sounding {color:var(--sound);transform:translateY(-.044em)}
 .unit.sounding:after {background:var(--sound)}
-.playing.spoken-example .example {color:var(--sound);text-decoration:underline;text-underline-offset:.12em}
+.separated .unit.tail:not(.sounding) {color:var(--ink)}
+.joined .unit {color:var(--sound)}
 .notice {position:fixed;bottom:calc(126px + 4dvh + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:90%;background:var(--ink);color:#fff;padding:10px 15px;border-radius:14px;font-size:.9rem;z-index:2;pointer-events:none}
 .notice:empty {display:none}
 .sheet {padding:26px;width:min(92vw,440px);max-height:82dvh;overflow:auto;border-radius:26px;border:none;color:var(--ink);box-shadow:0 24px 80px #17244525;overscroll-behavior:contain}
@@ -142,8 +137,6 @@ footer a {text-decoration:underline;text-underline-offset:3px}
 .button,.again {width:100%;display:flex;align-items:center;justify-content:center;min-height:50px;font-weight:650;font-size:1rem;border-radius:100px;margin-top:6px}
 .button {margin-top:22px}
 .again {color:var(--sound)}
-.parent-menu .record-entry {background:#eaeffd;color:#2e4ccb}
-.parent-menu .tip {margin:16px 0}
 .prize {display:flex;flex-direction:column;align-items:center;gap:8px;color:#945900;font-size:1.1rem;margin-bottom:14px}
 .reader .end {overflow-y:auto;justify-content:flex-start;padding:calc(18px + env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom))}
 .report {margin:auto;width:min(100%,390px)}
@@ -158,8 +151,6 @@ footer a {text-decoration:underline;text-underline-offset:3px}
   .reader-top {top:calc(10px + env(safe-area-inset-top))}
   .reader-nav {bottom:calc(16px + env(safe-area-inset-bottom))}
   .card {padding-block:calc(62px + env(safe-area-inset-top)) calc(99px + env(safe-area-inset-bottom));gap:12px}
-  .mouth-guide {width:min(65vw,33dvh)}
-  .letter-pair {gap:4px}
 }
 @media (max-height:540px) {
   .reader-top {top:6px}
@@ -168,8 +159,6 @@ footer a {text-decoration:underline;text-underline-offset:3px}
   .card {padding-block:54px calc(77px + env(safe-area-inset-bottom));gap:12px}
   .kid-key {width:110px;height:56px;border-radius:23px}
   .kid-key svg {width:30px;height:30px}
-  .sound-card {flex-direction:row;gap:6vw}
-  .mouth-guide {width:min(38vw,55dvh)}
   .target.mark,.target.mark.long-mark {font-size:min(26dvh,18vw);min-width:64px}
   .card .example {font-size:min(8.5dvh,8vw);min-width:64px}
   .target.sentence {font-size:min(6vw,8.5vh)}
