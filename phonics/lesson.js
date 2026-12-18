@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   if (!window.Practice || !window.ReadingAudio) return;
-  const {icon, el, control, read, save, day, due, panel, guide} = window.Practice;
+  const {el, control, read, save, day, due, panel, guide} = window.Practice;
   const audio = window.ReadingAudio;
   const {lesson, title} = document.body.dataset;
   const main = document.querySelector('main');
@@ -29,23 +29,18 @@
     const before = week.extras.filter(([at]) => at < week.index).length;
     week.index = Math.max(0, Math.min(original.length-1,week.index-before));
   }
-  const stars = new Set(recap || repeat || week.finished ? [] :
-    week.stars || Array.from({length:week.index || 0},(_,i) => i));
   const helped = new Map();
   const viewed = new Set();
   const words = new Set();
   const actualTitle = recap ? 'Today’s revision' : title;
   const star = end.querySelector('.star');
+  star.remove();
   const top = el('header','reader-top');
   const pause = control('pause','Pause practice');
-  const counter = el('div','counter');
-  const total = el('span','',stars.size);
-  counter.innerHTML = icon('gold');
-  counter.append(total);
   const track = el('div','track');
   const fill = el('div');
   track.append(fill);
-  top.append(pause,track,counter);
+  top.append(pause,track);
   const nav = el('nav','reader-nav');
   const listen = control('listen','Listen','kid-key audio-action');
   const next = control('forward','Next card','kid-key primary');
@@ -139,7 +134,7 @@
     if (!refreshed) refresh();
     if (!recap) {
       const card = cards[pos];
-      week = {index:finished ? 0 : pos, stars:finished ? [] : [...stars], finished,
+      week = {index:finished ? 0 : pos, finished,
         completed:store.weeks[lesson]?.completed || week.completed || finished,
         seen:Math.max(store.weeks[lesson]?.seen || 0,week.seen || 0,finished ? limit : (card?.idx ?? 0)+1)};
       store.weeks[lesson] = week;
@@ -162,8 +157,6 @@
   function updateTop() {
     const c = cards[pos];
     if (!c) return;
-    total.textContent = stars.size;
-    counter.setAttribute('aria-label', stars.size+' gold stars earned');
     fill.style.transform = 'scaleX('+(pos+1)/cards.length+')';
     track.setAttribute('role','progressbar');
     track.setAttribute('aria-label','Card number');
@@ -176,14 +169,15 @@
   }
   function summary(complete) {
     const body = el('div','report');
-    if (stars.size) {
-      const prize = el('div','prize');
-      prize.append(star,el('strong','',stars.size + (stars.size === 1 ? ' gold star' : ' gold stars')));
-      body.append(prize);
+    if (complete && !recap) {
+      star.removeAttribute('aria-hidden');
+      star.setAttribute('role','img');
+      star.setAttribute('aria-label','Gold star for completing the lesson');
+      body.append(star);
     }
     body.append(el('h2','cheer',complete ? 'Well done!' : 'See you soon!'),el('p','context',actualTitle));
     const stats = el('dl','stats');
-    if (stars.size > viewed.size) body.append(el('h3','context','This visit'));
+    if (startIndex > 0) body.append(el('h3','context','This visit'));
     for (const [name,result] of [['Cards viewed',viewed.size],['Words viewed',words.size],
         ['Cards replayed',helped.size],['Time practising',clock()]]) {
       stats.append(el('dt','',name),el('dd','',result));
@@ -226,12 +220,6 @@
   function select(index) {
     if (index === pos || pos === cards.length) return;
     clearInteraction();
-    if (pos >= 0 && index > pos && !stars.has(pos)) {
-      stars.add(pos);
-      if (!reduce.matches) counter.animate?.([
-        {transform:'scale(1)'},{transform:'scale(1.26) rotate(-6deg)'},{transform:'scale(1)'}
-      ],{duration:420,easing:'ease-out'});
-    }
     if (index >= cards.length) { complete(true); return; }
     if (pos >= 0) {
       if (sections[pos].contains(document.activeElement)) main.focus({preventScroll:true});
@@ -413,9 +401,9 @@
   });
   window.addEventListener('pagehide', () => { clearInteraction(); timer(false); });
   window.addEventListener('pageshow', e => { if (e.persisted) timer(true); });
-  const index = recap || repeat || week.finished ? 0 : Math.min(cards.length-1,Math.max(0,week.index || 0));
+  const startIndex = recap || repeat || week.finished ? 0 : Math.min(cards.length-1,Math.max(0,week.index || 0));
   if (repeat) { try { history.replaceState(null,'',location.pathname); } catch {} }
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  select(index);
-  main.scrollTop = index * main.clientHeight;
+  select(startIndex);
+  main.scrollTop = startIndex * main.clientHeight;
 })();

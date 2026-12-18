@@ -85,7 +85,7 @@
     for (const [title,body] of [
       ['Listen', 'Tap the big letter to hear its sound on its own.'],
       ['Sound it out', 'Tap the speaker or the word once. Each sound lights up, then you hear the whole word. You can also slide across the letters at your own pace. Tricky words and sentences play in full.'],
-      ['Move between cards', 'Tap the arrow or swipe up to move on. Swipe down to go back. Each finished card earns a gold star. Finish the lesson to keep a star beside its name.'],
+      ['Move between cards', 'Tap the arrow or swipe up to move on. Swipe down to go back. Finish a lesson to earn a gold star beside its name.'],
       ['Practise again', 'Each card appears once. Cards you play aloud are saved for an optional review the next day.'],
       ['On this device', writable ? 'This browser saves your place and revision cards. No account is needed.' : 'Storage is unavailable. Progress will last only until you leave this page.']
     ]) sheet.append(el('h3','',title),el('p','',body));

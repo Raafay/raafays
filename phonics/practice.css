@@ -103,8 +103,6 @@ footer a {text-decoration:underline;text-underline-offset:3px}
 .kid-key:active:not(:disabled) {transform:translateY(3px);box-shadow:0 2px 0 #1d30504d}
 .kid-key.active {background:#1f43bc;box-shadow:0 4px 0 #193695,0 0 0 10px #2e50d517}
 .reader-top {gap:clamp(14px,4vw,26px)}
-.counter {display:flex;align-items:center;justify-content:center;gap:6px;min-width:68px;height:42px;padding:6px 12px 6px 8px;border-radius:24px;color:#664118;background:#fff;font-size:1.08rem;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px #182e5908}
-.counter svg {width:27px;height:27px}
 .track {height:8px;flex:1;background:#dce3f0;border-radius:8px;overflow:hidden}
 .track div {height:100%;background:var(--sound);transform-origin:left;border-radius:6px;transition:transform .3s var(--ease)}
 .card {padding:calc(76px + env(safe-area-inset-top)) 15px calc(112px + 4dvh + env(safe-area-inset-bottom));gap:clamp(18px,3vh,36px)}
@@ -137,10 +135,9 @@ footer a {text-decoration:underline;text-underline-offset:3px}
 .button,.again {width:100%;display:flex;align-items:center;justify-content:center;min-height:50px;font-weight:650;font-size:1rem;border-radius:100px;margin-top:6px}
 .button {margin-top:22px}
 .again {color:var(--sound)}
-.prize {display:flex;flex-direction:column;align-items:center;gap:8px;color:#945900;font-size:1.1rem;margin-bottom:14px}
 .reader .end {overflow-y:auto;justify-content:flex-start;padding:calc(18px + env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom))}
 .report {margin:auto;width:min(100%,390px)}
-.report .star {width:76px;height:76px;margin:auto;color:#ffbe24;filter:drop-shadow(0 3px 0 #df930c);animation:cheer .55s var(--ease) both}
+.report .star {width:92px;height:92px;margin:0 auto 14px;color:#ffbe24;filter:drop-shadow(0 3px 0 #df930c);animation:cheer .55s var(--ease) both}
 @keyframes cheer {0% {transform:scale(.6) rotate(-15deg);opacity:.3} 65% {transform:scale(1.1) rotate(5deg)} 100% {transform:none;opacity:1}}
 .report .cheer {font:700 2.1rem/1.2 var(--body);letter-spacing:-.04em;-webkit-text-stroke:0;outline:none}
 .context,.suggest {color:var(--soft);font-size:.95rem;margin:6px auto}
