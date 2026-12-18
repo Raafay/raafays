@@ -70,7 +70,18 @@
 /* A single fixed surface over the existing directory. */
 #handoff{position:fixed;inset:0;overflow:hidden;z-index:20;pointer-events:none;isolation:isolate}
 #handoff[hidden]{display:none}
-#handoff canvas{position:absolute;inset:0;width:100%;height:100%}
+#handoff canvas,#handoff .tint{position:absolute;inset:0;width:100%;height:100%}
+#handoff .tint{opacity:0;will-change:opacity}
+/* Match the shop's first shelf and the position of the Sidr jar. */
+#handoff .shelf{
+ --height:min(56svh,470px);--edge:calc(56px + var(--height) + clamp(40px,var(--height)*.0873,46px) + 67px);
+ background:linear-gradient(#f3e9d4 calc(var(--edge) - 32px),#171614 calc(var(--edge) + 32px))
+}
+#handoff .shelf img{position:absolute;top:56px;left:50%;width:calc(3 * var(--height));height:var(--height);transform:translateX(-31.5%)}
+@media(min-width:560px){
+ #handoff .shelf{--height:max(33.34vw,min(56svh,47vw));--edge:calc(56px + var(--height) + clamp(40px,var(--height)*.0873,46px) + 37px)}
+ #handoff .shelf img{transform:translateX(-50%)}
+}
 .d6 a.departing{background:#1a406c}
 .d6 a.departing .arrow{opacity:0;transition:none}
 @media(prefers-reduced-motion:reduce){#handoff{display:none}}
@@ -115,12 +126,12 @@
   <span class="url">raafays.com/phonics</span>
   <span class="kind" aria-hidden="true">App</span>
   <span class="arrow" aria-hidden="true"><i></i></span></a></li></ul>
- </div></div></div></main><div id="handoff" hidden aria-hidden="true"><canvas></canvas></div>
+ </div></div></div></main><div id="handoff" hidden aria-hidden="true"><canvas></canvas><div class="tint"></div></div>
 <script>
 (() => {
 'use strict';
 const stage=document.getElementById('handoff'),cvs=stage.querySelector('canvas'),
- paper=document.querySelector('main'), directory=paper.querySelector('.d6'),
+ tint=stage.querySelector('.tint'),paper=document.querySelector('main'), directory=paper.querySelector('.d6'),
  reduce=matchMedia('(prefers-reduced-motion: reduce)'), forced=matchMedia('(forced-colors: active)');
 if(!window.Path2D || !window.requestAnimationFrame || !cvs.getContext)return;
 
@@ -369,13 +380,18 @@ function loopTheLoop(t){
  group(bell(t,.14,.3,.51,.675),()=>title('D&R Honey',62,'3b2516',2,H*.258))
 }
 
-// Begin navigation during the last movement of each scene.
+// Match the last frame to the first colours of each landing page.
 const motion={
- 'phonics/':{duration:1380,depart:.61,tones:['fff5e1','f8dfbf'],draw:magneticLetters},
- 'https://layaans.com/':{duration:1330,depart:.63,tones:['1c101b','671830'],draw:petalBreeze},
- 'https://karimsingleorigin.com/':{duration:1760,depart:.67,tones:['080809','0c0d0f'],draw:fieldNotes},
- 'https://dnrhoney.com/':{duration:1430,depart:.72,tones:['fff7db','efd4a3'],draw:loopTheLoop},
- 'ambergris/':{duration:840,depart:.84,draw:wave}
+ 'phonics/':{duration:1380,depart:.61,tones:['fff5e1','f8dfbf'],draw:magneticLetters,
+  wash:'radial-gradient(ellipse at 34% 23%,#e2ebff,transparent 64%),linear-gradient(160deg,#fffaf0,#f6f8fd 70%)'},
+ 'https://layaans.com/':{duration:1330,depart:.63,tones:['1c101b','671830'],draw:petalBreeze,
+  wash:'radial-gradient(ellipse at 79% 12%,#73252a,transparent 64%),linear-gradient(150deg,#28101a,#490f18 50%,#180907)'},
+ 'https://karimsingleorigin.com/':{duration:1760,depart:.67,tones:['080809','0c0d0f'],draw:fieldNotes,
+  wash:'radial-gradient(ellipse at 68% 12%,#9b805d,transparent 65%),linear-gradient(150deg,#313b32,#473021 65%,#101514)'},
+ 'https://dnrhoney.com/':{duration:1430,depart:.72,tones:['fff7db','efd4a3'],draw:loopTheLoop,
+  shelf:'images/shelf-sidr.webp'},
+ 'ambergris/':{duration:840,depart:.84,draw:wave,
+  wash:'radial-gradient(ellipse at 75% 34%,#124454,transparent 62%),linear-gradient(118deg,#0c2344 27%,#0a1827)'}
 };
 function run({tones,draw},t,w,h){
  if(draw===wave)return wave(t);
@@ -449,16 +465,18 @@ function clear(){
  scene.link.classList.remove('departing');
  scene.hint?.remove();
  paper.style.removeProperty('opacity');paper.style.removeProperty('transform');
- stage.hidden=true;
+ stage.hidden=true;tint.style.opacity='0';
+ tint.replaceChildren();tint.classList.remove('shelf');
  cvs.width=cvs.height=1;ctx=null;bg=null;
 }
-function leave(scene){
+function leave(scene,blend=false){
  if(active!==scene||scene.sent)return;
  scene.sent=true;clearTimeout(scene.guard);
  // Restore the list if a browser policy or an interrupted request keeps the user here.
  scene.release=setTimeout(clear,4500);
- // Use the original URL so the destination opens directly on its content.
- try{window.location.assign(scene.href)}catch{clear()}
+ // Only mark completed animations. The fragment never reaches the server.
+ const ease=blend&&!scene.shelf&&!reduce.matches&&!forced.matches&&!document.hidden;
+ try{window.location.assign(scene.href+(ease?'#blend':''))}catch{clear()}
 }
 function prepare(scene){
  try{
@@ -479,18 +497,29 @@ function start(link,route){
  // Navigation still happens if animation frames are suspended or drawing fails.
  scene.guard=setTimeout(()=>leave(scene),scene.duration*scene.depart+130);
  try{
+  tint.style.background=scene.wash||'';
+  if(scene.shelf){
+   tint.classList.add('shelf');
+   const image=new Image();
+   image.alt='';image.decoding='async';
+   // A late photo must never pop in mid-fade or delay the navigation.
+   image.onload=()=>{if(active===scene&&!scene.fading)tint.append(image)};
+   image.src=new URL(scene.shelf,scene.href).href
+  }
   stage.hidden=false;link.classList.add('departing');
   size(scene);
-  const began=performance.now(),settle=.16;
+  const began=performance.now(),depart=scene.duration*scene.depart;
   function tick(now){
    if(active!==scene)return;
-   const t=Math.max(0,(now-began)/scene.duration);
-   // Ease the last few frames while the browser loads, keeping the artwork visible on slow connections.
-   const tail=clamp((t-scene.depart)/settle);
-   const progress=Math.min(t,scene.depart)+settle*tail*(1-tail/2);
-   try{draw(scene,progress)}catch{leave(scene);return}
-   if(!scene.sent&&t>=scene.depart)leave(scene);
-   if(tail<1&&active===scene)scene.frame=requestAnimationFrame(tick)
+   const elapsed=Math.max(0,now-began);
+   // Ease out before the browser changes documents, even on an instant cache hit.
+   const fade=phase(elapsed,depart-220,depart+48);
+   scene.fading=fade>0;
+   const progress=(elapsed-80*fade*fade)/scene.duration;
+   try{if(fade<1)draw(scene,progress)}catch{leave(scene);return}
+   tint.style.opacity=String(smooth(fade));
+   if(!scene.sent&&elapsed>=depart)leave(scene,true);
+   if(fade<1&&active===scene)scene.frame=requestAnimationFrame(tick)
   }
   scene.frame=requestAnimationFrame(tick);
  }catch{leave(scene)}
