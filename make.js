@@ -16,6 +16,21 @@ const STYLE_VERSION = require("crypto").createHash("sha256")
   .update(fs.readFileSync(path.join(ROOT, "style.css")))
   .digest("hex").slice(0, 10);
 
+// Keep the homepage arrival animation when regenerating all 36 lessons.
+const phonicsFile = name => fs.readFileSync(path.join(ROOT, 'phonics', name), 'utf8');
+const arrival = phonicsFile('arrival.js');
+const { blends } = require('./phonics/blends.js');
+function assets(home) {
+  const prefix = home ? '' : '../../';
+  const files = home ? ['practice.css', 'practice.js'] :
+    ['practice.css', 'practice.js', 'blends.js', 'sounds.js', 'words.js', 'player.js', 'lesson.js'];
+  return files.map(file => {
+    const version = require('crypto').createHash('sha256').update(phonicsFile(file)).digest('hex').slice(0, 10);
+    const url = prefix + file + '?v=' + version;
+    return file.endsWith('.css') ? `<link rel="stylesheet" href="${url}">` : `<script defer src="${url}"></script>`;
+  }).join('\n');
+}
+
 // ---------- Rules that switch on at a point in the year ----------
 
 const RULES_FROM = {
@@ -289,8 +304,9 @@ function lessonPage(l) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} | Phonics practice</title>
 <link rel="stylesheet" href="../../../style.css?v=${STYLE_VERSION}">
+${assets(false)}
 </head>
-<body>
+<body data-lesson="${l.slug}" data-title="${esc(l.half)} · ${esc(l.week)}">
 <h1 class="hide">${esc(title)}</h1>
 <main tabindex="0">
 
@@ -311,9 +327,19 @@ ${sections.join("\n\n")}
 function phonicsIndex(lessons) {
   const halves = [...new Set(lessons.map((l) => l.half))];
   const blocks = halves.map((h) => {
-    const items = lessons.filter((l) => l.half === h).map((l) => l.week === "Review"
-      ? `    <li><a href="${l.slug}/"><small>Weeks 1 to 5</small> Review</a></li>`
-      : `    <li><a href="${l.slug}/"><small>${l.week}</small> ${esc(cardText(l))}</a></li>`);
+    const items = lessons.filter((l) => l.half === h).map((l) => {
+      const review = l.week === 'Review';
+      const title = review ? 'Review' : l.week;
+      const label = review ? 'All five weeks' : l.slug === 'spring-1/week-2'
+        ? 'oo (moon), oo (book), ar, or' : cardText(l);
+      const count = l.sounds.length + l.words.length + l.sentences.length + l.tricky.length;
+      const illustration = [...l.sounds.map(s => s.example), ...l.words]
+        .map(word => blends[word.replace('-', '')]).find(parts => parts?.length === 3) || blends.sat;
+      return `    <li><a href="${l.slug}/" data-slug="${l.slug}" data-count="${count}" data-letters="${esc(illustration.join(' '))}" data-title="${h} · ${title}">
+      <small>${title}</small><span class="preview${label.length > 16 || label.includes(',') || review ? ' phrase' : ''}">${esc(label)}</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>`;
+    });
     return `  <h2 id="${h.toLowerCase().replace(" ", "-")}">${h}</h2>
   <ol class="lessons" role="list">
 ${items.join("\n")}
@@ -324,19 +350,28 @@ ${items.join("\n")}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+${arrival}</script>
 <title>Phonics practice: Reception</title>
 <meta name="description" content="Phonics practice for the Reception year. One big word on each screen.">
 <link rel="stylesheet" href="../style.css?v=${STYLE_VERSION}">
+${assets(true)}
 </head>
 <body class="home">
 <main>
 
-  <a href="../" style="display:inline-block;padding:8px 0;color:inherit">← raafays.com</a>
-  <h1>Phonics practice</h1>
-  <p class="sub">Reception</p>
-  <p>Practice for the sounds your child is learning at school. Pick a week and give the phone to your child. They read one thing on each screen, then swipe up for the next.</p>
-
+  <header class="mast">
+    <div><a class="brand" href="../">raafays.com</a><span class="year">Reception</span>
+      <h1>Phonics practice</h1></div>
+    <button class="circle help" hidden aria-label="Parent guide"></button>
+  </header>
+  <noscript>Pick a week, read each card and swipe up for the next one. Turn on JavaScript for sound and saved progress.</noscript>
+  <div id="quick"></div>
+  <div id="terms"></div>
+  <div id="weeks">
 ${blocks.join("\n\n")}
+  </div>
+  <footer><span id="storage"></span><a href="audio-credits.txt">Audio credits</a></footer>
 
 </main>
 </body>

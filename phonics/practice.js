@@ -1,0 +1,165 @@
+(() => {
+  'use strict';
+  const key = 'phonics.reception.v1';
+  const shapes = {
+    next: '<path d="m9 5 7 7-7 7"/>',
+    previous: '<path d="m15 5-7 7 7 7"/>',
+    help: '<path d="M8 8a4 4 0 1 1 6 3.46c-1.5.87-2 1.54-2 3.04M12 19h.01"/>',
+    close: '<path d="m6 6 12 12M18 6 6 18"/>',
+    pause: '<path stroke-width="4" d="M8 5v14M16 5v14"/>',
+    play: '<path fill="currentColor" d="M7 5q0-1.7 1.5-.9l11 7q1.3.9 0 1.8l-11 7Q7 20.7 7 19Z"/>',
+    check: '<path d="m5 12 4.5 4.5L19 7"/>',
+    listen: '<path d="M3 9v6h4l5 4V5L7 9H3Zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
+    blend: '<path stroke-width="3" d="M3 11v2m6-7v12m6-10v8m6-5v2"/>',
+    repeat: '<path d="M4 11a8 8 0 1 1 2.3 6.7M4 5v6h6"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+  };
+  function icon(name) {
+    return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + shapes[name] + '</svg>';
+  }
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  function control(name, label, cls = 'circle') {
+    const btn = el('button', cls);
+    btn.setAttribute('aria-label', label);
+    btn.innerHTML = icon(name);
+    return btn;
+  }
+  function day(offset = 0) {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
+  }
+  let writable = true;
+  function read() {
+    try {
+      const data = JSON.parse(localStorage.getItem(key));
+      if (data && typeof data.weeks === 'object' && data.weeks && Array.isArray(data.review)) return data;
+    } catch { writable = false; }
+    return {weeks:{},review:[]};
+  }
+  function save(data) {
+    try {
+      localStorage.setItem(key, JSON.stringify(data));
+      writable = true;
+    } catch { writable = false; }
+    return writable;
+  }
+  const due = data => data.review.filter(item => item.due <= day()).slice(0,10);
+  function panel(title, onClose) {
+    const dialog = el('dialog', 'sheet');
+    const close = control('close', 'Close', 'circle dismiss');
+    const heading = el('h2', '', title);
+    dialog.setAttribute('aria-label', title);
+    close.onclick = () => dialog.close();
+    dialog.append(heading, close);
+    dialog.addEventListener('click', event => {
+      const r = dialog.getBoundingClientRect();
+      if (event.target === dialog && (event.clientX < r.left || event.clientX > r.right ||
+          event.clientY < r.top || event.clientY > r.bottom)) dialog.close();
+    });
+    dialog.addEventListener('close', () => { dialog.remove(); onClose?.(); });
+    document.body.append(dialog);
+    return dialog;
+  }
+  function guide(note, onClose) {
+    const sheet = panel('Parent guide', onClose);
+    if (note) sheet.append(el('p', 'tip', note));
+    for (const [title,body] of [
+      ['Listen', 'Let your child try first. Tap a sound, word or sentence to hear it. Tap the example below a sound to hear the word.'],
+      ['Sound it out', 'Hold a word to hear each sound, then the whole word. Slide a finger across the letters to go at your own pace. Tricky words play as a whole.'],
+      ['Move between cards', 'Swipe up for the next card or down to go back. You can also use the arrows. Pause at any time. After five minutes you can finish or keep reading.'],
+      ['Practise again', 'Cards played aloud can come back later in the session and in tomorrow’s revision. A replay only tells you what was heard.'],
+      ['On this device', writable ? 'This browser saves your place and revision cards. No account or microphone is needed.' : 'Storage is unavailable. Progress will last only until you leave this page.']
+    ]) sheet.append(el('h3','',title),el('p','',body));
+    sheet.showModal();
+  }
+  window.Practice = {icon,el,control,read,save,day,due,panel,guide};
+  if (!document.body.classList.contains('home')) return;
+
+  const help = document.querySelector('.help');
+  help.hidden = false;
+  help.innerHTML = icon('help');
+  help.onclick = () => guide();
+  const all = [...document.querySelectorAll('.lessons a')];
+  const terms = document.querySelector('#terms');
+  const quick = document.querySelector('#quick');
+  const rows = [...document.querySelectorAll('#weeks h2')];
+  const names = ['Autumn','Spring','Summer'];
+  terms.setAttribute('role','group');
+  terms.setAttribute('aria-label','School term');
+  function show(term) {
+    [...terms.children].forEach(b => b.setAttribute('aria-pressed',b.textContent.toLowerCase() === term));
+    for (const heading of rows) {
+      heading.hidden = heading.nextElementSibling.hidden = !heading.id.startsWith(term);
+    }
+  }
+  for (const name of names) {
+    const tab = el('button','',name);
+    tab.onclick = () => {
+      try { history.replaceState(null,'','#'+name.toLowerCase()); } catch {}
+      render(name.toLowerCase());
+    };
+    terms.append(tab);
+  }
+
+  function render(selected) {
+    const data = read();
+    const current = all.find(a => a.dataset.slug === data.last);
+    const term = typeof selected === 'string' ? selected : location.hash.slice(1).split('-')[0];
+    const lesson = current || all.find(a => term && a.dataset.slug.startsWith(term+'-')) || all[0];
+    const progress = data.weeks[lesson.dataset.slug];
+    const resume = progress && !progress.finished;
+    show(names.some(n => n.toLowerCase() === term) ? term : lesson.dataset.slug.split('-')[0]);
+    const hero = el('a', 'hero');
+    hero.href = lesson.href;
+    const copy = el('div', 'hero-copy');
+    copy.append(el('span','hero-week',lesson.dataset.title));
+    copy.append(el('strong','',resume ? 'Continue' : progress?.finished ? 'Read again' : 'Start practice'));
+    const detail = el('span','hero-detail');
+    detail.innerHTML = icon('clock');
+    detail.append('5 minutes');
+    copy.append(detail);
+    const art = el('span','tiles');
+    art.setAttribute('aria-hidden','true');
+    for (const unit of lesson.dataset.letters.split(' ')) {
+      art.append(el('i', unit.length > 1 ? 'compound' : '', unit));
+    }
+    art.insertAdjacentHTML('beforeend','<svg viewBox="0 0 170 120" fill="none"><path d="M101 5q1 14 13 14-12 0-13 14 0-14-13-14Q101 19 101 5" fill="#ffdc67"/><path d="m15 33-6-7m17 1-2-9m109 81 5 8m6-18 9 4" stroke="#bcd9ff" stroke-width="4" stroke-linecap="round"/><circle cx="158" cy="25" r="4" fill="#7ce4cc"/><circle cx="53" cy="107" r="3" fill="#ffdb74"/></svg>');
+    const play = el('span','hero-play');
+    play.innerHTML = icon('play');
+    hero.append(copy,art,play);
+    quick.replaceChildren(hero);
+    const waiting = due(data);
+    if (waiting.length) {
+      const row = el('a','revisit');
+      row.href = lesson.href + '?practice=recap';
+      row.innerHTML = icon('repeat') + '<strong>Today’s revision</strong><span>' + waiting.length +
+        (waiting.length === 1 ? ' card' : ' cards') + '</span>' + icon('next');
+      quick.append(row);
+    }
+    for (const a of all) {
+      const {slug, count} = a.dataset;
+      const entry = data.weeks[slug];
+      const status = a.querySelector('.status');
+      const completed = entry?.completed;
+      const pct = Math.min(99, Math.round(100 * ((entry?.seen || 0) / Number(count))));
+      a.classList.toggle('current',a === current && !entry?.finished);
+      a.classList.toggle('completed',!!completed);
+      status.innerHTML = completed ? icon('check') : pct ? '' : icon('next');
+      status.classList.toggle('progress', !completed && !!pct);
+      status.style.setProperty('--progress',pct+'%');
+      a.setAttribute('aria-label', [a.dataset.title, a.querySelector('.preview').textContent,
+        completed ? 'completed' : pct ? pct+'% viewed' : ''].join(' '));
+    }
+    document.querySelector('#storage').textContent = writable ? 'Progress stays on this device' : 'Progress can’t be saved here';
+  }
+  render();
+  window.addEventListener('pageshow',event => { if (event.persisted) render(); });
+  window.addEventListener('hashchange', render);
+  window.addEventListener('storage',event => { if (event.key === key) render(); });
+})();
