@@ -58,7 +58,7 @@
       synth.speak(utterance);
     });
   }
-  async function clip({sound, text}, token) {
+  async function clip({sound, text, mouth}, token) {
     const [file, start = 0, duration] = window.PhonicsWords?.[text] || [];
     try {
       const url = sound ? window.PhonicsAudio?.[sound] : file != null &&
@@ -78,7 +78,12 @@
           source.disconnect();
           resolve();
         };
-        source.start(0, start, duration ?? buffer.duration);
+        const seconds = duration ?? buffer.duration;
+        // Form the consonant just before the audio begins. Use the real clip
+        // duration so a network delay cannot put the mouth ahead of the sound.
+        const lead = mouth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 225 : 0;
+        mouth?.speak(seconds*1000,lead);
+        source.start(context.currentTime + lead/1000, start, seconds);
       });
     } catch (err) {
       if (token !== epoch) return;

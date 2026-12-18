@@ -23,7 +23,7 @@ const { blends } = require('./phonics/blends.js');
 function assets(home) {
   const prefix = home ? '' : '../../';
   const files = home ? ['practice.css', 'practice.js'] :
-    ['practice.css', 'practice.js', 'blends.js', 'sounds.js', 'words.js', 'player.js', 'lesson.js'];
+    ['practice.css', 'practice.js', 'blends.js', 'sounds.js', 'words.js', 'player.js', 'mouth.js', 'record.css', 'record.js', 'lesson.js'];
   return files.map(file => {
     const version = require('crypto').createHash('sha256').update(phonicsFile(file)).digest('hex').slice(0, 10);
     const url = prefix + file + '?v=' + version;

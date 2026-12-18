@@ -19,20 +19,18 @@
   });
   const pending = due(store);
   if (recap && !pending.length) { location.replace(home); return; }
-  const cards = recap ? pending.map((item,idx) => ({...item.card,idx,again:false})) : original.slice();
+  const cards = recap ? pending.map((item,idx) => ({...item.card,idx})) : original;
   const limit = cards.length;
-  const keyOf = c => [c.part, c.value, c.example].join('|');
+  const keyOf = window.Practice.cardKey;
   const label = c => c.example ? c.value + ' (' + c.example + ')' : c.value;
-  const revisionKeys = new Set();
-  // Store repeat positions alongside the original lesson. This lets a child
-  // leave on a "Try again" card and return without rewinding the lesson.
-  if (!repeat && !recap && !week.finished && Array.isArray(week.extras)) {
-    for (const [at, idx] of week.extras.slice(0,4)) {
-      if (!original[idx] || at < 1 || at > cards.length) continue;
-      cards.splice(at,0,{...original[idx],again:true});
-      revisionKeys.add(keyOf(original[idx]));
-    }
+  // Old decks inserted optional repeats into the scroll positions. Map the
+  // saved position back to the next original card before dropping the extras.
+  if (Array.isArray(week.extras)) {
+    const before = week.extras.filter(([at]) => at < week.index).length;
+    week.index = Math.max(0, Math.min(original.length-1,week.index-before));
   }
+  const stars = new Set(recap || repeat || week.finished ? [] :
+    week.stars || Array.from({length:week.index || 0},(_,i) => i));
   const helped = new Map();
   const viewed = new Set();
   const words = new Set();
@@ -40,20 +38,18 @@
   const star = end.querySelector('.star');
   const top = el('header','reader-top');
   const pause = control('pause','Pause practice');
-  const info = control('help','Parent guide');
-  const stage = el('div','stage');
-  const part = el('strong');
-  const counter = el('span','counter');
+  const counter = el('div','counter');
+  const total = el('span','',stars.size);
+  counter.innerHTML = icon('gold');
+  counter.append(total);
   const track = el('div','track');
   const fill = el('div');
   track.append(fill);
-  stage.append(part,counter,track);
-  top.append(pause,stage,info);
+  top.append(pause,track,counter);
   const nav = el('nav','reader-nav');
-  const prev = control('previous','Previous card');
-  const next = control('next','Next card','circle primary');
-  const hint = el('span','hint','Swipe up for the next card');
-  nav.append(prev,hint,next);
+  const listen = control('listen','Listen','kid-key audio-action');
+  const next = control('forward','Next card','kid-key primary');
+  nav.append(listen,next);
   const notice = el('div','notice');
   notice.setAttribute('role','status');
   const live = el('div','hide');
@@ -104,21 +100,19 @@
     } else value.textContent = c.value;
     value.style.setProperty('--n',c.value.length);
     if (type === 'mark' && c.value.length > 2) value.classList.add('long-mark');
-    node.append(value);
     if (c.example) {
+      node.classList.add('sound-card');
+      const pronunciation = window.phonicsMarkSound?.(c.value,c.example) || c.value;
       const example = el('button','example',c.example);
       example.setAttribute('aria-label','Hear '+c.example);
-      node.append(example);
+      const visual = el('div','letter-pair');
+      visual.append(value,example);
+      node.append(visual);
+      if (window.SoundMouth) node.append(SoundMouth.make(pronunciation));
+    } else {
+      node.append(value);
+      if (groups && groups.length > 1) value.setAttribute('aria-description','Hold to sound out, or slide across the letters.');
     }
-    const actions = el('div','actions');
-    const listen = control('listen', c.example ? 'Play sound' : 'Listen', 'audio-action');
-    actions.append(listen);
-    if (groups && groups.length > 1) {
-      const blend = control('blend','Sound it out','split');
-      blend.append('Sound it out');
-      actions.append(blend);
-    }
-    node.append(actions);
     return node;
   }
   const fragment = document.createDocumentFragment();
@@ -140,9 +134,9 @@
     if (!refreshed) refresh();
     if (!recap) {
       const card = cards[pos];
-      const extras = finished ? [] : cards.flatMap((c,i) => c.again ? [[i,c.idx]] : []);
-      week = {index:finished ? 0 : pos, extras, finished,
-        completed:week.completed || finished, seen:Math.max(week.seen || 0,finished ? limit : (card?.idx ?? 0)+1)};
+      week = {index:finished ? 0 : pos, stars:finished ? [] : [...stars], finished,
+        completed:store.weeks[lesson]?.completed || week.completed || finished,
+        seen:Math.max(store.weeks[lesson]?.seen || 0,week.seen || 0,finished ? limit : (card?.idx ?? 0)+1)};
       store.weeks[lesson] = week;
       store.last = lesson;
     }
@@ -158,34 +152,33 @@
     refresh();
     store.review = store.review.filter(entry => keyOf(entry.card) !== key);
     store.review.push({card:c, due:day(1)});
-    // Give this item another turn without changing the school's order.
-    if (!recap && !revisionKeys.has(key) && revisionKeys.size < 4 && pos + 2 < cards.length) {
-      const at = Math.min(cards.length, pos+4);
-      const clone = {...c,again:true};
-      const node = cardElement(clone);
-      main.insertBefore(node,sections[at] || end);
-      sections.splice(at,0,node);
-      cards.splice(at,0,clone);
-      revisionKeys.add(key);
-      updateTop();
-    }
     persist(false,true);
   }
   function updateTop() {
     const c = cards[pos];
     if (!c) return;
-    part.textContent = c.again ? 'Try again' : c.part;
-    counter.textContent = (pos+1) + ' / ' + cards.length;
+    total.textContent = stars.size;
+    counter.setAttribute('aria-label', stars.size+' gold stars earned');
     fill.style.transform = 'scaleX('+(pos+1)/cards.length+')';
-    prev.disabled = pos === 0;
-    hint.textContent = pos === 0 ? 'Swipe up for the next card' : sections[pos].querySelector('.split')
-      ? 'Hold or slide across the word' : actualTitle;
+    track.setAttribute('role','progressbar');
+    track.setAttribute('aria-label','Card number');
+    track.setAttribute('aria-valuemin',1);
+    track.setAttribute('aria-valuenow',pos+1);
+    track.setAttribute('aria-valuemax',limit);
+    next.setAttribute('aria-label',pos === limit-1 ? 'Finish lesson' : 'Next card');
+    listen.setAttribute('aria-label',c.example ? 'Play sound' : 'Listen');
     document.body.dataset.tone = c.example ? 'sound' : c.part === 'Tricky words' ? 'tricky' : 'read';
   }
   function summary(complete) {
     const body = el('div','report');
-    body.append(star,el('h2','cheer','Well done!'),el('p','context',actualTitle));
+    if (stars.size) {
+      const prize = el('div','prize');
+      prize.append(star,el('strong','',stars.size + (stars.size === 1 ? ' gold star' : ' gold stars')));
+      body.append(prize);
+    }
+    body.append(el('h2','cheer',complete ? 'Well done!' : 'See you soon!'),el('p','context',actualTitle));
     const stats = el('dl','stats');
+    if (stars.size > viewed.size) body.append(el('h3','context','This visit'));
     for (const [name,result] of [['Cards viewed',viewed.size],['Words viewed',words.size],
         ['Cards replayed',helped.size],['Time practising',clock()]]) {
       stats.append(el('dt','',name),el('dd','',result));
@@ -228,6 +221,12 @@
   function select(index) {
     if (index === pos || pos === cards.length) return;
     clearInteraction();
+    if (pos >= 0 && index > pos && !stars.has(pos)) {
+      stars.add(pos);
+      if (!reduce.matches) counter.animate?.([
+        {transform:'scale(1)'},{transform:'scale(1.26) rotate(-6deg)'},{transform:'scale(1)'}
+      ],{duration:420,easing:'ease-out'});
+    }
     if (index >= cards.length) { complete(true); return; }
     if (pos >= 0) {
       if (sections[pos].contains(document.activeElement)) main.focus({preventScroll:true});
@@ -255,24 +254,32 @@
     if (pos >= cards.length || document.querySelector('dialog[open]')) return;
     timer(false);
     clearInteraction();
-    const sheet = panel(deadline ? 'Five minutes done!' : 'Practice paused', () => timer(true));
+    let after = () => timer(true);
+    const sheet = panel(deadline ? 'Five minutes done!' : 'Practice paused', () => after());
+    const current = cards[pos];
+    sheet.classList.add('parent-menu');
     sheet.append(el('p','context',actualTitle+' · '+clock()));
-    const resume = el('button','button',deadline ? 'Keep going' : 'Continue');
-    resume.onclick = () => sheet.close();
-    const finish = el('button','again','Finish for now');
-    finish.onclick = () => { sheet.close(); complete(false); };
+    const tip = current.example && window.SoundMouth?.tip(window.phonicsMarkSound?.(current.value,current.example));
+    if (tip) sheet.append(el('p','tip',tip));
+    function option(name,cls,action) {
+      const button = el('button',cls,name);
+      button.onclick = () => { if (action) after = action; sheet.close(); };
+      sheet.append(button);
+    }
+    option(deadline ? 'Keep going' : 'Continue','button');
+    if (window.PhonicsRecord) {
+      option('Record & compare','again record-entry',() => PhonicsRecord.open(current,() => timer(true)));
+    }
+    if (pos > 0) option('Previous card','again',() => {timer(true);go(pos-1);});
+    option('Parent guide','again',() => guide(current.note,() => timer(true)));
+    option('Finish for now','again',() => complete(false));
     const back = el('a','again','All weeks');
     back.href = home;
-    sheet.append(resume,finish,back);
+    sheet.append(back);
     sheet.showModal();
   }
   pause.onclick = () => pausePractice();
-  info.onclick = () => {
-    timer(false);
-    clearInteraction();
-    guide(cards[pos]?.note, () => timer(true));
-  };
-  prev.onclick = () => go(pos-1);
+  listen.onclick = () => play('word');
   next.onclick = () => go(pos+1);
   setInterval(() => {
     if (since !== null && elapsed() >= checkpoint && !stroke && !main.querySelector('.playing')) {
@@ -285,10 +292,12 @@
     clearTimeout(held);
     stroke = null;
     audio.stop();
+    sections[pos]?.querySelector('.mouth-guide')?.guide.stop();
     resetHighlights();
   }
   function resetHighlights() {
     const section = sections[pos];
+    listen.classList.remove('active');
     section?.classList.remove('playing','separated','spoken-example');
     section?.querySelector('.sounding')?.classList.remove('sounding');
   }
@@ -296,14 +305,17 @@
     const c = cards[pos], section = sections[pos];
     if (!c) return;
     const parts = window.PhonicsSounds?.[c.value];
+    const mouth = section.querySelector('.mouth-guide')?.guide;
+    mouth?.stop();
     let sequence;
     if (action === 'example') sequence = [{text:c.example}];
-    else if (c.example) sequence = [{sound:window.phonicsMarkSound?.(c.value,c.example) || c.value}];
+    else if (c.example) sequence = [{sound:window.phonicsMarkSound?.(c.value,c.example) || c.value,mouth}];
     else if (action === 'slide' && parts) sequence = [{sound:parts[i],i}];
     else if (action === 'blend' && parts) {
       sequence = parts.map((sound,i) => ({sound,i})).concat({text:c.value});
     } else sequence = [{text:c.value}];
     resetHighlights();
+    listen.classList.add('active');
     section.classList.add('playing');
     section.classList.toggle('spoken-example', action === 'example');
     audio.play(sequence, item => {
@@ -311,6 +323,7 @@
       section.classList.toggle('separated',item.i != null);
       if (item.i != null) section.querySelectorAll('.unit')[item.i]?.classList.add('sounding');
     }, ok => {
+      listen.classList.remove('active');
       if (ok) remember(c);
       else message('Couldn’t play this sound. Please try again.');
       if (action === 'slide' && stroke?.drag) section.classList.remove('playing');
@@ -321,7 +334,7 @@
     const btn = event.target.closest('button');
     if (!btn || !sections[pos]?.contains(btn)) return;
     if (event.detail && performance.now() < ignoreClick) return;
-    play(btn.matches('.example') ? 'example' : btn.matches('.split') ? 'blend' : 'word');
+    play(btn.matches('.example') ? 'example' : 'word');
   });
   function point(x) {
     const units = stroke.units;
@@ -332,7 +345,7 @@
     if (event.button !== 0 || !event.isPrimary) return;
     ignoreClick = 0;
     const word = event.target.closest('.blendable');
-    if (!word || !sections[pos]?.contains(word) || !sections[pos].querySelector('.split')) return;
+    if (!word || !sections[pos]?.contains(word) || word.children.length < 2) return;
     audio.unlock();
     const units = [...word.children].map(unit => unit.getBoundingClientRect().right);
     stroke = {id:event.pointerId, x:event.clientX, y:event.clientY, units};
@@ -378,6 +391,7 @@
       event.preventDefault();
       go(pos + (['ArrowRight','ArrowDown','PageDown'].includes(event.key) ? 1 : -1));
     }
+    if (event.key.toLowerCase() === 'b' && sections[pos].querySelector('.blendable')) play('blend');
     if (event.key === 'Escape') { event.preventDefault(); pausePractice(); }
   });
   main.addEventListener('scroll', () => {

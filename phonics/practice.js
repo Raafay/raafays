@@ -2,13 +2,14 @@
   'use strict';
   const key = 'phonics.reception.v1';
   const shapes = {
+    forward: '<path d="M4 12h16m-7-7 7 7-7 7" stroke-width="3.2"/>',
     next: '<path d="m9 5 7 7-7 7"/>',
     previous: '<path d="m15 5-7 7 7 7"/>',
     help: '<path d="M8 8a4 4 0 1 1 6 3.46c-1.5.87-2 1.54-2 3.04M12 19h.01"/>',
     close: '<path d="m6 6 12 12M18 6 6 18"/>',
     pause: '<path stroke-width="4" d="M8 5v14M16 5v14"/>',
     play: '<path fill="currentColor" d="M7 5q0-1.7 1.5-.9l11 7q1.3.9 0 1.8l-11 7Q7 20.7 7 19Z"/>',
-    check: '<path d="m5 12 4.5 4.5L19 7"/>',
+    gold: '<path d="M10.4 2.7Q12-.3 13.6 2.7l2.2 4.8 5.1.7q3.4.4.95 2.8l-3.8 3.8.9 5.1q.5 3.2-2.3 1.7L12 19l-4.65 2.6Q4.55 23.1 5 19.9l.9-5.1L2.1 11Q-.3 8.6 3 8.2l5.2-.7Z" fill="#ffc42f" stroke="#df9007" stroke-width="1.1"/><path d="m9.8 9 2.2-4M5 10l2.4-.3" stroke="#fff1a8" stroke-width="1.8"/>',
     listen: '<path d="M3 9v6h4l5 4V5L7 9H3Zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
     blend: '<path stroke-width="3" d="M3 11v2m6-7v12m6-10v8m6-5v2"/>',
     repeat: '<path d="M4 11a8 8 0 1 1 2.3 6.7M4 5v6h6"/>',
@@ -49,7 +50,19 @@
     } catch { writable = false; }
     return writable;
   }
-  const due = data => data.review.filter(item => item.due <= day()).slice(0,10);
+  // Fold old saved copies into one card per sound, keeping distinct readings
+  // (moon and book, for instance) and the separate, optional revision deck.
+  function cardKey(c) {
+    const variant = c.example && ({book:'short',cook:'short',this:'voiced',bags:'buzz'})[c.example];
+    return [c.part,c.value,variant || ''].join('|');
+  }
+  const due = data => {
+    const unique = new Map();
+    for (const entry of data.review) {
+      if (entry?.card?.value && entry.due <= day()) unique.set(cardKey(entry.card),entry);
+    }
+    return [...unique.values()].slice(0,10);
+  };
   function panel(title, onClose) {
     const dialog = el('dialog', 'sheet');
     const close = control('close', 'Close', 'circle dismiss');
@@ -70,15 +83,16 @@
     const sheet = panel('Parent guide', onClose);
     if (note) sheet.append(el('p', 'tip', note));
     for (const [title,body] of [
-      ['Listen', 'Let your child try first. Tap a sound, word or sentence to hear it. Tap the example below a sound to hear the word.'],
+      ['Listen', 'Let your child try first. Tap a letter or the face to watch the mouth and hear the sound. Tap the example to hear the word.'],
       ['Sound it out', 'Hold a word to hear each sound, then the whole word. Slide a finger across the letters to go at your own pace. Tricky words play as a whole.'],
-      ['Move between cards', 'Swipe up for the next card or down to go back. You can also use the arrows. Pause at any time. After five minutes you can finish or keep reading.'],
-      ['Practise again', 'Cards played aloud can come back later in the session and in tomorrow’s revision. A replay only tells you what was heard.'],
+      ['Move between cards', 'Tap the arrow or swipe up to move on. Swipe down to go back. Each finished card earns a gold star. Finish the lesson to keep a star beside its name.'],
+      ['Practise again', 'Each card appears once. Cards you play aloud are saved for an optional review the next day.'],
+      ['Record & compare', 'Pause on a card and choose Record & compare. For sounds like m and n, you can get a hint about how long the sound lasted. A grown-up rates the pronunciation and sees a tip. The clip stays on this device and clears on closing.'],
       ['On this device', writable ? 'This browser saves your place and revision cards. No account or microphone is needed.' : 'Storage is unavailable. Progress will last only until you leave this page.']
     ]) sheet.append(el('h3','',title),el('p','',body));
     sheet.showModal();
   }
-  window.Practice = {icon,el,control,read,save,day,due,panel,guide};
+  window.Practice = {icon,el,control,read,save,day,due,panel,guide,cardKey};
   if (!document.body.classList.contains('home')) return;
 
   const help = document.querySelector('.help');
@@ -150,11 +164,11 @@
       const pct = Math.min(99, Math.round(100 * ((entry?.seen || 0) / Number(count))));
       a.classList.toggle('current',a === current && !entry?.finished);
       a.classList.toggle('completed',!!completed);
-      status.innerHTML = completed ? icon('check') : pct ? '' : icon('next');
+      status.innerHTML = completed ? icon('gold') : pct ? '' : icon('next');
       status.classList.toggle('progress', !completed && !!pct);
       status.style.setProperty('--progress',pct+'%');
       a.setAttribute('aria-label', [a.dataset.title, a.querySelector('.preview').textContent,
-        completed ? 'completed' : pct ? pct+'% viewed' : ''].join(' '));
+        completed ? 'completed, gold star' : pct ? pct+'% viewed' : ''].join(' '));
     }
     document.querySelector('#storage').textContent = writable ? 'Progress stays on this device' : 'Progress can’t be saved here';
   }

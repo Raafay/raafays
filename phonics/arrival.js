@@ -1,83 +1,46 @@
-// Continue the last frame of the raafays.com link. Direct visits use the normal page.
+// Only blend a transition from raafays.com. Leave direct visits and Back alone.
 (() => {
-  if (location.hash !== '#arrive' || location.pathname !== '/phonics/') return;
+  if (location.hash !== '#blend' || location.pathname !== '/phonics/') return;
   try { history.replaceState(history.state, '', location.pathname + location.search); } catch {}
   const motion = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
   if (motion.matches || document.hidden || !Element.prototype.animate ||
       performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
 
-  const sheet = document.createElement('div');
-  const name = document.createElement('div');
-  const address = document.createElement('div');
-  const [centre, edge, ink] = ["#8691a2","#637287","#041526"];
-  sheet.setAttribute('aria-hidden', 'true');
-  Object.assign(sheet.style, {
-    position:'fixed', inset:'0', zIndex:'2147483646', pointerEvents:'none',
-    display:'grid', alignContent:'center', justifyItems:'center', overflow:'hidden',
-    color:ink, background:'radial-gradient(circle farthest-corner,' + centre + ' 13vmin,' + edge + ' 112%)',
-    textAlign:'center', whiteSpace:'nowrap', textTransform:'none', userSelect:'none'
+  // Start at the exact colour of the outgoing frame. Only opacity changes.
+  const tint = document.createElement('div');
+  tint.setAttribute('aria-hidden', 'true');
+  Object.assign(tint.style, {
+    position:'fixed', inset:'0', zIndex:'2147483645', pointerEvents:'none',
+    background:'radial-gradient(ellipse at 34% 23%,#e2ebff,transparent 64%),linear-gradient(160deg,#fffaf0,#f6f8fd 70%)'
   });
-  name.textContent = 'Phonics Practice';
-  address.textContent = 'raafays.com/phonics';
-  Object.assign(name.style, {
-    font:'480 clamp(22px,7vw,68px)/1.12 "Helvetica Neue",Helvetica,Arial,sans-serif', letterSpacing:'-.05em'
-  });
-  Object.assign(address.style, {
-    font:'500 clamp(11px,2.85vw,15px)/1.4 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace',
-    letterSpacing:'.12em', marginTop:'clamp(10px,1.8vh,19px)', textTransform:'uppercase'
-  });
-
-  // This layer never hides the actual document or intercepts an interaction.
-  function dismiss() {
+  function clear() {
+    tint.remove();
     clearTimeout(deadline);
-    sheet.remove();
-    removeEventListener('pagehide', dismiss);
-    removeEventListener('pointerdown', dismiss, true);
-    removeEventListener('keydown', dismiss, true);
-    motion.removeEventListener?.('change', dismiss);
+    removeEventListener('pagehide', clear);
+    removeEventListener('pointerdown', clear, true);
+    removeEventListener('keydown', clear, true);
+    motion.removeEventListener?.('change', clear);
   }
-  const deadline = setTimeout(dismiss, 1550);
-  addEventListener('pagehide', dismiss);
-  addEventListener('pointerdown', dismiss, true);
-  addEventListener('keydown', dismiss, true);
-  motion.addEventListener?.('change', dismiss);
-  sheet.append(name, address);
-  document.documentElement.append(sheet);
-  const available = sheet.clientWidth * .87;
-  if (available && name.offsetWidth > available) {
-    name.style.fontSize = parseFloat(getComputedStyle(name).fontSize) * available / name.offsetWidth + 'px';
-  }
+  let deadline, start;
+  addEventListener('pagehide', clear);
+  addEventListener('pointerdown', clear, true);
+  addEventListener('keydown', clear, true);
+  motion.addEventListener?.('change', clear);
+  document.documentElement.append(tint);
 
-  let started = false;
-  function reveal() {
-    if (started || !sheet.isConnected) return;
-    started = true;
-    const duration = 460;
-    const easing = 'cubic-bezier(.32,.04,.21,1)';
-    const drift = 'translate(14px,-14px)';
-    const mask = 'linear-gradient(45deg,transparent 33%,#000 66.6%)';
-    sheet.style.maskImage = mask;
-    sheet.style.maskSize = '300% 300%';
-    sheet.style.maskRepeat = 'no-repeat';
-    const fade = sheet.animate([
-      {opacity:1, maskPosition:'100% 0%'},
-      {opacity:0, maskPosition:'0% 100%'}
-    ], {duration, easing, fill:'forwards'});
-    for (const part of [name, address]) {
-      part.animate([{opacity:1,transform:'translate(0,0)'},{opacity:0,transform:drift}],
-        {duration:duration * .6, easing:'ease-out', fill:'forwards'});
+  // Start with the first visible content, without waiting for a full page load.
+  function reveal(now) {
+    if (!tint.isConnected) return;
+    // Stylesheets can postpone the first render on a cold connection.
+    if (start === undefined) {
+      start = now;
+      deadline = setTimeout(clear, 1200);
     }
-    fade.finished.then(dismiss, dismiss);
+    const first = document.querySelector('.mast');
+    if (!first && now - start < 550) return requestAnimationFrame(reveal);
+    const fade = tint.animate([{opacity:1}, {opacity:0}],
+      {duration:360, easing:'cubic-bezier(.25,.1,.22,1)', fill:'forwards'});
+    fade.finished.then(clear, clear);
   }
-
-  // Give only the first visible image a short head start, never wait for the whole site.
-  setTimeout(reveal, 680);
-  document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(() => {
-    if (!sheet.isConnected || started) return;
-    const first = null;
-    if (first?.decode) {
-      setTimeout(reveal, 160);
-      first.decode().then(reveal, reveal);
-    } else reveal();
-  }), {once:true});
+  requestAnimationFrame(reveal);
 })();
