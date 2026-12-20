@@ -1,6 +1,5 @@
 *{box-sizing:border-box}
-:root{color-scheme:light;--paper:#fbfcff;--ink:#0b1c35;--body:#213754;--muted:#54667d;--line:#dbe3ee;--accent:#1555bb;--bar:#638bc8;--active:#245abc;--fade:#e7effa;--tick:#c2d2eb;--serif:Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,'Helvetica Neue','Segoe UI',Arial,sans-serif}
-:root[data-theme=night]{color-scheme:dark;--paper:#071326;--ink:#f1f6ff;--body:#cfdef2;--muted:#a4b7cf;--line:#223751;--accent:#89c6ff;--bar:#5494d4;--active:#8bd2ff;--fade:#142b47;--tick:#314b70}
+:root{color-scheme:dark;--paper:#071326;--ink:#f1f6ff;--body:#cfdef2;--muted:#a4b7cf;--line:#223751;--accent:#89c6ff;--bar:#5494d4;--active:#8bd2ff;--fade:#142b47;--tick:#314b70;--serif:Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,'Helvetica Neue','Segoe UI',Arial,sans-serif}
 [hidden]{display:none!important}
 body{background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);margin:0;-webkit-font-smoothing:antialiased}
 button,input,select{color:inherit;font:inherit;border:0;background:none;padding:0;min-width:0;border-radius:0}
@@ -21,8 +20,7 @@ header:after{content:"";background:linear-gradient(0deg,#061631e0,transparent 24
 .top,nav,.controls,#dates,.lookup,.layout,footer,.row,.gcontrols,.switch,.yearControls{display:flex;align-items:center;gap:14px;justify-content:space-between}
 .top{height:58px;color:#d0e5ff;font-size:14px}
 header a,header button{color:inherit}
-#mode{display:flex;align-items:center;justify-content:center;gap:8px;min-width:40px;text-shadow:0 1px 3px #061631}
-#mode:hover,nav button:hover:not(:disabled){color:#fff}
+nav button:hover:not(:disabled){color:#fff}
 .word{padding:18px 0 28px}
 h1{font-size:clamp(60px,7.3vw,88px);letter-spacing:-.066em;line-height:1.05;font-weight:600}
 h1 a:hover{text-decoration:none}
@@ -51,7 +49,7 @@ input::placeholder{color:var(--muted);opacity:1}
 #months button[aria-pressed=true]{color:var(--accent);font-weight:600}
 #days button:focus-visible{outline-offset:0}
 .layout{align-items:flex-start;gap:clamp(35px,6vw,87px);padding:22px 0 0}
-aside{position:sticky;top:15px;flex:0 0 185px;align-self:flex-start}
+aside{position:sticky;top:15px;flex:0 0 210px;align-self:flex-start}
 aside h2,#caption{font-size:14px;color:var(--muted);font-weight:400;min-height:36px;line-height:1.45;padding-top:4px}
 #caption strong{color:var(--ink);font-weight:600}
 #subject{display:none}
@@ -94,15 +92,15 @@ footer{padding:18px 0 38px;font-size:14px}
 @media(prefers-reduced-motion:no-preference){
  .plus:after{transition:transform .17s ease}
  .copy,.arrived body{animation:appear .26s ease-out}
- body{transition:background-color .23s,color .23s}
  @keyframes appear{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
  .arrived{background:#061631}
 }
+@media(min-width:831px) and (max-height:610px){aside{position:static}}
 @media(max-width:830px){
  .layout{display:block;padding:8px 0}
  aside{position:static}
  .asideTop{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
- #fields{display:none}#subject{display:block;max-width:69%;font-size:16px;color:var(--accent);font-weight:500}
+ #fields{display:none}#subject{display:block;max-width:76%;font-size:16px;color:var(--accent);font-weight:500}
  aside h2{min-height:0;padding:0}
  .story summary{grid-template-columns:minmax(0,1fr) 22px}
  #caption{min-height:28px}

@@ -67,14 +67,17 @@ const archive = {
   },
   {
    "d": "2026-09-03",
-   "s": "Materials science",
+   "s": "Energy",
    "t": "A search for salts that can store summer heat",
    "b": "Scientists face over 100 million possible reactions in the hunt for salts that can store heat. Researchers in Amsterdam trained models to spot promising salts from their chemical formula alone. For the samples they managed to make, measured heat storage closely matched predictions.",
    "l": "The September university report covers a June paper. A working seasonal heat store still needs testing.",
    "u": "https://hims.uva.nl/content/news/2026/09/machine-learning-successfully-predicts-new-materials-for-storing-heat.html",
    "e": "Research news",
    "r": 4,
-   "w": "Researchers could shortlist candidates before they knew how the atoms were arranged."
+   "w": "Researchers could shortlist candidates before they knew how the atoms were arranged.",
+   "tags": [
+    "Materials science"
+   ]
   },
   {
    "d": "2026-09-03",
@@ -100,7 +103,7 @@ const archive = {
   },
   {
    "d": "2026-09-04",
-   "s": "Computer science",
+   "s": "Engineering & robotics",
    "t": "A flying robot can catch a target in unfamiliar winds",
    "b": "Aerial robots achieved centimetre-level accuracy during mid-air captures despite changes in wind and weight. A feedback system used physics to correct the errors in a learnt movement. The same approach helped four-legged robots cope with unfamiliar ground.",
    "l": "The demonstrations covered four systems under selected conditions. Reliability in unrestricted outdoor use is unknown.",
@@ -108,7 +111,10 @@ const archive = {
    "e": "Journal",
    "r": 4,
    "w": "The robot could adapt to forces missing from its training examples.",
-   "p": 3
+   "p": 3,
+   "tags": [
+    "Computer science"
+   ]
   },
   {
    "d": "2026-09-04",
@@ -123,14 +129,17 @@ const archive = {
   },
   {
    "d": "2026-09-05",
-   "s": "Computer science",
+   "s": "Engineering & robotics",
    "t": "A driving system learns from the moments people take over",
    "b": "Researchers used short stretches of human intervention to teach an automated vehicle how to respond next time. In simulations and real driving experiments, successive updates maintained or improved performance on difficult cases, including how to behave around other road users.",
    "l": "Selected driving tests cannot establish a reduction in real-world crashes.",
    "u": "https://www.nature.com/articles/s41467-026-77370-x",
    "e": "Journal",
    "r": 3,
-   "w": "Each intervention contributed to the next update without requiring the entire model to be trained again."
+   "w": "Each intervention contributed to the next update without requiring the entire model to be trained again.",
+   "tags": [
+    "Computer science"
+   ]
   },
   {
    "d": "2026-09-05",
@@ -215,14 +224,18 @@ const archive = {
   },
   {
    "d": "2026-09-07",
-   "s": "Physics",
+   "s": "Engineering & robotics",
    "t": "A wind tunnel teaches a model car to shed drag",
    "b": "A controller learnt to move small surfaces as turbulent air swirled behind a vehicle model. It saved more energy than the surfaces consumed. On the researchers’ efficiency measure it performed two to four times as well as controllers based on flow models.",
    "l": "The gain was measured on a simplified shape in a wind tunnel and cannot be translated directly into road mileage.",
    "u": "https://www.nature.com/articles/s44172-026-00747-9",
    "e": "Journal",
    "r": 4,
-   "w": "Reacting to individual swirls beat making adjustments based on the average airflow."
+   "w": "Reacting to individual swirls beat making adjustments based on the average airflow.",
+   "tags": [
+    "Physics",
+    "Energy"
+   ]
   },
   {
    "d": "2026-09-07",
@@ -285,14 +298,17 @@ const archive = {
   },
   {
    "d": "2026-09-08",
-   "s": "Physics",
+   "s": "Engineering & robotics",
    "t": "One vibrating device does two computing jobs at once",
    "b": "A tiny mechanical resonator can vibrate in two distinct ways at once. Researchers trained a computing system to read both patterns together, doubling the number of signals available from one device and improving performance on classification tasks.",
    "l": "Doubling the available signals does not imply a doubling of computing speed.",
    "u": "https://www.nature.com/articles/s41378-026-01427-6",
    "e": "Journal",
    "r": 3,
-   "w": "One mechanical component provided parallel channels that would usually require separate devices or sequential readings."
+   "w": "One mechanical component provided parallel channels that would usually require separate devices or sequential readings.",
+   "tags": [
+    "Physics"
+   ]
   },
   {
    "d": "2026-09-08",
@@ -318,22 +334,28 @@ const archive = {
    "p": 3,
    "m": 2,
    "rank": 7,
-   "note": "Scientists could track activity from one cell to a distant organ in the same animal, in the same recording. That makes it possible to ask which event came first."
+   "note": "Scientists could track activity from one cell to a distant organ in the same animal, in the same recording. That makes it possible to ask which event came first.",
+   "tags": [
+    "Neuroscience"
+   ]
   },
   {
    "d": "2026-09-09",
-   "s": "Maths",
+   "s": "Neuroscience",
    "t": "How the maths of stretching helps predict brain folds",
    "b": "A neural network learnt how simple elastic shapes deform, then carried those rules into more complex models of the developing brain. Researchers derived a mathematical bound on how well that knowledge transfers and checked the predicted folds against medical images.",
    "l": "The images support the model’s physical predictions. Clinical use would require separate validation.",
    "u": "https://www.nature.com/articles/s43588-026-01040-7",
    "e": "Journal",
    "r": 4,
-   "w": "Simple shapes supply training examples for a problem where labelled scans are scarce."
+   "w": "Simple shapes supply training examples for a problem where labelled scans are scarce.",
+   "tags": [
+    "Maths"
+   ]
   },
   {
    "d": "2026-09-10",
-   "s": "Physics",
+   "s": "Engineering & robotics",
    "t": "Ripples in water steer a robot around obstacles",
    "b": "A real robotic vehicle avoided obstacles using the way waves interact in water. The researchers trained a system to read the patterns left by overlapping ripples, letting the water perform part of the computation needed to steer in real time.",
    "l": "A proposed chip using magnetic waves has only been simulated.",
@@ -342,6 +364,7 @@ const archive = {
    "r": 5,
    "w": "A working robot took decisions from physical waves, taking the idea beyond a computer simulation.",
    "tags": [
+    "Physics",
     "Computer science"
    ],
    "p": 2
@@ -370,25 +393,31 @@ const archive = {
   },
   {
    "d": "2026-09-11",
-   "s": "Medicine",
+   "s": "Engineering & robotics",
    "t": "An 8.5 mm sensor gives a surgical robot a sense of touch",
    "b": "A robot pressed an array of optical fibres into artificial tissue. A neural network read how the fibres flexed to estimate the depth of buried lumps from 2 to 10 mm. In a separate experiment, the sensor located targets in a moving pig liver.",
    "l": "The depth results came from artificial tissue of known stiffness. The animal test demonstrated localisation only.",
    "u": "https://www.nature.com/articles/s44182-026-00113-z",
    "e": "Journal",
    "r": 3,
-   "w": "The system measured how deep a lump lay, going beyond detecting its presence."
+   "w": "The system measured how deep a lump lay, going beyond detecting its presence.",
+   "tags": [
+    "Medicine"
+   ]
   },
   {
    "d": "2026-09-12",
-   "s": "Physics",
+   "s": "Engineering & robotics",
    "t": "A laser scanner tells wood, stone and steel apart",
    "b": "A laser scanner usually measures distance. Researchers added an optical neural network that reads how surfaces change the polarisation of reflected light. It distinguished wood, stone and steel in real time with over 85% accuracy at distances up to 10 metres.",
    "l": "The experiment covered just three materials, leaving mixed, painted and weathered surfaces to test.",
    "u": "https://www.nature.com/articles/s41467-026-76736-5",
    "e": "Journal",
    "r": 4,
-   "w": "The same light that locates a surface can also tell a robot what that surface is made of."
+   "w": "The same light that locates a surface can also tell a robot what that surface is made of.",
+   "tags": [
+    "Physics"
+   ]
   },
   {
    "d": "2026-09-12",
@@ -403,25 +432,32 @@ const archive = {
   },
   {
    "d": "2026-09-13",
-   "s": "Computer science",
+   "s": "Neuroscience",
    "t": "Tracing scalp signals back to the brain reveals imagined movement",
    "b": "Researchers estimated where electrical signals originated inside the brain before a neural network classified imagined movements. Across three public datasets, this extra step helped most when many scalp electrodes were available. With fewer electrodes, direct measurements remained competitive.",
    "l": "The results come from recorded datasets. Real-time control by new users still needs testing.",
    "u": "https://www.nature.com/articles/s41598-026-70417-5",
    "e": "Journal",
    "r": 3,
-   "w": "The study identifies when reconstructing the source of a brain signal is worth the extra computation."
+   "w": "The study identifies when reconstructing the source of a brain signal is worth the extra computation.",
+   "tags": [
+    "Computer science"
+   ]
   },
   {
    "d": "2026-09-13",
-   "s": "Materials science",
+   "s": "Energy",
    "t": "A simulated lead-free solar cell passes 24% efficiency",
    "b": "Researchers tested 1,050 virtual solar cells made with a potassium-based material. Machine learning picked a combination of layer thickness and defect levels that raised predicted efficiency from 21.14% to 24.49% when checked in the original simulator.",
    "l": "No physical device reached that figure. Production defects and long-term stability remain open questions.",
    "u": "https://www.nature.com/articles/s41598-026-71023-1",
    "e": "Journal",
    "r": 3,
-   "w": "The search gives laboratory teams a specific lead-free design to test against existing cells."
+   "w": "The search gives laboratory teams a specific lead-free design to test against existing cells.",
+   "tags": [
+    "Materials science",
+    "Engineering & robotics"
+   ]
   },
   {
    "d": "2026-09-13",
@@ -473,7 +509,7 @@ const archive = {
   },
   {
    "d": "2026-09-15",
-   "s": "Biology",
+   "s": "Neuroscience",
    "t": "A brain interface changes how the brain learns",
    "b": "As monkeys practised controlling movement through a brain interface, adaptive software kept adjusting how it translated neural signals. Over several days, information about the task concentrated in fewer neurons. A neural network simulation suggested the software helped drive that change.",
    "l": "The study involved monkeys. Whether the change helps or hinders people using assistive devices remains unclear.",
@@ -481,7 +517,11 @@ const archive = {
    "e": "Journal",
    "r": 4,
    "w": "A fixed decoder produced a different learning pattern, showing that the design of the interface matters to the brain itself.",
-   "p": 2
+   "p": 2,
+   "tags": [
+    "Biology",
+    "Engineering & robotics"
+   ]
   },
   {
    "d": "2026-09-15",
@@ -503,7 +543,10 @@ const archive = {
    "u": "https://www.nature.com/articles/s41746-026-03212-1",
    "e": "Journal",
    "r": 3,
-   "w": "Engineers could compare vulnerable spots in valve designs before committing to long durability tests."
+   "w": "Engineers could compare vulnerable spots in valve designs before committing to long durability tests.",
+   "tags": [
+    "Engineering & robotics"
+   ]
   },
   {
    "d": "2026-09-16",
@@ -541,7 +584,10 @@ const archive = {
    "p": 5,
    "m": 1,
    "rank": 12,
-   "note": "The trap kept every antiproton intact through a real journey. That is a step towards measuring antimatter in quieter laboratories away from the equipment needed to produce it."
+   "note": "The trap kept every antiproton intact through a real journey. That is a step towards measuring antimatter in quieter laboratories away from the equipment needed to produce it.",
+   "tags": [
+    "Engineering & robotics"
+   ]
   },
   {
    "d": "2026-09-17",
@@ -658,14 +704,17 @@ const archive = {
   },
   {
    "d": "2026-09-20",
-   "s": "Computer science",
+   "s": "Engineering & robotics",
    "t": "A motion recogniser shrinks to 29 kilobytes",
    "b": "A wearable device could recognise movement without sending a stream of sensor readings away for analysis. Researchers varied how precisely a neural network stored different signals, cutting the software package from 159.6 to 29.17 kilobytes.",
    "l": "Across three activity datasets, the compressed model lost an average of 0.47 percentage points on a measure balancing missed and mistaken classifications.",
    "u": "https://www.nature.com/articles/s41598-026-72683-9",
    "e": "Journal",
    "r": 3,
-   "w": "The team measured the space needed for the whole package, including the information needed to use the compressed model."
+   "w": "The team measured the space needed for the whole package, including the information needed to use the compressed model.",
+   "tags": [
+    "Computer science"
+   ]
   },
   {
    "d": "2026-09-21",
@@ -819,7 +868,9 @@ const archive = {
    "e": "Journal",
    "r": 4,
    "w": "Experiments turned a physical property that normally limits speed into a way to process a sequence.",
-   "tags": [],
+   "tags": [
+    "Engineering & robotics"
+   ],
    "p": 3
   },
   {
@@ -866,7 +917,8 @@ const archive = {
    "r": 5,
    "w": "Achieving both breadth and absorption in such a thin film is difficult. The team made the film and measured both.",
    "tags": [
-    "Physics"
+    "Physics",
+    "Engineering & robotics"
    ],
    "p": 4
   },
@@ -997,18 +1049,21 @@ const archive = {
   },
   {
    "d": "2026-10-01",
-   "s": "Biology",
+   "s": "Engineering & robotics",
    "t": "Power lines could double as listening posts for birds",
    "b": "Researchers used vibrations picked up by a fibre-optic sensing system to listen for bird calls amid simulated power-line noise. A neural network detected calls with 97.5% accuracy and a second step classified the calls with 95.7% accuracy.",
    "l": "Tests used simulated transmission-line conditions. Accuracy in the field could vary with wind, species and equipment.",
    "u": "https://www.nature.com/articles/s41598-026-70435-3",
    "e": "Journal",
    "r": 3,
-   "w": "A single stretch of cable could monitor bird activity over distances that are difficult to watch continuously."
+   "w": "A single stretch of cable could monitor bird activity over distances that are difficult to watch continuously.",
+   "tags": [
+    "Biology"
+   ]
   },
   {
    "d": "2026-10-02",
-   "s": "Materials science",
+   "s": "Energy",
    "t": "A new way to grow solar crystals could cut their cost from $119 to $2.16 per gram",
    "b": "Researchers estimate that growing light-absorbing crystals at room temperature cuts production costs 55-fold compared with a conventional hot process. Automated experiments and machine learning revealed how to control their size. A solar cell made with the crystals converted 19.37% of incoming light into electricity.",
    "l": "The figures cover nanocrystal production. They exclude the cost of a complete solar panel and long-term outdoor testing.",
@@ -1017,6 +1072,7 @@ const archive = {
    "r": 5,
    "w": "The team tackled manufacturing cost while retaining high efficiency in a working cell.",
    "tags": [
+    "Materials science",
     "Chemistry"
    ],
    "p": 5
@@ -1086,7 +1142,10 @@ const archive = {
    "u": "https://www.nature.com/articles/s43588-026-01057-y",
    "e": "Journal",
    "r": 4,
-   "w": "The chip’s own response supplied information researchers usually need a detailed computer model to calculate."
+   "w": "The chip’s own response supplied information researchers usually need a detailed computer model to calculate.",
+   "tags": [
+    "Engineering & robotics"
+   ]
   },
   {
    "d": "2026-10-05",
@@ -1120,7 +1179,11 @@ const archive = {
    "u": "https://advanced.onlinelibrary.wiley.com/doi/abs/10.1002/adma.75323",
    "e": "Journal",
    "r": 4,
-   "w": "The dressing drew its energy from a temperature difference, avoiding an external power source."
+   "w": "The dressing drew its energy from a temperature difference, avoiding an external power source.",
+   "tags": [
+    "Engineering & robotics",
+    "Energy"
+   ]
   },
   {
    "d": "2026-10-06",
@@ -1177,14 +1240,17 @@ const archive = {
   },
   {
    "d": "2026-10-07",
-   "s": "Biology",
+   "s": "Neuroscience",
    "t": "The brain registers small differences in the size of objects we can hold",
    "b": "A neural network distinguished subtly different object sizes from brain scans of 50 people, even when every object could fit in a hand. The informative regions extended beyond visual areas and overlapped with places where injury can distort size perception.",
    "l": "The scans reveal associations. They cannot establish which regions are essential for judging size.",
    "u": "https://www.nature.com/articles/s41598-026-74629-7",
    "e": "Journal",
    "r": 3,
-   "w": "Using objects of similar size teased out differences that a comparison between a building and a coin could obscure."
+   "w": "Using objects of similar size teased out differences that a comparison between a building and a coin could obscure.",
+   "tags": [
+    "Biology"
+   ]
   },
   {
    "d": "2026-10-07",
@@ -1228,11 +1294,14 @@ const archive = {
    "p": 5,
    "m": 3,
    "rank": 4,
-   "note": "Two teams independently built clocks using the nucleus of an atom. That gives researchers a new way of keeping time and a new comparison with clocks based on electrons."
+   "note": "Two teams independently built clocks using the nucleus of an atom. That gives researchers a new way of keeping time and a new comparison with clocks based on electrons.",
+   "tags": [
+    "Engineering & robotics"
+   ]
   },
   {
    "d": "2026-10-08",
-   "s": "Materials science",
+   "s": "Energy",
    "t": "A search through 168,675 materials led to a battery tested for 600 cycles",
    "b": "A neural network examined crystal structures and compositions to predict how freely lithium ions could move. Of 21 promising solid electrolytes, researchers made and tested a selection. A room-temperature battery using one of them retained 80% of its capacity after 600 cycles.",
    "l": "The result comes from laboratory cells under a specified charge rate. Commercial performance and manufacturing cost remain open questions.",
@@ -1241,6 +1310,7 @@ const archive = {
    "r": 5,
    "w": "The search led all the way from a computer prediction to a working cell tested through hundreds of cycles.",
    "tags": [
+    "Materials science",
     "Chemistry"
    ],
    "p": 3
@@ -1310,14 +1380,17 @@ const archive = {
   },
   {
    "d": "2026-10-10",
-   "s": "Materials science",
+   "s": "Engineering & robotics",
    "t": "A wearable patch could tell 12 spoken words apart",
    "b": "As we speak, tiny muscle movements press against the skin. A flexible material turned that pressure into electrical signals, and a machine learning system distinguished 12 words and nine facial expressions in a laboratory demonstration.",
    "l": "The test covered a fixed vocabulary. Distinguishing expressions also says little about how a person feels.",
    "u": "https://www.nature.com/articles/s41467-026-78557-y",
    "e": "Journal",
    "r": 4,
-   "w": "The same wearable material detected movements as subtle as a blink and as complex as speech."
+   "w": "The same wearable material detected movements as subtle as a blink and as complex as speech.",
+   "tags": [
+    "Materials science"
+   ]
   },
   {
    "d": "2026-10-10",
@@ -1332,14 +1405,17 @@ const archive = {
   },
   {
    "d": "2026-10-11",
-   "s": "Earth & climate",
+   "s": "Engineering & robotics",
    "t": "Why a road can give way after rain meets a leaking pipe",
    "b": "Rain soaks the ground from above while water from a damaged pipe rises from below. In 120 simulated cases, machine learning helped trace how those wet zones meet. Leak pressure explained about 86% of the variation in collapse depth.",
    "l": "The estimate comes from a model checked against physical tests and may vary with local soils.",
    "u": "https://www.nature.com/articles/s41598-026-73498-4",
    "e": "Journal",
    "r": 3,
-   "w": "The analysis separates the effect of rainfall from the pressure of a hidden leak."
+   "w": "The analysis separates the effect of rainfall from the pressure of a hidden leak.",
+   "tags": [
+    "Earth & climate"
+   ]
   },
   {
    "d": "2026-10-11",
@@ -1397,7 +1473,8 @@ const archive = {
    "r": 5,
    "w": "The system went from choosing experiments to producing and measuring real molecules with a preferred handedness.",
    "tags": [
-    "Computer science"
+    "Computer science",
+    "Engineering & robotics"
    ],
    "p": 5
   },
@@ -1494,25 +1571,31 @@ const archive = {
   },
   {
    "d": "2026-10-16",
-   "s": "Computer science",
+   "s": "Engineering & robotics",
    "t": "A robot learnt a new laboratory job in a virtual room",
    "b": "A Toronto team gave AI agents a scientific goal and information about the equipment available. They built a virtual copy of the lab, practised moving plates with a robotic arm and then ran a 96-well experiment on light-emitting quantum dots.",
    "l": "The demonstration used a specific set of instruments and tasks in a research lab.",
    "u": "https://arxiv.org/abs/2610.23826",
    "e": "Preprint",
    "r": 4,
-   "w": "The agents worked out how to set up the experiment as well as how to run it."
+   "w": "The agents worked out how to set up the experiment as well as how to run it.",
+   "tags": [
+    "Computer science"
+   ]
   },
   {
    "d": "2026-10-17",
-   "s": "Materials science",
+   "s": "Energy",
    "t": "Reading lithium’s trail through a changing battery electrode",
    "b": "As a silicon electrode takes up lithium, its orderly crystal structure can break down. Researchers used machine learning to simulate the changing arrangement of atoms and calculate the X-ray signals expected at different stages of charging.",
    "l": "The calculation concerns silicon and lithium. Other compounds in a working cell can complicate the signal.",
    "u": "https://www.nature.com/articles/s41524-026-02302-8",
    "e": "Journal",
    "r": 3,
-   "w": "The technique gives researchers a way to interpret measurements when a clean crystal pattern disappears."
+   "w": "The technique gives researchers a way to interpret measurements when a clean crystal pattern disappears.",
+   "tags": [
+    "Materials science"
+   ]
   },
   {
    "d": "2026-10-17",
@@ -1578,7 +1661,10 @@ const archive = {
    "u": "https://www.nature.com/articles/s41467-026-78785-2",
    "e": "Journal",
    "r": 4,
-   "w": "Researchers checked the design against real chemistry, where uneven light can disguise a promising reaction."
+   "w": "Researchers checked the design against real chemistry, where uneven light can disguise a promising reaction.",
+   "tags": [
+    "Engineering & robotics"
+   ]
   },
   {
    "d": "2026-10-20",
@@ -1642,18 +1728,21 @@ const archive = {
   },
   {
    "d": "2026-10-22",
-   "s": "Materials science",
+   "s": "Engineering & robotics",
    "t": "Silk sensors changed what they felt when their zigzags changed",
    "b": "A machine learning model studied 3,000 simulated patterns for stretchable silk conductors. An AI agent then searched for shapes that could be printed. Three finished sensors produced distinct patterns of electrical signals as a joint repeatedly bent.",
    "l": "The team manufactured three designs. Long-term reliability on different wearers remains uncertain.",
    "u": "https://www.nature.com/articles/s41528-026-00656-z",
    "e": "Journal",
    "r": 4,
-   "w": "Changing the geometry let researchers tune where a sensor responded to movement."
+   "w": "Changing the geometry let researchers tune where a sensor responded to movement.",
+   "tags": [
+    "Materials science"
+   ]
   },
   {
    "d": "2026-10-22",
-   "s": "Medicine",
+   "s": "Neuroscience",
    "t": "Three people with paralysis took supported steps using a brain–spine link",
    "b": "None of the three participants could take a step even with help. An implant decoded their intention to move and sent signals past the spinal injury. All three moved their legs voluntarily through the device the next day and walked with body-weight support within two weeks.",
    "w": "Earlier demonstrations relied on people who retained considerable movement. These participants had no voluntary leg movement to build on.",
@@ -1662,7 +1751,11 @@ const archive = {
    "e": "Journal",
    "r": 4,
    "ai": true,
-   "p": 4
+   "p": 4,
+   "tags": [
+    "Medicine",
+    "Engineering & robotics"
+   ]
   },
   {
    "d": "2026-10-23",
@@ -1758,14 +1851,17 @@ const archive = {
   },
   {
    "d": "2026-10-25",
-   "s": "Chemistry",
+   "s": "Engineering & robotics",
    "t": "An electronic nose told two kinds of banana ripening apart",
    "b": "Bananas give off a shifting mixture of gases as they ripen. A machine learning model read signals from a small sensor array and distinguished naturally ripened fruit from fruit ripened using a chemical treatment with 97% accuracy on the test set.",
    "l": "The experiment tested particular samples and treatments. The classifier does not establish whether fruit is safe to eat.",
    "u": "https://www.nature.com/articles/s41598-026-76940-9",
    "e": "Journal",
    "r": 3,
-   "w": "The team could remove one of five sensors without reducing test accuracy."
+   "w": "The team could remove one of five sensors without reducing test accuracy.",
+   "tags": [
+    "Chemistry"
+   ]
   },
   {
    "d": "2026-10-25",
@@ -1889,7 +1985,7 @@ const archive = {
   },
   {
    "d": "2026-10-28",
-   "s": "Materials science",
+   "s": "Energy",
    "t": "A coating one molecule thick keeps a solar cell running for 2,000 hours",
    "b": "A perovskite cell converted 27.2% of sunlight into electricity and retained over 95% of its initial efficiency after 2,000 hours at 65°C. A neural network helped sift more than 90,000 molecular designs for a coating chemists could make and test.",
    "l": "A heated lab test cannot tell us how long a full panel will last outdoors.",
@@ -1898,7 +1994,9 @@ const archive = {
    "r": 5,
    "w": "The winning coating delivered both high efficiency and sustained output in a working cell.",
    "tags": [
-    "Chemistry"
+    "Materials science",
+    "Chemistry",
+    "Engineering & robotics"
    ],
    "p": 1
   },
@@ -1937,14 +2035,17 @@ const archive = {
   },
   {
    "d": "2026-10-30",
-   "s": "Medicine",
+   "s": "Neuroscience",
    "t": "What happens inside the 30 seconds of a sleep chart?",
    "b": "Sleep laboratories usually label each half-minute with one sleep stage. Trained and tested on 20,589 overnight recordings, AnySleep can follow shorter changes in brain and eye signals, giving researchers a way to study fleeting interruptions in sleep.",
    "l": "The clinical meaning of these shorter patterns still needs validation.",
    "u": "https://www.nature.com/articles/s41746-026-03406-7",
    "e": "Journal",
    "r": 3,
-   "w": "It works with different combinations of sensors across sleep laboratories."
+   "w": "It works with different combinations of sensors across sleep laboratories.",
+   "tags": [
+    "Medicine"
+   ]
   },
   {
    "d": "2026-10-30",
@@ -2041,29 +2142,38 @@ const archive = {
    "e": "Journal",
    "r": 4,
    "w": "Tracking individual cells exposed switches in behaviour that a static tissue sample would obscure.",
-   "p": 2
+   "p": 2,
+   "tags": [
+    "Neuroscience"
+   ]
   },
   {
    "d": "2026-11-02",
-   "s": "Physics",
+   "s": "Engineering & robotics",
    "t": "Changing the pressure could teach a liquid circuit a new task",
    "b": "In a simulation, a network of tiny channels filled with salty liquid learnt to map inputs to outputs. Adjusting pressure changed which task the network performed, suggesting a way to build soft materials that compute through the movement of ions.",
    "l": "The work is theoretical and training still uses digital calculations.",
    "u": "https://www.nature.com/articles/s44335-026-00105-0",
    "e": "Journal",
    "r": 3,
-   "w": "Pressure gives the same circuit a second way to change its behaviour."
+   "w": "Pressure gives the same circuit a second way to change its behaviour.",
+   "tags": [
+    "Physics"
+   ]
   },
   {
    "d": "2026-11-03",
-   "s": "Computer science",
+   "s": "Engineering & robotics",
    "t": "One steering rule takes virtual microrobots through tiny blood vessels",
    "b": "Microrobots trained by reinforcement learning learnt to alternate between running straight and turning. In simulated capillaries, one control strategy worked across conditions where training a fresh controller for each case often failed. It could also interrupt and restore the passage of cells.",
    "l": "The robots and vessels existed entirely in simulation.",
    "u": "https://www.nature.com/articles/s41598-026-77959-8",
    "e": "Journal",
    "r": 3,
-   "w": "Transferring a working strategy revealed that some apparent physical limits were failures of training."
+   "w": "Transferring a working strategy revealed that some apparent physical limits were failures of training.",
+   "tags": [
+    "Computer science"
+   ]
   },
   {
    "d": "2026-11-03",
@@ -2112,7 +2222,10 @@ const archive = {
    "u": "https://www.nature.com/articles/s43587-026-01260-6",
    "e": "Journal",
    "r": 3,
-   "w": "It tackled a common barrier to sharing medical models between studies with different questionnaires."
+   "w": "It tackled a common barrier to sharing medical models between studies with different questionnaires.",
+   "tags": [
+    "Neuroscience"
+   ]
   },
   {
    "d": "2026-11-05",
@@ -2134,7 +2247,10 @@ const archive = {
    "u": "https://www.nature.com/articles/s43588-026-01075-w",
    "e": "Journal",
    "r": 4,
-   "w": "The researchers tested the idea on physical hardware, where reading internal states can be especially difficult."
+   "w": "The researchers tested the idea on physical hardware, where reading internal states can be especially difficult.",
+   "tags": [
+    "Engineering & robotics"
+   ]
   },
   {
    "d": "2026-11-06",
@@ -2201,18 +2317,24 @@ const archive = {
    "u": "https://doi.org/10.1002/lpor.72206",
    "e": "Journal",
    "r": 4,
-   "w": "The researchers demonstrated real image recognition in hardware and measured the cost of the whole system."
+   "w": "The researchers demonstrated real image recognition in hardware and measured the cost of the whole system.",
+   "tags": [
+    "Engineering & robotics"
+   ]
   },
   {
    "d": "2026-11-08",
-   "s": "Computer science",
+   "s": "Engineering & robotics",
    "t": "A short video teaches a camera to tell near-identical parts apart",
    "b": "A model turned a turntable video of each mechanical part into a digital replica and generated 360 views for training. It distinguished 18 similar parts with 91.6% accuracy in a test using ten examples per class, without engineering drawings.",
    "l": "The main test used a second recording of familiar objects in the same setting.",
    "u": "https://link.springer.com/article/10.1007/s00138-026-01945-3",
    "e": "Journal",
    "r": 3,
-   "w": "Generating views from video could cut the effort of photographing and labelling small components."
+   "w": "Generating views from video could cut the effort of photographing and labelling small components.",
+   "tags": [
+    "Computer science"
+   ]
   },
   {
    "d": "2026-11-09",
@@ -2227,7 +2349,7 @@ const archive = {
   },
   {
    "d": "2026-11-09",
-   "s": "Biology",
+   "s": "Neuroscience",
    "t": "An Alzheimer’s study uncovers patterns hidden in 4.2 million cell nuclei",
    "b": "Researchers looked for combinations of gene activity across brain cells from 627 donors. Machine learning highlighted 27 links between genes and cell types that had independent genetic support but escaped the usual tests of one gene at a time.",
    "l": "These post-mortem observations cannot determine which changes came before the disease.",
@@ -2235,7 +2357,10 @@ const archive = {
    "e": "Journal",
    "r": 4,
    "w": "Separate genetic evidence strengthened signals that conventional analysis had missed.",
-   "p": 2
+   "p": 2,
+   "tags": [
+    "Biology"
+   ]
   },
   {
    "d": "2026-11-09",
@@ -2345,7 +2470,7 @@ const archive = {
   },
   {
    "d": "2026-11-13",
-   "s": "Materials science",
+   "s": "Engineering & robotics",
    "t": "A robotic antenna follows a scent by feeling the wind",
    "b": "Inspired by ants, engineers built a flexible fibre that senses odours and airflow together. It distinguished 16 gases and 96 mixtures. Machine learning combined those signals so a robot could follow drifting scents through three-dimensional space.",
    "l": "The controlled tests do not establish how it would cope with turbulent outdoor air and unfamiliar mixtures.",
@@ -2353,7 +2478,10 @@ const archive = {
    "e": "Journal",
    "r": 4,
    "w": "The robot could use the direction of the wind to work out where an odour came from.",
-   "p": 1
+   "p": 1,
+   "tags": [
+    "Materials science"
+   ]
   },
   {
    "d": "2026-11-13",
@@ -2401,25 +2529,31 @@ const archive = {
   },
   {
    "d": "2026-11-15",
-   "s": "Computer science",
+   "s": "Engineering & robotics",
    "t": "A headset that reacts to head movements reduces VR sickness",
    "b": "A model predicted discomfort from head movements alone and adjusted how much of a virtual scene the wearer could see in detail. In a study of 28 people, average questionnaire scores for virtual reality sickness fell by 27% with the adjustments switched on.",
    "l": "The study was small and the adaptive display reduced average frame rates slightly.",
    "u": "https://link.springer.com/article/10.1007/s10055-026-01524-x",
    "e": "Journal",
    "r": 3,
-   "w": "The system acted on its predictions during use, and participants reported the difference."
+   "w": "The system acted on its predictions during use, and participants reported the difference.",
+   "tags": [
+    "Computer science"
+   ]
   },
   {
    "d": "2026-11-15",
-   "s": "Materials science",
+   "s": "Energy",
    "t": "Thirteen clues help predict how long a battery will last",
    "b": "Researchers identified 13 signs of ageing in lithium-ion batteries and used them to estimate remaining life. Across three datasets, smaller models competed with more complex neural networks, even when charging habits varied between groups.",
    "l": "Some charging patterns were generated for the study. Long-term tests in real vehicle fleets are still needed.",
    "u": "https://advanced.onlinelibrary.wiley.com/doi/10.1002/advs.78745",
    "e": "Journal",
    "r": 3,
-   "w": "Choosing informative measurements proved as important as building a larger model."
+   "w": "Choosing informative measurements proved as important as building a larger model.",
+   "tags": [
+    "Materials science"
+   ]
   },
   {
    "d": "2026-11-15",
@@ -2446,14 +2580,17 @@ const archive = {
   },
   {
    "d": "2026-11-16",
-   "s": "Materials science",
+   "s": "Engineering & robotics",
    "t": "A robot mixes 286 possible replacements for plastic",
    "b": "The first hurdle in finding a natural substitute for plastic film is knowing which mixtures can form a film at all. A robot prepared 286 samples and a machine learning model mapped which blends of four ingredients looked feasible.",
    "l": "This is a screening method. Film formation alone says little about commercial durability.",
    "u": "https://www.nature.com/articles/s41596-026-01449-4",
    "e": "Journal",
    "r": 3,
-   "w": "It lets researchers rule out unsuitable recipes before testing their more expensive properties."
+   "w": "It lets researchers rule out unsuitable recipes before testing their more expensive properties.",
+   "tags": [
+    "Materials science"
+   ]
   },
   {
    "d": "2026-11-17",
@@ -2475,7 +2612,10 @@ const archive = {
    "u": "https://www.nature.com/articles/s41531-026-01606-2",
    "e": "Journal",
    "r": 3,
-   "w": "A second group of participants provided a check on patterns picked up during discovery."
+   "w": "A second group of participants provided a check on patterns picked up during discovery.",
+   "tags": [
+    "Neuroscience"
+   ]
   },
   {
    "d": "2026-11-18",
@@ -2497,7 +2637,7 @@ const archive = {
   },
   {
    "d": "2026-11-18",
-   "s": "Chemistry",
+   "s": "Energy",
    "t": "A lithium–oxygen cell lasts 2,075 cycles with a new catalyst",
    "b": "A model sifted thousands of possible reaction sites and homed in on nickel and cobalt atoms working in pairs. In a laboratory battery the catalyst steered oxygen through a four-electron reaction and helped protect the lithium electrode through 2,075 cycles.",
    "l": "The cycle count applies to the laboratory test conditions. A complete commercial battery faces different demands.",
@@ -2506,6 +2646,7 @@ const archive = {
    "r": 4,
    "w": "The same design tackled two barriers to rechargeable lithium–oxygen cells, sluggish chemistry and damage to the electrode.",
    "tags": [
+    "Chemistry",
     "Materials science"
    ],
    "p": 1
@@ -2549,14 +2690,17 @@ const archive = {
   },
   {
    "d": "2026-11-19",
-   "s": "Biology",
+   "s": "Neuroscience",
    "t": "A 3D view of brain wiring resolves gaps between nerve cells",
    "b": "Researchers imaged slices of mouse brain at a resolution finer than 15 nanometres. Machine learning enhanced the electron microscope images, letting the team trace connections and zoom in to see the tiny structures where cells exchange signals.",
    "l": "The demonstration covered samples from the mouse cerebellum.",
    "u": "https://www.nature.com/articles/s41592-026-03345-x",
    "e": "Journal",
    "r": 4,
-   "w": "The same tissue can be surveyed for wiring and revisited for finer detail without destroying it."
+   "w": "The same tissue can be surveyed for wiring and revisited for finer detail without destroying it.",
+   "tags": [
+    "Biology"
+   ]
   },
   {
    "d": "2026-11-19",
@@ -2584,14 +2728,17 @@ const archive = {
   },
   {
    "d": "2026-11-20",
-   "s": "Computer science",
+   "s": "Engineering & robotics",
    "t": "One photograph measures a part in 3D to within a fraction of a millimetre",
    "b": "A neural network trained on images of 3,700 digital designs learnt to judge where a 3D reconstruction might go wrong. Tested on 50 real objects, it achieved 71-micrometre accuracy for small parts photographed with a digital camera.",
    "l": "For larger objects recorded on a smartphone, the reported accuracy was 164 micrometres.",
    "u": "https://www.nature.com/articles/s44334-026-00123-7",
    "e": "Journal",
    "r": 3,
-   "w": "It recovered dimensions in seconds from a single view of a physical part."
+   "w": "It recovered dimensions in seconds from a single view of a physical part.",
+   "tags": [
+    "Computer science"
+   ]
   },
   {
    "d": "2026-11-20",
@@ -2644,7 +2791,10 @@ const archive = {
    "u": "https://www.nature.com/articles/s41598-026-81760-y",
    "e": "Journal",
    "r": 4,
-   "w": "The model found enough information in the glow before lasing to perform an alignment usually left to a skilled operator."
+   "w": "The model found enough information in the glow before lasing to perform an alignment usually left to a skilled operator.",
+   "tags": [
+    "Engineering & robotics"
+   ]
   },
   {
    "d": "2026-11-21",
@@ -2700,7 +2850,10 @@ const archive = {
    "u": "https://www.nature.com/articles/s44387-026-00175-2",
    "e": "Journal",
    "r": 3,
-   "w": "The team tackled the cost of getting numbers into an optical processor in the first place."
+   "w": "The team tackled the cost of getting numbers into an optical processor in the first place.",
+   "tags": [
+    "Engineering & robotics"
+   ]
   },
   {
    "d": "2026-11-24",
@@ -2745,7 +2898,10 @@ const archive = {
    "u": "https://www.nature.com/articles/s41565-026-02311-0",
    "e": "Journal",
    "r": 3,
-   "w": "Writing pulses directly removes a conversion step that otherwise consumes energy between processing and memory."
+   "w": "Writing pulses directly removes a conversion step that otherwise consumes energy between processing and memory.",
+   "tags": [
+    "Engineering & robotics"
+   ]
   },
   {
    "d": "2026-11-26",
@@ -2869,18 +3025,24 @@ const archive = {
    "u": "https://www.nature.com/articles/s41528-026-00664-z",
    "e": "Journal",
    "r": 4,
-   "w": "The team also checked consistency across batches, a common obstacle when taking flexible electronics out of the lab."
+   "w": "The team also checked consistency across batches, a common obstacle when taking flexible electronics out of the lab.",
+   "tags": [
+    "Engineering & robotics"
+   ]
   },
   {
    "d": "2026-11-30",
-   "s": "Physics",
+   "s": "Engineering & robotics",
    "t": "A diamond sensor learns to tell magnetic signals from flickering light",
    "b": "Quantum sensors built into diamonds give off light that fluctuates even in a steady magnetic field. Researchers used AI to separate those fluctuations from real changes, checking the result against a known field before testing the method in a high-temperature superconductor.",
    "l": "The controlled field provided the clearest check because the team already knew the answer.",
    "u": "https://physics.washu.edu/news/can-ai-cut-through-noise-quantum-sensing",
    "e": "Research news",
    "r": 3,
-   "w": "The software tackles the readout problem that can obscure what a sensitive quantum sensor has detected."
+   "w": "The software tackles the readout problem that can obscure what a sensitive quantum sensor has detected.",
+   "tags": [
+    "Physics"
+   ]
   },
   {
    "d": "2026-11-30",
@@ -2904,7 +3066,8 @@ const archive = {
    "r": 5,
    "w": "The robot passed a demanding physical test of alignment that usually depends on painstaking work by hand.",
    "tags": [
-    "Materials science"
+    "Materials science",
+    "Engineering & robotics"
    ],
    "p": 2
   },
@@ -3012,36 +3175,45 @@ const archive = {
   },
   {
    "d": "2026-12-03",
-   "s": "Computer science",
+   "s": "Engineering & robotics",
    "t": "A camera reads Braille aloud from a photograph",
    "b": "A vision system found clusters of raised dots in photographs, identified Braille characters and converted the result to speech. The researchers used 460 labelled images to train the detector and reported 96.16% accuracy on the test set.",
    "l": "Performance on worn pages or unfamiliar lighting may differ from the test set.",
    "u": "https://www.nature.com/articles/s41598-026-69815-6",
    "e": "Journal",
    "r": 3,
-   "w": "The demonstration connects locating the dots to hearing the text in one system."
+   "w": "The demonstration connects locating the dots to hearing the text in one system.",
+   "tags": [
+    "Computer science"
+   ]
   },
   {
    "d": "2026-12-04",
-   "s": "Materials science",
+   "s": "Engineering & robotics",
    "t": "A machine watches a crystal grow and chooses its next experiment",
    "b": "A computer vision system tracked how electrons scattered as a film grew, frame by frame, down to the scale of a crystal’s repeating unit. It used that feedback to find conditions that produced a single, difficult-to-stabilise form of an oxide.",
    "l": "The team demonstrated the process on one oxide film. Other materials could demand different controls.",
    "u": "https://pubmed.ncbi.nlm.nih.gov/43138323/",
    "e": "Journal",
    "r": 4,
-   "w": "The system could judge crystal growth as it happened and use the result to guide subsequent runs."
+   "w": "The system could judge crystal growth as it happened and use the result to guide subsequent runs.",
+   "tags": [
+    "Materials science"
+   ]
   },
   {
    "d": "2026-12-04",
-   "s": "Chemistry",
+   "s": "Engineering & robotics",
    "t": "An electronic nose tells similar gases apart by how fast they register",
    "b": "A 24-channel sensor array recorded how electrical responses changed over time as gases reached its surface. Deep learning read those patterns like fingerprints, distinguishing chemically similar gases and estimating how much of each was present in mixtures.",
    "l": "Reliable performance with unfamiliar mixtures outside the experimental set remains to be shown.",
    "u": "https://www.nature.com/articles/s44460-026-00162-9",
    "e": "Journal",
    "r": 3,
-   "w": "Timing gives the sensor a way to separate smells that might otherwise generate similar signals."
+   "w": "Timing gives the sensor a way to separate smells that might otherwise generate similar signals.",
+   "tags": [
+    "Chemistry"
+   ]
   },
   {
    "d": "2026-12-04",
@@ -3095,14 +3267,17 @@ const archive = {
   },
   {
    "d": "2026-12-06",
-   "s": "Computer science",
+   "s": "Engineering & robotics",
    "t": "A reader turns raised Braille dots into patterns of light",
    "b": "A pressure sensor converts raised dots into images that an optical neural network can read. The researchers demonstrated 99.9% accuracy in hardware on a task covering 44 Braille patterns. Light itself performs part of the computation.",
    "l": "Everyday reading on worn or uneven pages still needs testing.",
    "u": "https://www.nature.com/articles/s41467-026-80330-0",
    "e": "Journal",
    "r": 4,
-   "w": "A working optical device came close to the accuracy of its computer simulation."
+   "w": "A working optical device came close to the accuracy of its computer simulation.",
+   "tags": [
+    "Computer science"
+   ]
   },
   {
    "d": "2026-12-06",
@@ -3159,14 +3334,17 @@ const archive = {
   },
   {
    "d": "2026-12-08",
-   "s": "Chemistry",
+   "s": "Engineering & robotics",
    "t": "A soft patch can tell seafood apart and track spoilage",
    "b": "A miniature patch draws liquid directly from food and senses chemical composition and texture. Machine learning combined the readings to identify foods, check seafood authenticity and follow changes as food spoilt, without first taking a sample apart in a laboratory.",
    "l": "Detecting changes in quality cannot establish whether a particular meal is safe to eat.",
    "u": "https://www.nature.com/articles/s43016-026-01479-x",
    "e": "Journal",
    "r": 3,
-   "w": "The same device measures texture and chemistry directly on foods with very different consistencies."
+   "w": "The same device measures texture and chemistry directly on foods with very different consistencies.",
+   "tags": [
+    "Chemistry"
+   ]
   },
   {
    "d": "2026-12-08",
@@ -3241,7 +3419,7 @@ const archive = {
   },
   {
    "d": "2026-12-09",
-   "s": "Materials science",
+   "s": "Energy",
    "t": "A solar panel converts 28% of sunlight into electricity at car-roof scale",
    "b": "A panel combining silicon and perovskite reached a certified 28.01% efficiency across nearly half a square metre. In a separate road test, a full-sized module delivered 1.19 kilowatt-hours per square metre per day and retained 91.5% of its initial performance after 51 days.",
    "w": "Small laboratory cells often lose much of their efficiency when scaled up. The team measured performance on a working vehicle as well.",
@@ -3249,7 +3427,11 @@ const archive = {
    "u": "https://www.nature.com/articles/s41586-026-11296-8",
    "e": "Journal",
    "r": 4,
-   "ai": false
+   "ai": false,
+   "tags": [
+    "Materials science",
+    "Engineering & robotics"
+   ]
   },
   {
    "d": "2026-12-10",
@@ -3287,14 +3469,18 @@ const archive = {
   },
   {
    "d": "2026-12-11",
-   "s": "Computer science",
+   "s": "Energy",
    "t": "New models search for a way around power grid bottlenecks in milliseconds",
    "b": "Power lines can become overloaded even when there is enough electricity to go around. Google DeepMind reported that two machine learning models could suggest ways to redirect power in milliseconds, giving operators more options before asking generators to cut output.",
    "l": "A fast recommendation still needs engineering checks before anyone acts on it on a live grid.",
    "u": "https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion/",
    "e": "Research news",
    "r": 3,
-   "w": "The models tackle the short time window in which operators must consider alternatives."
+   "w": "The models tackle the short time window in which operators must consider alternatives.",
+   "tags": [
+    "Computer science",
+    "Engineering & robotics"
+   ]
   },
   {
    "d": "2026-12-11",
@@ -3321,14 +3507,17 @@ const archive = {
   },
   {
    "d": "2026-12-12",
-   "s": "Computer science",
+   "s": "Engineering & robotics",
    "t": "A robot handles flexible cables on a working motor line",
    "b": "A robot learned to insert and solder cables that bend differently each time. Using under 20 minutes of real-world training data per task, the system ran for over five hours on an electric motor line, producing 108 motors at close to human pace.",
    "l": "The trial covered one production line. An earlier version appeared in April.",
    "u": "https://www.nature.com/articles/s41467-026-79488-4",
    "e": "Journal",
    "r": 4,
-   "w": "The robot kept working through hours of real production, where small variations can derail a fixed sequence of movements."
+   "w": "The robot kept working through hours of real production, where small variations can derail a fixed sequence of movements.",
+   "tags": [
+    "Computer science"
+   ]
   },
   {
    "d": "2026-12-13",
@@ -3347,14 +3536,18 @@ const archive = {
   },
   {
    "d": "2026-12-13",
-   "s": "Maths",
+   "s": "Engineering & robotics",
    "t": "New equations predict the hum of high-voltage lines",
    "b": "Researchers taught a computer to search for short equations that obey known physical relationships. The formulas predicted noise and radio interference from power lines more accurately than conventional rules in field measurements across several countries, including tests of complex cable arrangements.",
    "l": "The equations have only been checked for the configurations and conditions studied.",
    "u": "https://www.nature.com/articles/s41467-026-80133-3",
    "e": "Journal",
    "r": 3,
-   "w": "The output gives engineers compact formulas they can inspect and reuse when designing power lines."
+   "w": "The output gives engineers compact formulas they can inspect and reuse when designing power lines.",
+   "tags": [
+    "Maths",
+    "Energy"
+   ]
   },
   {
    "d": "2026-12-13",
@@ -3474,14 +3667,17 @@ const archive = {
   },
   {
    "d": "2026-12-16",
-   "s": "Chemistry",
+   "s": "Energy",
    "t": "The first cycles of a battery foreshadow its decline",
    "b": "Researchers trained a model to predict several milestones in a battery’s life from early measurements. They then reconstructed the full curve of capacity loss. Across tests covering three electrode chemistries, the team reported roughly 5% error in milestone prediction.",
    "l": "The tests included simulated driving. Years of varied use in real vehicles would provide a tougher test.",
    "u": "https://www.nature.com/articles/s41467-026-81194-0",
    "e": "Journal",
    "r": 3,
-   "w": "A forecast of when degradation accelerates could tell engineers more than a single estimate of when a battery will fail."
+   "w": "A forecast of when degradation accelerates could tell engineers more than a single estimate of when a battery will fail.",
+   "tags": [
+    "Chemistry"
+   ]
   },
   {
    "d": "2026-12-16",
@@ -3598,6 +3794,9 @@ const archive = {
     "81.5%",
     "With correct AI hints",
     "95.8%"
+   ],
+   "tags": [
+    "Neuroscience"
    ]
   },
   {
@@ -3647,14 +3846,17 @@ const archive = {
   },
   {
    "d": "2026-12-20",
-   "s": "Computer science",
+   "s": "Engineering & robotics",
    "t": "Who checks the AI that checks a car’s vision?",
    "b": "A second AI can flag when a car’s object detector may be mistaken. Researchers used mathematical logic to locate situations where the second model’s own decision trees sharply disagreed, then traced those disagreements back to patterns in its training data.",
    "l": "The method struggled with irregular data and gives no guarantee about a car’s behaviour on the road.",
    "u": "https://link.springer.com/chapter/10.1007/978-3-032-45781-3_32",
    "e": "Conference",
    "r": 3,
-   "w": "The test pinpoints contradictions that an overall accuracy figure can hide."
+   "w": "The test pinpoints contradictions that an overall accuracy figure can hide.",
+   "tags": [
+    "Computer science"
+   ]
   },
   {
    "d": "2026-12-20",

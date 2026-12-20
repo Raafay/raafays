@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id), tabs=Array.from(document.querySelectorAll('nav button'));
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const fields=['Maths','Physics','Materials science','Chemistry','Biology','Medicine','Computer science','Astronomy','Earth & climate'];
+const fields=['Maths','Physics','Materials science','Chemistry','Biology','Medicine','Computer science','Engineering & robotics','Neuroscience','Energy','Astronomy','Earth & climate'];
 const date=d=>new Date(d+'T12:00:00Z'),shift=(d,n)=>new Date(+date(d)+n*864e5).toISOString().slice(0,10);
 const show=(d,o={day:'numeric',month:'long',year:'numeric'})=>date(d).toLocaleDateString('en-GB',{timeZone:'UTC',...o});
 const short=d=>show(d,{day:'numeric',month:'short'}),start=d=>shift(d,-date(d).getUTCDay());
@@ -120,13 +120,13 @@ function article(a){
  const secondary=(a.refs||[]).map(([label,url])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>').join('');
  const showDay=q||everything||view!=='daily';
  const why=view==='highlights'?'Why it stands out':a.m&&view==='monthly'?'Why it made the month':a.p&&view==='weekly'?'Why it made the week':'Why it matters';
- return '<details class="story"><summary><span class="lead"><span class="tag"><span>'+esc(a.s)+'</span>'+(showDay?'<time datetime="'+a.d+'">'+short(a.d)+'</time>':'')+(meta?'<em>'+meta+'</em>':'')+'</span><span class="headline">'+esc(a.t)+'</span></span><span class="plus" aria-hidden="true"></span></summary>'+
+ return '<details class="story"><summary><span class="lead"><span class="tag"><span>'+esc(field||a.s)+'</span>'+(showDay?'<time datetime="'+a.d+'">'+short(a.d)+'</time>':'')+(meta?'<em>'+meta+'</em>':'')+'</span><span class="headline">'+esc(a.t)+'</span></span><span class="plus" aria-hidden="true"></span></summary>'+
  '<div class="copy"><p>'+esc(a.b)+'</p>'+figures(a)+'<h3>'+why+'</h3><p>'+esc(a.m&&(view==='monthly'||view==='highlights')&&a.note?a.note:a.w)+'</p><h3>What’s still open</h3><p>'+esc(a.l)+'</p>'+
  '<div class="links"><a href="'+esc(a.u)+'" target="_blank" rel="noopener noreferrer">'+esc(a.e==='Journal'?'Read paper':a.e==='Preprint'?'Read preprint':'Read report')+' at '+esc(host)+' ↗</a>'+secondary+
  (showDay?'<button data-jump="'+a.d+'">All findings on '+short(a.d)+'</button>':'')+'</div></div></details>'
 }
 function norm(x){
- return x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[–—−-]/g,' ').replace(/reimm?ann?|riemann?\b|riemmann|reimann/g,'riemann').replace(/hypothsis|hypthesis|hypothese?s/g,'hypothesis').replace(/zero degrees?( celsius)?|0\s*(?:degrees?(?: celsius)?|°\s*c)/g,'0c').replace(/superconduct(?:ors?|ing|ivity|s)?\b/g,'superconduct').replace(/\s+/g,' ').trim()
+ return x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[–—−-]/g,' ').replace(/\band\b|&/g,' ').replace(/reimm?ann?|riemann?\b|riemmann|reimann/g,'riemann').replace(/hypothsis|hypthesis|hypothese?s/g,'hypothesis').replace(/zero degrees?( celsius)?|0\s*(?:degrees?(?: celsius)?|°\s*c)/g,'0c').replace(/superconduct(?:ors?|ing|ivity|s)?\b/g,'superconduct').replace(/\s+/g,' ').trim()
 }
 const index=new Map(all.map(a=>[a,norm([a.t,a.b,a.s,a.w,a.l,a.e,a.u,a.note,...a.tags||[],...a.aliases||[]].filter(Boolean).join(' '))]));
 const rankAll=(a,b)=>(a.rank||999)-(b.rank||999)||b.r-a.r||Number(!!b.p)-Number(!!a.p)||byDate(a,b);
@@ -146,7 +146,7 @@ function feed(){
   const part=view==='weekly'&&span.length<7?(span[0]===from?'Partial week':'Week so far'):view==='monthly'&&shift(span.at(-1),1).slice(8)!=='01'?'Month so far':'';
   if(view==='monthly')note='<strong>'+number(picks.length,'highlight')+'</strong> from '+weekly.length+' weekly picks and '+number(pool.length,'daily finding');
   else if(view==='weekly')note='<strong>'+number(picks.length,'pick')+'</strong> from '+number(pool.length,'daily finding');
-  else note='<strong>'+number(pool.length,'finding')+'</strong> across '+number(new Set(pool.map(a=>a.s)).size,'subject');
+  else note='<strong>'+number(pool.length,'finding')+'</strong> across '+number(new Set(pool.flatMap(a=>[a.s,...a.tags||[]])).size,'subject');
   if(part)note=part+' · '+note;
   if(field)note+='<br>'+list.length+' in '+esc(field)+' &nbsp; <button id="fullSubject">All '+esc(field)+' since September</button>';
  }
@@ -172,11 +172,6 @@ function render(){
  else if(view==='papers')browsePapers();
  else{controls();feed()}
 }
-function mode(){
- document.documentElement.dataset.theme=night?'night':'day';
- $('mode').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(night?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>':'<path d="M20 15A9 9 0 0 1 9 3a9.5 9.5 0 1 0 11 12Z"/>')+'</svg>'+(night?'Day':'Night')
-}
-$('mode').onclick=()=>{night=!night;mode();try{localStorage.setItem('discoveries-theme',night?'night':'day')}catch{}};
 $('totop').onclick=()=>window.scrollTo(0,0);
 function sky(){
  const c=$('sky'),bar=c.closest('header'),ctx=c.getContext('2d');
@@ -227,4 +222,4 @@ function sky(){
 }
 window.addEventListener('popstate',read);
 window.addEventListener('hashchange',()=>{if(location.hash!==url())read()});
-mode();drawStrip();read();sky();
+drawStrip();read();sky();
