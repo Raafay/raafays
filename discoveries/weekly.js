@@ -51,11 +51,11 @@ const edition=[
 function weekly(){
  const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
  const seen=new Set();
- return '<div class="meta">13–19 December 2026 · Issue 01</div><p style="margin:8px 0 20px">Six picks from reports published or announced this week. Coverage is selective. No verified pick for maths or life sciences this week.</p><div class="list">'+edition.map(item=>{
+ return '<div class="issue"><span>13–19 December 2026</span><span>Issue 01</span></div><div class="list week">'+edition.map(item=>{
  const {subject,date,title,summary,reason,source}=item;
  const words=(summary+' '+reason).trim().split(/\s+/).length;
  if(words<50||words>100||seen.has(subject)||seen.has(source)||!source.startsWith('https://'))throw Error('Check selection for '+subject);
  seen.add(subject);seen.add(source);
- return '<article><span class="badge">'+escape(subject)+'</span><h2>'+escape(title)+'</h2><p>'+escape(summary)+'</p><p><b>Why this pick</b> '+escape(reason)+'</p><small>'+escape(date)+'</small><br><a href="'+escape(source)+'" target="_blank" rel="noopener">Read source ↗</a></article>'
+ return '<article><span class="badge">'+escape(subject)+'</span><h2>'+escape(title)+'</h2><p>'+escape(summary)+'</p><p>'+escape(reason)+'</p><div class="credit"><small>'+escape(date)+'</small><a href="'+escape(source)+'" target="_blank" rel="noopener">Read source ↗</a></div></article>'
  }).join('')+'</div>';
 }

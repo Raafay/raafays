@@ -1,19 +1,140 @@
 <!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Discoveries · Raafay</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#142b3c;font:16px/1.5 Arial,sans-serif}main{max-width:1510px;margin:auto;padding:0 4vw 40px}header,nav,.row,.tools,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #c7ceca;padding:20px 0}a,button{color:inherit;cursor:pointer}a{text-underline-offset:4px}button,input,select{font:inherit;border:0;color:inherit;background:none}button{padding:0}button:hover,a:hover{color:#188375}header a{text-decoration:none;font-weight:bold}small,.meta,.badge{font:12px/1.5 monospace;letter-spacing:.035em}.meta,.badge{text-transform:uppercase}.meta{color:#446059}h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.06;letter-spacing:-.04em}h1{font-size:clamp(42px,5vw,80px)}.hero{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:18px;padding:32px 0 22px}.hero p{margin-top:9px;color:#495f69}nav{gap:4px;padding:4px;background:#e6e8e2;border-radius:50px}nav button{padding:8px 17px;font-size:14px;border-radius:40px}nav [aria-pressed=true]{background:#112c43;color:white}.tools{margin-bottom:15px;gap:8px}input,select,.pill{border:1px solid #c6ceca;border-radius:6px;background:#fff9;padding:9px 12px;font-size:14px;min-width:0}.tools input{width:240px}.tools small{margin-left:auto}.badge{display:inline-block;color:#166556;background:#e0f1e9;padding:4px 8px;border-radius:4px}.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:12px}.list article,.panel{background:#fffefa;border:1px solid #d7dbd5;border-radius:12px}.list article{padding:23px}.list h2{font-size:28px;margin:14px 0}.list p{margin-bottom:14px}.list button{color:#126e62;font-weight:bold}.panel{padding:24px}details{border-top:1px solid #cbd2ca;padding:18px 0;margin-top:25px;color:#415661;font-size:14px}summary{cursor:pointer;font-weight:bold}details p{max-width:800px;margin:10px 0}footer{display:flex;justify-content:space-between;font-size:13px}.hide,[hidden]{display:none!important}
-@media(max-width:960px){.hero{padding:23px 0 16px}.tools input{flex:1}.tools small{margin:0}}
-@media(max-width:600px){main{padding:0 13px 28px}nav{width:100%;justify-content:space-between}nav button{padding:8px 6px;font-size:13px}.tools input{flex-basis:100%}.tools select{max-width:43%;padding:8px}.tools small{width:100%}.hero p{font-size:14px}.panel{padding:12px}header{padding:13px 0}}
-.scope{padding:12px 16px;margin-bottom:12px;border-left:3px solid #217965;background:#e3ede6}[hidden]{display:none}.history{max-width:980px;margin:auto}.history h2{font-size:clamp(30px,4vw,51px);margin:10px 0}.history h3{font:normal 26px/1.2 Georgia;margin-bottom:12px}.history p{font-size:15px;color:#47606a;margin:10px 0 16px}.history .panel{margin:18px 0}.history .row{gap:10px;font-size:14px;justify-content:space-between}.history .pill,.history button[aria-label$="decade"]{background:#123449;color:white;border-radius:5px;padding:7px 12px}.history button:disabled{opacity:.3}.history #bars{margin:20px 0 10px}.columns{display:flex;height:210px;background:repeating-linear-gradient(to top,#dee4e0 0 1px,transparent 1px 25%);border-bottom:1px solid #aabbb8}.columns button{flex:1;min-width:0;position:relative;display:flex;align-items:end;justify-content:center}.columns i,#recent i{display:block;width:84%;background:#22786d;min-height:1px}.columns button[aria-pressed=true],.columns button:hover{background:#dae8e7}.columns button[aria-pressed=true] i{background-color:#0b2b47}.columns small{position:absolute;top:100%;left:0}.end{display:block;text-align:right}.history .stripe i{background-image:repeating-linear-gradient(130deg,transparent 0 4px,#fff8 4px 6px)!important}#breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(137px,1fr));gap:6px 15px;margin-top:14px}#breakdown span{font-size:13px;display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:5px}#recent button{display:grid;grid-template-columns:42px 1fr 90px;align-items:center;text-align:right;width:100%;padding:8px 0;gap:10px;font-size:14px;font-variant-numeric:tabular-nums}#recent button:hover{background:#e4efeb}#recent i{height:22px}#papersList a{display:block;padding:15px 0;border-top:1px solid #dce1db;overflow-wrap:anywhere;text-decoration:none}#papersList small{display:block;color:#55746a;margin-top:5px}#find input{flex:1;min-width:150px}@media(max-width:600px){.history .row{font-size:12px;gap:4px}.history select{padding:6px}.columns small,.end{font-size:10px}.history .panel{padding:13px}.history button[aria-label$="decade"]{padding:7px}.history #find{gap:8px}#find select{width:100%}nav button{padding:8px 5px}}#growth{margin-top:0}#growth h3{font-size:clamp(30px,4vw,46px);letter-spacing:-.035em;margin:6px 0 14px}.gcontrols,.switch{display:flex;align-items:center;justify-content:space-between;gap:5px}.switch{background:#e7eee8;border-radius:28px;padding:4px}.switch button{border-radius:26px;padding:6px 17px;font-size:14px}.switch [aria-pressed=true]{background:#123449;color:white}.grow{display:grid;grid-template-columns:48px 1fr 110px 85px;align-items:center;text-align:right;gap:14px;width:100%;padding:10px 8px;font-variant-numeric:tabular-nums}.grow span:first-child{text-align:left}.grow.labels{font:12px monospace;color:#4a6259;border-bottom:1px solid #dae4de}.grow[aria-pressed=true],button.grow:hover{background:#eef3ed;border-radius:6px}.gtrack{height:19px;background:#edf0eb;position:relative}.gtrack i,.gtrack em{position:absolute;top:0;height:100%}.gtrack em{width:1px;background:#16364a80}#gdetail{padding:12px 0;border-bottom:1px solid #dae4de;font-weight:bold;font-size:15px}#growth details{margin:0;padding:10px 0 0}#growth p{max-width:760px}@media(max-width:560px){.grow{grid-template-columns:35px 1fr 72px 60px;padding:10px 2px;gap:5px;font-size:13px}.gtrack{height:15px}#gdetail{font-size:13px}.history #growth{padding:14px}}</style></head><body><main>
-<header><a href="https://raafays.com/">raafays.com</a><a href="#method" class="meta">Methodology ↓</a></header>
-<div class="hero"><div><h1>AI Discoveries</h1><p>A weekly selection of scientific discoveries and new methods made possible by AI.</p></div>
-<nav aria-label="Views"><button>Weekly</button><button>Examples</button><button>Integrity</button><button>Research</button></nav></div>
-<p id="scope" class="scope" hidden>These are selected examples. They cannot tell us how many discoveries were made in any year.</p><div class="tools"><input type="search" id="q" aria-label="Search research" placeholder="Search the collection"><select id="field" aria-label="Field"></select><select id="statusFilter" aria-label="Result type"></select><button class="pill" id="reset">Reset</button><small id="count" aria-live="polite"></small></div>
+<meta name="color-scheme" content="light dark"><script>
+(function(){
+ const hour=new Date().getHours();
+ let mode=matchMedia('(prefers-color-scheme: dark)').matches||hour>=19||hour<7?'night':'day';
+ try{const choice=localStorage.getItem('discoveries-theme');if(['day','night'].includes(choice))mode=choice}catch{}
+ document.documentElement.dataset.theme=mode;
+})();
+</script><style>*{box-sizing:border-box}
+:root{color-scheme:light;--paper:#fcfbf7;--ink:#162321;--body:#2b3433;--muted:#5f6c67;--line:#d9ded8;--accent:#006e58;--bar:#408d79;--active:#084d40;--fade:#e2ece7;--serif:Georgia,'Times New Roman',serif;--sans:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif}
+:root[data-theme=night]{color-scheme:dark;--paper:#101616;--ink:#f0efe7;--body:#dbded9;--muted:#a2b1ad;--line:#303c39;--accent:#82d7ba;--bar:#62af99;--active:#b5f0d7;--fade:#203731}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);margin:0;-webkit-font-smoothing:antialiased}
+@media(prefers-reduced-motion:no-preference){body{transition:background-color .28s,color .28s}a,button{transition:color .18s}i{transition:background-color .18s}}
+main{max-width:790px;margin:auto;padding:0 36px 56px}
+header,footer,nav,.row,.tools,.gcontrols,.switch,.issue,.credit,.yearControls{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{padding:22px 0 27px;font-size:14px;color:var(--muted)}
+button,input,select{font:inherit;color:inherit;background:transparent;padding:0;border:0;border-radius:0;min-width:0}
+button,select,summary,a{cursor:pointer}
+button,select{min-height:42px}
+a{color:var(--accent);text-underline-offset:4px;text-decoration:none}
+a:hover{text-decoration:underline}button:hover,summary:hover,select:hover,header a:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+header a,h1 a{color:inherit}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font:400 34px/1.1 var(--serif);letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(44px,8vw,74px);letter-spacing:-.06em}
+h1 a:hover{text-decoration:none}
+#mode{display:flex;align-items:center;gap:8px;font-size:14px}
+#mode svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-width:1.5}
+nav{justify-content:flex-start;gap:clamp(15px,5vw,36px);font-size:15px;margin:22px 0 0;border-bottom:1px solid var(--line)}
+nav button,.switch button{color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+nav button[aria-pressed=true],.switch button[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
+nav button{padding:0 0 8px}
+.issue,.meta,.badge,small,footer,.credit,.scope,details,.tools,.row,.history p,.history a,.history summary,#breakdown,.byline{font:14px/1.55 var(--sans);color:var(--muted)}
+.issue{padding:19px 0 4px;font-variant-numeric:tabular-nums}
+article{padding:38px 0 42px}
+article+article,.history section+section,#papersList a{border-top:1px solid var(--line)}
+.badge,.meta{display:block;font-size:12px;letter-spacing:.115em;font-weight:600;text-transform:uppercase;color:var(--accent)}
+article h2,.history h2,.history h3{font-size:clamp(30px,4.5vw,39px);margin:10px 0 16px}
+.week article:first-child h2{font-size:clamp(35px,5.4vw,47px)}
+article p{max-width:65ch;font:400 clamp(18px,2.6vw,21px)/1.54 var(--serif);color:var(--body);text-wrap:pretty}
+article p+p{margin-top:12px}
+article p strong{font:600 .77em var(--sans);color:var(--ink)}
+.credit{margin-top:20px;justify-content:flex-start;gap:8px;flex-wrap:wrap}
+.credit a,.history a,footer a{color:var(--accent)}
+.credit a{white-space:nowrap}
+.credit small{font-size:13px}
+.scope{margin:22px 0 12px}
+.row,.tools{flex-wrap:wrap}
+.tools{justify-content:flex-start;gap:8px 18px}
+input[type=search]{font-size:16px;padding:9px 0;border-bottom:1px solid var(--line);flex:1 1 180px;color:var(--ink)}
+input::placeholder{color:var(--muted)}
+select{font-size:16px;color:var(--ink);max-width:100%}
+option{background:var(--paper)}
+#count{width:100%}
+#body{min-height:40vh}
+details{margin-top:26px;border-top:1px solid var(--line);padding-top:18px}
+details p{margin-top:10px}
+summary{color:var(--ink)}
+footer{margin-top:22px;font-size:13px;flex-wrap:wrap}
+.history{font-variant-numeric:tabular-nums}
+.history section{padding:38px 0}
+.history p{margin:10px 0 18px;max-width:74ch}
+.history .row{margin:12px 0}
+.gcontrols{margin:6px 0 12px}
+.switch{gap:22px}
+.yearControls{gap:8px}
+.yearControls button,#earlier,#later{font-size:21px;min-width:32px}
+button:disabled{opacity:.25;cursor:default}
+.grow{display:grid;grid-template-columns:46px 1fr 100px 80px;align-items:center;text-align:right;gap:12px;width:100%;font:15px var(--sans);font-variant-numeric:tabular-nums;min-height:35px}
+.grow span:first-child{text-align:left}
+.grow.labels{font-size:12px;color:var(--muted);margin-bottom:4px}
+.grow b{font-weight:400}
+.grow[aria-pressed=true],.grow:hover{color:var(--accent)}
+.grow[aria-pressed=true] b{font-weight:600}
+.gtrack{display:block;height:13px}
+.gtrack i,.columns i{display:block;background:var(--bar);min-width:1px;height:100%}
+.grow[aria-pressed=true] i,.grow:hover i,.columns button[aria-pressed=true] i,.columns button:hover i{background-color:var(--active)}
+.stripe i{background-image:repeating-linear-gradient(130deg,transparent 0 4px,var(--paper) 4px 6px)}
+#gdetail{font-size:14px;margin:14px 0}
+.history details{margin-top:16px;border:0;padding:0}
+.history summary{color:var(--accent)}
+#bars{margin-top:18px}
+.columns{display:flex;height:215px;background:repeating-linear-gradient(to top,var(--line) 0 1px,transparent 1px 25%);border-bottom:1px solid var(--line)}
+.columns button{flex:1;position:relative;display:flex;align-items:end;justify-content:center}
+.columns i{width:79%;min-height:1px}
+.columns small{position:absolute;top:100%;left:0}
+.columns small,.end{font-size:12px}
+.end{display:block;text-align:right}
+#breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px 24px}
+#breakdown span{display:flex;justify-content:space-between;padding:3px 0}
+#breakdown b{font-weight:500;color:var(--ink)}
+#papersList a{display:block;overflow-wrap:anywhere;padding:17px 0;font:21px/1.3 var(--serif);color:var(--ink)}
+#papersList small{display:block;margin-top:6px}
+#find button,#more,#reset{color:var(--accent)}
+#more{font-size:15px}
+@media(max-width:580px){
+main{padding:0 5.5vw 34px}
+header{padding:10px 0 18px}
+nav{justify-content:space-between;gap:0;font-size:14px;margin-top:16px}
+nav button{padding-bottom:4px}
+.issue{font-size:13px;padding-top:16px}
+article,.history section{padding:29px 0}
+article p{line-height:1.49}
+.credit,.credit small{font-size:12px;gap:4px 7px}
+.grow{grid-template-columns:34px 1fr 72px 60px;gap:6px;font-size:13px;min-height:34px}
+.gtrack{height:11px}
+.grow.labels{font-size:11px}
+.gcontrols,.switch,.row,.tools{gap:11px}
+.yearControls{gap:3px}
+#find select,#q{flex-basis:100%}
+#breakdown{grid-template-columns:1fr 1fr;gap:3px 15px;font-size:13px}
+.columns small,.end{font-size:10px}
+#period{font-size:13px}
+.switch{font-size:15px}
+#field,#statusFilter{font-size:14px;max-width:41%}
+}.match{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--muted);cursor:pointer;min-height:36px}.match input{width:16px;height:16px;accent-color:var(--accent)}.history details summary{padding:6px 0}#growth h2{margin-top:8px}.history .meta{font-size:12px}#growth .gtrack{background:linear-gradient(var(--line),var(--line)) left center/100% 1px no-repeat}#growth .grow:focus-visible{outline-offset:0}#growth .grow[aria-pressed=true] span:first-child{font-weight:600}.grow[aria-pressed=true] .gtrack i{background-color:var(--active)}#growth .grow.stripe i,.columns .stripe i{background-image:repeating-linear-gradient(130deg,transparent 0 4px,var(--paper) 4px 6px)}@media(max-width:360px){.yearControls button{min-width:20px}.switch{gap:8px}.match{font-size:13px}nav{font-size:13px}#breakdown{font-size:12px}}@media(prefers-reduced-motion:no-preference){@keyframes enter{from{opacity:.45;transform:translateY(3px)}to{opacity:1;transform:none}}.week,.history{animation:enter .19s ease-out}}</style></head><body><main>
+<header><a href="/">raafays.com</a><button id="mode" type="button"></button></header>
+<h1><a href="./">AI Discoveries</a></h1>
+<nav aria-label="Sections"><button>Weekly</button><button>Research</button><button>Examples</button><button>Integrity</button></nav>
+<p id="scope" class="scope" hidden>Selected studies across disciplines. For publication counts, see Research.</p>
+<div class="tools" hidden><input type="search" id="q" aria-label="Search examples" placeholder="Search examples"><select id="field" aria-label="Field"></select><select id="statusFilter" aria-label="Result type"></select><button id="reset">Reset</button><small id="count" aria-live="polite"></small></div>
 <section id="body"></section>
 <details id="method"><summary>About the research</summary>
-<p>The Examples tab covers selected reports from 2010 to 2026. It favours well-documented English-language work and several major labs. Gaps reflect selection.</p>
-<p>Research counts every Crossref journal article record returned from 1665 to the snapshot date, across all disciplines. This includes non-research items classified as articles and excludes papers without a matching Crossref record, books and separately classified conference papers. Coverage varies over time. Bars start at zero with a one-pixel minimum for visibility. Weekly selections are independent of these counts.</p><p>Reports can span several fields. Dates refer to publication or announcement.</p>
-<p>Predictions need testing. Benchmarks evaluate methods on existing tasks. A construction gives a specific mathematical example. A proof establishes a claim under its assumptions. Preprints may change. The labels describe the highlighted result, not a ranking of importance.</p>
-<p>The integrity section tracks concerns separately. A flag is a reason to investigate. Corrections, retractions and independent confirmations should be recorded against the original entry. Source links include research papers and institutional accounts.</p></details>
-<footer><span>Raafay · Selected research</span><button id="save">Export selection ↓ CSV</button></footer></main>
-<script src="research.js?v=2"></script><script src="weekly.js"></script><script src="app.js?v=5"></script></body></html>
+<p>Every Sunday we feature one AI-assisted finding or method per subject where the evidence supports a selection. The examples are a separate reading list. Integrity reports flag concerns for investigation.</p>
+<p>Research covers all disciplines and includes articles with and without AI. Crossref counts journal article records. These include some editorial material and exclude unregistered work, books and separately classified conference papers. Coverage has changed over time. One paper may contain several findings, and many papers may cover one discovery.</p>
+<p>Predictions need testing. Benchmarks measure performance on existing tasks. Preprints may change before publication.</p></details>
+<footer><a href="/">raafays.com</a><button id="save" hidden>Export selection ↓ CSV</button><button onclick="window.scrollTo(0,0)">Back to top ↑</button></footer></main>
+<script>
+const toggle=document.getElementById('mode');
+function themeLabel(){
+ const night=document.documentElement.dataset.theme==='night';
+ toggle.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24">'+(night?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>':'<path d="M20 14a9 9 0 0 1-10-11A9.2 9.2 0 1 0 20 14Z"/>')+'</svg>'+(night?'Day mode':'Night mode');
+}
+toggle.onclick=()=>{const d=document.documentElement.dataset;d.theme=d.theme==='night'?'day':'night';try{localStorage.setItem('discoveries-theme',d.theme)}catch{}themeLabel()};
+themeLabel();
+</script>
+<script src="research.js?v=2"></script><script src="weekly.js?v=6"></script><script src="app.js?v=6"></script></body></html>
