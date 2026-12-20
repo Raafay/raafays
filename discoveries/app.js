@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id), tabs=[...document.querySelectorAll('nav button')], all=studies.slice(0,-1);
-let view=0;
+let view=location.hash==='#research'?3:0;
 function options(id,title,values){$(id).innerHTML='<option value="">'+title+'</option>'+[...new Set(values)].sort().map(x=>'<option>'+x+'</option>').join('')}
 options('field','All fields',all.flatMap(s=>s.tags));options('statusFilter','All results',all.map(s=>s.status));
 function selection(){return view===2?studies.slice(-1):all.filter(s=>(!$('field').value||s.tags.includes($('field').value))&&(!$('statusFilter').value||s.status===$('statusFilter').value)&&Object.values(s).join(' ').toLowerCase().includes($('q').value.toLowerCase().trim()))}
@@ -16,7 +16,7 @@ function render(){
  $('count').textContent=rows.length+' of '+all.length+' examples';
  $('body').innerHTML='<div class="list">'+(rows.map(s=>'<article>'+tag(s)+'<h2>'+s.title+'</h2><p><span class="badge">'+s.status+'</span></p><p>'+s.what+'</p><p>'+s.why+'</p>'+src(s)+(view===2?' · <a href="https://www.nature.com/articles/d41586-026-04116-6" target="_blank" rel="noopener">Coverage in Nature ↗</a>':'')+'</article>').join('')||'No matches. Try resetting the filters.')+'</div>';
 }
-tabs.forEach((t,i)=>t.onclick=()=>{view=i;render()});
+tabs.forEach((t,i)=>t.onclick=()=>{view=i;history.replaceState(null,'',i===3?'#research':location.pathname);render()});
 for(const id of ['field','statusFilter','q'])$(id).oninput=render;
 $('reset').onclick=()=>{for(const id of ['field','statusFilter','q'])$(id).value='';render()};
 $('save').onclick=()=>{const keys=['year','name','tags','status','title','what','why','source'],file=[keys,...selection().map(s=>keys.map(k=>s[k]))].map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([file],{type:'text/csv;charset=utf-8'}));a.download='selected-research.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
@@ -47,8 +47,8 @@ async function publicationTrends(){
    <div class="panel"><h3>Since 2020 · ${fmt(sum(2020,end))} records</h3><p>Select a year to browse papers. ${end} is incomplete and recent publications can take time to appear.</p>
    <div id="recent"></div></div>
    <div class="row"><a id="download">Annual counts ↓ CSV</a><a id="source" target="_blank" rel="noopener">Crossref query ↗</a></div>
-   <div class="panel" id="papers"><h3>Browse papers since 2020</h3><p>Search live Crossref records by title, subject or author. Results may have changed since the counts above were collected.</p>
-   <form id="find" class="row"><select id="py" aria-label="Publication year"><option value="">All years since 2020</option>${yearList.filter(y=>y>=2020).reverse().map(y=>'<option>'+y+'</option>').join('')}</select><input type="search" id="terms" aria-label="Paper title, topic or author" placeholder="Try superconductivity"><button class="pill">Search</button></form>
+   <div class="panel" id="papers"><h3>Browse papers since 2020</h3><p>The charts include all matching records. The reading list below is a sample. Search the wider index by title, subject or author.</p>
+   <form id="find" class="row"><select id="py" aria-label="Publication year"><option value="">All years since 2020</option>${yearList.filter(y=>y>=2020).reverse().map(y=>'<option>'+y+'</option>').join('')}</select><input type="search" id="terms" aria-label="Paper title, topic or author" placeholder="Try superconductivity"><button class="pill">Search</button><button type="button" class="pill" id="clearSearch">Reset</button></form>
    <p id="matches" role="status"></p><div id="papersList"></div><button id="more" class="pill" hidden>Load more</button></div></section>`;
   $('source').href=url;
   $('download').download='crossref-'+date+'.csv';
@@ -76,6 +76,30 @@ async function publicationTrends(){
   const recent=yearList.filter(y=>y>=2020),high=Math.max(...recent.map(y=>years[y]));
   $('recent').innerHTML=recent.map(y=>'<button data-y="'+y+'" class="'+(y===end?'stripe':'')+'"><span>'+y+'</span><i style="width:'+100*years[y]/high+'%"></i><b>'+fmt(years[y])+'</b></button>').join('');
   let cursor='*',req=0;
+  function addItems(list,items){
+    for(const item of items){
+     const a=document.createElement('a'),s=document.createElement('small');
+     a.href='https://doi.org/'+encodeURI(item.DOI).replaceAll('#','%23');a.target='_blank';a.rel='noopener';
+     a.textContent=item.title?.[0]?.replace(/<[^>]*>/g,'')||item.DOI;
+     s.textContent=[item.published?.['date-parts']?.[0]?.[0],item['container-title']?.[0],item.DOI].filter(Boolean).join(' · ');
+     a.append(s);list.append(a)
+    }
+  }
+  let library;
+  async function browse(){
+   const version=++req,year=$('py').value,list=$('papersList'),label=$('matches');
+   $('more').hidden=true;
+   $('terms').value='';
+   list.replaceChildren();
+   label.textContent='Loading papers…';
+   try{
+    if(!library)library=(await (await fetch('papers.json')).json()).years;
+    if(version!==req)return;
+    const items=year?library[year]:Object.values(library).reverse().flat();
+    label.textContent=items.length+' reading examples · '+(year?'from '+year:'20 per year')+' · ordered by Crossref citation count within each year. Citation counts favour older papers and vary by field.';
+    addItems(list,items);
+   }catch{if(version===req)search()}
+  }
   async function search(append=false){
    const version=++req,year=$('py').value,term=$('terms').value.trim(),list=$('papersList'),label=$('matches'),more=$('more');
    if(!append){cursor='*';list.replaceChildren()}
@@ -88,24 +112,18 @@ async function publicationTrends(){
     if(!res.ok)throw Error();
     const m=(await res.json()).message;
     if(version!==req)return;
-    for(const item of m.items){
-     const a=document.createElement('a'),s=document.createElement('small');
-     a.href='https://doi.org/'+encodeURI(item.DOI).replaceAll('#','%23');a.target='_blank';a.rel='noopener';
-     a.textContent=item.title?.[0]?.replace(/<[^>]*>/g,'')||item.DOI;
-     s.textContent=[item.published?.['date-parts']?.[0]?.[0],item['container-title']?.[0],item.DOI].filter(Boolean).join(' · ');
-     a.append(s);list.append(a)
-    }
+    addItems(list,m.items);
     cursor=m['next-cursor'];label.textContent=fmt(list.childElementCount)+' of '+fmt(m['total-results'])+' matching records';
     more.hidden=!cursor||!m.items.length||list.childElementCount>=m['total-results'];
    }catch{
     if(version!==req)return;
-    label.textContent='Live results are unavailable. ';
-    const a=document.createElement('a');a.href='https://search.crossref.org/?q='+encodeURIComponent([term,year].join(' '));a.textContent='Search on Crossref ↗';a.target='_blank';a.rel='noopener';label.append(a);
+    label.textContent='Live search unavailable. ';
+    const a=document.createElement('a');a.href='https://search.crossref.org/?q='+encodeURIComponent([term,year].join(' '));a.textContent='Search on Crossref ↗';a.target='_blank';a.rel='noopener';label.append(a);if(library&&!append){const local=(year?library[year]:Object.values(library).reverse().flat()).filter(x=>JSON.stringify(x).toLowerCase().includes(term.toLowerCase()));label.append(" · "+local.length+" matches in the local sample only.");addItems(list,local)}
    }
   }
-  $('recent').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('py').value=b.dataset.y;search();$('papers').scrollIntoView()});
-  $('find').onsubmit=e=>{e.preventDefault();search()};$('py').onchange=()=>search();$('more').onclick=()=>search(true);
-  $('terms').oninput=()=>{$('more').hidden=true};search();
+  $('recent').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('py').value=b.dataset.y;browse();$('papers').scrollIntoView()});
+  $('clearSearch').onclick=browse;$('find').onsubmit=e=>{e.preventDefault();search()};$('py').onchange=browse;$('more').onclick=()=>search(true);
+  $('terms').oninput=()=>{$('more').hidden=true};browse();
  }catch{if(view===3)root.textContent='Publication data could not be loaded. Please refresh.'}
 }
 render();

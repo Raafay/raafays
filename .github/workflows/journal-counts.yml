@@ -54,7 +54,7 @@ jobs:
                       if attempt==2: raise
                       time.sleep(5)
               time.sleep(1)
-          pathlib.Path('discoveries/papers.json').write_text(json.dumps(dict(date=today,years=samples),ensure_ascii=False)+'\\n')
+          pathlib.Path('discoveries/papers.json').write_text(json.dumps(dict(date=today,years=samples),ensure_ascii=False)+'\n')
           PY
       - name: Save verified aggregate counts
         run: |
