@@ -1,0 +1,47 @@
+name: Index journal articles
+on:
+  push:
+    paths: ['.github/workflows/journal-counts.yml']
+  schedule:
+    - cron: '21 4 * * 0'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: discoveries
+      - name: Read annual totals from Crossref
+        run: |
+          python3 - <<'PY'
+          from urllib.request import Request,urlopen
+          import datetime,json,pathlib,time
+          today=datetime.date.today().isoformat()
+          url='https://api.crossref.org/works?filter=type:journal-article,from-pub-date:1665-01-01,until-pub-date:'+today+'&rows=0&facet=published:*'
+          for attempt in range(3):
+              try:
+                  with urlopen(Request(url,headers={'User-Agent':'RaafaysResearch/1.0 (https://raafays.com/discoveries/)'}),timeout=90) as f:
+                      msg=json.load(f)['message']
+                  years=msg['facets']['published']['values']
+                  counts={int(k):int(v) for k,v in years.items() if k.isdigit() and 1665<=int(k)<=int(today[:4])}
+                  print('years',len(counts),'start',min(counts),'end',max(counts),'total',sum(counts.values()),'matches',msg['total-results'])
+                  assert len(counts)>200 and all(y in counts for y in range(1900,int(today[:4])+1))
+                  assert sum(counts.values())==msg['total-results']
+                  break
+              except Exception:
+                  if attempt==2: raise
+                  time.sleep(8)
+          pathlib.Path('discoveries/counts.json').write_text(json.dumps(dict(date=today,url=url,years=counts),sort_keys=True,indent=2)+'\n')
+          PY
+      - name: Save verified aggregate counts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add discoveries/counts.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh Crossref journal counts"
+          git push
