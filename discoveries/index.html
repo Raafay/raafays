@@ -119,15 +119,13 @@ article p{line-height:1.49}
 }.match{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--muted);cursor:pointer;min-height:36px}.match input{width:16px;height:16px;accent-color:var(--accent)}.history details summary{padding:6px 0}#growth h2{margin-top:8px}.history .meta{font-size:12px}#growth .gtrack{background:linear-gradient(var(--line),var(--line)) left center/100% 1px no-repeat}#growth .grow:focus-visible{outline-offset:0}#growth .grow[aria-pressed=true] span:first-child{font-weight:600}.grow[aria-pressed=true] .gtrack i{background-color:var(--active)}#growth .grow.stripe i,.columns .stripe i{background-image:repeating-linear-gradient(130deg,transparent 0 4px,var(--paper) 4px 6px)}@media(max-width:360px){.yearControls button{min-width:20px}.switch{gap:8px}.match{font-size:13px}nav{font-size:13px}#breakdown{font-size:12px}}@media(prefers-reduced-motion:no-preference){@keyframes enter{from{opacity:.45;transform:translateY(3px)}to{opacity:1;transform:none}}.week,.history{animation:enter .19s ease-out}}</style></head><body><main>
 <header><a href="/">raafays.com</a><button id="mode" type="button"></button></header>
 <h1><a href="./">AI Discoveries</a></h1>
-<nav aria-label="Sections"><button>Weekly</button><button>Research</button><button>Examples</button><button>Integrity</button></nav>
-<p id="scope" class="scope" hidden>Selected studies across disciplines. For publication counts, see Research.</p>
-<div class="tools" hidden><input type="search" id="q" aria-label="Search examples" placeholder="Search examples"><select id="field" aria-label="Field"></select><select id="statusFilter" aria-label="Result type"></select><button id="reset">Reset</button><small id="count" aria-live="polite"></small></div>
+<nav aria-label="Sections"><button>Weekly catchup</button><button>History of research</button></nav>
 <section id="body"></section>
 <details id="method"><summary>About the research</summary>
-<p>Every Sunday we feature one AI-assisted finding or method per subject where the evidence supports a selection. The examples are a separate reading list. Integrity reports flag concerns for investigation.</p>
-<p>Research covers all disciplines and includes articles with and without AI. Crossref counts journal article records. These include some editorial material and exclude unregistered work, books and separately classified conference papers. Coverage has changed over time. One paper may contain several findings, and many papers may cover one discovery.</p>
+<p>Every Sunday we feature one AI-assisted finding or method per subject where the evidence supports a selection.</p>
+<p>History of research covers all disciplines and includes articles with and without AI. Crossref counts journal article records. These include some editorial material and exclude unregistered work, books and separately classified conference papers. Coverage has changed over time. One paper may contain several findings, and many papers may cover one discovery.</p>
 <p>Predictions need testing. Benchmarks measure performance on existing tasks. Preprints may change before publication.</p></details>
-<footer><a href="/">raafays.com</a><button id="save" hidden>Export selection ↓ CSV</button><button onclick="window.scrollTo(0,0)">Back to top ↑</button></footer></main>
+<footer><a href="/">raafays.com</a><button onclick="window.scrollTo(0,0)">Back to top ↑</button></footer></main>
 <script>
 const toggle=document.getElementById('mode');
 function themeLabel(){
@@ -137,4 +135,4 @@ function themeLabel(){
 toggle.onclick=()=>{const d=document.documentElement.dataset;d.theme=d.theme==='night'?'day':'night';try{localStorage.setItem('discoveries-theme',d.theme)}catch{}themeLabel()};
 themeLabel();
 </script>
-<script src="research.js?v=2"></script><script src="weekly.js?v=6"></script><script src="app.js?v=6"></script></body></html>
+<script src="weekly.js?v=6"></script><script src="app.js?v=7"></script></body></html>
