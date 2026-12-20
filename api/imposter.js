@@ -129,6 +129,17 @@ async function game(cache, code, data) {
 
 module.exports = async (req,res) => {
   res.setHeader('Cache-Control','private, no-store');
+  // The public game is served by GitHub Pages. Only its own origins need CORS.
+  const origin = req.headers?.origin;
+  const allowed = origin === 'https://raafays.com' || origin === 'https://www.raafays.com';
+  res.setHeader('Vary', 'Origin');
+  if (allowed) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Access-Control-Max-Age', '3600');
+  }
+  if (req.method === 'OPTIONS') return res.status(allowed ? 204 : 403).end();
   try {
     requireThat(req.method === 'POST', 'Use POST.', 405);
     const data = req.body || {};

@@ -1,4 +1,7 @@
 'use strict'
+// The public domain serves the game files only. Room requests go to the server.
+const roomsURL = ['raafays.com', 'www.raafays.com'].includes(location.hostname)
+  ? 'https://raafays.vercel.app/api/imposter/' : '/api/imposter/'
 const main = document.querySelector('main')
 const notice = document.querySelector('#notice')
 const rules = document.querySelector('#rules')
@@ -78,7 +81,7 @@ async function send(action,extra={}){
   if(!sync){busy=true;notice.textContent='';main.setAttribute('aria-busy','true')}
   const aborter=new AbortController(),timer=setTimeout(()=>aborter.abort(),9000)
   try{
-    const res=await fetch('/api/imposter/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,token,code:room?.code,round:room?.round,...extra}),signal:aborter.signal,cache:'no-store'})
+    const res=await fetch(roomsURL,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,token,code:room?.code,round:room?.round,...extra}),signal:aborter.signal,cache:'no-store'})
     const data=await res.json()
     if(ticket!==serial)return
     if(data.error){
