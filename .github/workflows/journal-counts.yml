@@ -36,12 +36,31 @@ jobs:
                   if attempt==2: raise
                   time.sleep(8)
           pathlib.Path('discoveries/counts.json').write_text(json.dumps(dict(date=today,url=url,years=counts),sort_keys=True,indent=2)+'\n')
+          import urllib.parse
+          samples={}
+          for y in range(2020,int(today[:4])+1):
+              params=dict(filter=f'type:journal-article,from-pub-date:{y}-01-01,until-pub-date:'+min(today,f'{y}-12-31'),rows=30,select='DOI,title,published,container-title',sort='is-referenced-by-count',order='desc')
+              for attempt in range(3):
+                  try:
+                      req=Request('https://api.crossref.org/works?'+urllib.parse.urlencode(params),headers={'User-Agent':'RaafaysResearch/1.0 (https://raafays.com/discoveries/)'})
+                      with urlopen(req,timeout=40) as f:
+                          page=json.load(f)['message']
+                      samples[y]=[x for x in page['items'] if x.get('title') and x.get('DOI')][:20]
+                      assert len(samples[y])==20
+                      print('Sample',y,len(samples[y]),flush=True)
+                      break
+                  except Exception as e:
+                      print(y,str(e),flush=True)
+                      if attempt==2: raise
+                      time.sleep(5)
+              time.sleep(1)
+          pathlib.Path('discoveries/papers.json').write_text(json.dumps(dict(date=today,years=samples),ensure_ascii=False)+'\\n')
           PY
       - name: Save verified aggregate counts
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add discoveries/counts.json
+          git add discoveries/counts.json discoveries/papers.json
           git diff --cached --quiet && exit 0
           git commit -m "Refresh Crossref journal counts"
           git push
