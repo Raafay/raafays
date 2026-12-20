@@ -1,0 +1,35 @@
+name: Compare article counts to 19 December
+on:
+  push:
+    branches: [research-cutoff-20261219]
+    paths: ['.github/workflows/dec19.yml']
+permissions: {}
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Query Crossref public metadata
+        run: |
+          python3 -u - <<'PY'
+          import urllib.request as u,time,json
+          def count(conditions):
+              url='https://api.crossref.org/works?rows=0&filter=type:journal-article,'+conditions
+              for n in range(3):
+                  try:
+                      req=u.Request(url,headers={'User-Agent':'RaafaysResearch/1.0 (https://raafays.com/discoveries/)'})
+                      with u.urlopen(req,timeout=30) as f: m=json.load(f)['message']
+                      return m['total-results']
+                  except Exception as e:
+                      print('retry',str(e))
+                      time.sleep(3*(n+1))
+              return None
+          for y in range(2026,2018,-1):
+              date=f'{y}-12-19'
+              base=f'from-pub-date:{y}-01-01,until-pub-date:{date}'
+              early=count(base+',until-created-date:'+date)
+              time.sleep(1)
+              total=count(base) if y!=2026 else early
+              print('RESULT',y,early,total)
+              time.sleep(1)
+          PY
