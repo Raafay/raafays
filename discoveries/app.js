@@ -1,27 +1,13 @@
-const $=id=>document.getElementById(id), tabs=[...document.querySelectorAll('nav button')].map((_,i,a)=>a[[0,2,3,1][i]]), all=studies.slice(0,-1);
-const routes=['','#examples','#integrity','#research'];
+const $=id=>document.getElementById(id), tabs=[...document.querySelectorAll('nav button')];
+const routes=['','#research'];
 let view=Math.max(0,routes.indexOf(location.hash));
 window.addEventListener('popstate',()=>{view=Math.max(0,routes.indexOf(location.hash));render()});
-function options(id,title,values){$(id).innerHTML='<option value="">'+title+'</option>'+[...new Set(values)].sort().map(x=>'<option>'+x+'</option>').join('')}
-options('field','All fields',all.flatMap(s=>s.tags));options('statusFilter','All results',all.map(s=>s.status));
-function selection(){return view===2?studies.slice(-1):all.filter(s=>(!$('field').value||s.tags.includes($('field').value))&&(!$('statusFilter').value||s.status===$('statusFilter').value)&&Object.values(s).join(' ').toLowerCase().includes($('q').value.toLowerCase().trim()))}
-const tag=s=>'<div class="meta">'+s.year+' · '+s.name+' · '+s.status+'</div>';
-const src=s=>'<a href="'+s.source+'" target="_blank" rel="noopener">Read source ↗</a>';
 function render(){
  tabs.forEach((t,i)=>t.setAttribute('aria-pressed',i===view));
- document.querySelector('.tools').hidden=view!==1;
- $('scope').hidden=view!==1;
- $('save').hidden=view===0||view===3;
- if(view===3){publicationTrends();return}
- if(view===0){$('body').innerHTML=weekly();return}
- const rows=selection().sort((a,b)=>b.year-a.year);
- $('count').textContent=rows.length+' of '+all.length+' examples';
- $('body').innerHTML='<div class="list">'+(rows.map(s=>'<article>'+tag(s)+'<h2>'+s.title+'</h2><p>'+s.what+'</p><p>'+s.why+'</p><div class="credit"><small>'+s.tags.join(' · ')+'</small>'+src(s)+(view===2?' · <a href="https://www.nature.com/articles/d41586-026-04116-6" target="_blank" rel="noopener">Coverage in Nature ↗</a>':'')+'</div></article>').join('')||'No matches. Try resetting the filters.')+'</div>';
+ if(view===1) publicationTrends();
+ else $('body').innerHTML=weekly();
 }
 tabs.forEach((t,i)=>t.onclick=()=>{if(i===view)return;view=i;history.pushState(null,'',location.pathname+routes[i]);render()});
-for(const id of ['field','statusFilter','q'])$(id).oninput=render;
-$('reset').onclick=()=>{for(const id of ['field','statusFilter','q'])$(id).value='';render()};
-$('save').onclick=()=>{const keys=['year','name','tags','status','title','what','why','source'],file=[keys,...selection().map(s=>keys.map(k=>s[k]))].map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([file],{type:'text/csv;charset=utf-8'}));a.download='selected-research.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
 const fmt=n=>n.toLocaleString('en-GB');
 function showGrowth(data){
  const {full,matched,asOf}=data;
@@ -118,7 +104,7 @@ async function publicationTrends(){
    if(!res.ok)throw Error();
    snapshot=await res.json();
   }
-  if(view!==3)return;
+  if(view!==1)return;
   const {years,date,url}=snapshot, end=+date.slice(0,4),yearList=Object.keys(years).map(Number),start=Math.min(...yearList);
   const sum=(a,b)=>yearList.filter(y=>y>=a&&y<=b).reduce((s,y)=>s+years[y],0);
   const asOf=new Date(date+'T00:00:00Z').toLocaleDateString('en-GB',{dateStyle:'long',timeZone:'UTC'});
@@ -205,6 +191,6 @@ async function publicationTrends(){
 
   $('clearSearch').onclick=()=>{$('py').value=end;browse()};$('find').onsubmit=e=>{e.preventDefault();search()};$('py').onchange=browse;$('more').onclick=()=>search(true);
   $('terms').oninput=()=>{$('more').hidden=true};$('py').value=end;browse();
- }catch{if(view===3)root.textContent='Publication data could not be loaded. Please refresh.'}
+ }catch{if(view===1)root.textContent='Publication data could not be loaded. Please refresh.'}
 }
 render();
