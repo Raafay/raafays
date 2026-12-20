@@ -209,8 +209,7 @@ async function publicationTrends(){
 function browsePapers(){
   const root=mountHistory(),date=series.asOf,end=+date.slice(0,4);
   const years=Array.from({length:end-1999},(_,i)=>end-i);
-  root.innerHTML=`<section id="papers">
-   <h2>Browse papers</h2><p>Explore highly cited papers by year or search Crossref by title, topic or author.</p>
+  root.innerHTML=`<section id="papers" aria-label="Browse papers">
    <form id="find"><select id="py" aria-label="Publication year"><option value="">All years since 2000</option>${years.map(y=>'<option>'+y+'</option>').join('')}</select><input type="search" id="terms" aria-label="Paper title, topic or author" placeholder="Title, topic or author"><button class="primary">Search</button><button type="button" id="clearSearch">Reset</button></form>
    <p id="matches" role="status"></p><div id="papersList"></div><button id="more" hidden>Load more</button></section>`;
   let cursor='*',req=0;

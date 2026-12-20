@@ -596,7 +596,7 @@ function prepare(scene){
   }
   scene.hint=hint;document.head.append(hint);
   if(scene.ribbon){
-   for(const file of ['style.css?v=e0a3c413c281','light.js?v=4ec725ead4ea','app.js?v=03d664e74e81','archive.js?v=d95234028f02','history.js?v=850e1ec17a2f']){
+   for(const file of ['style.css?v=0887631e58ae','light.js?v=4ec725ead4ea','app.js?v=03d664e74e81','archive.js?v=d95234028f02','history.js?v=cafeada88587']){
     const pre=document.createElement('link');
     pre.rel='prefetch';pre.href=new URL(file,scene.href);document.head.append(pre);
     pre.addEventListener('load',()=>pre.remove(),{once:true})

@@ -206,7 +206,7 @@ nav{gap:clamp(21px,3.5vw,49px)}
 #gnote,.match{font-size:14px;color:var(--muted)}
 .match{display:flex;align-items:center;gap:9px;min-height:34px;cursor:pointer}
 .match input{width:17px;height:17px;accent-color:var(--accent);margin:0}
-#find{margin:24px 0 18px}
+#find{margin:0 0 18px}
 #find input,#py{border:1px solid var(--tick);border-radius:8px;background:var(--paper);height:43px;padding:8px 11px;font-size:16px;color:var(--ink)}
 #find input{flex:1;min-width:0}
 #find .primary{padding:7px 17px;border-radius:8px;font-weight:500}
