@@ -126,11 +126,11 @@
   <span class="url">raafays.com/phonics</span>
   <span class="kind" aria-hidden="true">App</span>
   <span class="arrow" aria-hidden="true"><i></i></span></a></li>
-<li><a href="discoveries/" class="local">
+<li><a href="science/" class="local">
   <span class="no" aria-hidden="true">06</span>
-  <span class="title">AI Discoveries</span>
-  <span class="detail">Explore how AI connects discoveries across science and maths.</span>
-  <span class="url">raafays.com/discoveries</span>
+  <span class="title">Science</span>
+  <span class="detail">Daily research, weekly selections and monthly highlights.</span>
+  <span class="url">raafays.com/science</span>
   <span class="kind" aria-hidden="true">Research</span>
   <span class="arrow" aria-hidden="true"><i></i></span></a></li></ul>
  </div></div></div></main><div id="handoff" hidden aria-hidden="true"><canvas></canvas><div class="tint"></div></div>
@@ -388,7 +388,103 @@ function loopTheLoop(t){
 }
 
 // Match the last frame to the first colours of each landing page.
+// A shared clock keeps each fold in place across the two documents.
+function scienceClock(){return (performance.timeOrigin+performance.now())/1000}
+function scienceHeight(w){return w<=620?142:180}
+function spectrum(ctx,w,h,time,hand){
+ const {sin,cos,exp,PI}=Math, t=time, small=w<=620;
+ const px=hand?.x??.63,py=hand?.y??.45,power=hand?.strength||0;
+ const mid=small?.756:.5+Math.min(.154,195/w),y0=.482*h;
+ const n=Math.max(64,Math.min(170,Math.round(w/8)));
+ const profile=new Float32Array((n+1)*4);
+ const tau=PI*2;
+ const base=ctx.createLinearGradient(0,0,w,h*.5);
+ for(const [x,v] of [[0,'#030f24'],[.32,'#061835'],[.67,'#06234a'],[1,'#0b1637']])base.addColorStop(x,v);
+ ctx.save();ctx.fillStyle=base;ctx.fillRect(0,0,w,h);
+ ctx.globalCompositeOperation='lighter';
+ function glow(x,y,rx,ry,color,alpha){
+  ctx.save();ctx.translate(x,y);ctx.scale(rx,ry);ctx.globalAlpha=alpha;
+  const g=ctx.createRadialGradient(0,0,0,0,0,1);
+  g.addColorStop(0,color);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore()
+ }
+ glow(w*(mid-.04+.075*sin(.42*t)),y0,.45*w,h*.91,'#003a8c',.57);
+ glow(w*(mid+.2),y0,.31*w,h*.7,'#381587',.48);
+ for(let i=0;i<=n;i++){
+  const x=i/n,d=x-px,a=d/(small?.222:.142);
+  const strength=power*exp(-a*a*1.24);
+  profile[4*i]=x*w;
+  profile[4*i+1]=strength*(py-.47)*h*.84+strength*h*.07*sin(6.3*t-4*a);
+  profile[4*i+2]=(.44+.56*exp(-((x-mid)**2)/.081))*(small?.8:1);
+  profile[4*i+3]=strength;
+ }
+ const ink=ctx.createLinearGradient(0,0,w,0);
+ for(const [x,v] of [[0,'#164ba3'],[.29,'#1459d6'],[.47,'#139efa'],[.6,'#48eaff'],[.73,'#b6eaff'],[.85,'#867dff'],[1,'#474bdf']])ink.addColorStop(x,v);
+ const axis=new Float32Array(n+1),spread=new Float32Array(n+1),bend=new Float32Array(n+1);
+ // Filament density gives the folded edges their bright, silky sheen.
+ function sheet(layer,k,amount,opacity){
+  const speed=[.44,-.57,.71][layer],p=t*speed;
+  for(let i=0;i<=n;i++){
+   const x=i/n,u=(x-mid)*(small?5.7:8.2),amp=profile[4*i+2],jitter=profile[4*i+1];
+   const theta=u+p+layer*2.18+.35*sin(u*.47-t*.32);
+   axis[i]=y0+h*amp*(.182*sin(theta)+.072*cos(u*1.63-.59*p+layer)+.034*sin(2.45*u+.41*p))+jitter*(.58+layer*.22);
+   spread[i]=h*amp*amount*(.85*sin(u*.92-p*.47+layer*1.7)+.3*cos(1.74*u+p*.81)+.21*profile[4*i+3]);
+   bend[i]=h*amp*.063*cos(2.45*u+p*1.16+layer*1.5);
+  }
+  function draw(a,width,alpha,colour=ink){
+   const arc=1-a*a;
+   ctx.globalAlpha=alpha;ctx.strokeStyle=colour;ctx.lineWidth=width;ctx.beginPath();
+   for(let i=0;i<=n;i++){
+    const y=axis[i]+a*spread[i]+arc*bend[i];
+    if(i===0)ctx.moveTo(0,y);else ctx.lineTo(profile[4*i],y)
+   }
+   ctx.stroke()
+  }
+  draw(1,14,.026*opacity);draw(1,6,.07*opacity);draw(1,2.5,.18*opacity);
+  for(let j=0;j<k;j++){
+   const m=j/(k-1),a=1-2*m**1.45;
+   draw(a,.8,opacity*(.053+.15*(1-m)**2+.044*sin(m*12.57+p)**2))
+  }
+  draw(1,1.1,opacity*.76);draw(-1,.8,opacity*.34);
+ }
+ sheet(0,17,.23,.46);sheet(1,22,.22,.63);sheet(2,33,.235,.94);
+ const rnd=i=>{const x=sin(i*738.61+9)*9145;return x-Math.floor(x)};
+ const count=Math.min(154,Math.round(w*.15));
+ for(let i=0;i<count;i++){
+  const r=rnd(i),x=(rnd(i+22)+t*(.002+.004*r))%1;
+  const y=h*(.48+.58*(rnd(i+311)-.5)+.105*sin(x*9+t*.66+50*r))+profile[Math.round(x*n)*4+1];
+  const s=.4+1.05*r**4;
+  ctx.globalAlpha=.4+.23*sin(t*1.4+i);
+  ctx.fillStyle='#c2ecff';ctx.beginPath();ctx.arc(x*w,y,s,0,tau);ctx.fill();
+  if(r>.952)glow(x*w,y,7,7,'#66a4ff',.5)
+ }
+ if(power>.005)glow(w*px,h*py,Math.min(w*.32,152),h*.61,'#227ccc',.52*power);
+ ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+ const shade=ctx.createLinearGradient(0,0,0,h);
+ for(const [x,v] of [[0,.66],[.24,.12],[.54,0],[.69,.24],[.8,.83],[1,.97]])shade.addColorStop(x,'rgba(3,14,34,'+v+')');
+ ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);
+ const edge=ctx.createLinearGradient(0,0,w,0);
+ edge.addColorStop(0,'#06142bc9');edge.addColorStop(small?.39:.24,'#04112699');edge.addColorStop(small?.73:.56,'#04112600');
+ ctx.fillStyle=edge;ctx.fillRect(0,0,w,h);
+ ctx.restore()
+}
+
+function sciencePass(c,w,h,t){
+ const smooth=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
+ const fade=smooth(t*4.4), settle=smooth((t-.08)/.88),end=Math.min(scienceHeight(w),h);
+ const height=end+(Math.min(h,w*.65+180)-end)*(1-settle);
+ const y=(h-height)*.5*(1-settle);
+ c.save();
+ c.globalAlpha=fade;c.fillStyle='#061631';c.fillRect(0,0,w,h);
+ c.translate(0,y);c.beginPath();c.rect(0,0,w,height);c.clip();
+ if(fade>.01){
+  c.globalAlpha=1;
+  spectrum(c,w,height,scienceClock()-1.32*(1-settle));
+ }
+ c.restore();
+}
+
 const motion={
+ 'science/':{duration:960,depart:.93,ribbon:true,tones:['061631','061631'],draw:sciencePass,wash:'#061631'},
  'phonics/':{duration:1380,depart:.61,tones:['fff5e1','f8dfbf'],draw:magneticLetters,
   wash:'radial-gradient(ellipse at 34% 23%,#e2ebff,transparent 64%),linear-gradient(160deg,#fffaf0,#f6f8fd 70%)'},
  'https://layaans.com/':{duration:1330,depart:.63,tones:['1c101b','671830'],draw:petalBreeze,
@@ -402,6 +498,10 @@ const motion={
 };
 function run({tones,draw},t,w,h){
  if(draw===wave)return wave(t);
+ if(draw===sciencePass){
+   fadeSource(u(t,0,.20),1+.02*u(t,0,.20));
+   return sciencePass(ctx,w,h,Math.min(1,t/.9));
+ }
  const unit=min(w/590,h/650);
  W=w/unit;H=h/unit;X=W/2;Y=H/2;C=ctx;A=1;
  if(draw===loopTheLoop&&!imgs.bee)beeArt();
@@ -472,7 +572,7 @@ function clear(){
  scene.link.classList.remove('departing');
  scene.hint?.remove();
  paper.style.removeProperty('opacity');paper.style.removeProperty('transform');
- stage.hidden=true;tint.style.opacity='0';
+ stage.hidden=true;stage.style.removeProperty('opacity');tint.style.opacity='0';
  tint.replaceChildren();tint.classList.remove('shelf');
  cvs.width=cvs.height=1;ctx=null;bg=null;
 }
@@ -494,7 +594,14 @@ function prepare(scene){
   }else{
    hint.rel='preconnect';hint.href=url.origin
   }
-  scene.hint=hint;document.head.append(hint)
+  scene.hint=hint;document.head.append(hint);
+  if(scene.ribbon){
+   for(const file of ['style.css','light.js','app.js','archive.js','history.js']){
+    const pre=document.createElement('link');
+    pre.rel='prefetch';pre.href=new URL(file,scene.href);document.head.append(pre);
+    pre.addEventListener('load',()=>pre.remove(),{once:true})
+   }
+  }
  }catch{/* Hints are optional. */}
 }
 function start(link,route){
@@ -520,10 +627,11 @@ function start(link,route){
    if(active!==scene)return;
    const elapsed=Math.max(0,now-began);
    // Ease out before the browser changes documents, even on an instant cache hit.
-   const fade=phase(elapsed,depart-220,depart+48);
+   const fade=scene.ribbon?0:phase(elapsed,depart-220,depart+48);
    scene.fading=fade>0;
    const progress=(elapsed-80*fade*fade)/scene.duration;
    try{if(fade<1)draw(scene,progress)}catch{leave(scene);return}
+   if(scene.ribbon)stage.style.opacity=String(smooth(phase(elapsed,0,188)));
    tint.style.opacity=String(smooth(fade));
    if(!scene.sent&&elapsed>=depart)leave(scene,true);
    if(fade<1&&active===scene)scene.frame=requestAnimationFrame(tick)
