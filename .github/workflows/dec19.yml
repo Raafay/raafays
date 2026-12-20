@@ -7,7 +7,7 @@ permissions: {}
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 35
     steps:
       - name: Query Crossref public metadata
         run: |
@@ -25,7 +25,7 @@ jobs:
                       time.sleep(3*(n+1))
               return None
           import calendar
-          for y in range(2026,2018,-1):
+          for y in range(1999,2019):
               values=[]
               for m in range(1,13):
                   prefix=f'{y}-{m:02}'
@@ -34,6 +34,8 @@ jobs:
                   n=count(base)
                   print('MONTH',y,m,n)
                   values.append(n)
-                  time.sleep(0.65)
-              print('TOTAL',y,sum(values) if all(values) else 'missing')
+                  time.sleep(1)
+              annual=count(f'from-pub-date:{y}-01-01,until-pub-date:{y}-12-19,until-created-date:{y}-12-19')
+              print('ANNUAL',y,annual,sum(values) if all(values) else 'missing')
+              time.sleep(1)
           PY
