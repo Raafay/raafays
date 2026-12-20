@@ -1,4 +1,4 @@
-name: Compare article counts to 19 December
+name: Count all indexed articles by month
 on:
   push:
     branches: [research-cutoff-20261219]
@@ -25,17 +25,15 @@ jobs:
                       time.sleep(3*(n+1))
               return None
           import calendar
-          for y in range(1999,2019):
+          for y in range(2026,1998,-1):
               values=[]
               for m in range(1,13):
                   prefix=f'{y}-{m:02}'
-                  day=19 if m==12 else calendar.monthrange(y,m)[1]
-                  base=f'from-pub-date:{prefix}-01,until-pub-date:{prefix}-{day:02},until-created-date:{y}-12-19'
+                  day=20 if y==2026 and m==12 else calendar.monthrange(y,m)[1]
+                  base=f'from-pub-date:{prefix}-01,until-pub-date:{prefix}-{day:02}'
                   n=count(base)
                   print('MONTH',y,m,n)
                   values.append(n)
                   time.sleep(1)
-              annual=count(f'from-pub-date:{y}-01-01,until-pub-date:{y}-12-19,until-created-date:{y}-12-19')
-              print('ANNUAL',y,annual,sum(values) if all(values) else 'missing')
-              time.sleep(1)
+              print('FULL',y,sum(values) if all(values) else 'missing')
           PY
