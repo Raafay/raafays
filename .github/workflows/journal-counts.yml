@@ -10,7 +10,7 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,7 +38,7 @@ jobs:
           pathlib.Path('discoveries/counts.json').write_text(json.dumps(dict(date=today,url=url,years=counts),sort_keys=True,indent=2)+'\n')
           import urllib.parse
           samples={}
-          for y in range(2020,int(today[:4])+1):
+          for y in range(2000,int(today[:4])+1):
               params=dict(filter=f'type:journal-article,from-pub-date:{y}-01-01,until-pub-date:'+min(today,f'{y}-12-31'),rows=30,select='DOI,title,published,container-title',sort='is-referenced-by-count',order='desc')
               for attempt in range(3):
                   try:
