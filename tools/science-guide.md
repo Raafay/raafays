@@ -6,9 +6,9 @@ Everything lives in `science/archive.js`. Change it only through `tools/science.
 
 ## The daily round
 
-1. `node tools/science.js status` shows which days are missing, this week's picks, the highlights and the claims due a re-check.
+1. `node tools/science.js status` shows which days are missing or were started early, this week's picks, the highlights and the claims due a re-check.
 2. For each missing day, `python3 tools/science-papers.py YYYY-MM-DD` lists what leading journals published. Add words to see summaries, such as `... 2026-12-21 sleep battery flood`. Then search the news for what that list misses: approvals, trial results, space missions, arXiv preprints, big AI and maths results.
-3. Pick two to five findings a day. On a day with nothing good enough, add none and still move `until` on. The page copes with quiet days.
+3. Pick two to five findings a day, a few more on a very busy one. On a day with nothing good enough, add none and still move `until` on. The page copes with quiet days.
 4. Re-check the first two claims on the list. If their standing has changed, update the entry. Either way set `watch` to today.
 5. Update this week's picks, and the month's highlights if something deserves it.
 6. Put it all in one file outside the repository and run `node tools/science.js add FILE.json`. It saves nothing until every check passes.
@@ -16,7 +16,7 @@ Everything lives in `science/archive.js`. Change it only through `tools/science.
 ## What to pick
 
 - At least one finding a day that touches ordinary life: health, food, sleep, children, weather, energy, money, travel, home, phones.
-- No more than two from the same subject on one day. Over a week, cover most of the twelve subjects.
+- No more than two from the same subject on one day, or three when they matter to a lot of people. Over a week, cover most of the twelve subjects.
 - Prefer results tested in the real world, large or repeated studies and checked proofs. Predictions and simulations need something special.
 - Date an entry by the day the paper, preprint or announcement came out. Anything older than three days needs to be a big miss to go in.
 - Leave out opinion pieces, studies already in the archive, company claims with no evidence, and anything known only from a headline.

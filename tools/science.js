@@ -122,7 +122,9 @@ function add(name){
 }
 function status(){
  const a=load(),yesterday=shift(today(),-1),missing=[];
- for(let d=shift(a.until,1);d<=yesterday;d=shift(d,1))missing.push(d);
+ // A day added while it was still going gets a second look once it is over.
+ const early=a.until>=a.updated;
+ for(let d=early?a.until:shift(a.until,1);d<=yesterday;d=shift(d,1))missing.push(early&&d===a.until?d+' (started before the day was over, so add what came out later)':d);
  const line=x=>'  '+x.d+'  '+[x.p&&'p'+x.p,x.m&&'m'+x.m,x.rank&&'rank '+x.rank].filter(Boolean).join(' ').padEnd(14)+x.s.padEnd(24)+x.t;
  const w=week(yesterday),month=yesterday.slice(0,7);
  console.log('Today is '+today()+' in London. The archive covers '+a.from+' to '+a.until+', last updated '+a.updated+'.');

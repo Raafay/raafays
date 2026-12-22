@@ -1,6 +1,6 @@
 const archive = {
  "from": "2026-09-01",
- "until": "2026-12-21",
+ "until": "2026-12-22",
  "updated": "2026-12-22",
  "items": [
   {
@@ -4753,8 +4753,7 @@ const archive = {
    "l": "The study tested storm recognition. It did not establish how much extra warning coastal communities would receive.",
    "u": "https://www.sciopen.com/article/10.1007/s13351-026-6063-z",
    "e": "Journal",
-   "r": 4,
-   "p": 2
+   "r": 4
   },
   {
    "d": "2026-12-20",
@@ -4841,8 +4840,7 @@ const archive = {
    "r": 4,
    "tags": [
     "Biology"
-   ],
-   "p": 4
+   ]
   },
   {
    "d": "2026-12-21",
@@ -4857,7 +4855,7 @@ const archive = {
    "u": "https://www.nature.com/articles/s41467-026-80888-9",
    "e": "Journal",
    "r": 4,
-   "p": 3
+   "p": 2
   },
   {
    "d": "2026-12-21",
@@ -4912,6 +4910,172 @@ const archive = {
    "r": 4,
    "tags": [
     "Chemistry"
+   ]
+  },
+  {
+   "d": "2026-12-21",
+   "s": "Medicine",
+   "t": "A second pill of a new kind is approved for stubborn high blood pressure",
+   "b": "Some people’s blood pressure stays high even on several medicines. Lohypto stops the body making so much aldosterone, a hormone that makes it hold on to salt and water. In one trial, the top number fell by 16.8 points in six weeks, 8.9 more than with a dummy pill. US regulators approved it as an add-on treatment.",
+   "w": "It tackles the hormone where it is made. The first pill to do this, baxdrostat, was approved in the US in May.",
+   "next": "Doctors get another option when the usual mix of pills isn’t enough.",
+   "you": "If several pills haven’t brought your blood pressure down, there’s now another type. This approval covers the US only.",
+   "when": "soon",
+   "l": "The trials measured blood pressure, not heart attacks or strokes. The pill can upset the balance of salts in the blood and affect the kidneys, so people need blood tests before and during treatment.",
+   "u": "https://ir.mineralystx.com/news-events/press-releases/detail/132/fda-approves-mineralys-therapeutics-lohypto",
+   "e": "Approval",
+   "r": 4,
+   "aliases": [
+    "lorundrostat",
+    "hypertension",
+    "aldosterone synthase inhibitor"
+   ],
+   "refs": [
+    [
+     "TCTMD report",
+     "https://www.tctmd.com/news/lorundrostat-gains-fda-approval-hypertension-treatment"
+    ]
+   ],
+   "p": 3
+  },
+  {
+   "d": "2026-12-21",
+   "s": "Medicine",
+   "t": "Schools with the strictest phone bans report the biggest benefits",
+   "b": "Researchers surveyed 406 heads of US middle and high schools. In 73% of them, phones can’t be used at all. Overall, 70% said their phone rules had made pupils more engaged, 66% saw more face-to-face chat and 64% less online bullying in school hours. Heads who ban phones all day were more likely to see gains.",
+   "w": "Nearly every US school now limits phones, but few studies had looked at how the rules are enforced and what changes.",
+   "next": "Researchers can compare different kinds of ban and test whether pupils really do better.",
+   "you": "If your child’s school is weighing up a phone ban, heads who ban phones all day see the most benefit. It’s their view, not proof.",
+   "when": "now",
+   "l": "This is what heads think, not a test of pupils. Schools with strict bans may differ in other ways too. Studies that measured pupils directly have had mixed results.",
+   "u": "https://doi.org/10.1001/jamanetworkopen.2026.50060",
+   "e": "Journal",
+   "r": 3,
+   "aliases": [
+    "smartphones",
+    "mobile phones",
+    "cyberbullying"
+   ],
+   "refs": [
+    [
+     "RAND summary",
+     "https://www.rand.org/news/press/2026/12/stricter-school-cell-phone-policies-linked-to-broader.html"
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-21",
+   "s": "Physics",
+   "t": "With AI’s help, physicists model a universe that keeps speeding up",
+   "b": "The universe is growing faster and faster, and nobody knows why. Three physicists used OpenAI’s GPT-Ada to build what the company calls the simplest stable model of this so far in M-theory, an idea for joining gravity with the physics of very small things. A faint force in empty space keeps its hidden dimensions small.",
+   "w": "Physicists have long argued over whether theories of this kind can produce a universe that speeds up at all.",
+   "next": "Others can test the model, and try to bring it closer to the universe we actually live in.",
+   "you": "Nothing you’ll feel. It’s a small step towards knowing why everything out there is rushing apart.",
+   "when": "know",
+   "l": "It is a preprint, so other experts have yet to check it. M-theory has never been confirmed, and this model doesn’t describe our own universe yet.",
+   "u": "https://arxiv.org/abs/2612.30255",
+   "e": "Preprint",
+   "r": 3,
+   "ai": true,
+   "aliases": [
+    "de Sitter",
+    "string theory",
+    "dark energy",
+    "expanding universe",
+    "Casimir"
+   ],
+   "refs": [
+    [
+     "OpenAI’s announcement",
+     "https://openai.com/index/gpt-ada-physics/"
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-22",
+   "s": "Medicine",
+   "t": "The RSV jab cut hospital stays by about 60% in people aged 60 and over",
+   "b": "RSV is a common winter virus that can turn serious in older people. Researchers looked at more than 185,000 emergency and hospital visits by people aged 60 and over in eight US states. Across two winters, the jab was 61% effective at preventing hospital stays from RSV, and 70% effective against critical illness.",
+   "w": "It shows how the jab performed in everyday life, outside a trial, and over more than one winter.",
+   "next": "Health services can work out when people might need another dose, because the protection fades with time.",
+   "you": "If you or your parents are 75 or over, the NHS already offers this jab free.",
+   "when": "now",
+   "l": "Protection fades, though it could still be measured more than a year later. The best time for another dose isn’t known. The study compared medical records, so other differences between people could play a part.",
+   "u": "https://doi.org/10.7326/annals-26-02683",
+   "e": "Journal",
+   "r": 4,
+   "aliases": [
+    "respiratory syncytial virus",
+    "vaccine",
+    "vaccination"
+   ],
+   "refs": [
+    [
+     "Journal’s summary",
+     "https://www.eurekalert.org/news-releases/1156105"
+    ],
+    [
+     "Who can have it on the NHS",
+     "https://www.gov.uk/government/collections/respiratory-syncytial-virus-rsv-vaccination-programme"
+    ]
+   ],
+   "p": 4
+  },
+  {
+   "d": "2026-12-22",
+   "s": "Medicine",
+   "t": "Younger adults feel lonely more often than older ones, a 22-country survey finds",
+   "b": "More than 200,000 adults in 22 countries said how often they felt lonely. It was more common among people who were younger, divorced or separated, out of work, or had less education. Those who remembered good health and good relationships with their parents as children were less lonely as adults.",
+   "w": "Loneliness is a public health worry, and it wasn’t clear which patterns hold from one country to the next.",
+   "next": "Help could reach young adults as well as older people, and start with children who feel like outsiders at home.",
+   "you": "If you’re young and lonely, you’re far from the only one. And for parents, a warm home seems to go a long way.",
+   "when": "now",
+   "l": "This was a single snapshot, and people were looking back on childhood from memory. It shows what goes with loneliness, not what causes it. The patterns also varied between countries.",
+   "u": "https://doi.org/10.1038/s41467-026-81274-1",
+   "e": "Journal",
+   "r": 4,
+   "aliases": [
+    "loneliness",
+    "Global Flourishing Study"
+   ]
+  },
+  {
+   "d": "2026-12-22",
+   "s": "Astronomy",
+   "t": "Three more asteroids are found sharing Earth’s path around the Sun",
+   "b": "A few asteroids, called Trojans, keep pace with a planet instead of going their own way. Earth had two confirmed. Astronomers followed 1,000 slightly different versions of three more asteroids’ orbits over 10,000 years, and showed that these belong in the group as well.",
+   "w": "It takes Earth’s known total from two to five. The team expects there are more to find.",
+   "next": "Astronomers have a better idea of what kind of path to look for, so they can find more of Earth’s companions.",
+   "you": "No effect on your day. It just turns out that Earth has more company than we knew.",
+   "when": "know",
+   "l": "The arrangement is temporary. It lasts about 900 years for two of them, and about 1,400 for the third.",
+   "u": "https://doi.org/10.1051/0004-6361/202663471",
+   "e": "Journal",
+   "r": 3,
+   "aliases": [
+    "Earth Trojans",
+    "2005 QQ87",
+    "2005 UH6",
+    "2024 JR16"
+   ]
+  },
+  {
+   "d": "2026-12-22",
+   "s": "Biology",
+   "t": "The smell of a person gets a mosquito’s gut ready before it bites",
+   "b": "Mosquitoes find us partly by smell. In a species that spreads malaria in Africa, human scent did more than attract them. It changed the activity of genes across the body, most of all in the gut, including ones that handle energy. Carbon dioxide, a gas we breathe out, didn’t do this on its own.",
+   "w": "It suggests that our smell prepares a mosquito’s body for a meal of blood, as well as leading it to us.",
+   "next": "If that preparation can be interrupted, it could offer a new way to stop mosquitoes feeding and spreading malaria.",
+   "you": "By the time a mosquito lands on you, its gut may already be getting ready. One day that could be a way to stop it.",
+   "when": "later",
+   "l": "This was in the lab, the effects on the mosquitoes’ bodies were small, and nobody knows yet how much they help the insect.",
+   "u": "https://doi.org/10.1038/s42003-026-11659-x",
+   "e": "Journal",
+   "r": 3,
+   "aliases": [
+    "Anopheles gambiae",
+    "malaria",
+    "midgut"
    ]
   }
  ]
