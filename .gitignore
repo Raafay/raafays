@@ -16,3 +16,6 @@
 
 # A copy of the words for checking, not part of the site
 word-list.txt
+
+# Python leftovers
+__pycache__/
