@@ -53,6 +53,11 @@ aside{position:sticky;top:15px;flex:0 0 210px;align-self:flex-start}
 aside h2,#caption{font-size:14px;color:var(--muted);font-weight:400;min-height:36px;line-height:1.45;padding-top:4px}
 #caption strong{color:var(--ink);font-weight:600}
 #subject{display:none}
+.finders{display:flex;align-items:center;gap:14px}
+.controls>.finders{flex:none}
+#fresh{margin-top:3px;font-size:14px;color:var(--muted)}
+#fresh button{color:var(--accent);min-height:24px;font-size:inherit}
+#fresh button:hover{text-decoration:underline}
 #fields button{width:100%;font-size:15px;min-height:40px;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;color:var(--body)}
 #fields button:hover,#fields button[aria-pressed=true]{color:var(--accent)}
 #fields button[aria-pressed=true]{font-weight:600}
@@ -98,10 +103,12 @@ footer{padding:18px 0 38px;font-size:14px}
 @media(min-width:831px) and (max-height:610px){aside{position:static}}
 @media(max-width:830px){
  .layout{display:block;padding:8px 0}
- aside{position:static}
- .asideTop{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
- #fields{display:none}#subject{display:block;max-width:76%;font-size:16px;color:var(--accent);font-weight:500}
- aside h2{min-height:0;padding:0}
+ aside{display:none}
+ .controls{display:block}
+ .finders{margin-top:8px}
+ .lookup{flex:1;min-width:0;max-width:none;justify-content:flex-start}
+ #subject{display:block;flex:none;width:158px;text-overflow:ellipsis;font-size:16px;color:var(--accent);font-weight:500}
+ @supports(field-sizing:content){#subject{field-sizing:content;width:auto;max-width:min(235px,58%)}}
  .story summary{grid-template-columns:minmax(0,1fr) 22px}
  #caption{min-height:28px}
  .word{padding:11px 0 17px}
@@ -117,7 +124,8 @@ footer{padding:18px 0 38px;font-size:14px}
  nav button{padding:7px 0 11px}
  #dates{width:calc(100% + 20px);margin:0 -10px;gap:4px}
  .controls{display:block;padding:12px 0 4px}
- .lookup{max-width:none;margin-top:4px;justify-content:flex-start;gap:7px}
+ .finders{margin-top:4px}
+ .lookup{gap:7px}
  .lookup input{height:36px}
  .pick{font-size:clamp(17px,5.05vw,22px);gap:5px}
  .pick svg{width:13px}
@@ -140,7 +148,7 @@ footer{padding:18px 0 38px;font-size:14px}
 .story summary:hover{color:inherit}
 @media(hover:hover){.story summary:hover .headline{color:var(--accent)}}
 @media(max-width:620px){.story .headline{text-wrap:pretty}.tag>*+*:before{margin:0 .58em}}
-#rangeTitle{font-weight:600;letter-spacing:-.035em;font-size:clamp(19px,2.6vw,25px);line-height:1.25}
+#intro h2{font-weight:600;letter-spacing:-.035em;font-size:clamp(19px,2.6vw,25px);line-height:1.25}
 nav button{white-space:nowrap}
 .copy figure{border-block:1px solid var(--line);padding:14px 0 20px;margin:20px 0 18px}
 .copy figcaption{color:var(--ink);font-weight:600;font-size:15px}
@@ -148,7 +156,7 @@ nav button{white-space:nowrap}
 .copy dt{font-size:14px;color:var(--muted)}
 .copy dd{font-variant-numeric:tabular-nums;margin:1px 0 0;font-size:clamp(21px,4vw,32px);font-weight:500;line-height:1.1;letter-spacing:-.045em;color:var(--ink)}
 .copy dl div+div dd{color:var(--accent)}
-@media(max-width:680px){nav button[data-view=research] span{display:none}#rangeTitle{margin:6px 0 9px}}
+@media(max-width:680px){nav button[data-view=research] span{display:none}#intro{margin:4px 0 6px}#intro h2{font-size:clamp(16px,4.7vw,22px)}#fresh{margin-top:2px;font-size:13px}}
 @media(max-width:420px){.copy dl{gap:11px}.copy dt{font-size:12.5px}nav{font-size:clamp(11.5px,3.46vw,14px)}}
 @media(max-width:350px){.top{font-size:12px}nav{font-size:11px}}
 .word{padding-block:26px 44px}
@@ -282,3 +290,37 @@ header nav{align-self:end}
  @keyframes arrivePaper{from{background:#061631}to{background:var(--paper)}}
 }
 @media(forced-colors:active){.scienceType g{stroke:CanvasText}.scienceType circle{fill:CanvasText}}
+
+/* Each story runs in steps, from the finding to the reader. */
+.gist{display:block;margin-top:8px;font-size:16px;line-height:1.48;letter-spacing:-.008em;color:var(--body);text-wrap:pretty}
+.gist b{font-weight:600;color:var(--accent);margin-right:.18em}
+.story[open] .gist{display:none}
+.story summary{align-items:start}
+.story .plus{margin-top:29px}
+.story[open] summary{padding-bottom:16px}
+.copy .trail{list-style:none;margin:0 0 20px;padding:0}
+.trail li{position:relative;padding:0 0 17px 27px}
+.trail li:before{content:"";position:absolute;z-index:1;left:4px;top:7px;width:8px;height:8px;border-radius:50%;background:var(--tick)}
+.trail li:after{content:"";position:absolute;left:7px;top:14px;bottom:-9px;width:2px;background:var(--line)}
+.trail li:last-child{padding-bottom:0}
+.trail li:last-child:after{content:none}
+.copy .trail h3{margin:0;font-size:15px;line-height:1.5;color:var(--muted);letter-spacing:0}
+.copy .trail p{margin:1px 0 0}
+.trail .you:before{left:1px;top:5px;width:14px;height:14px;background:var(--active);box-shadow:0 0 0 4px #8bd2ff24}
+.copy .trail .you h3{color:var(--accent)}
+.trail .you p{color:var(--ink);font-size:18px;line-height:1.5}
+.trail small{display:block;margin-top:5px;font-size:14px}
+.listTop{display:flex;align-items:center;justify-content:space-between;gap:8px 18px;margin-bottom:6px}
+.listTop .switch{order:1}
+.listTop #caption{padding-top:0;min-height:0}
+.listTop .switch{flex:none;gap:4px;padding:3px;border-radius:10px;background:var(--fade)}
+#moreStories{display:block;width:100%;padding:18px 0;color:var(--accent);font-size:15px}
+@media(max-width:620px){
+ .gist{font-size:15px;margin-top:7px}
+ .story .plus{margin-top:26px}
+ .trail .you p{font-size:17px}
+ .copy .trail h3{font-size:14px}
+ .listTop{display:block;margin:6px 0 2px}
+ .listTop .switch{margin-bottom:10px}
+ .listTop .switch button{flex:1}
+}
