@@ -12,10 +12,12 @@ for(let d=from;d<=until;d=shift(d,1)){
 for(const a of all)daily[a.d].push(a);
 // Dates from about a year back carry their year.
 const stamp=d=>date(until)-date(d)>330*864e5?show(d,{day:'numeric',month:'short',year:'numeric'}):short(d);
-const lastComplete=Object.values(weeks).filter(x=>x.length===7).at(-1)?.at(-1)||until;
+// Where each tab opens: the newest edition that has something to read. For Weekly that is the last full week.
+const last=test=>days.filter(d=>daily[d].some(test)).at(-1)||until;
+const latest={daily:last(()=>true),monthly:last(a=>a.m),weekly:Object.values(weeks).filter(x=>x.length===7&&x.some(d=>daily[d].some(a=>a.p))).at(-1)?.at(-1)||until};
 const PAGE=60;
 const since='since '+show(from,{month:'long',...(from.slice(0,4)===until.slice(0,4)?{}:{year:'numeric'})});
-let view='highlights',day=lastComplete,field='',q='',everything=false,sort='new',shown=PAGE,opening='';
+let view='highlights',day=latest.daily,field='',q='',everything=false,sort='new',shown=PAGE,opening='';
 const byDate=(a,b)=>b.d.localeCompare(a.d)||b.r-a.r, values=a=>a.sort((x,y)=>(y.m||0)-(x.m||0)||(y.p||0)-(x.p||0)||y.r-x.r||byDate(x,y));
 function ranges(){
  if(view==='weekly')return Object.values(weeks);
@@ -32,19 +34,20 @@ function label(a){
  if(a.length===1)return show(f);
  return (f.slice(0,7)===l.slice(0,7)?+f.slice(8):short(f))+'–'+show(l)
 }
+const atLatest=()=>!latest[view]||range(day).includes(latest[view]);
 // The newest edition has no date in its address, so a saved link or an open tab always shows the latest.
 function url(){
  if(view==='research'||view==='papers')return '#'+view;
- const p=new URLSearchParams(),newest=view==='highlights'||day===(view==='weekly'?lastComplete:until);
+ const p=new URLSearchParams();
  if(field)p.set('subject',field);
  if(q)p.set('q',q);if(everything&&!q)p.set('all','1');
  if(sort==='top'&&(view==='highlights'||q||everything))p.set('sort','top');
- return '#'+view+(newest?'':'/'+day)+(p.size?'?'+p:'')
+ return '#'+view+(atLatest()?'':'/'+day)+(p.size?'?'+p:'')
 }
 function read(){
  const [frag,params]=location.hash.substring(1).split('?'),[v,d]=frag.split('/'),p=new URLSearchParams(params);
  view=['highlights','daily','weekly','monthly','research','papers'].includes(v)?v:'highlights';
- day=view!=='highlights'&&days.includes(d)?d:view==='weekly'?lastComplete:until;
+ day=view!=='highlights'&&days.includes(d)?d:latest[view]||latest.daily;
  field=fields.includes(p.get('subject'))?p.get('subject'):'';
  q=(p.get('q')||'').slice(0,120);everything=p.get('all')==='1';$('seek').value=q;
  sort=p.get('sort')==='top'?'top':'new';opening=p.get('story')||'';shown=PAGE;
@@ -64,12 +67,11 @@ for(const b of tabs)b.onclick=()=>{
  const v=b.dataset.view;
  if(view===v&&!q&&!everything&&!field)return;
  if(v==='highlights'||view==='highlights'||view==='research'||view==='papers'||v==='research'||v==='papers')field='';
- const latest=day===lastComplete||day===until;
- if(latest)day=v==='weekly'?lastComplete:until;
+ if(atLatest())day=latest[v]||latest.daily;
  view=v;clear();route()
 };
 function enterArchive(){
- field='';view='highlights';day=until;clear();route();window.scrollTo(0,0)
+ field='';view='highlights';day=latest.daily;clear();route();window.scrollTo(0,0)
 }
 document.querySelector('h1 a').onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();enterArchive()};
 $('seek').oninput=e=>{
@@ -175,9 +177,9 @@ function feed(){
   const part=view==='weekly'&&span.length<7?(span[0]===from?'Partial week':'Week so far'):view==='monthly'&&shift(span.at(-1),1).slice(8)!=='01'?'Month so far':'';
   if(view==='monthly')note='<strong>'+number(picks.length,'highlight')+'</strong> from '+weekly.length+' weekly picks and '+number(pool.length,'daily finding');
   else if(view==='weekly')note='<strong>'+number(picks.length,'pick')+'</strong> from '+number(pool.length,'daily finding');
-  else note='<strong>'+number(pool.length,'finding')+'</strong> across '+number(new Set(pool.flatMap(a=>[a.s,...a.tags||[]])).size,'subject');
+  else if(pool.length)note='<strong>'+number(pool.length,'finding')+'</strong> across '+number(new Set(pool.flatMap(a=>[a.s,...a.tags||[]])).size,'subject');
   if(part)note=part+' · '+note;
-  if(field)note+='<br>'+list.length+' in '+esc(field)+' &nbsp; <button id="fullSubject">All '+esc(field)+' '+since+'</button>';
+  if(field)note+=(note?'<br>':'')+list.length+' in '+esc(field)+' &nbsp; <button id="fullSubject">All '+esc(field)+' '+since+'</button>';
  }
  $('caption').innerHTML=note;
  if($('fullSubject'))$('fullSubject').onclick=()=>{clear();view='highlights';route()};
@@ -187,9 +189,10 @@ function feed(){
  root.innerHTML=list.slice(0,shown).map(article).join('')+(list.length>shown?'<button id="moreStories">Show more</button>':'');
  if($('moreStories'))$('moreStories').onclick=()=>{shown+=PAGE;feed()};
  if(!list.length){
-  root.innerHTML='<div class="no"><p>'+(global?'No findings match your search.':field?'No '+esc(field)+' stories in this selection.':'No stories selected for this edition yet.')+'</p>'+(field?'<button id="other">All '+esc(field)+' findings '+since+'</button><button id="reset">Show all subjects</button>':'<button id="reset">Reset search</button>')+'</div>';
+  root.innerHTML='<div class="no"><p>'+(global?'No findings match your search.':field?'No '+esc(field)+' stories in this selection.':view==='daily'?'Nothing stood out on this day.':'No picks yet.')+'</p>'+(field?'<button id="other">All '+esc(field)+' findings '+since+'</button><button id="reset">Show all subjects</button>':global?'<button id="reset">Reset search</button>':'<button id="newest">See the latest findings</button>')+'</div>';
   if($('other'))$('other').onclick=()=>{clear();everything=true;route()};
-  $('reset').onclick=()=>{clear();choose('')}
+  if($('reset'))$('reset').onclick=()=>{clear();choose('')};
+  if($('newest'))$('newest').onclick=()=>go(latest.daily,'daily')
  }
  root.onclick=e=>{
   const {jump,share:i}=e.target.dataset;
@@ -202,8 +205,8 @@ function feed(){
  if(wanted){wanted.open=true;requestAnimationFrame(()=>wanted.scrollIntoView({block:'start'}))}
 }
 for(const b of $('sort').children)b.onclick=()=>{sort=b.dataset.sort;route(true)};
-$('fresh').innerHTML='Updated '+show(archive.updated)+' &nbsp; <button>'+daily[until].length+' new '+(daily[until].length===1?'finding':'findings')+'</button>';
-$('fresh').lastElementChild.onclick=()=>go(until,'daily');
+$('fresh').innerHTML='Updated '+show(archive.updated)+' &nbsp; <button>'+(latest.daily===until?daily[until].length+' new finding'+(daily[until].length===1?'':'s'):'Latest from '+short(latest.daily))+'</button>';
+$('fresh').lastElementChild.onclick=()=>go(latest.daily,'daily');
 function render(){
  tabs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
  const extra=view==='research'||view==='papers';
