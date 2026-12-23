@@ -1,7 +1,7 @@
 const archive = {
  "from": "2026-09-01",
  "until": "2026-12-22",
- "updated": "2026-12-22",
+ "updated": "2026-12-23",
  "items": [
   {
    "d": "2026-09-01",
@@ -1517,7 +1517,7 @@ const archive = {
    "next": "It put a first firm limit on how far prime numbers can stray, weeks before the full proof was announced.",
    "you": "Prime numbers help lock your messages and payments. This doesn’t weaken those locks.",
    "when": "know",
-   "l": "The October result leaves more room for variation than the full Riemann hypothesis. The two announcements answer distinct questions.",
+   "l": "It leaves more room for variation than the full Riemann hypothesis. A computer has checked one version, but a tighter one had no such check by mid-October. Proofs of the full hypothesis have since overtaken both.",
    "u": "https://www.quantamagazine.org/updates/transformation/ai-proof-of-the-quasi-riemann-hypothesis-has-staggering-consequences/",
    "e": "Research news",
    "r": 5,
@@ -1531,10 +1531,18 @@ const archive = {
     [
      "6 October release coverage",
      "https://www.quantamagazine.org/updates/transformation/deluge-of-377-openai-proofs-bewilders-the-math-world/"
+    ],
+    [
+     "What was checked, 19 October",
+     "https://www.quantamagazine.org/ai-proved-the-quasi-riemann-hypothesis-what-happens-now-20261019/"
+    ],
+    [
+     "Check of a fuller proof, 12 December",
+     "https://www.math.uwaterloo.ca/~mrubinst/openai_erh/"
     ]
    ],
    "p": 4,
-   "watch": "2026-12-20"
+   "watch": "2026-12-23"
   },
   {
    "d": "2026-10-07",
@@ -2345,7 +2353,7 @@ const archive = {
     "Enormous theorem"
    ],
    "p": 4,
-   "watch": "2026-12-20"
+   "watch": "2026-12-23"
   },
   {
    "d": "2026-10-26",
@@ -4676,6 +4684,34 @@ const archive = {
    "r": 3
   },
   {
+   "d": "2026-12-17",
+   "s": "Medicine",
+   "t": "A weekly jab that pairs two weight-loss drugs is approved in the US",
+   "b": "Glemway combines semaglutide, the drug in Wegovy, with a second drug called cagrilintide. In a trial of 3,417 adults lasting 68 weeks, average weight loss was 20.4%, compared with 2.8% on dummy jabs. That counts everyone, including those who stopped treatment. For people who kept to it, the estimate was 22.7%.",
+   "w": "The two drugs act on different appetite signals, so pairing them is a way to get more effect than one alone.",
+   "next": "People with obesity, and their doctors, get another choice when a single drug isn’t enough.",
+   "you": "One more weekly jab for obesity, on sale in the US from early January. This approval doesn’t cover the UK.",
+   "when": "now",
+   "l": "Sickness, constipation and tiredness were among the common side effects. It carries a warning about a type of thyroid tumour. The main figures come from the maker’s own trial.",
+   "u": "https://www.sec.gov/Archives/edgar/data/0000353278/000117184326008170/f6k_121726.htm",
+   "e": "Approval",
+   "r": 4,
+   "aliases": [
+    "CagriSema",
+    "Glemway",
+    "semaglutide",
+    "cagrilintide",
+    "Novo Nordisk",
+    "obesity"
+   ],
+   "refs": [
+    [
+     "Approval history and side effects",
+     "https://www.drugs.com/history/glemway.html"
+    ]
+   ]
+  },
+  {
    "d": "2026-12-18",
    "s": "Medicine",
    "t": "How much can a correct AI hint help a neurologist?",
@@ -4854,8 +4890,7 @@ const archive = {
    "l": "It worked mainly in some tropical regions. It was tested on past years and is not yet a public warning service.",
    "u": "https://www.nature.com/articles/s41467-026-80888-9",
    "e": "Journal",
-   "r": 4,
-   "p": 2
+   "r": 4
   },
   {
    "d": "2026-12-21",
@@ -5076,6 +5111,127 @@ const archive = {
     "Anopheles gambiae",
     "malaria",
     "midgut"
+   ]
+  },
+  {
+   "d": "2026-12-22",
+   "s": "Earth & climate",
+   "t": "Traffic’s share of a harmful gas in UK city air has roughly halved in ten years",
+   "b": "Nitrogen dioxide, much of it from older vehicles, is linked to about 20,000 early deaths a year in the UK. Researchers compared weekday rush hours with weekends at 300 city sites in the UK and western Europe to work out traffic’s part. From 2015 to 2025 it fell by about 5% of its starting level each year.",
+   "w": "It uses real readings from city air to show that cleaner vehicles are making a difference outside the test lab.",
+   "next": "Cities can see where the air is improving slowly and aim their efforts there.",
+   "you": "The air beside a busy UK road is probably cleaner than it was ten years ago, most of all in London.",
+   "when": "now",
+   "l": "Many UK cities are still above World Health Organization guidelines, and progress may be slowing. Northern England, Scotland and Wales improved more slowly. The halving is for traffic’s part only, not all of the gas.",
+   "u": "https://doi.org/10.1088/2515-7620/aeca91",
+   "e": "Journal",
+   "r": 4,
+   "tags": [
+    "Medicine"
+   ],
+   "aliases": [
+    "NO2",
+    "nitrogen dioxide",
+    "air pollution",
+    "electric cars"
+   ],
+   "refs": [
+    [
+     "University of Reading summary",
+     "https://www.eurekalert.org/news-releases/1156317"
+    ]
+   ],
+   "p": 2
+  },
+  {
+   "d": "2026-12-22",
+   "s": "Medicine",
+   "t": "A faster version of an old painkiller is approved for pain after surgery in the US",
+   "b": "Meloxicam is a long-used relative of ibuprofen. A new version, Kladglo, was tested in trials of 410 people having bunion surgery and 579 having hernia repair. After the bunion operation, 57% of those taking it needed no opioid painkillers, compared with 33% on dummy pills. After hernia repair it was 73% against 59%.",
+   "w": "Opioids work well for strong pain but can be addictive. Doctors want other options for the first days after an operation.",
+   "next": "More people could get through the days after an operation with fewer opioids, or none.",
+   "you": "Another option to ask about after an operation, if you’re in the US. It goes on sale there in early 2027.",
+   "when": "soon",
+   "l": "These are the maker’s own figures, and the trials lasted a week. Like similar painkillers, it carries a strong warning about heart problems and stomach bleeding. The approval covers only the US.",
+   "u": "https://newsroom.viatris.com/2026-12-22-Viatris-Receives-FDA-Approval-of-KLADGLO-TM-for-Adults-with-Moderate-to-Severe-Acute-Pain,-Strengthening-Its-Leadership-Position-in-Non-Opioid-Pain-Management",
+   "e": "Approval",
+   "r": 3,
+   "aliases": [
+    "meloxicam",
+    "Kladglo",
+    "MR-107A-02",
+    "NSAID",
+    "Viatris"
+   ],
+   "refs": [
+    [
+     "Trial results from 2025",
+     "https://newsroom.viatris.com/2025-05-08-Viatris-Announces-Positive-Top-Line-Results-from-Two-Pivotal-Phase-3-Studies-of-Novel-Fast-Acting-Meloxicam-MR-107A-02-for-the-Treatment-of-Moderate-to-Severe-Acute-Pain"
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-22",
+   "s": "Energy",
+   "t": "AI finds a gentler way to run machines that make clean hydrogen",
+   "b": "Machines that split water into hydrogen and oxygen can run when electricity is cheap, but stopping and starting wears them out. An MIT team trained an AI to weigh wear against power prices every 15 minutes. In a 200-hour lab test, a sign of wear grew about 60% more slowly than with a plan based on cost alone.",
+   "w": "The AI’s plan was tested on a real machine as well as in a simulation, and it made a similar estimated amount of hydrogen.",
+   "next": "Hydrogen makers could follow the ups and downs of wind and solar power without wearing out their equipment so soon.",
+   "you": "Nothing at home yet. One day it could help make the steel in your car and the fertiliser behind your food with less pollution.",
+   "when": "later",
+   "l": "It was one type of machine in one lab for a little over eight days. Industrial ones need to last for years. One of the researchers says this alone may not be enough to make clean hydrogen work at scale.",
+   "u": "https://doi.org/10.1038/s44286-026-00478-w",
+   "e": "Journal",
+   "r": 3,
+   "ai": true,
+   "tags": [
+    "Computer science"
+   ],
+   "aliases": [
+    "electrolyser",
+    "electrolyzer",
+    "green hydrogen",
+    "reinforcement learning"
+   ],
+   "refs": [
+    [
+     "MIT summary",
+     "https://www.eurekalert.org/news-releases/1157070"
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-22",
+   "s": "Engineering & robotics",
+   "t": "Both halves of a giant rocket are caught on return from one trip to orbit",
+   "b": "SpaceX launched its Starship rocket from Texas on 21 December. The lower half flew back and was caught by the launch tower’s arms about six and a half minutes later. The upper half released 24 internet satellites, stayed in orbit for most of a day and was caught the next afternoon.",
+   "w": "Large rockets normally lose at least one part on every flight. This is reported to be the first time both halves of an orbital rocket were caught on a single mission.",
+   "next": "If both halves can fly again quickly, sending satellites, telescopes and people to space could cost far less.",
+   "you": "Nothing changes today. Cheaper launches could one day mean better internet in remote places and more ambitious space missions.",
+   "when": "soon",
+   "l": "Catching a rocket isn’t the same as reusing it cheaply. SpaceX’s founder says both halves will fly again, but how much repair they need and what that saves haven’t been shown.",
+   "u": "https://www.spacex.com/launches/starship-flight-16",
+   "e": "Research news",
+   "r": 4,
+   "tags": [
+    "Astronomy"
+   ],
+   "aliases": [
+    "SpaceX",
+    "Starship",
+    "Super Heavy",
+    "Flight 16",
+    "Starlink"
+   ],
+   "refs": [
+    [
+     "New Atlas report",
+     "https://newatlas.com/space-systems/spacex-starship-historic-full-orbital-recovery/"
+    ],
+    [
+     "Teslarati report",
+     "https://www.teslarati.com/spacex-completes-first-ever-double-catch-starship-booster-16/"
+    ]
    ]
   }
  ]
