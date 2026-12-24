@@ -21,7 +21,8 @@ async function load(env, name) {
   if (files[name]) return files[name]
   for (let i = 0; i < 3; i++) {
     try {
-      const res = await fetch(env.SITE + '/social-games/' + name, {cf: {cacheTtl: 600, cacheEverything: true}})
+      // The second try asks for a brand new copy, in case an error page was remembered.
+      const res = await fetch(env.SITE + '/social-games/' + name + (i ? '?again=' + Date.now() : ''), {cf: {cacheTtl: 600, cacheEverything: true}})
       if (res.ok) return files[name] = name.endsWith('.json') ? await res.json() : await res.text()
     } catch {}
   }
