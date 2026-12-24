@@ -19,3 +19,7 @@ word-list.txt
 
 # Python leftovers
 __pycache__/
+
+# Local copies the room server makes while testing
+.wrangler/
+node_modules/

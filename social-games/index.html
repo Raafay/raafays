@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c1242">
+<title>Social Games</title>
+<meta name="description" content="Party games for 3 to 11 people in one room. Put the game on the TV and play from your phones.">
+<meta property="og:title" content="Social Games">
+<meta property="og:description" content="Party games for 3 to 11 people in one room. Put the game on the TV and play from your phones.">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 102'%3E%3Ccircle cx='50' cy='52' r='46' fill='%23ff6b4a' stroke='%231c1242' stroke-width='5'/%3E%3Ccircle cx='35' cy='46' r='13' fill='white'/%3E%3Ccircle cx='65' cy='46' r='13' fill='white'/%3E%3Ccircle cx='39' cy='46' r='6'/%3E%3Ccircle cx='69' cy='46' r='6'/%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="vendor/preact.js"><link rel="modulepreload" href="net.js"><link rel="modulepreload" href="ui.js">
+<link rel="modulepreload" href="phone.js"><link rel="modulepreload" href="tv.js"><link rel="modulepreload" href="scenes.js"><link rel="modulepreload" href="tiles-rules.js"><link rel="modulepreload" href="vendor/qr.js">
+</head>
+<body data-game="home">
+<div id="app"><p class="boot">Loading the games</p></div>
+<noscript><p class="boot">Turn on JavaScript to play.</p></noscript>
+<script>
+// If the page can't start, say so instead of leaving a blank screen.
+var bootTimer = setTimeout(function () { var p = document.querySelector('#app > .boot'); if (p) p.textContent = 'This is taking a while. Check your internet, then reload the page. Older phones may need a browser update.' }, 9000)
+</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,796 @@
+// The referee for the social games. No network code in here: every function
+// takes the room and changes it, so whole games can be played in tests.
+//
+// ctx = {now, rand, packs, isWord}
+//   now     the time in milliseconds
+//   rand    returns a number from 0 up to 1
+//   packs   the contents of social-games/packs.json (needed to start a round)
+//   isWord  checks a word for Tiles (needed to play a word)
+
+import { EMPTY, RACK, VALUE, bag, judge } from '../social-games/tiles-rules.js'
+
+export class Oops extends Error {}
+export const MIN = 3, MAX = 11
+export const AWAY = 15000      // a phone gone this long stops holding everyone up
+export const FRESH = 6000             // a phone that checks in by polling counts as here for this long
+
+const need = (ok, message) => { if (!ok) throw new Oops(message) }
+const pick = (list, ctx) => list[Math.floor(ctx.rand() * list.length)]
+const shuffle = (list, ctx) => {
+  const a = list.slice()
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(ctx.rand() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
+const makeId = ctx => Array.from({length: 8}, () => Math.floor(ctx.rand() * 36).toString(36)).join('')
+export const norm = s => String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/^(a|an|the|to) (?=.)/, '')
+const tidy = (s, max) => (typeof s === 'string' ? s : '').replace(/[\x00-\x1f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max)
+
+export const OPTIONS = {
+  spy: {mins: [4, 6, 8, 10]},
+  bluff: {rounds: [3, 5, 8], kind: ['mix', 'words', 'facts']},
+  forehead: {secs: [45, 60, 90], pack: ['Mixed', 'Animals', 'Food', 'Places', 'Jobs', 'Around the house', 'Act it out']},
+  tiles: {secs: [60, 90, 150], length: ['short', 'long'], sides: ['auto', 'solo', 'teams']},
+  sketch: {secs: [60, 80, 120], turns: [1, 2]}
+}
+const DEFAULTS = {
+  spy: {mins: 6}, bluff: {rounds: 5, kind: 'mix'}, forehead: {secs: 60, pack: 'Mixed'},
+  tiles: {secs: 90, length: 'short', sides: 'auto'}, sketch: {secs: 80, turns: 1}
+}
+
+// ---------- The room ----------
+
+export function createRoom(code, game, now) {
+  return {
+    code, game: Object.hasOwn(GAMES, game) ? game : 'spy', phase: 'lobby', stage: 1, deadline: null, span: 0, since: now,
+    players: [], removed: [], opts: structuredClone(DEFAULTS), used: {}, g: {}, note: '', touched: now
+  }
+}
+
+export const here = (p, now) => p.on || now - p.seen < FRESH
+export const away = (p, now) => !p.on && now - p.seen > AWAY
+const byId = (room, id) => room.players.find(p => p.id === id)
+const present = (room, ctx) => room.players.filter(p => !away(p, ctx.now))
+export const hostOf = (room, now) => (room.players.find(p => !away(p, now)) || room.players[0])?.id
+
+export function join(room, {token, name}, ctx) {
+  const known = room.players.find(p => p.token === token)
+  if (known) return known
+  name = tidy(name, 60)
+  need(name, 'Type your name first.')
+  need(name.length <= 14, 'Keep your name to 14 letters.')
+  const same = room.players.find(p => p.name.toLowerCase() === name.toLowerCase())
+  if (same) {
+    // Same name and that phone has gone: this is them coming back on another phone.
+    need(!here(same, ctx.now), `Someone here is already called ${same.name}. Add an initial.`)
+    same.token = token
+    same.seen = ctx.now
+    return same
+  }
+  need(room.players.length < MAX, `This room is full. ${MAX} is the most you can have.`)
+  const taken = room.players.map(p => p.piece)
+  const free = Array.from({length: MAX}, (_, i) => i).filter(i => !taken.includes(i))
+  const me = {id: makeId(ctx), name, token, piece: pick(free, ctx), on: false, seen: ctx.now, score: 0}
+  room.removed = room.removed.filter(t => t !== token)
+  room.players.push(me)
+  room.touched = ctx.now
+  if (room.phase !== 'lobby') GAMES[room.game].joined?.(room, me, ctx)
+  return me
+}
+
+function go(room, phase, seconds, ctx) {
+  room.phase = phase
+  room.stage++
+  room.since = ctx.now
+  room.span = seconds ? seconds * 1000 : 0
+  room.deadline = seconds ? ctx.now + room.span : null
+  room.frozen = undefined
+}
+
+function toLobby(room, ctx, note = '') {
+  go(room, 'lobby', 0, ctx)
+  room.g = {}
+  room.note = note
+}
+
+function drop(room, p, ctx) {
+  room.players = room.players.filter(x => x !== p)
+  room.removed = [...room.removed.slice(-30), p.token]
+  if (room.phase === 'lobby') return
+  const game = GAMES[room.game]
+  if (room.phase !== 'final' && room.players.length < game.floor)
+    return toLobby(room, ctx, `${p.name} left, so there aren’t enough of you to carry on.`)
+  if (room.phase !== 'final') game.left?.(room, p, ctx)
+}
+
+// Moves the game on when a clock runs out or nobody is left to wait for.
+export function tick(room, ctx) {
+  let changed = false
+  for (let i = 0; i < 40 && room.phase !== 'lobby'; i++) {
+    // If every phone has dropped, stop the clock until somebody is back.
+    if (!present(room, ctx).length) {
+      if (room.deadline) {
+        room.frozen = Math.max(0, room.deadline - ctx.now)
+        room.deadline = null
+        changed = true
+      }
+      break
+    }
+    if (room.frozen != null) {
+      room.deadline = ctx.now + Math.max(room.frozen, 12000)
+      room.frozen = undefined
+      changed = true
+    }
+    const game = GAMES[room.game]
+    if (room.deadline && ctx.now >= room.deadline) {
+      room.deadline = null
+      game.timeout(room, ctx)
+      changed = true
+    } else if (game.check?.(room, ctx)) changed = true
+    else break
+  }
+  return changed
+}
+
+// The next moment the room needs looking at, even if nobody touches a phone.
+export function wake(room, ctx) {
+  const times = [room.deadline, ...(room.phase === 'draw' ? room.g.hints || [] : [])]
+  for (const p of room.players) if (!p.on) times.push(p.seen + FRESH + 50, p.seen + AWAY + 50)
+  const next = times.filter(t => t && t > ctx.now)
+  return next.length ? Math.min(...next) : null
+}
+
+export function act(room, who, m, ctx) {
+  tick(room, ctx)
+  room.touched = ctx.now
+  // A tap meant for a screen that has already moved on is ignored, so double
+  // taps and late messages can never skip a round.
+  if (m.s != null && m.s !== room.stage) return 'stale'
+  const me = who.player
+  const host = !me || me.id === hostOf(room, ctx.now)
+  const boss = () => need(host, 'Only the host can do that.')
+  const game = GAMES[room.game]
+
+  if (m.a === 'leave') { need(me, 'You’re not playing.'); drop(room, me, ctx) }
+  else if (m.a === 'kick') {
+    boss()
+    const out = byId(room, m.id)
+    need(out, 'They’ve already gone.')
+    need(out !== me, 'Use Leave room instead.')
+    drop(room, out, ctx)
+  }
+  else if (m.a === 'piece') {
+    need(me, 'You’re not playing.')
+    for (let i = 1; i < MAX; i++) {
+      const n = (me.piece + i) % MAX
+      if (!room.players.some(p => p.piece === n)) { me.piece = n; break }
+    }
+  }
+  else if (m.a === 'game') {
+    boss()
+    need(room.phase === 'lobby', 'Finish this game first.')
+    need(typeof m.v === 'string' && Object.hasOwn(GAMES, m.v), 'That game isn’t here.')
+    room.game = m.v
+    room.note = ''
+  }
+  else if (m.a === 'opt') {
+    boss()
+    need(room.phase === 'lobby', 'You can change that between games.')
+    const allowed = OPTIONS[room.game]
+    need(typeof m.k === 'string' && Object.hasOwn(allowed, m.k) && allowed[m.k].includes(m.v), 'That setting isn’t available.')
+    room.opts[room.game][m.k] = m.v
+  }
+  else if (m.a === 'start') {
+    boss()
+    need(['lobby', 'final'].includes(room.phase), 'You’ve already started.')
+    const ready = present(room, ctx).length
+    need(ready >= MIN, room.players.length >= MIN ? 'Some phones have dropped off. You need 3 connected.' : 'You need at least 3 players.')
+    for (const p of room.players) p.score = 0
+    room.note = ''
+    room.g = {}
+    game.start(room, ctx)
+  }
+  else if (m.a === 'lobby') { boss(); if (room.phase !== 'lobby') toLobby(room, ctx) }
+  else {
+    need(room.phase !== 'lobby' && room.phase !== 'final', 'The game hasn’t started.')
+    if (m.a === 'skip' || m.a === 'next') boss()
+    need(game.act(room, me, m, ctx, host) !== false, 'You can’t do that right now.')
+  }
+  tick(room, ctx)
+}
+
+// Everything one device is allowed to know.
+export function view(room, me, ctx) {
+  const game = GAMES[room.game]
+  return {
+    t: 'state', now: ctx.now, code: room.code, stage: room.stage, phase: room.phase, game: room.game,
+    since: room.since, deadline: room.deadline, span: room.span, paused: room.frozen != null, note: room.note,
+    host: hostOf(room, ctx.now), me: me ? me.id : null, tv: !!ctx.tv, opts: room.opts[room.game],
+    players: room.players.map(p => ({id: p.id, name: p.name, piece: p.piece, score: p.score, on: here(p, ctx.now)})),
+    g: room.phase === 'lobby' ? {} : game.view(room, me, ctx)
+  }
+}
+
+// ---------- Helpers the games share ----------
+
+// Deals cards nobody in this room has seen, until the pile runs out.
+function fresh(room, key, size, count, ctx) {
+  let seen = room.used[key] || []
+  let left = Array.from({length: size}, (_, i) => i).filter(i => !seen.includes(i))
+  if (left.length < count) {
+    seen = []
+    left = Array.from({length: size}, (_, i) => i)
+  }
+  const dealt = shuffle(left, ctx).slice(0, count)
+  room.used[key] = [...seen, ...dealt]
+  return dealt
+}
+const packs = ctx => { need(ctx.packs, 'The cards didn’t load. Try again.'); return ctx.packs }
+
+// True once everyone who is still connected has done their bit.
+const allIn = (room, ids, done, ctx) => ids.every(id => {
+  const p = byId(room, id)
+  return !p || done(id) || away(p, ctx.now)
+})
+const others = (room, id) => room.players.filter(p => p.id !== id)
+
+// ---------- Spy ----------
+
+const spy = {
+  floor: 3,
+  start(room, ctx) {
+    const all = packs(ctx).places
+    const ids = present(room, ctx).map(p => p.id)
+    const [place] = fresh(room, 'places', all.length, 1, ctx)
+    const rest = shuffle(all.map((_, i) => i).filter(i => i !== place), ctx).slice(0, 19)
+    room.g = {
+      round: (room.g.round || 0) + 1, in: ids, spy: pick(ids, ctx), first: pick(ids, ctx),
+      place: all[place], places: [place, ...rest].map(i => all[i]).sort((a, b) => a.localeCompare(b)), votes: {}
+    }
+    go(room, 'talk', room.opts.spy.mins * 60, ctx)
+  },
+  end(room, win, how, ctx) {
+    const g = room.g
+    g.win = win
+    g.how = how
+    g.gain = {}
+    for (const id of g.in) {
+      const points = win === 'spy' ? (id === g.spy ? 3 : 0) : id === g.spy ? 0 : g.votes[id] === g.spy ? 2 : 1
+      const p = byId(room, id)
+      if (p && points) { p.score += points; g.gain[id] = points }
+    }
+    go(room, 'result', 0, ctx)
+  },
+  count(room, ctx) {
+    const g = room.g, tally = {}
+    for (const v of Object.values(g.votes)) tally[v] = (tally[v] || 0) + 1
+    const top = Math.max(0, ...Object.values(tally))
+    const leaders = Object.keys(tally).filter(id => tally[id] === top)
+    g.tally = tally
+    if (leaders.length === 1 && leaders[0] === g.spy) return go(room, 'last', 30, ctx)
+    g.accused = leaders.length === 1 ? leaders[0] : null
+    spy.end(room, 'spy', leaders.length === 1 ? 'wrong' : 'split', ctx)
+  },
+  act(room, me, m, ctx) {
+    const g = room.g
+    if (m.a === 'vote' && room.phase === 'talk') {
+      need(!me || g.in.includes(me.id), 'You’re in from the next round.')
+      return go(room, 'vote', 60, ctx)
+    }
+    if (m.a === 'skip') return spy.timeout(room, ctx)
+    if (m.a === 'cast' && room.phase === 'vote') {
+      need(me && g.in.includes(me.id), 'You’re in from the next round.')
+      need(g.in.includes(m.id) && byId(room, m.id) && m.id !== me.id, 'Pick somebody else.')
+      g.votes[me.id] = m.id
+      return
+    }
+    if (m.a === 'guess' && ['talk', 'last'].includes(room.phase)) {
+      need(me?.id === g.spy, 'Only the spy can guess the place.')
+      need(g.places.includes(m.v), 'Pick a place from the list.')
+      g.guess = m.v
+      return spy.end(room, m.v === g.place ? 'spy' : 'group', m.v === g.place ? 'guessed' : 'misguessed', ctx)
+    }
+    if (m.a === 'next' && room.phase === 'result') {
+      need(present(room, ctx).length >= MIN, 'You need at least 3 phones connected.')
+      return spy.start(room, ctx)
+    }
+    return false
+  },
+  timeout(room, ctx) {
+    if (room.phase === 'talk') go(room, 'vote', 60, ctx)
+    else if (room.phase === 'vote') spy.count(room, ctx)
+    else if (room.phase === 'last') spy.end(room, 'group', 'caught', ctx)
+  },
+  check(room, ctx) {
+    if (room.phase !== 'vote' || !allIn(room, room.g.in, id => room.g.votes[id], ctx)) return false
+    spy.count(room, ctx)
+    return true
+  },
+  left(room, p, ctx) {
+    const g = room.g
+    if (room.phase === 'result') return
+    if (p.id === g.spy) return toLobby(room, ctx, `${p.name} left, and they were the spy. Start another round.`)
+    g.in = g.in.filter(id => id !== p.id)
+    if (g.in.length < 3) return toLobby(room, ctx, `${p.name} left, so that round is off.`)
+    delete g.votes[p.id]
+    for (const id in g.votes) if (g.votes[id] === p.id) delete g.votes[id]
+    if (g.first === p.id) g.first = pick(g.in, ctx)
+  },
+  view(room, me, ctx) {
+    const g = room.g, over = room.phase === 'result', playing = me && g.in.includes(me.id)
+    return {
+      round: g.round, in: g.in, first: g.first, places: g.places, watching: me ? !playing : undefined,
+      spy: over || room.phase === 'last' ? g.spy : undefined,
+      iAmSpy: playing ? me.id === g.spy : undefined,
+      place: over || (playing && me.id !== g.spy) ? g.place : undefined,
+      done: room.phase === 'vote' ? Object.keys(g.votes) : [], mine: me ? g.votes[me.id] : undefined,
+      ...(over && {win: g.win, how: g.how, guess: g.guess, accused: g.accused, tally: g.tally || {}, gain: g.gain})
+    }
+  }
+}
+
+// ---------- Bluff ----------
+
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+const bluff = {
+  floor: 2,
+  start(room, ctx) {
+    const {rounds, kind} = room.opts.bluff, p = packs(ctx)
+    const words = kind === 'facts' ? 0 : kind === 'words' ? rounds : Math.ceil(rounds / 2)
+    const chosen = [
+      ...fresh(room, 'words', p.words.length, words, ctx).map(i => ({kind: 'word', ...p.words[i]})),
+      ...fresh(room, 'facts', p.facts.length, rounds - words, ctx).map(i => ({kind: 'fact', ...p.facts[i]}))
+    ]
+    // Mixed games take turns: a word, then a fact.
+    const w = chosen.filter(c => c.kind === 'word'), f = chosen.filter(c => c.kind === 'fact')
+    const list = []
+    while (w.length || f.length) { if (w.length) list.push(w.shift()); if (f.length) list.push(f.shift()) }
+    room.g = {list, n: -1}
+    bluff.ask(room, ctx)
+  },
+  ask(room, ctx) {
+    const g = room.g
+    g.n++
+    if (g.n >= g.list.length) return go(room, 'final', 0, ctx)
+    g.in = present(room, ctx).map(p => p.id)
+    g.lies = {}
+    g.picks = {}
+    g.gain = {}
+    g.options = null
+    go(room, 'write', 90, ctx)
+  },
+  options(room, ctx) {
+    const g = room.g, q = g.list[g.n], map = new Map()
+    for (const id of g.in) {
+      const text = g.lies[id]
+      if (!text) continue
+      const key = norm(text)
+      if (map.has(key)) map.get(key).by.push(id)
+      else map.set(key, {text, by: [id]})
+    }
+    const all = [...map.values()]
+    for (const text of shuffle(q.decoys, ctx))
+      if (all.length < 4 && !map.has(norm(text))) all.push({text, by: [], house: true})
+    all.push({text: q.truth, by: [], truth: true})
+    g.options = shuffle(all, ctx).map((o, i) => ({id: LETTERS[i], ...o}))
+    go(room, 'pick', 60, ctx)
+  },
+  reveal(room, ctx) {
+    const g = room.g
+    for (const [id, choice] of Object.entries(g.picks)) {
+      const o = g.options.find(x => x.id === choice)
+      if (o.truth) g.gain[id] = (g.gain[id] || 0) + 2
+      for (const liar of o.by) g.gain[liar] = (g.gain[liar] || 0) + 1
+    }
+    for (const id in g.gain) { const p = byId(room, id); if (p) p.score += g.gain[id] }
+    go(room, 'reveal', 0, ctx)
+  },
+  act(room, me, m, ctx) {
+    const g = room.g, q = g.list[g.n]
+    if (m.a === 'lie' && room.phase === 'write') {
+      need(me && g.in.includes(me.id), 'You’re in from the next question.')
+      let text = tidy(m.v, 200).replace(/[.\s]+$/, '')
+      need(text.length >= 2 && norm(text), 'Write something first.')
+      need(text.length <= 70, 'Keep it to 70 letters.')
+      const n = norm(text)
+      need(n !== norm(q.truth) && !(q.near || []).some(k => (' ' + n + ' ').includes(' ' + norm(k))),
+        'Too close to the real answer. Make something up instead.')
+      if (text.length > 4 && text === text.toUpperCase()) text = text.toLowerCase()
+      g.lies[me.id] = text[0].toUpperCase() + text.slice(1)
+      return
+    }
+    if (m.a === 'choose' && room.phase === 'pick') {
+      need(me && g.in.includes(me.id), 'You’re in from the next question.')
+      const o = g.options.find(x => x.id === m.id)
+      need(o, 'Pick one from the list.')
+      need(!o.by.includes(me.id), 'That one’s yours. Pick another.')
+      g.picks[me.id] = o.id
+      return
+    }
+    if (m.a === 'skip') return bluff.timeout(room, ctx)
+    if (m.a === 'next' && room.phase === 'reveal') return bluff.ask(room, ctx)
+    return false
+  },
+  timeout(room, ctx) {
+    if (room.phase === 'write') bluff.options(room, ctx)
+    else if (room.phase === 'pick') bluff.reveal(room, ctx)
+  },
+  check(room, ctx) {
+    const g = room.g
+    if (room.phase === 'write' && allIn(room, g.in, id => g.lies[id], ctx)) bluff.options(room, ctx)
+    else if (room.phase === 'pick' && allIn(room, g.in, id => g.picks[id], ctx)) bluff.reveal(room, ctx)
+    else return false
+    return true
+  },
+  left(room, p) { room.g.in = room.g.in.filter(id => id !== p.id) },
+  view(room, me) {
+    if (room.phase === 'final') return {}
+    const g = room.g, q = g.list[g.n], over = room.phase === 'reveal'
+    return {
+      n: g.n + 1, of: g.list.length, kind: q.kind, q: q.q, in: g.in, watching: me ? !g.in.includes(me.id) : undefined,
+      done: Object.keys(room.phase === 'write' ? g.lies : room.phase === 'pick' ? g.picks : {}),
+      lie: me ? g.lies[me.id] : undefined, choice: me ? g.picks[me.id] : undefined,
+      options: g.options?.map(o => over
+        ? {id: o.id, text: o.text, by: o.by, truth: o.truth, house: o.house, picked: Object.keys(g.picks).filter(id => g.picks[id] === o.id)}
+        : {id: o.id, text: o.text, mine: me ? o.by.includes(me.id) : undefined}),
+      gain: over ? g.gain : undefined
+    }
+  }
+}
+
+// ---------- Turns, for Forehead and Sketch ----------
+
+// Moves to the next person who is actually here. People who join late go to the back of the line.
+function nextTurn(room, ctx) {
+  const g = room.g
+  for (const p of room.players) if (!g.order.includes(p.id)) for (let i = 0; i < g.laps; i++) g.order.push(p.id)
+  do g.t++
+  while (g.t < g.order.length && !(byId(room, g.order[g.t]) && !away(byId(room, g.order[g.t]), ctx.now)))
+  g.who = g.order[g.t]
+  return g.t < g.order.length
+}
+const turnsLeft = (room, ctx) => room.g.order.slice(room.g.t + 1).filter(id => { const p = byId(room, id); return p && !away(p, ctx.now) }).length
+
+// ---------- Forehead ----------
+
+const LEAD_IN = 3
+const forehead = {
+  floor: 2,
+  start(room, ctx) {
+    packs(ctx)
+    room.g = {order: shuffle(present(room, ctx).map(p => p.id), ctx), laps: 1, t: -1}
+    forehead.ready(room, ctx)
+  },
+  ready(room, ctx) {
+    if (!nextTurn(room, ctx)) return go(room, 'final', 0, ctx)
+    room.g.cards = []
+    go(room, 'ready', 0, ctx)
+  },
+  deal(room, ctx) {
+    const {pack} = room.opts.forehead, all = packs(ctx).forehead
+    const names = pack === 'Mixed' ? Object.keys(all).filter(k => k !== 'Act it out') : [pack]
+    const name = pick(names, ctx)
+    const [i] = fresh(room, 'forehead ' + name, all[name].length, 1, ctx)
+    room.g.cards.push({w: all[name][i]})
+  },
+  close(room, ctx) {
+    const g = room.g, p = byId(room, g.who)
+    g.cards = g.cards.filter(c => c.ok != null)
+    if (p) p.score += g.cards.filter(c => c.ok).length
+    go(room, 'turn', 0, ctx)
+  },
+  act(room, me, m, ctx, host) {
+    const g = room.g
+    if (m.a === 'go' && room.phase === 'ready') {
+      need(host || me?.id === g.who, `Wait for ${byId(room, g.who)?.name}.`)
+      forehead.deal(room, ctx)
+      go(room, 'guess', LEAD_IN + room.opts.forehead.secs, ctx)
+      return
+    }
+    if ((m.a === 'got' || m.a === 'pass') && room.phase === 'guess') {
+      need(me && me.id !== g.who, 'Someone else has to tap that.')
+      // Two people tapping at once both send the same card number, so it only counts once.
+      if (m.c !== g.cards.length - 1 || ctx.now < room.since + LEAD_IN * 1000) return
+      // They might also tap a moment apart, after the next word has already come up.
+      const since = ctx.now - (g.tap?.at || 0)
+      if (since < (g.tap?.id === me.id ? 250 : 1300)) return
+      g.tap = {id: me.id, at: ctx.now}
+      g.cards[m.c].ok = m.a === 'got'
+      forehead.deal(room, ctx)
+      return
+    }
+    if (m.a === 'skip') return room.phase === 'ready' ? forehead.ready(room, ctx) : room.phase === 'guess' ? forehead.close(room, ctx) : false
+    if (m.a === 'next' && room.phase === 'turn') return forehead.ready(room, ctx)
+    return false
+  },
+  timeout(room, ctx) { if (room.phase === 'guess') forehead.close(room, ctx) },
+  check(room, ctx) {
+    const p = byId(room, room.g.who)
+    if (room.phase !== 'ready' || (p && !away(p, ctx.now))) return false
+    forehead.ready(room, ctx)
+    return true
+  },
+  left(room, p, ctx) { if (p.id === room.g.who && ['ready', 'guess'].includes(room.phase)) forehead.ready(room, ctx) },
+  view(room, me, ctx) {
+    if (room.phase === 'final') return {}
+    const g = room.g, live = room.phase === 'guess', c = g.cards.length - 1
+    return {
+      who: g.who, left: turnsLeft(room, ctx), go: live ? room.since + LEAD_IN * 1000 : undefined,
+      got: g.cards.filter(x => x.ok).length, act: room.opts.forehead.pack === 'Act it out',
+      c: live ? c : undefined, word: live && me ? g.cards[c].w : undefined,
+      cards: room.phase === 'turn' ? g.cards : undefined, done: []
+    }
+  }
+}
+
+// ---------- Tiles ----------
+
+const tiles = {
+  floor: 2,
+  start(room, ctx) {
+    const {sides, length} = room.opts.tiles
+    const ids = shuffle(present(room, ctx).map(p => p.id), ctx)
+    const teams = sides === 'teams' || (sides === 'auto' && ids.length > 4)
+    const count = teams ? (ids.length < 5 ? 2 : ids.length < 8 ? 3 : 4) : ids.length
+    const seats = Array.from({length: count}, () => ({ids: [], rack: [], score: 0, turns: 0}))
+    ids.forEach((id, i) => seats[i % count].ids.push(id))
+    let n = 0
+    const pile = shuffle(bag(count > 4 ? 2 : 1), ctx).map(l => ({n: n++, l}))
+    for (const s of seats) s.rack = pile.splice(0, RACK)
+    room.g = {teams, seats, pile, board: EMPTY, turn: 0, idle: 0, limit: length === 'short' ? 6 : 0, last: null}
+    go(room, 'turn', room.opts.tiles.secs, ctx)
+  },
+  seatOf: (g, id) => g.seats.find(s => s.ids.includes(id)),
+  name: (room, s) => s.ids.map(id => byId(room, id)?.name).filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' & $1'),
+  advance(room, ctx) {
+    const g = room.g, live = g.seats.filter(s => !s.out)
+    g.seats[g.turn].turns++
+    if (live.length < 2 || g.idle >= live.length * 2 || (g.limit && live.every(s => s.turns >= g.limit))) return tiles.finish(room, ctx)
+    do g.turn = (g.turn + 1) % g.seats.length
+    while (g.seats[g.turn].out)
+    go(room, 'turn', room.opts.tiles.secs, ctx)
+  },
+  finish(room, ctx, out) {
+    const g = room.g
+    // Going out wins the value of every tile the others are still holding.
+    if (out) for (const s of g.seats) if (s !== out && !s.out) {
+      const held = s.rack.reduce((n, t) => n + VALUE[t.l], 0)
+      s.score = Math.max(0, s.score - held)
+      out.score += held
+    }
+    for (const s of g.seats) for (const id of s.ids) { const p = byId(room, id); if (p) p.score = s.score }
+    go(room, 'final', 0, ctx)
+  },
+  pass(room, ctx, why) {
+    const g = room.g
+    g.idle++
+    g.last = {seat: g.turn, why}
+    tiles.advance(room, ctx)
+  },
+  act(room, me, m, ctx) {
+    const g = room.g, s = g.seats[g.turn]
+    if (m.a === 'skip') return tiles.pass(room, ctx, 'skipped')
+    need(me && tiles.seatOf(g, me.id), 'You’re in from the next game.')
+    need(s.ids.includes(me.id), 'It’s not your turn yet.')
+    if (m.a === 'pass') return tiles.pass(room, ctx, 'passed')
+    if (m.a === 'swap') {
+      const ids = Array.isArray(m.v) ? [...new Set(m.v)] : []
+      const chosen = s.rack.filter(t => ids.includes(t.n))
+      need(chosen.length && chosen.length === ids.length, 'Pick the letters you want to swap.')
+      need(g.pile.length >= chosen.length, g.pile.length ? `Only ${g.pile.length} letters left to swap with.` : 'There are no letters left to swap with.')
+      s.rack = s.rack.filter(t => !chosen.includes(t)).concat(g.pile.splice(0, chosen.length))
+      for (const t of chosen) g.pile.splice(Math.floor(ctx.rand() * (g.pile.length + 1)), 0, t)
+      return tiles.pass(room, ctx, 'swapped')
+    }
+    if (m.a !== 'place') return false
+    need(Array.isArray(m.v) && m.v.length && m.v.length <= RACK, 'Put some tiles on the board first.')
+    const used = new Set()
+    const placed = m.v.map(x => {
+      const t = s.rack.find(r => r.n === x?.n)
+      need(t && !used.has(t.n) && Number.isInteger(x.i), 'Those tiles aren’t on your rack.')
+      used.add(t.n)
+      if (t.l !== '?') return {i: x.i, l: t.l}
+      need(typeof x.l === 'string' && /^[A-Z]$/.test(x.l), 'Choose a letter for the blank tile.')
+      return {i: x.i, l: x.l, b: true}
+    })
+    const r = judge(g.board, placed)
+    need(!r.err, r.err)
+    need(ctx.isWord, 'The word list didn’t load. Try again.')
+    const bad = r.words.filter(w => !ctx.isWord(w.word))
+    need(!bad.length, bad.length > 1 ? `${bad.map(b => b.word).join(' and ')} aren’t in the word list.` : `${bad[0]?.word} isn’t in the word list.`)
+    const cells = g.board.split('')
+    for (const t of placed) cells[t.i] = t.b ? t.l.toLowerCase() : t.l
+    g.board = cells.join('')
+    s.score += r.score
+    for (const id of s.ids) { const p = byId(room, id); if (p) p.score = s.score }
+    s.rack = s.rack.filter(t => !used.has(t.n)).concat(g.pile.splice(0, used.size))
+    g.idle = 0
+    g.last = {seat: g.turn, words: r.words, score: r.score, all: r.all, cells: placed.map(t => t.i)}
+    if (!s.rack.length) return tiles.finish(room, ctx, s)
+    tiles.advance(room, ctx)
+  },
+  timeout(room, ctx) { if (room.phase === 'turn') tiles.pass(room, ctx, 'timeout') },
+  check(room, ctx) {
+    if (room.phase !== 'turn') return false
+    const s = room.g.seats[room.g.turn]
+    if (!s.ids.every(id => { const p = byId(room, id); return !p || away(p, ctx.now) })) return false
+    tiles.pass(room, ctx, 'away')
+    return true
+  },
+  joined(room, p) {
+    // With teams, someone who arrives late helps the smallest one.
+    const g = room.g
+    if (room.phase !== 'turn' || !g.teams) return
+    const s = g.seats.filter(x => !x.out).sort((a, b) => a.ids.length - b.ids.length)[0]
+    s.ids.push(p.id)
+    p.score = s.score
+  },
+  left(room, p, ctx) {
+    const g = room.g, s = tiles.seatOf(g, p.id)
+    if (!s) return
+    s.ids = s.ids.filter(id => id !== p.id)
+    if (s.ids.length) return
+    s.out = true
+    s.label = p.name
+    g.pile = shuffle(g.pile.concat(s.rack), ctx)
+    s.rack = []
+    if (g.seats.filter(x => !x.out).length < 2) return tiles.finish(room, ctx)
+    if (g.seats[g.turn] === s) { g.last = {seat: g.turn, why: 'left'}; tiles.advance(room, ctx) }
+  },
+  view(room, me) {
+    const g = room.g, mine = me && tiles.seatOf(g, me.id)
+    return {
+      teams: g.teams, board: g.board, turn: g.turn, pile: g.pile.length, limit: g.limit, last: g.last,
+      seats: g.seats.map(s => ({ids: s.ids, name: tiles.name(room, s) || s.label, score: s.score, held: s.rack.length, turns: s.turns, out: s.out})),
+      seat: mine ? g.seats.indexOf(mine) : undefined, rack: mine ? mine.rack : undefined, watching: me ? !mine : undefined, done: []
+    }
+  }
+}
+
+// ---------- Sketch ----------
+
+const INK_LIMIT = 40000
+const near = (a, b) => {
+  // One letter wrong, missing, added or swapped round.
+  if (a === b || Math.abs(a.length - b.length) > 1 || b.length < 4) return false
+  let i = 0
+  while (i < a.length && a[i] === b[i]) i++
+  const x = a.slice(i), y = b.slice(i)
+  return x.slice(1) === y.slice(1) || x === y.slice(1) || x.slice(1) === y || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2))
+}
+const squash = s => norm(s).replace(/ /g, '')
+const singular = s => s.replace(/s$/, '')
+
+const sketch = {
+  floor: 2,
+  start(room, ctx) {
+    packs(ctx)
+    const ids = shuffle(present(room, ctx).map(p => p.id), ctx), laps = room.opts.sketch.turns
+    room.g = {order: Array.from({length: laps}, () => ids).flat(), laps, t: -1}
+    sketch.choose(room, ctx)
+  },
+  choose(room, ctx) {
+    if (!nextTurn(room, ctx)) return go(room, 'final', 0, ctx)
+    const all = packs(ctx).sketch, g = room.g
+    g.choices = fresh(room, 'sketch', all.length, 3, ctx).map(i => all[i])
+    Object.assign(g, {word: null, got: [], feed: [], gain: {}, hints: [], ink: [], inkId: (g.inkId || 0) + 1, dropped: false})
+    go(room, 'choose', 20, ctx)
+  },
+  draw(room, word, ctx) {
+    const g = room.g, secs = room.opts.sketch.secs
+    g.word = word
+    go(room, 'draw', secs, ctx)
+    g.hints = [0.5, 0.75].slice(0, squash(word).length > 4 ? 2 : 1).map(f => Math.round(ctx.now + secs * f * 1000))
+    const spots = [...word].map((c, i) => /\p{L}/u.test(c) ? i : -1).filter(i => i >= 0)
+    g.show = shuffle(spots, ctx).slice(0, g.hints.length)
+  },
+  close(room, ctx) {
+    const g = room.g
+    g.got.forEach((id, i) => { g.gain[id] = [5, 4, 3][i] || 2 })
+    if (g.got.length) g.gain[g.who] = Math.min(5, g.got.length + 1)
+    for (const id in g.gain) { const p = byId(room, id); if (p) p.score += g.gain[id] }
+    go(room, 'shown', 0, ctx)
+  },
+  act(room, me, m, ctx) {
+    const g = room.g
+    if (m.a === 'word' && room.phase === 'choose') {
+      need(me?.id === g.who, 'It’s not your turn to draw.')
+      need(g.choices.includes(m.v), 'Pick one of the three.')
+      return sketch.draw(room, m.v, ctx)
+    }
+    if (m.a === 'guess' && room.phase === 'draw') {
+      need(me && me.id !== g.who, 'You’re drawing this one.')
+      need(!g.got.includes(me.id), 'You’ve already got it.')
+      const text = tidy(m.v, 40)
+      need(squash(text), 'Type a guess first.')
+      const a = squash(text), b = squash(g.word)
+      if (a === b || singular(a) === singular(b)) {
+        g.got.push(me.id)
+        g.feed.push({id: me.id, ok: true})
+        return
+      }
+      // A near miss would give the answer away, so the others only see that it was close.
+      const close = near(a, b) || (b.length > 3 && a.includes(b))
+      g.feed.push(close ? {id: me.id, near: true} : {id: me.id, text})
+      g.feed = g.feed.slice(-40)
+      need(!close, 'So close! Check your spelling.')
+      return
+    }
+    if (m.a === 'skip') return room.phase === 'choose' ? sketch.choose(room, ctx) : room.phase === 'draw' ? sketch.close(room, ctx) : false
+    if (m.a === 'next' && room.phase === 'shown') return sketch.choose(room, ctx)
+    return false
+  },
+  timeout(room, ctx) {
+    if (room.phase === 'choose') sketch.draw(room, room.g.choices[0], ctx)
+    else if (room.phase === 'draw') sketch.close(room, ctx)
+  },
+  check(room, ctx) {
+    const g = room.g, p = byId(room, g.who)
+    if (room.phase === 'choose' && (!p || away(p, ctx.now))) { sketch.choose(room, ctx); return true }
+    if (room.phase !== 'draw') return false
+    if (!p || away(p, ctx.now)) { g.dropped = true; sketch.close(room, ctx); return true }
+    const guessers = others(room, g.who)
+    if (!g.got.length || !allIn(room, guessers.map(x => x.id), id => g.got.includes(id), ctx)) return false
+    sketch.close(room, ctx)
+    return true
+  },
+  left(room, p, ctx) {
+    if (p.id === room.g.who && ['choose', 'draw'].includes(room.phase)) return sketch.choose(room, ctx)
+    room.g.got = room.g.got.filter(id => id !== p.id)
+  },
+  view(room, me, ctx) {
+    if (room.phase === 'final') return {}
+    const g = room.g, mine = me?.id === g.who, over = room.phase === 'shown'
+    const knows = over || mine || (me && g.got.includes(me.id))
+    const open = g.show?.slice(0, g.hints.filter(t => ctx.now >= t).length) || []
+    return {
+      who: g.who, left: turnsLeft(room, ctx), inkId: g.inkId, choices: room.phase === 'choose' && mine ? g.choices : undefined,
+      word: g.word && knows ? g.word : undefined,
+      blanks: room.phase === 'draw' ? [...g.word].map((c, i) => /\p{L}/u.test(c) ? open.includes(i) ? c.toUpperCase() : '_' : c).join('') : undefined,
+      done: g.got, feed: g.feed.slice(-12), gain: over ? g.gain : undefined, dropped: g.dropped
+    }
+  }
+}
+
+// Drawing goes round the main rules: it arrives many times a second and
+// only needs passing on. Returns the message for the other screens, or null.
+export function ink(room, me, m) {
+  const g = room.g
+  if (room.game !== 'sketch' || room.phase !== 'draw' || me?.id !== g.who || m.s !== room.stage) return null
+  const whole = n => Number.isInteger(n)
+  const points = p => Array.isArray(p) && p.length % 2 === 0 && p.length <= 4000 && p.every(n => whole(n) && n >= -100 && n <= 1100)
+  const size = () => g.ink.reduce((n, s) => n + s.p.length, 0)
+  const good = s => s && whole(s.c) && s.c >= 0 && s.c < 12 && whole(s.w) && s.w > 0 && s.w < 120 && points(s.p) && s.p.length
+  if (m.k === 'line') {
+    if (!good(m) || g.ink.length > 1500 || size() > INK_LIMIT) return null
+    g.ink.push({c: m.c, w: m.w, p: m.p.slice()})
+    return {t: 'ink', k: 'line', c: m.c, w: m.w, p: m.p}
+  }
+  if (m.k === 'more') {
+    if (!g.ink.length || !points(m.p) || size() > INK_LIMIT) return null
+    g.ink.at(-1).p.push(...m.p)
+    return {t: 'ink', k: 'more', p: m.p}
+  }
+  if (m.k === 'undo') { g.ink.pop(); return {t: 'ink', k: 'undo'} }
+  if (m.k === 'clear') { g.ink = []; return {t: 'ink', k: 'clear'} }
+  if (m.k === 'from') {
+    if (!whole(m.from) || m.from < 0 || m.from > g.ink.length || !Array.isArray(m.v) || m.from + m.v.length > 1500 || !m.v.every(good)) return null
+    const v = m.v.map(s => ({c: s.c, w: s.w, p: s.p.slice()}))
+    g.ink = g.ink.slice(0, m.from).concat(v)
+    return {t: 'ink', k: 'from', from: m.from, v}
+  }
+  if (m.k === 'all') {
+    // After a dropped connection the artist's phone sends the whole picture again.
+    if (!Array.isArray(m.v) || m.v.length > 1500 || !m.v.every(good) || m.v.reduce((n, s) => n + s.p.length, 0) > INK_LIMIT + 4000) return null
+    g.ink = m.v.map(s => ({c: s.c, w: s.w, p: s.p.slice()}))
+    return allInk(room)
+  }
+  return null
+}
+export const allInk = room => ({t: 'ink', k: 'all', id: room.g.inkId, v: room.g.ink || []})
+
+const GAMES = {spy, bluff, forehead, tiles, sketch}
+export const GAME_IDS = Object.keys(GAMES)

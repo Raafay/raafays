@@ -1,0 +1,12 @@
+{
+  // The live rooms behind raafays.com/social-games. To update it after changing
+  // worker.js, engine.js or ../social-games/tiles-rules.js, run from this folder:
+  //   npx wrangler deploy
+  "name": "raafays-games",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "vars": { "SITE": "https://raafays.com" },
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+}
