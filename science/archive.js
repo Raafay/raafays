@@ -3413,7 +3413,7 @@ const archive = {
    "next": "Hundreds of results that began with “if Riemann is right” can stand on their own, once experts have fully digested the proof.",
    "you": "Your bank details are as safe as before. The bigger news is that AI can now settle questions that beat people for 160 years.",
    "when": "know",
-   "l": "A computer has checked every step, but people have yet to understand the whole argument. On 4 December the Clay Mathematics Institute said it was following that work. It has not announced a prize decision.",
+   "l": "A computer has checked the formal proof. On 23 December the Clay Mathematics Institute stressed that mathematicians still need to understand the argument and reach broad agreement. It announced no prize decision.",
    "u": "https://alpo.ge/remark.pdf",
    "e": "Formal proof",
    "r": 5,
@@ -3435,6 +3435,10 @@ const archive = {
     [
      "Clay Institute update",
      "https://www.claymath.org/news/millennium-prize-problems-update/"
+    ],
+    [
+     "Clay update, 23 December",
+     "https://www.claymath.org/news/millennium-prize-problems-update-2/"
     ]
    ],
    "fig": [
@@ -4673,6 +4677,51 @@ const archive = {
    "watch": "2026-12-22"
   },
   {
+   "d": "2026-12-16",
+   "s": "Computer science",
+   "t": "A brain-inspired chip runs a language model on 2.5 watts",
+   "b": "Researchers redesigned a language model to avoid multiplying large grids of numbers when generating text. On Intel’s Loihi 2 chips, it produced about 100 tokens per second at 2.5 watts. The team reports over 96% lower energy use than comparable models on graphics processors.",
+   "w": "The team tested real hardware. Software and chip design together sharply reduced the energy needed to generate text in this comparison.",
+   "next": "Lower power consumption could make it easier to run language models inside small devices.",
+   "you": "A token is a word or part of one. The test shows that generating text can take very little power on specialised hardware.",
+   "when": "know",
+   "l": "The comparison used specific small-device graphics processors and different model designs. It cannot establish a saving for a whole data centre, training run or larger model.",
+   "u": "https://www.nature.com/articles/s43588-026-01089-4",
+   "e": "Journal",
+   "r": 4,
+   "ai": false,
+   "tags": [
+    "Energy",
+    "Engineering & robotics"
+   ],
+   "aliases": [
+    "Rui-Jie Zhu",
+    "Jason Eshraghian",
+    "MatMul-free",
+    "Loihi 2",
+    "neuromorphic hardware",
+    "2406.02528",
+    "10.1038/s43588-026-01089-4",
+    "Scalable MatMul-free language modeling on neuromorphic hardware",
+    "energy efficiency"
+   ],
+   "refs": [
+    [
+     "UC Santa Cruz measurements",
+     "https://news.ucsc.edu/?p=95118"
+    ],
+    [
+     "Independent coverage",
+     "https://dispatch2170.com/artificial-intelligence/matmul-free-language-model-neuromorphic-energy-study/"
+    ],
+    [
+     "Earlier model design",
+     "https://arxiv.org/abs/2406.02528"
+    ]
+   ],
+   "p": 3
+  },
+  {
    "d": "2026-12-17",
    "s": "Physics",
    "t": "A thousandfold longer view of charge moving through a crystal",
@@ -4739,6 +4788,45 @@ const archive = {
     [
      "Approval history and side effects",
      "https://www.drugs.com/history/glemway.html"
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-17",
+   "s": "Chemistry",
+   "t": "Google’s AI identified 19 of 20 molecular structures from lab readings",
+   "b": "Google researchers gave AI agents chemical formulae and nuclear magnetic resonance readings. The agents proposed structures, simulated the readings each should produce and checked them against the experiment. They got 19 of 20 structures right on their first choice, against 16 for the best standalone model.",
+   "w": "The same model working alone with the simulator solved 13 of 20. The team of agents without that check solved seven. Both ingredients mattered on these examples.",
+   "next": "Chemists could use simulated readings to weed out incorrect structures when several molecules fit the same chemical formula.",
+   "you": "This could make it quicker to identify a compound in a lab sample.",
+   "when": "know",
+   "l": "The researchers chose 20 hard cases from existing data. The preprint tests how atoms connect and cannot establish performance on a broad sample of unknown compounds.",
+   "u": "https://arxiv.org/abs/2612.28288",
+   "e": "Preprint",
+   "r": 4,
+   "ai": true,
+   "tags": [
+    "Computer science"
+   ],
+   "aliases": [
+    "Hadi Tavassol",
+    "Wujing Xian",
+    "Eric First",
+    "NMR",
+    "Gemini 4 Argon",
+    "NMRBank",
+    "2612.28288",
+    "chemical structure elucidation",
+    "Chemically Grounded Agentic Molecular Structure Elucidation from Experimental NMR Data"
+   ],
+   "refs": [
+    [
+     "Google Research",
+     "https://research.google/blog/transforming-raw-nmr-spectra-into-precise-molecular-structures/"
+    ],
+    [
+     "First preprint version",
+     "https://arxiv.org/abs/2612.28288v1"
     ]
    ]
   },
@@ -4862,7 +4950,7 @@ const archive = {
    "next": "Mathematicians get a reliable way to tell which of these equations have endless answers, and other results that leaned on the guess stand on firmer ground.",
    "you": "The maths won’t change your day, and your bank app is still safe. The skill might: AI that cracks this can be pointed at medicine and energy next.",
    "when": "later",
-   "l": "People still have to read and understand the 896-page paper. It covers the main “rank” part of the conjecture and leaves the full formula open. The Clay Institute, which awards the prize, still lists the problem as unsolved.",
+   "l": "The proof covers the rank part of the conjecture. The full formula remains open. On 23 December the Clay Mathematics Institute said that rigorous human understanding was still needed. It announced no prize decision.",
    "u": "https://github.com/openai/math/tree/main/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026",
    "e": "Formal proof",
    "r": 5,
@@ -4884,6 +4972,10 @@ const archive = {
     [
      "News report",
      "https://www.theverge.com/ai-artificial-intelligence/1059950/openai-solves-another-millennium-prize-mathematics-problem"
+    ],
+    [
+     "Clay update, 23 December",
+     "https://www.claymath.org/news/millennium-prize-problems-update-2/"
     ]
    ],
    "p": 5,
@@ -4891,6 +4983,51 @@ const archive = {
    "rank": 3,
    "note": "One of the seven Millennium Prize problems, open since the 1960s, now has a proof that a computer has checked step by step. Until this autumn, only one of the seven had been solved.",
    "watch": "2026-12-22"
+  },
+  {
+   "d": "2026-12-20",
+   "s": "Maths",
+   "t": "How often can identical coins touch without forming triangles?",
+   "b": "Naveen Stewart’s preprint gives an exact answer to Swanepoel’s coin puzzle. With 100 identical coins lying flat, at most 180 pairs can touch if no three coins all touch one another. Stewart wrote the proof himself, then used AI to translate it into Lean. Expert review is pending.",
+   "w": "The claimed maximum matches the construction for every positive number n of coins, rounding 2n − 2√n down. An earlier general upper bound left a gap.",
+   "next": "The same ideas could help with packing problems where a few triangles are allowed.",
+   "you": "Try a ten-by-ten square of coins. Each of ten rows has nine touching pairs, and the columns contribute another 90.",
+   "when": "know",
+   "l": "The author describes the formalisation as self-assessed. A successful repository build alone cannot establish that all definitions faithfully capture the geometric question.",
+   "u": "https://arxiv.org/abs/2612.36683",
+   "e": "Preprint",
+   "r": 3,
+   "ai": true,
+   "tags": [
+    "Computer science"
+   ],
+   "aliases": [
+    "Naveen Stewart",
+    "Swanepoel conjecture",
+    "triangle-free penny graphs",
+    "2612.36683",
+    "Swanepoel.swanepoel",
+    "PALOMAR-2026-11-27-000007",
+    "A Full Affirmative Proof of Swanepoel's Conjecture on Penny Graphs"
+   ],
+   "refs": [
+    [
+     "Lean proof",
+     "https://github.com/Naveen18888/SwanepoelConjecture/tree/d8d5c130e4ba2e5b2c0a3f3778e7feadd03ff5e0"
+    ],
+    [
+     "Automated build",
+     "https://github.com/Naveen18888/SwanepoelConjecture/actions/runs/45918747239"
+    ],
+    [
+     "Registry listing",
+     "https://open-research-index.vercel.app/r/palomar/PALOMAR-2026-11-27-000007"
+    ],
+    [
+     "Earlier bound",
+     "https://doi.org/10.7155/jgaa.00463"
+    ]
+   ]
   },
   {
    "d": "2026-12-21",
@@ -5292,23 +5429,233 @@ const archive = {
   },
   {
    "d": "2026-12-23",
+   "s": "Chemistry",
+   "t": "X-rays reveal how the main methane-making enzyme switches on",
+   "b": "Researchers have captured the active form of the enzyme responsible for most biological methane production. X-rays reveal a water molecule replacing two attachments to a nickel atom. That small change shifts the protein all the way to the passage where the ingredients for methane enter.",
+   "w": "Earlier structures showed inactive nickel. The active structure connects an atomic change to movement across the enzyme, a starting point for understanding how microbes make and break down methane.",
+   "next": "Chemists can now test which changes around the nickel atom slow methane production in microbes.",
+   "you": "This gives researchers a precise place to look for ways to cut methane from sources such as cattle.",
+   "when": "know",
+   "l": "The images show the enzyme in its active state. They do not track the entire reaction or show a way to cut emissions.",
+   "u": "https://www.nature.com/articles/s41586-026-11442-2",
+   "e": "Journal",
+   "r": 5,
+   "ai": false,
+   "tags": [
+    "Biology",
+    "Earth & climate",
+    "Energy"
+   ],
+   "aliases": [
+    "Methyl-coenzyme M reductase",
+    "MCR",
+    "Ni(I)",
+    "F430",
+    "C. J. Ohmer",
+    "Stephen Ragsdale",
+    "methanogenesis",
+    "10.1038/s41586-026-11442-2",
+    "Structure of active methyl-CoM reductase, Earth’s main methane producer",
+    "methane",
+    "methane production"
+   ],
+   "refs": [
+    [
+     "Nature commentary",
+     "https://www.nature.com/articles/d41586-026-04096-7"
+    ],
+    [
+     "Michigan and SLAC",
+     "https://medresearch.umich.edu/health-lab/x-rays-capture-active-form-earths-main-methane-maker"
+    ]
+   ],
+   "p": 5
+  },
+  {
+   "d": "2026-12-23",
+   "s": "Neuroscience",
+   "t": "A long burst in a brain cell may explain how adults learn something new so fast",
+   "b": "Two teams found that a prolonged electrical signal in a mouse brain cell could change its response to an image after just one experience. When MIT researchers blocked these signals, mice failed to learn which new video predicted a reward. A second team saw related changes in another visual area.",
+   "w": "Earlier work linked this fast form of learning to the hippocampus. The two studies extend it to areas of the cortex that process sight.",
+   "next": "Knowing how fast learning works could one day guide research into memory problems.",
+   "you": "No memory trick yet. It’s a clue to how you can learn some things without going over them again and again.",
+   "when": "know",
+   "l": "The MIT researchers measured the effect on behaviour. The other team saw slower adaptation across neurons when it suppressed the signals. Neither tested human learning.",
+   "u": "https://www.nature.com/articles/s41586-026-11327-4",
+   "e": "Journal",
+   "r": 5,
+   "aliases": [
+    "plateau potentials",
+    "behavioral timescale synaptic plasticity",
+    "BTSP",
+    "neocortex",
+    "memory",
+    "Courtney Yaeger",
+    "Mark Harnett",
+    "Kuo Xiao",
+    "Jeffrey Magee",
+    "dendritic plateau potentials",
+    "10.1038/s41586-026-11435-1",
+    "10.1038/s41586-026-11327-4",
+    "Dendritic plateau potentials drive rapid plasticity and learning in the neocortex",
+    "Rapid neocortical network changes via dendritic plateau-induced plasticity"
+   ],
+   "refs": [
+    [
+     "MIT summary",
+     "https://news.mit.edu/2026/study-may-explain-how-adult-brain-can-learn-new-information-quickly-1223"
+    ],
+    [
+     "Second Nature study",
+     "https://www.nature.com/articles/s41586-026-11435-1"
+    ],
+    [
+     "Earlier preprint",
+     "https://pubmed.ncbi.nlm.nih.gov/41279115/"
+    ]
+   ],
+   "ai": false,
+   "tags": [
+    "Biology"
+   ],
+   "p": 5
+  },
+  {
+   "d": "2026-12-23",
+   "s": "Maths",
+   "t": "Claude helps bring quantum topology into a 77-million-line Lean library",
+   "b": "David Jordan’s team released a library covering 421 landmarks in quantum topology, the maths of knots and related structures. Claude helped translate definitions and proofs into Lean, a computer language for checking maths. The team lists 380 landmarks as fully proved in its formulations. Expert review remains open.",
+   "w": "The library lets others inspect and reuse the foundations of complex proofs. Previously, the team needed over 15,000 lines of definitions just to state one central problem.",
+   "next": "Other teams can reuse checked definitions when testing new arguments about knots, surfaces and quantum physics.",
+   "you": "A proof checker can spot a missing step. A mathematician still has to ask whether the computer checked the right question.",
+   "when": "know",
+   "l": "The authors flag differences between some definitions and the original papers. AI carried out most audits. Human reviewers have yet to assess the proofs.",
+   "u": "https://www.anthropic.com/research/tools-for-a-golden-library",
+   "e": "Research news",
+   "r": 5,
+   "ai": true,
+   "tags": [
+    "Computer science",
+    "Physics"
+   ],
+   "aliases": [
+    "David Jordan",
+    "Shayne Longpre",
+    "Claude",
+    "Lean 4",
+    "Mathlib",
+    "quantum topology",
+    "cobordism hypothesis",
+    "geometric Langlands",
+    "formal-math-library",
+    "4934c65",
+    "Tools for building a golden library for all of mathematics"
+   ],
+   "refs": [
+    [
+     "Library release",
+     "https://github.com/formal-math-library/quantum-topology/tree/4934c65"
+    ],
+    [
+     "What the authors checked",
+     "https://github.com/formal-math-library/quantum-topology/blob/4934c65/README.md"
+    ]
+   ],
+   "p": 5
+  },
+  {
+   "d": "2026-12-23",
+   "s": "Physics",
+   "t": "Entangled molecules beat a quantum limit on measurement precision",
+   "b": "Physicists trapped calcium fluoride molecules in laser light and linked their quantum states. That reduced the noise that limits a sensor’s precision. The team measured a gain of 2.2 decibels over the limit for independent molecules and stored the advantage for up to a tenth of a second.",
+   "w": "The experiment extends a technique called spin squeezing to polar molecules. It worked for both uniform fields and fields that varied across the array.",
+   "next": "More sensitive molecular sensors could look for tiny changes in electric fields that ordinary measurements miss.",
+   "you": "Linking the molecules lets a sensor pick out a weaker signal without adding more molecules.",
+   "when": "know",
+   "l": "The raw gain was 2.2 ± 0.3 dB. Correcting for measurement errors gave 3.0 ± 0.3 dB. The storage test used a separate internal state.",
+   "u": "https://www.nature.com/articles/s41586-026-11481-9",
+   "e": "Journal",
+   "r": 4,
+   "ai": false,
+   "tags": [
+    "Chemistry"
+   ],
+   "aliases": [
+    "Connor Holland",
+    "Callum Welsh",
+    "CaF",
+    "spin squeezing",
+    "optical tweezers",
+    "standard quantum limit",
+    "2606.02500",
+    "10.1038/s41586-026-11481-9",
+    "Creating spin-squeezed states of molecules trapped in optical tweezers"
+   ],
+   "refs": [
+    [
+     "Earlier preprint",
+     "https://arxiv.org/abs/2606.02500"
+    ]
+   ],
+   "p": 4
+  },
+  {
+   "d": "2026-12-23",
+   "s": "Biology",
+   "t": "The genetic clock ticks, but the first segments of a spine fail to form",
+   "b": "Early in development, cells organise into repeated blocks that later help form the spine and muscles. Human stem cell models missing all four groups of HOX genes kept the usual timing signals but failed to make these blocks. Restoring a single HOX gene rescued their formation.",
+   "w": "Removing all the groups together exposed a function that overlapping genes could conceal in earlier experiments. The timing signal alone could not organise the cells.",
+   "next": "Researchers can now test why the early blocks sometimes fail to form even when the timing signals look normal.",
+   "you": "The work helps explain how a spine starts to take shape. It is too early to predict or treat a condition from these findings.",
+   "when": "know",
+   "l": "These were laboratory models of early human development. A rescue in cultured cells does not establish the effect throughout an embryo.",
+   "u": "https://www.nature.com/articles/s41586-026-11564-7",
+   "e": "Journal",
+   "r": 4,
+   "ai": false,
+   "tags": [
+    "Medicine"
+   ],
+   "aliases": [
+    "K. Zhu",
+    "HOXKO",
+    "HOX clusters",
+    "somitogenesis",
+    "somites",
+    "segmentation clock",
+    "retinoic acid",
+    "10.1038/s41586-026-11564-7",
+    "Defective human somitogenesis in the absence of HOX genes"
+   ],
+   "p": 4
+  },
+  {
+   "d": "2026-12-23",
    "s": "Computer science",
    "t": "AI put about 128,000 made-up references into research papers in a single year",
-   "b": "Researchers checked 111 million references in 2.5 million papers from 2020 to 2025. The number that matched no real publication was low and steady until late 2022, when ChatGPT arrived, then climbed. They put 128,193 made-up references in 2025 down to AI, and call that a cautious figure.",
-   "w": "Science relies on being able to trace a claim to its source. The invented references also tended to credit researchers who were already well known.",
+   "b": "Researchers checked 111 million references in 2.5 million papers. Using pre-ChatGPT error rates as a baseline, they estimate AI tools accounted for 128,193 invented citations across four databases in 2025. Of 134 confirmed examples tracked from biology preprints to journal articles, 46% survived peer review.",
+   "w": "The study measures how often a known weakness of language models reaches the research literature and persists through review. Invented references also tended to credit researchers who were already well known.",
    "next": "Journals and paper archives could check references automatically before a paper goes out.",
    "you": "If an AI gives you a source, look it up before you trust it. Even researchers are getting caught out.",
    "when": "now",
-   "l": "It’s an estimate, based on the rise above the usual level of unmatched references. It covers only invented titles, not real papers cited for things they don’t say. The study can’t say whether newer AI tools will make this better or worse.",
+   "l": "The estimate uses the rise above an earlier rate of unmatched references. The authors cannot establish who used AI in each case. The survival rate comes from a small sample.",
    "u": "https://www.nature.com/articles/s41586-026-11457-9",
    "e": "Journal",
    "r": 4,
-   "ai": true,
+   "ai": false,
    "aliases": [
     "hallucinated citations",
     "fake citations",
     "large language models",
-    "chatbots"
+    "chatbots",
+    "Zhenyue Zhao",
+    "Yian Yin",
+    "Paul Ginsparg",
+    "hallucinated references",
+    "ChatGPT",
+    "2605.07723",
+    "10.1038/s41586-026-11457-9",
+    "Large language model use distorts the scientific record with hallucinated citations"
    ],
    "refs": [
     [
@@ -5318,9 +5665,282 @@ const archive = {
     [
      "Courthouse News report",
      "https://www.courthousenews.com/fake-ai-generated-citations-are-creeping-into-scientific-papers/"
+    ],
+    [
+     "Cornell summary",
+     "https://news.cornell.edu/stories/2026/12/ai-sometimes-gives-credit-where-its-not-due-research-citations"
+    ],
+    [
+     "Earlier preprint",
+     "https://arxiv.org/abs/2605.07723"
     ]
    ],
    "p": 1
+  },
+  {
+   "d": "2026-12-23",
+   "s": "Energy",
+   "t": "A solar cell converts 32.5% of light to electricity and faces a heat test at 85°C",
+   "b": "A solar cell combining silicon with a pure-iodide perovskite reached a certified efficiency of 32.5%. The team also tested how the design aged under steady light equivalent to full sunshine at 85°C. Output reached 90% of its starting value after 915 hours and 80% after 1,800 hours.",
+   "w": "Combining efficient conversion with resistance to heat tackles a major obstacle to using this family of solar cells outdoors.",
+   "next": "Outdoor trials could show how well these cells withstand repeated heating and cooling through the seasons.",
+   "you": "A more efficient panel could get more power from a small roof. The open question is how long that advantage lasts.",
+   "when": "know",
+   "l": "The best laboratory efficiency was 33.1%. Certification covers efficiency. The ageing figures are the team’s tests and cannot establish years of outdoor performance.",
+   "u": "https://www.nature.com/articles/s41467-026-81009-2",
+   "e": "Journal",
+   "r": 4,
+   "ai": false,
+   "tags": [
+    "Materials science",
+    "Chemistry"
+   ],
+   "aliases": [
+    "K. Jing",
+    "pure-iodide tandem",
+    "perovskite silicon",
+    "cation locking",
+    "T80",
+    "T90",
+    "10.1038/s41467-026-81009-2",
+    "Stable pure-iodide perovskite/silicon tandems via uniform cation distribution"
+   ],
+   "p": 1
+  },
+  {
+   "d": "2026-12-23",
+   "s": "Chemistry",
+   "t": "AI predicts the fleeting shape a molecule takes during a reaction",
+   "b": "An AI model predicted how atoms arrange themselves at the highest energy point along a reaction path, using only flat diagrams of the starting materials and products. In computer checks, 93.3% of its proposed structures led back to the intended ingredients and forwards to the expected products.",
+   "w": "At this point, called the transition state, a reaction can go in either direction. The model needs no starting guess about the three-dimensional shape. It also found two plausible routes for a reaction it had never seen during training.",
+   "next": "Chemists could use these predictions to narrow down which reaction paths deserve expensive computer calculations.",
+   "you": "A flat drawing may be enough to work out which shapes to investigate before a chemist starts an experiment.",
+   "when": "know",
+   "l": "Computer simulations checked the reaction paths. The study did not measure reaction speeds or yields in the laboratory.",
+   "u": "https://www.nature.com/articles/s41467-026-80613-6",
+   "e": "Journal",
+   "r": 4,
+   "ai": true,
+   "tags": [
+    "Computer science"
+   ],
+   "aliases": [
+    "TSBFN",
+    "Chuanlong Zeng",
+    "Zhilong Zhang",
+    "Yuqi Shi",
+    "Bayesian flow network",
+    "transition state",
+    "Claisen rearrangement",
+    "IRC",
+    "10.1038/s41467-026-80613-6",
+    "Structure-free generation of transition state conformations with Bayesian flow networks"
+   ]
+  },
+  {
+   "d": "2026-12-23",
+   "s": "Maths",
+   "t": "A Lean proof targets the missing cases in a graph colouring conjecture",
+   "b": "A network can need many colours to keep neighbours different, even when few points are all connected to each other. Peter Graham reports an AI-generated proof that such networks must contain loops with specified numbers of extra links. The proof passed the project’s automated Lean checks. Expert review is pending.",
+   "w": "If the largest fully connected group stays small, needing enough colours forces a loop with exactly k extra links. Earlier results covered some small values and all sufficiently large ones. The preprint covers every k from four upwards.",
+   "next": "Researchers can check which parts of the argument also apply to other rules for colouring networks.",
+   "you": "Think of stations on a circular route. An extra link is a direct connection between two stops that are not neighbours on the route.",
+   "when": "know",
+   "l": "The public Lean build succeeded. The author reports that another AI compared the wording. Independent human review of the translation and argument remains outstanding.",
+   "u": "https://hexagonmath.org/pdf/2612.06803v1#page=1",
+   "e": "Preprint",
+   "r": 4,
+   "ai": true,
+   "tags": [
+    "Computer science"
+   ],
+   "aliases": [
+    "Peter Graham",
+    "Aboulker–Bousquet conjecture",
+    "chi-boundedness",
+    "exact chords",
+    "Cycles with a prescribed number of chords",
+    "Lean 4",
+    "Mathlib",
+    "2612.06803",
+    "ExactChords.chi_bounded"
+   ],
+   "refs": [
+    [
+     "Versioned Lean proof",
+     "https://github.com/6/clank-lab/tree/exact-chords-v1/results/exact-chords"
+    ],
+    [
+     "Automated proof check",
+     "https://github.com/6/clank-lab/actions/runs/51458676609"
+    ],
+    [
+     "Earlier partial result",
+     "https://arxiv.org/abs/2208.14860"
+    ],
+    [
+     "Original conjecture",
+     "https://arxiv.org/abs/1304.1718"
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-23",
+   "s": "Engineering & robotics",
+   "t": "A robot changes its body shape to cross different terrain",
+   "b": "A robot changed the arrangement of its moving parts to travel over different terrain in indoor and outdoor trials. An AI model helped choose a new shape. A second model and geometric calculations guided the physical transformation.",
+   "w": "Many robots can adjust their gait. This prototype also alters the mechanical arrangement that determines which movements are possible.",
+   "next": "An inspection robot could change shape to negotiate a narrow gap or a rough stretch of ground during one trip.",
+   "you": "One machine might eventually tackle obstacles that currently call for different robots.",
+   "when": "know",
+   "l": "The team tested a prototype indoors and outdoors. It did not establish how often the robot would complete a rescue mission or beat a fixed-shape robot.",
+   "u": "https://www.nature.com/articles/s41467-026-80844-7",
+   "e": "Journal",
+   "r": 4,
+   "ai": true,
+   "tags": [
+    "Computer science"
+   ],
+   "aliases": [
+    "Q. Chen",
+    "J. He",
+    "Y. Huang",
+    "meta-Sarrus",
+    "metamorphous adaptability",
+    "reconfigurable robot",
+    "graph neural network",
+    "10.1038/s41467-026-80844-7",
+    "Metamorphous adaptability in robotic systems through intelligent structural evolvement"
+   ]
+  },
+  {
+   "d": "2026-12-23",
+   "s": "Neuroscience",
+   "t": "Slowing a young bird’s brain clock made it sing faster later",
+   "b": "Young zebra finches heard a tutor’s song while scientists cooled a brain region that helps time singing. When the birds later copied what they had heard, they sang faster. That reversal suggests the brain uses the same clock to store the song and to play it back.",
+   "w": "Cooling this region during singing slows a bird’s song. Cooling it during listening produced the opposite result, as the researchers predicted.",
+   "next": "Researchers can now test whether the brain also uses this timing mechanism when recalling other learned sounds.",
+   "you": "The birds remembered something about the pace of the song as well as its notes.",
+   "when": "know",
+   "l": "The study tested male zebra finches. The proposed clock remains a model of how birds remember sounds, with no direct test in human speech.",
+   "u": "https://www.nature.com/articles/s41586-026-11469-5",
+   "e": "Journal",
+   "r": 4,
+   "ai": false,
+   "tags": [
+    "Biology"
+   ],
+   "aliases": [
+    "Andrew Bahle",
+    "Ila Fiete",
+    "Michale Fee",
+    "HVC",
+    "zebra finch",
+    "auditory memory",
+    "tutor song",
+    "10.1038/s41586-026-11469-5",
+    "A neural clock underlying an auditory memory"
+   ],
+   "refs": [
+    [
+     "Earlier research talk",
+     "https://pni.princeton.edu/events/2026/neural-clock-underlying-auditory-memory-vocal-learning"
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-23",
+   "s": "Energy",
+   "t": "Flexible solar cells can start working without ultraviolet light",
+   "b": "A surface treatment helps flexible organic solar cells work without first exposing them to ultraviolet or deep blue light. It increased the electrical conductance of zinc oxide more than a thousandfold. A module measuring 32.8 cm² converted a certified 16.03% of incoming light into electricity under standard sunlight conditions.",
+   "w": "The treatment tackles a start-up problem for indoor solar power. It works on a flexible module as well as tiny test cells.",
+   "next": "Flexible solar cells could power small sensors in rooms where lamps supply very little ultraviolet light.",
+   "you": "A device could start collecting energy indoors without first needing a spell in the sun.",
+   "when": "know",
+   "l": "The 19.25% sunlight result was for a 0.039 cm² cell. The 20.77% module result under UV-free indoor lighting used a different spectrum and intensity.",
+   "u": "https://www.nature.com/articles/s41586-026-11569-2",
+   "e": "Journal",
+   "r": 4,
+   "ai": false,
+   "tags": [
+    "Materials science",
+    "Chemistry"
+   ],
+   "aliases": [
+    "organic photovoltaics",
+    "flexible OPV",
+    "zinc oxide",
+    "cEF",
+    "basic phenoxides",
+    "cyano-substituted ethyl ferulate",
+    "10.1038/s41586-026-11569-2",
+    "Stabilizing low work function by basic phenoxides for organic photovoltaics"
+   ]
+  },
+  {
+   "d": "2026-12-23",
+   "s": "Medicine",
+   "t": "AI helped readers classify liver scan reports more accurately",
+   "b": "Readers who saw an AI suggestion first correctly classified 81.9% of liver scan reports, against 68.7% working alone. The system split the classification process into five tasks. In the controlled reading study, reviewers also saved about 38 seconds per report when they started with AI.",
+   "w": "The researchers tested whether the order of human and AI input mattered. When people made their own assessment before seeing the AI suggestion, accuracy reached 75.5%.",
+   "next": "A prospective hospital study could test whether more consistent reports lead to better follow-up decisions.",
+   "you": "The AI helped people interpret written reports. We still need to know whether patients benefit.",
+   "when": "know",
+   "l": "The system reclassified written CT reports against labels assigned by people. The researchers did not demonstrate earlier diagnosis, better treatment or longer survival.",
+   "u": "https://www.nature.com/articles/s41746-026-03607-0",
+   "e": "Journal",
+   "r": 4,
+   "ai": true,
+   "tags": [
+    "Computer science"
+   ],
+   "aliases": [
+    "LiR-MAgent",
+    "LI-RADS",
+    "GPT-5",
+    "DeepSeek-V3.2",
+    "liver CT",
+    "liver cancer reporting",
+    "10.1038/s41746-026-03607-0",
+    "Y. Mao",
+    "Z. Cui",
+    "A task-decomposed multistep agentic LLM pipeline for LI-RADS recategorization from free-text CT reports: a multicenter study"
+   ]
+  },
+  {
+   "d": "2026-12-23",
+   "s": "Medicine",
+   "t": "AI narrows 5,159 compounds to 81 leads for a rare disease",
+   "b": "RepurAgent, an AI system, shortlisted 81 of 5,159 compounds as possible treatments for multiple sulfatase deficiency, a rare inherited disorder. In a separate blinded test on leukaemia, it produced more suggestions that experts judged both new and biologically plausible than a general language model did.",
+   "w": "The system connected literature searches, predictions and analysis of experimental results. Its evaluation included expert judgements of both novelty and biological plausibility.",
+   "next": "Laboratories can test the strongest candidates to see whether any address the underlying disease.",
+   "you": "The shortlist gives researchers options to investigate. None of these results shows that a particular medicine will help a patient.",
+   "when": "know",
+   "l": "The shortlist contains hypotheses. Expert agreement does not establish that a compound works or is safe for a patient.",
+   "u": "https://www.nature.com/articles/s41746-026-03749-1",
+   "e": "Journal",
+   "r": 3,
+   "ai": true,
+   "tags": [
+    "Computer science",
+    "Biology"
+   ],
+   "aliases": [
+    "RepurAgent",
+    "Dinh Long Huynh",
+    "Ola Spjuth",
+    "REMEDi4ALL",
+    "multiple sulfatase deficiency",
+    "drug repurposing",
+    "10.1038/s41746-026-03749-1",
+    "Human-supervised agentic AI for hypothesis generation and experimental assistance in drug repurposing"
+   ],
+   "refs": [
+    [
+     "Earlier preprint",
+     "https://www.biorxiv.org/content/10.64898/2026.04.20.719538v3"
+    ]
+   ]
   },
   {
    "d": "2026-12-23",
@@ -5348,33 +5968,6 @@ const archive = {
     [
      "University of Bath summary",
      "https://www.eurekalert.org/news-releases/1157148"
-    ]
-   ]
-  },
-  {
-   "d": "2026-12-23",
-   "s": "Neuroscience",
-   "t": "A long burst in a brain cell may explain how adults learn something new so fast",
-   "b": "Scientists recorded single brain cells in mice watching short video clips. Some cells gave unusually long bursts of activity, and one burst could change what a cell responded to straight away. When the team blocked the bursts, the mice could no longer learn which clip meant a reward.",
-   "w": "The leading explanation of learning needs many repeats with split-second timing. This offers a way for the outer layer of the adult brain to learn quickly.",
-   "next": "Knowing how fast learning works could one day guide research into memory problems.",
-   "you": "No memory trick yet. It’s a clue to how you can learn some things without going over them again and again.",
-   "when": "know",
-   "l": "This was in mice, in the part of the brain that handles sight, and in one layer of cells. Whether other areas or human brains learn this way still needs testing.",
-   "u": "https://www.nature.com/articles/s41586-026-11327-4",
-   "e": "Journal",
-   "r": 4,
-   "aliases": [
-    "plateau potentials",
-    "behavioral timescale synaptic plasticity",
-    "BTSP",
-    "neocortex",
-    "memory"
-   ],
-   "refs": [
-    [
-     "MIT summary",
-     "https://news.mit.edu/2026/study-may-explain-how-adult-brain-can-learn-new-information-quickly-1223"
     ]
    ]
   },
