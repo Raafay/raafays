@@ -1,7 +1,7 @@
 const archive = {
  "from": "2026-09-01",
- "until": "2026-12-22",
- "updated": "2026-12-23",
+ "until": "2026-12-23",
+ "updated": "2026-12-24",
  "items": [
   {
    "d": "2026-09-01",
@@ -2424,7 +2424,7 @@ const archive = {
    "m": 2,
    "rank": 9,
    "note": "An argument about spreading waves also reaches a longstanding question about how much space a moving needle needs. That reach across two fields is what makes the result stand out.",
-   "watch": "2026-12-20"
+   "watch": "2026-12-24"
   },
   {
    "d": "2026-10-27",
@@ -3904,7 +3904,7 @@ const archive = {
    "next": "Mathematicians know the shortcut can fail, so they can pin down the cases where it works.",
    "you": "No gadget depends on the answer. It’s another long-standing puzzle that an AI has helped to close.",
    "when": "know",
-   "l": "The example concerns a particular kind of infinite-dimensional space. Many familiar transformations still have useful preserved subspaces.",
+   "l": "A computer has checked the argument, but we found no journal review yet. Terence Tao has written a guide to it, and others have built on it. It covers one kind of infinite space, and many familiar cases still have the shortcut.",
    "u": "https://github.com/anthropics/formal-math/tree/main/isp-hilbert-spaces",
    "e": "Formal proof",
    "r": 5,
@@ -3917,10 +3917,14 @@ const archive = {
     [
      "Quanta reporting",
      "https://www.quantamagazine.org/the-ai-avalanche-continues-to-sweep-over-math-20261211/"
+    ],
+    [
+     "Terence Tao’s explanation",
+     "https://www.alphaxiv.org/abs/2612.21477"
     ]
    ],
    "p": 4,
-   "watch": "2026-12-20"
+   "watch": "2026-12-24"
   },
   {
    "d": "2026-12-03",
@@ -4521,6 +4525,33 @@ const archive = {
    "r": 4
   },
   {
+   "d": "2026-12-15",
+   "s": "Medicine",
+   "t": "The first blood test to look for many cancers at once is approved in the US",
+   "b": "US regulators approved Galleri for people aged 50 and over who aren’t already being checked for cancer. In a study of about 35,000 adults, it picked up 35% of the cancers found within a year. About 77% of people with a positive result did have cancer.",
+   "w": "Many cancers have no routine screening. The test was better at finding those than the ones that already have a screening programme.",
+   "next": "More cancers could be looked for with one blood sample, alongside the usual checks.",
+   "you": "A clear result doesn’t mean you’re free of cancer. It’s meant to be used as well as normal screening, not instead.",
+   "when": "now",
+   "l": "It missed about two in three cancers in that study, and it does better on later stages than early ones. False alarms can lead to worry and more tests. Approval doesn’t show that it saves lives.",
+   "u": "https://www.fda.gov/news-events/press-announcements/first-fda-approval-multi-cancer-detection-blood-test-adults-aged-50-and-older",
+   "e": "Approval",
+   "r": 4,
+   "aliases": [
+    "Galleri",
+    "GRAIL",
+    "multi-cancer early detection",
+    "FDA",
+    "liquid biopsy"
+   ],
+   "refs": [
+    [
+     "CancerNetwork report",
+     "https://www.cancernetwork.com/view/fda-approves-multi-cancer-detection-test-for-adults-50-years-and-older"
+    ]
+   ]
+  },
+  {
    "d": "2026-12-16",
    "s": "Materials science",
    "t": "AI predicted superconductivity at 2.93 K. A lab measured 2.98 K.",
@@ -4904,8 +4935,7 @@ const archive = {
    "l": "The new samples come from eastern England only. The links to looks and disease are likely rather than proven.",
    "u": "https://www.nature.com/articles/s41562-026-02631-0",
    "e": "Journal",
-   "r": 4,
-   "p": 1
+   "r": 4
   },
   {
    "d": "2026-12-21",
@@ -5231,6 +5261,149 @@ const archive = {
     [
      "Teslarati report",
      "https://www.teslarati.com/spacex-completes-first-ever-double-catch-starship-booster-16/"
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-22",
+   "s": "Medicine",
+   "t": "Statins were linked to fewer heart problems in high-risk adults under 40",
+   "b": "Researchers used Hong Kong health records to follow 19,900 adults aged 18 to 39 who were at high risk of heart disease. Over five years, those who stayed on statins, which lower cholesterol, had fewer major heart and circulation problems than those who didn’t take them.",
+   "w": "It adds to the evidence doctors can draw on when someone is found to be at high risk early in life.",
+   "next": "Longer studies could show whether starting early prevents heart attacks and strokes decades later.",
+   "you": "It’s about people already at high risk, not every young adult. It gives them and their doctors more to discuss.",
+   "when": "soon",
+   "l": "The study looked back at records, so it can’t prove the statins made the difference. It saw a modest rise in muscle problems, and the evidence on deaths was less clear.",
+   "u": "https://doi.org/10.7326/ANNALS-26-00190",
+   "e": "Journal",
+   "r": 3,
+   "aliases": [
+    "cholesterol",
+    "cardiovascular",
+    "heart attack",
+    "stroke"
+   ],
+   "refs": [
+    [
+     "American College of Physicians summary",
+     "https://www.sciencedaily.com/releases/2026/12/261223070714.htm"
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-23",
+   "s": "Computer science",
+   "t": "AI put about 128,000 made-up references into research papers in a single year",
+   "b": "Researchers checked 111 million references in 2.5 million papers from 2020 to 2025. The number that matched no real publication was low and steady until late 2022, when ChatGPT arrived, then climbed. They put 128,193 made-up references in 2025 down to AI, and call that a cautious figure.",
+   "w": "Science relies on being able to trace a claim to its source. The invented references also tended to credit researchers who were already well known.",
+   "next": "Journals and paper archives could check references automatically before a paper goes out.",
+   "you": "If an AI gives you a source, look it up before you trust it. Even researchers are getting caught out.",
+   "when": "now",
+   "l": "It’s an estimate, based on the rise above the usual level of unmatched references. It covers only invented titles, not real papers cited for things they don’t say. The study can’t say whether newer AI tools will make this better or worse.",
+   "u": "https://www.nature.com/articles/s41586-026-11457-9",
+   "e": "Journal",
+   "r": 4,
+   "ai": true,
+   "aliases": [
+    "hallucinated citations",
+    "fake citations",
+    "large language models",
+    "chatbots"
+   ],
+   "refs": [
+    [
+     "Berkeley Haas summary",
+     "https://newsroom.haas.berkeley.edu/fake-citations-are-spreading-through-academic-research-and-peer-review-misses-nearly-half-of-them/"
+    ],
+    [
+     "Courthouse News report",
+     "https://www.courthousenews.com/fake-ai-generated-citations-are-creeping-into-scientific-papers/"
+    ]
+   ],
+   "p": 1
+  },
+  {
+   "d": "2026-12-23",
+   "s": "Biology",
+   "t": "Amber lights sold as bat-friendly delay bats almost as much as white ones",
+   "b": "Researchers lit the entrances of eight lesser horseshoe bat roosts in South West England with white or amber LEDs on different nights. Bats came out about 16 minutes later under white light than in darkness, and about 15 minutes later under amber.",
+   "w": "Amber lamps are often chosen to protect wildlife. This suggests that changing the colour isn’t enough for these bats, and that less light matters more.",
+   "next": "Councils and builders could keep roost entrances dark instead of relying on amber lamps.",
+   "you": "If bats live near you, switching an outdoor light off is likely to help them more than changing its colour.",
+   "when": "now",
+   "l": "The test covered one species at eight roosts, and other bats may react differently. It measured when they came out, not whether they fed less or had fewer young.",
+   "u": "https://doi.org/10.1016/j.biocon.2026.112153",
+   "e": "Journal",
+   "r": 3,
+   "tags": [
+    "Earth & climate"
+   ],
+   "aliases": [
+    "light pollution",
+    "lesser horseshoe bat",
+    "LED",
+    "street lights"
+   ],
+   "refs": [
+    [
+     "University of Bath summary",
+     "https://www.eurekalert.org/news-releases/1157148"
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-23",
+   "s": "Neuroscience",
+   "t": "A long burst in a brain cell may explain how adults learn something new so fast",
+   "b": "Scientists recorded single brain cells in mice watching short video clips. Some cells gave unusually long bursts of activity, and one burst could change what a cell responded to straight away. When the team blocked the bursts, the mice could no longer learn which clip meant a reward.",
+   "w": "The leading explanation of learning needs many repeats with split-second timing. This offers a way for the outer layer of the adult brain to learn quickly.",
+   "next": "Knowing how fast learning works could one day guide research into memory problems.",
+   "you": "No memory trick yet. It’s a clue to how you can learn some things without going over them again and again.",
+   "when": "know",
+   "l": "This was in mice, in the part of the brain that handles sight, and in one layer of cells. Whether other areas or human brains learn this way still needs testing.",
+   "u": "https://www.nature.com/articles/s41586-026-11327-4",
+   "e": "Journal",
+   "r": 4,
+   "aliases": [
+    "plateau potentials",
+    "behavioral timescale synaptic plasticity",
+    "BTSP",
+    "neocortex",
+    "memory"
+   ],
+   "refs": [
+    [
+     "MIT summary",
+     "https://news.mit.edu/2026/study-may-explain-how-adult-brain-can-learn-new-information-quickly-1223"
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-23",
+   "s": "Materials science",
+   "t": "A display thinner than a hair sits on skin and changes colour on command",
+   "b": "Researchers in Tokyo made a soft display less than 6 thousandths of a millimetre thick. It lets skin breathe, runs on 2 volts and works when stretched by up to half its length. It still worked after 1,000 gentler stretches.",
+   "w": "Screens are usually stiff and sealed, which makes them awkward to wear. This one combines stretch, breathability and fine detail in a single film.",
+   "next": "A patch could show a health reading or a message right on your arm, with no separate screen.",
+   "you": "Nothing to buy yet. One day a patch on your skin could show a reading without you reaching for your phone.",
+   "when": "later",
+   "l": "The demonstration had a grid of just 16 dots. It can’t show vivid colours like a phone screen, and it still needs longer tests on skin in everyday life.",
+   "u": "https://www.nature.com/articles/s41528-026-00675-w",
+   "e": "Journal",
+   "r": 3,
+   "tags": [
+    "Engineering & robotics"
+   ],
+   "aliases": [
+    "electrochromic",
+    "wearable",
+    "electronic skin",
+    "second skin"
+   ],
+   "refs": [
+    [
+     "Nanowerk report",
+     "https://www.nanowerk.com/nanotechnology-news3/newsid=70861.php"
     ]
    ]
   }
