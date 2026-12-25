@@ -7,7 +7,7 @@ const form = document.getElementById('door-form'), pw = document.getElementById(
 const note = document.getElementById('door-note'), oops = document.getElementById('door-error');
 const send = form.querySelector('.go'), reveal = document.getElementById('reveal');
 const SERVICE = 'https://raafays-tracker.hasamzcars.workers.dev/';
-let state = {}, data = null, up = null, setupCode = null, grown = false, latest = null, busy = null, counting = false;
+let state = {}, data = null, up = null, setupCode = null, grown = false, latest = null, busy = null, counting = false, spot = null;
 
 const h = (tag, props, ...kids) => {
   const el = document.createElement(tag);
@@ -153,7 +153,16 @@ function when(at) {
   return t.toLocaleDateString('en-GB', { weekday: 'short' }) + ' ' + clock(t);
 }
 // '/supply-chains/olive-oil' reads better as 'olive oil'.
-const page = (p) => p === '/' ? 'home page' : p.split('/').pop().replace(/[-_]+/g, ' ').trim() || p;
+const countryNames = new Intl.DisplayNames(['en-GB'], { type: 'region' });
+function country(c) {
+  if (c === 'GB') return 'UK'; if (c === 'US') return 'US'; if (c === 'XX' || c === 'T1') return 'Unknown';
+  try { return countryNames.of(c); } catch { return 'Unknown'; }
+}
+function page(p) {
+  const parts = p.split('/').filter(Boolean).map((x) => x.replace(/[-_]+/g, ' ').trim()), last = parts.pop();
+  // Lesson pages are named after a sound, such as 'ai', so say which half term it's in.
+  return p === '/' ? 'home page' : last ? (last.length < 4 && parts.length ? parts.pop() + ' ' + last : last) : p;
+}
 const cap = (t) => t[0].toUpperCase() + t.slice(1);
 
 // Who has been on, newest first. Read live and never saved.
@@ -165,13 +174,47 @@ function feed(site) {
     : !mine.length ? h('p', { class: 'small' }, 'Nobody in the last 7 days, apart from you.')
     : h('ol', { class: 'feed' }, mine.map((v) => h('li', null, h('time', { datetime: v.at }, when(v.at)),
       h('span', null, site ? null : h('strong', null, data.sites.find((s) => s.domain === v.site).name),
-        h('span', null, cap(list(v.pages.map(page).concat(v.more ? [v.more + ' more'] : []))) + ', on ' + device(v))))));
+        h('span', null, cap(list(v.pages.map(page).concat(v.more ? [v.more + ' more'] : []))) + ', on ' + device(v)), h('span', { class: 'from' }, country(v.place))))));
   return h('section', { class: 'latest' }, head, body);
+}
+
+// A dotted world with a circle on each country. Pressing a circle or a name picks that country out.
+const drawn = (tag, props, ...kids) => {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(props)) el.setAttribute(k, v);
+  el.append(...kids); return el;
+};
+const placeAt = Object.fromEntries((window.WORLD?.at || '').split(' ').filter(Boolean).map((t) => { const [x, y] = t.slice(2).split(','); return [t.slice(0, 2), [+x, +y]]; }));
+function world(sites, one) {
+  const sum = {};
+  sites.forEach((s) => Object.entries(s.places || {}).forEach(([c, n]) => { sum[c] = (sum[c] || 0) + n; }));
+  const all = Object.entries(sum).sort((a, b) => b[1] - a[1] || (country(a[0]) < country(b[0]) ? -1 : 1)), total = all.reduce((n, x) => n + x[1], 0);
+  if (!total) return null;
+  const most = all[0][1], small = innerWidth < 720 ? 1.9 : 1, chosen = sum[spot] ? spot : all[0][0];
+  const map = drawn('svg', { viewBox: `0 0 ${WORLD.w} ${WORLD.h}`, role: 'img', 'aria-label': 'World map of where visits came from. The list has the same numbers.' }, drawn('path', { d: WORLD.land, class: 'land' }));
+  const body = h('div', { class: 'where' }), choose = (c) => {
+    for (const el of body.querySelectorAll('[data-c]')) { el.classList.toggle('on', el.dataset.c === c); if (el.tagName === 'BUTTON') el.setAttribute('aria-pressed', String(el.dataset.c === c)); }
+    const from = sites.filter((s) => s.places?.[c]).sort((a, b) => b.places[c] - a.places[c]);
+    said.replaceChildren(h('b', null, country(c)), `, ${visits(sum[c])}${one ? '' : ': ' + list(from.map((s) => `${s.name} ${s.places[c]}`))}.`);
+  };
+  // Biggest first, so a small country is never hidden under a large one.
+  for (const [c, n] of all) if (placeAt[c]) {
+    const [x, y] = placeAt[c], dot = drawn('circle', { cx: x, cy: y, r: ((4.4 + 14 * Math.sqrt(n / most)) * small).toFixed(1), 'data-c': c });
+    dot.addEventListener('click', () => { spot = c; choose(c); }); dot.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') choose(c); });
+    map.append(dot);
+  }
+  map.addEventListener('pointerleave', () => choose(sum[spot] ? spot : all[0][0]));
+  const said = h('p', { class: 'said', 'aria-live': 'polite' }), show = 8, left = all.slice(show);
+  const row = ([c, n]) => h('li', null, h('button', { type: 'button', 'data-c': c, 'aria-pressed': 'false', on: { click: () => { spot = c; choose(c); } } }, h('span', null, country(c)), h('span', null, n.toLocaleString('en-GB'))));
+  const names = h('ol', { class: 'lands' }, all.slice(0, show).map(row));
+  body.append(h('div', { class: 'globe' }, map, said), h('div', null, names, left.length ? h('button', { type: 'button', class: 'back', on: { click: (e) => { names.append(...left.map(row)); e.target.remove(); choose(sum[spot] ? spot : all[0][0]); } } }, `Show ${left.length} more`) : null));
+  choose(chosen);
+  return h('section', { class: 'map' }, h('h2', null, 'Where visits come from'), h('p', { class: 'small' }, `${all.length === 1 ? 'One country' : all.length + ' countries'} in the last 30 days.`), body);
 }
 
 // One question at a time, and only when a connection looks like someone who works on these sites.
 function question() {
-  if (counting) return h('div', { class: 'nudge' }, h('p', null, 'Taking your own visits out of the numbers…'));
+  if (counting) return h('div', { class: 'nudge' }, h('p', null, 'Recounting the last 30 days. This takes about 15 seconds…'));
   if (!busy) return null;
   const say = async (body) => {
     const was = busy; busy = null;
@@ -193,15 +236,15 @@ function showList() {
   const rows = sites.map((s) => h('li', null, h('a', { class: 'site', href: '#' + s.domain },
     h('span', null, h('strong', null, s.name), up && up[s.domain] === false ? h('span', { class: 'at down' }, 'Not loading') : h('span', { class: 'at' }, s.domain)),
     s.counted ? [bars(s, 14).box,
-      h('span', { class: 'n' }, s.week.now.toLocaleString('en-GB'), h('small', null, s.week.before === null ? 'visits' : 'was ' + s.week.before.toLocaleString('en-GB')))]
+      h('span', { class: 'n' }, s.week.now.toLocaleString('en-GB'), h('small', null, s.since === data.today ? 'new' : s.week.before === null ? 'visits' : 'was ' + s.week.before.toLocaleString('en-GB')))]
       : h('span', { class: 'none' }, 'Not counted yet'))));
   view.replaceChildren(
     h('header', { class: 'top' }, h('h1', { tabindex: '-1' }, health()), h('p', { class: 'lead' }, `${visits(today)} today, ${now.toLocaleString('en-GB')} in the last 7 days${against(now, before)}`)),
     data.connected ? (data.stuck ? h('div', { class: 'nudge' }, h('p', null, 'Cloudflare has stopped accepting your key, so the numbers have paused.'), h('a', { class: 'go', href: '#connect' }, 'Add a new key')) : question() || '')
       : h('div', { class: 'nudge' }, h('p', null, 'Visit numbers are paused. Connect Cloudflare once and they’ll update every hour.'), h('a', { class: 'go', href: '#connect' }, 'Connect Cloudflare')),
-    h('div', { class: 'desk' }, h('ul', { class: 'rows frame' + (grown ? '' : ' grow') }, rows), feed() || ''),
+    h('div', { class: 'desk' }, h('ul', { class: 'rows frame' + (grown ? '' : ' grow') }, rows), world(sites) || '', feed() || ''),
     h('footer', { class: 'foot' },
-      h('p', { class: 'small' }, `${updated()}. A visit is someone in the UK opening the site, however many pages they look at. Your own visits and most robots are left out.`),
+      h('p', { class: 'small' }, `${updated()}. A visit is one person opening the site, however many pages they look at. Your own visits and most robots are left out.`),
       h('p', { class: 'ways' }, data.connected ? h('a', { class: 'back', href: '#connect' }, 'Change key') : null, h('button', { class: 'back', type: 'button', on: { click: signOut } }, 'Sign out'))));
   grown = true;
 }
@@ -255,10 +298,11 @@ function showSite(s) {
       h('p', { class: 'lead' }, lead, ' ', up && up[s.domain] === false ? 'The site isn’t loading at the moment.' : ''),
       h('a', { class: 'back', href: 'https://' + s.domain + '/', target: '_blank', rel: 'noopener' }, 'Open ' + s.domain)),
     s.counted && s.days.length ? h('div', { class: 'frame' }, chart(s, total ? `${phone.toLocaleString('en-GB')} of the ${visits(total)} since ${shortDay(s.days[0][0])} ${total === 1 ? 'was' : 'were'} on a phone.${own ? ` Another ${own.toLocaleString('en-GB')} ${own === 1 ? 'was' : 'were'} you, left out.` : ''}` : own ? `All ${visits(own)} since ${shortDay(s.days[0][0])} were you, left out.` : ''),
+      s.places && Object.keys(s.places).length ? h('div', { class: 'block' }, world([s], true)) : null,
       data.connected ? h('div', { class: 'block' }, feed(s)) : null,
       s.shop ? honey() : null,
       s.pages.length > 1 ? h('div', { class: 'block' }, h('h2', null, 'Pages opened most'), h('ol', { class: 'pages' }, s.pages.map(([p, n]) => h('li', null, h('span', null, cap(page(p))), h('span', null, times(n)))))) : null)
-      : h('p', { class: 'small' }, s.counted ? 'No visits yet.' : 'It runs outside Cloudflare, which does the counting. For now this page only checks that it loads.'));
+      : h('p', { class: 'small' }, s.counted ? `No visits yet.${s.since ? ' Counting started on ' + shortDay(s.since) + '.' : ''}` : 'Visits aren’t counted on this site yet.'));
 }
 
 function showConnect() {
@@ -303,7 +347,7 @@ async function tidy(show) {
   counting = true; if (show && calm()) route();
   const people = {};
   try {
-    for (const from of [29, 24, 19, 14, 9, 4]) {
+    for (const from of [29, 26, 23, 20, 17, 14, 11, 8, 5, 2]) {
       for (const [who, b] of Object.entries((await call('recount', { from })).busy)) {
         const p = people[who] = people[who] || { who, n: 0, days: [], sites: [] };
         p.n += b.n; p.days.push(...b.days); p.sites = [...new Set([...p.sites, ...b.sites])];
@@ -326,7 +370,7 @@ async function more() {
   seeLatest();
   if (Date.now() - Date.parse(data.synced || 0) > 300000) await call('data?fresh=1').then((d) => { if (data) { data = d; if (calm()) route(); } }).catch(() => {});
   // The first time, say what is happening. After that it runs quietly.
-  const first = data && !data.sites.some((s) => s.days.some((d) => d[3]));
+  const first = data && (!data.sites.some((s) => s.days.some((d) => d[3])) || !data.sites.some((s) => Object.keys(s.places).length));
   if (data?.recount || (data?.ask && !busy)) tidy(data.recount && first);
 }
 

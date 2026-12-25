@@ -121,8 +121,13 @@ async function readToken(env) {
 /* ---------- counting visits ---------- */
 
 // Asks for one day at a time, because Cloudflare rounds the counts when asked for a longer stretch.
+// h is every page opened. a is who also loaded the pictures, styles and fonts that go with a page.
 function dayQuery(zones, days) {
-  const parts = days.map((d, i) => `d${i}:httpRequestsAdaptiveGroups(limit:2000,orderBy:[count_DESC],filter:{datetime_geq:"${d}T00:00:00Z",datetime_leq:"${d}T23:59:59Z",edgeResponseContentTypeName:"html",edgeResponseStatus:200,clientCountryName:"GB"}){count avg{sampleInterval} dimensions{clientIP datetimeMinute clientRequestPath userAgentBrowser userAgentOS clientDeviceType}}`);
+  const parts = days.map((d, i) => {
+    const when = `datetime_geq:"${d}T00:00:00Z",datetime_leq:"${d}T23:59:59Z"`;
+    return `h${i}:httpRequestsAdaptiveGroups(limit:3000,orderBy:[count_DESC],filter:{${when},edgeResponseContentTypeName:"html",edgeResponseStatus:200}){count avg{sampleInterval} dimensions{clientIP clientCountryName datetimeMinute clientRequestPath userAgentBrowser userAgentOS clientDeviceType verifiedBotCategory}}` +
+      ` a${i}:httpRequestsAdaptiveGroups(limit:3000,orderBy:[count_DESC],filter:{${when},edgeResponseContentTypeName_in:["js","css","webp","png","jpeg","svg","avif","woff2","mp4"]}){count dimensions{clientIP userAgentBrowser userAgentOS}}`;
+  });
   return `{viewer{zones(filter:{zoneTag_in:${JSON.stringify(zones)}}){zoneTag ${parts.join(' ')}}}}`;
 }
 
@@ -136,13 +141,17 @@ function network(ip) {
 const label = (env, ip) => sha('network ' + env.SEAL + network(ip));
 
 // A visit is one device on one connection, until it goes quiet for half an hour.
-// Five pages inside one minute is a robot pretending to be a person.
-function visitsIn(groups) {
+// Robots pretending to be people give themselves away: they take the page but not its pictures,
+// open five pages inside a minute, or run on the kind of Linux machine that fills data centres.
+const device = (d) => [network(d.clientIP), d.userAgentBrowser, d.userAgentOS].join(' ');
+function visitsIn(groups, loaded) {
   const people = new Map();
   for (const g of groups) {
     const d = g.dimensions;
-    if (NOT_PEOPLE.test(d.userAgentBrowser || 'unknown') || NOT_PAGES.test(d.clientRequestPath)) continue;
-    const who = [network(d.clientIP), d.userAgentBrowser, d.userAgentOS, d.clientDeviceType].join(' ');
+    if (NOT_PEOPLE.test(d.userAgentBrowser || 'unknown') || NOT_PAGES.test(d.clientRequestPath) || d.verifiedBotCategory) continue;
+    if (d.userAgentOS === 'Linux' && d.clientDeviceType === 'desktop') continue;
+    const who = device(d);
+    if (!((loaded.get(who) || 0) >= 2)) continue;
     if (!people.has(who)) people.set(who, []);
     people.get(who).push({ t: Date.parse(d.datetimeMinute), n: g.count, page: d.clientRequestPath.length > 1 ? d.clientRequestPath.replace(/\/$/, '') : '/', d });
   }
@@ -151,7 +160,7 @@ function visitsIn(groups) {
     opens.sort((a, b) => a.t - b.t);
     let v = null;
     for (const o of opens) {
-      if (!v || o.t - v.last > 1800000) out.push(v = { at: o.t, last: o.t, ip: o.d.clientIP, os: o.d.userAgentOS, kind: o.d.clientDeviceType, opens: 0, pages: {}, minutes: {} });
+      if (!v || o.t - v.last > 1800000) out.push(v = { at: o.t, last: o.t, ip: o.d.clientIP, place: o.d.clientCountryName || 'XX', os: o.d.userAgentOS, kind: o.d.clientDeviceType, opens: 0, pages: {}, minutes: {} });
       v.last = o.t; v.opens += o.n;
       v.pages[o.page] = (v.pages[o.page] || 0) + o.n;
       v.minutes[o.t] = (v.minutes[o.t] || 0) + o.n;
@@ -169,12 +178,17 @@ async function readVisits(env, token, days) {
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.data || j.errors?.length) throw new Error('Cloudflare said no: ' + (j.errors?.[0]?.message || r.status));
-  const mine = new Set(await myNetworks(env)), labels = new Map(), out = [];
+  const mine = new Set(await myNetworks(env)), labels = new Map(), loaded = new Map(), out = [];
+  // Someone coming back has the pictures saved already, so any site on any of these days counts.
+  for (const z of j.data.viewer.zones) for (const i of days.keys()) for (const g of z['a' + i]) {
+    const who = device(g.dimensions);
+    loaded.set(who, (loaded.get(who) || 0) + g.count);
+  }
   for (const z of j.data.viewer.zones) {
     const site = sites.find((s) => s.zone === z.zoneTag);
     if (!site) continue;
     for (const [i, day] of days.entries()) {
-      const groups = z['d' + i], visits = visitsIn(groups);
+      const groups = z['h' + i], visits = visitsIn(groups, loaded);
       for (const v of visits) {
         const n = network(v.ip);
         if (!labels.has(n)) labels.set(n, await label(env, v.ip));
@@ -192,13 +206,14 @@ async function saveDays(env, read) {
   const { results } = await env.DB.prepare('SELECT site, MIN(day) AS first FROM days GROUP BY site').all();
   const first = Object.fromEntries(results.map((r) => [r.site, r.first]));
   const rows = read.filter((x) => !x.rough && !(x.day < first[x.site.domain])).map((x) => {
-    const others = x.visits.filter((v) => !v.mine), pages = {};
+    const others = x.visits.filter((v) => !v.mine), pages = {}, places = {};
+    others.forEach((v) => { places[v.place] = (places[v.place] || 0) + 1; });
     others.forEach((v) => Object.entries(v.pages).forEach(([p, n]) => { pages[p] = (pages[p] || 0) + n; }));
     const top = Object.fromEntries(Object.entries(pages).sort((a, b) => b[1] - a[1]).slice(0, 15));
     return env.DB.prepare(
-      'INSERT INTO days (site, day, visits, opens, phone, pages, mine) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ' +
-      'ON CONFLICT(site, day) DO UPDATE SET visits = excluded.visits, opens = excluded.opens, phone = excluded.phone, pages = excluded.pages, mine = excluded.mine'
-    ).bind(x.site.domain, x.day, others.length, others.reduce((n, v) => n + v.opens, 0), others.filter((v) => v.kind === 'mobile').length, JSON.stringify(top), x.visits.length - others.length);
+      'INSERT INTO days (site, day, visits, opens, phone, pages, mine, places) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) ' +
+      'ON CONFLICT(site, day) DO UPDATE SET visits = excluded.visits, opens = excluded.opens, phone = excluded.phone, pages = excluded.pages, mine = excluded.mine, places = excluded.places'
+    ).bind(x.site.domain, x.day, others.length, others.reduce((n, v) => n + v.opens, 0), others.filter((v) => v.kind === 'mobile').length, JSON.stringify(top), x.visits.length - others.length, JSON.stringify(places));
   });
   if (rows.length) await env.DB.batch(rows);
 }
@@ -238,7 +253,7 @@ async function recount(body, env) {
   }
   const from = Math.min(29, Math.max(0, Number(body.from) || 0));
   let read;
-  try { read = await readVisits(env, await readToken(env), daysBack(from, 5)); } catch (e) { return json({ error: 'refused' }, 400); }
+  try { read = await readVisits(env, await readToken(env), daysBack(from, 3)); } catch (e) { return json({ error: 'refused' }, 400); }
   await saveDays(env, read);
   const busy = {};
   for (const x of read) for (const v of x.visits) {
@@ -257,17 +272,69 @@ async function mine(body, env) {
   return json({ ok: true });
 }
 
-// Read live each time and never saved.
+// The sites behind Cloudflare are read live each time and never saved. The other two come from the counter below.
 async function latest(env) {
   const token = await readToken(env).catch(() => null);
   if (!token) return json({ latest: [] });
   let read;
-  try { read = (await Promise.all([readVisits(env, token, daysBack(6, 4)), readVisits(env, token, daysBack(2, 3))])).flat(); } catch (e) { return json({ error: 'refused' }, 400); }
-  const all = read.flatMap((x) => x.visits.filter((v) => !v.mine).map((v) => ({
-    site: x.site.domain, at: new Date(v.at).toISOString(), os: v.os, kind: v.kind, pages: Object.keys(v.pages).slice(0, 4), more: Math.max(0, Object.keys(v.pages).length - 4)
-  }))).sort((a, b) => (a.at < b.at ? 1 : -1));
+  try { read = (await Promise.all([6, 4, 2].map((from) => readVisits(env, token, daysBack(from, from === 2 ? 3 : 2))))).flat(); } catch (e) { return json({ error: 'refused' }, 400); }
+  const own = (await env.DB.prepare('SELECT site, at, os, kind, place, pages FROM visits ORDER BY at DESC LIMIT 60').all()).results;
+  const all = read.flatMap((x) => x.visits.filter((v) => !v.mine).map((v) => ({ site: x.site.domain, at: new Date(v.at).toISOString(), os: v.os, kind: v.kind, place: v.place, pages: Object.keys(v.pages) })))
+    .concat(own.map((v) => ({ ...v, pages: JSON.parse(v.pages) })))
+    .map((v) => ({ ...v, pages: v.pages.slice(0, 4), more: Math.max(0, v.pages.length - 4) }))
+    .sort((a, b) => (a.at < b.at ? 1 : -1));
   const seen = {};
   return json({ latest: all.filter((v, i) => (seen[v.site] = (seen[v.site] || 0) + 1) <= 8 || i < 8) });
+}
+
+/* ---------- the counter for sites that don't run through Cloudflare ---------- */
+
+// raafays.com and layaans.com send one line when a page is opened: which page. The country and the kind
+// of device come with the request. No cookie, no name and no address is kept. A scrambled marker says
+// "same visit" for half an hour and is then wiped.
+const DATA_CENTRE = /amazon|google (cloud|llc)|google-cloud|microsoft|digitalocean|ovh|hetzner|linode|alibaba|tencent|oracle|contabo|vultr|choopa|leaseweb|datacamp|m247|colocrossing|scaleway/i;
+
+function deviceFrom(ua) {
+  if (/iPhone|iPod/.test(ua)) return { os: 'iOS', kind: 'mobile' };
+  if (/iPad/.test(ua)) return { os: 'iOS', kind: 'tablet' };
+  if (/Android/.test(ua)) return { os: 'Android', kind: /Mobile/.test(ua) ? 'mobile' : 'tablet' };
+  if (/CrOS/.test(ua)) return { os: 'ChromeOS', kind: 'desktop' };
+  if (/Windows/.test(ua)) return { os: 'Windows', kind: 'desktop' };
+  if (/Macintosh/.test(ua)) return { os: 'MacOSX', kind: 'desktop' };
+  return null;
+}
+
+async function hit(req, env) {
+  const origin = req.headers.get('Origin') || '';
+  const site = JSON.parse(env.SITES).find((s) => s.hits && origin === 'https://' + s.domain);
+  const done = new Response(null, { status: 204, headers: site ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {} });
+  const ua = req.headers.get('User-Agent') || '', ip = req.headers.get('CF-Connecting-IP'), dev = deviceFrom(ua);
+  if (!site || !ip || !dev || NOT_PEOPLE.test(ua.replace(/https?:/g, '')) || DATA_CENTRE.test(req.cf?.asOrganization || '')) return done;
+  const said = (await req.text()).slice(0, 200).replace(/\/(index\.html)?$/, '') || '/';
+  const page = /^\/[A-Za-z0-9/_-]{0,120}$/.test(said) ? said : '/';
+  const now = Date.now(), day = isoDay(now), place = /^[A-Z][A-Z0-9]$/.test(req.cf?.country || '') ? req.cf.country : 'XX';
+  const id = await sha(['seen', env.SEAL, day, site.domain, network(ip), ua].join(' '));
+  await env.DB.prepare('DELETE FROM seen WHERE last < ?1').bind(now - 1800000).run();
+  const seen = await env.DB.prepare('SELECT n, visit FROM seen WHERE id = ?1').bind(id).first();
+  if (seen && seen.n >= 200) return done;
+  const mine = (await myNetworks(env)).includes(await label(env, ip)), fresh = seen ? 0 : 1;
+  let visit = seen ? seen.visit : null;
+  if (!mine && !visit) {
+    visit = (await env.DB.prepare('INSERT INTO visits (site, at, os, kind, place, pages) VALUES (?1, ?2, ?3, ?4, ?5, ?6) RETURNING n').bind(site.domain, new Date(now).toISOString(), dev.os, dev.kind, place, JSON.stringify([page])).first()).n;
+  } else if (!mine) {
+    const v = await env.DB.prepare('SELECT pages FROM visits WHERE n = ?1').bind(visit).first(), pages = v ? JSON.parse(v.pages) : [];
+    if (v && !pages.includes(page) && pages.length < 30) await env.DB.prepare('UPDATE visits SET pages = ?2 WHERE n = ?1').bind(visit, JSON.stringify([...pages, page])).run();
+  }
+  const add = mine ? 0 : 1, key = '$."' + page + '"', spot = '$."' + place + '"';
+  await env.DB.batch([
+    env.DB.prepare('INSERT INTO seen (id, last, n, visit) VALUES (?1, ?2, 1, ?3) ON CONFLICT(id) DO UPDATE SET last = excluded.last, n = n + 1, visit = excluded.visit').bind(id, now, visit),
+    env.DB.prepare("INSERT INTO days (site, day, visits, opens, phone, pages, mine, places) VALUES (?1, ?2, 0, 0, 0, '{}', 0, '{}') ON CONFLICT(site, day) DO NOTHING").bind(site.domain, day),
+    env.DB.prepare('UPDATE days SET visits = visits + ?3, opens = opens + ?4, phone = phone + ?5, mine = mine + ?6, ' +
+      'pages = CASE WHEN ?4 = 1 THEN json_set(pages, ?7, COALESCE(json_extract(pages, ?7), 0) + 1) ELSE pages END, ' +
+      'places = CASE WHEN ?3 = 1 THEN json_set(places, ?8, COALESCE(json_extract(places, ?8), 0) + 1) ELSE places END WHERE site = ?1 AND day = ?2')
+      .bind(site.domain, day, add * fresh, add, add * fresh * (dev.kind === 'mobile' ? 1 : 0), mine ? fresh : 0, key, spot)
+  ]);
+  return done;
 }
 
 /* ---------- what the page shows ---------- */
@@ -309,12 +376,13 @@ async function data(req, env) {
   if (fresh && connected && Date.now() - Date.parse(synced || 0) > 300000) {
     try { await sync(env, await readToken(env)); } catch (e) { stuck = true; }
   }
-  const { results } = await env.DB.prepare("SELECT site, day, visits, phone, pages, mine FROM days WHERE day >= date('now', '-29 days') ORDER BY day").all();
+  const { results } = await env.DB.prepare("SELECT site, day, visits, phone, pages, mine, places FROM days WHERE day >= date('now', '-29 days') ORDER BY day").all();
   const sites = JSON.parse(env.SITES).map((s) => {
-    const own = results.filter((r) => r.site === s.domain), pages = {};
+    const own = results.filter((r) => r.site === s.domain), pages = {}, places = {};
+    own.forEach((r) => Object.entries(JSON.parse(r.places)).forEach(([c, n]) => { places[c] = (places[c] || 0) + n; }));
     own.forEach((r) => Object.entries(JSON.parse(r.pages)).forEach(([p, n]) => { pages[p] = (pages[p] || 0) + n; }));
     return {
-      name: s.name, domain: s.domain, counted: !!s.zone, shop: !!s.shop,
+      name: s.name, domain: s.domain, counted: !!(s.zone || s.hits), since: s.hits || null, shop: !!s.shop, places,
       days: own.map((r) => [r.day, r.visits, r.phone, r.mine]),
       pages: Object.entries(pages).sort((a, b) => b[1] - a[1]).slice(0, 6)
     };
@@ -348,6 +416,7 @@ export default {
     if (req.method === 'GET' && path === '/state') {
       return json({ in: !!(await signedIn(req, env)), ready: !!(await get(env, 'pass')), salt: await get(env, 'salt') });
     }
+    if (req.method === 'POST' && path === '/hit') return hit(req, env);
     let body = {};
     if (req.method === 'POST') {
       // A form on another website can't send this header.
@@ -373,6 +442,10 @@ export default {
   },
   async scheduled(event, env, ctx) {
     ctx.waitUntil((async () => {
+      await env.DB.batch([
+        env.DB.prepare('DELETE FROM seen WHERE last < ?1').bind(Date.now() - 1800000),
+        env.DB.prepare('DELETE FROM visits WHERE at < ?1').bind(new Date(Date.now() - 7 * DAY).toISOString())
+      ]);
       await readProducts(env).catch(() => {});
       const token = await readToken(env).catch(() => null);
       if (token) await sync(env, token);

@@ -305,6 +305,7 @@ function lessonPage(l) {
 <title>${esc(title)} | Phonics practice</title>
 <link rel="stylesheet" href="../../../style.css?v=${STYLE_VERSION}">
 ${assets(false)}
+<script defer src="/count.js"></script>
 </head>
 <body data-lesson="${l.slug}" data-title="${esc(l.half)} · ${esc(l.week)}">
 <h1 class="hide">${esc(title)}</h1>
@@ -356,6 +357,7 @@ ${arrival}</script>
 <meta name="description" content="Phonics practice for the Reception year. One big word on each screen.">
 <link rel="stylesheet" href="../style.css?v=${STYLE_VERSION}">
 ${assets(true)}
+<script defer src="/count.js"></script>
 </head>
 <body class="home">
 <main>

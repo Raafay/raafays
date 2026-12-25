@@ -79,7 +79,18 @@ input:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:transp
 .feed time{color:var(--fine);font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums}
 .feed strong{display:block;font-weight:500;font-size:16px;line-height:1.35;letter-spacing:-.01em}
 .feed span span{display:block;color:var(--soft);font-size:14.5px;line-height:1.45;overflow-wrap:anywhere}
-.block .latest{margin:0}
+.feed .from{color:var(--fine);font-size:13.5px}
+.block .latest,.block .map{margin:0}
+.map{margin:34px 2px 0}.map>.small{margin-top:4px}
+.where{margin-top:14px;display:grid;gap:16px}
+.globe svg{display:block;width:100%;height:auto;overflow:visible}
+.land{stroke:#3f6493;stroke-width:4.6;stroke-linecap:round}
+.globe circle{fill:var(--blue);fill-opacity:.82;stroke:var(--paper);stroke-width:1.6;cursor:pointer}
+.globe circle.on{fill:var(--teal);fill-opacity:1}
+.said{margin-top:12px;color:var(--soft);font-size:15.5px;line-height:1.45;min-height:46px;text-wrap:pretty}.said b{font-weight:500;color:var(--ink)}
+.lands li+li{border-top:1px solid var(--faint)}
+.lands button{display:flex;justify-content:space-between;gap:16px;width:100%;min-height:42px;padding:0 8px;align-items:center;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;font-variant-numeric:tabular-nums}
+.lands button:hover{background:var(--press)}.lands button.on{color:var(--teal)}.lands button:focus-visible{outline-offset:-3px}
 .ways{display:flex;gap:22px}
 
 /* ---------- one site ---------- */
@@ -122,6 +133,9 @@ input:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:transp
  .desk{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:44px;align-items:start}
  .desk .site{grid-template-columns:minmax(0,1fr) minmax(0,210px) 78px;gap:4px 26px}
  .desk .latest{margin:4px 0 0}
+ .desk .map{grid-column:1/-1;order:3;margin-top:4px}
+ .where{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:44px;align-items:start}
+ .block .where{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
  .desk .feed li{grid-template-columns:96px minmax(0,1fr)}
 }
 @media(max-width:400px){.controls{flex-wrap:wrap}.field{flex-basis:100%}#door .go{width:100%}}
