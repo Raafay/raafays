@@ -33,6 +33,14 @@
   addEventListener('popstate', () => { const n = real(asked()); show(n, left[n] || 0); });
   document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); go(a.hash.slice(1)); });
 
+  // ---------- night mode ----------
+  // Follows the device until the button is pressed. The choice is kept on this device, and let go when it matches the device again.
+  const root = document.documentElement, night = $('#night'), device = matchMedia('(prefers-color-scheme:dark)'), dark = () => root.dataset.theme ? root.dataset.theme === 'dark' : device.matches;
+  const lamp = () => { night.setAttribute('aria-pressed', dark()); $$('meta[name=theme-color]').forEach(m => { m.content = dark() ? '#0d1e20' : '#ffffff'; }); }, save = v => { try { v ? localStorage.setItem('atlas-theme', v) : localStorage.removeItem('atlas-theme'); } catch {} };
+  try { const v = localStorage.getItem('atlas-theme'); if (v) root.dataset.theme = v; } catch {}
+  night.addEventListener('click', () => { const v = dark() ? 'light' : 'dark', same = !PLAIN && (v === 'dark') === device.matches; if (same) delete root.dataset.theme; else root.dataset.theme = v; save(same ? '' : v); });
+  new MutationObserver(lamp).observe(root, { attributes: true, attributeFilter: ['data-theme'] }); device.addEventListener('change', lamp); lamp();
+
   const themed = []; new MutationObserver(() => themed.forEach(f => f())).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => themed.forEach(f => f()));
 
   // small chart sheet for one coast
@@ -112,13 +120,11 @@
     });
     const tint = () => g.tokens(), fit = new ResizeObserver(() => g.size()), eye = new IntersectionObserver(e => g.run(e[0].isIntersecting)); themed.push(tint); fit.observe(cv); eye.observe(cv);
     const later = setTimeout(top, 6000); cv.addEventListener('pointerdown', top, { passive: true });
-    const pages = $$('.page'), next = $('#next'), back = $('#back'), count = $('#count'); let at = 0;
-    const turn = i => {
-      at = i; const d = pages[i].dataset; pages.forEach((p, k) => p.classList.toggle('on', k === i)); back.style.visibility = i ? '' : 'hidden'; next.textContent = d.next || 'Next'; count.textContent = `${i + 1} of ${pages.length}`; $('.pages').scrollTop = 0; if (here === 'globe') scrollTo({ top: 0, behavior: 'instant' });
-      g.clear(); if (d.mode === 'one') { say(''); g.follow(0); } else { g.mode(d.mode); say(d.say || first); const [a, b] = d.look.split(',').map(Number); g.look(a, b); g.spin(d.mode !== 'quiet'); }
-    };
-    next.addEventListener('click', () => at < pages.length - 1 ? turn(at + 1) : go(next.dataset.to), { signal }); back.addEventListener('click', () => turn(Math.max(0, at - 1)), { signal });
-    addEventListener('keydown', e => { if (here !== 'globe' || e.altKey || e.metaKey || e.ctrlKey || e.target.matches('input')) return; if (e.key === 'ArrowRight' && at < pages.length - 1) turn(at + 1); if (e.key === 'ArrowLeft' && at) turn(at - 1); }, { signal }); turn(0);
+    // the story: each step of the words sets what the globe shows
+    const steps = $$('.steps li'), wide = matchMedia('(min-width:900px)'); let cur;
+    const set = li => { if (!li) { g.mode('live'); g.look(-30, 34); g.spin(true); say(first); return; } const d = li.dataset; if (d.mode === 'one') { say(''); g.follow(0); return; } g.clear(); g.mode(d.mode); say(d.say || first); const [a, b] = d.look.split(',').map(Number); g.look(a, b); g.spin(d.mode !== 'quiet'); };
+    const pick = () => { if (here !== 'globe') return; const y = innerHeight * (wide.matches ? .55 : .78); let li = null; for (const s of steps) if (s.getBoundingClientRect().top < y) li = s; if (li !== cur) { cur = li; set(li); } };
+    addEventListener('scroll', () => requestAnimationFrame(pick), { passive: true, signal }); addEventListener('screen', pick, { signal }); set(null); pick();
     return () => { end.abort(); clearTimeout(later); fit.disconnect(); eye.disconnect(); g.run(false); themed.splice(themed.indexOf(tint), 1); };
   }
 

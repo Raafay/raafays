@@ -29,7 +29,7 @@ function makeGlobe(canvas, D, opt) {
     R = Math.min(W * opt.fill, H * .485, 400); cx = W / 2; cy = H / 2;
     proj.scale(R).translate([cx, cy]);
   }
-  function tokens() { tok = { land: col('--land'), ink: col('--ink'), sea: '#2b7a80', deep: '#1f6268', buoy: '#ff5a1f', quiet: '#ffd93b' }; tok.dark = (tok.land.match(/[\d.]+/g) || [255]).slice(0, 3).reduce((x, y) => x + +y, 0) < 200; }
+  function tokens() { tok = { land: col('--land'), ink: col('--ink'), sea: col('--water'), buoy: '#ff5a1f', quiet: '#ffd93b' }; tok.dark = (tok.land.match(/[\d.]+/g) || [255]).slice(0, 3).reduce((x, y) => x + +y, 0) < 200; }
 
   // fast orthographic projection for points
   let sl, cl, sp, cp;
@@ -68,7 +68,7 @@ function makeGlobe(canvas, D, opt) {
     if (mode !== 'whales') for (const b of beads) { const p = pt(b.x, b.y); if (!p) continue; const a = Math.max(0, 1 - b.t / b.life); ctx.globalAlpha = Math.min(1, a * 2); dot(p, b.big ? 4 : 1.8, tok.buoy); if (b.t < .9) { ctx.globalAlpha = 1 - b.t / .9; ctx.beginPath(); ctx.arc(p[0], p[1], (b.big ? 5 : 3) + b.t * 14, 0, 6.283); ctx.strokeStyle = tok.buoy; ctx.lineWidth = 1.5; ctx.stroke(); } ctx.globalAlpha = 1; }
 
     const busy = drop || one, dim = mode === 'quiet' ? .25 : busy ? .28 : mode === 'whales' ? .0 : 1;
-    if (dim) for (const l of live) { const q = at(l.t, l.age), p = pt(q[0], q[1]); if (!p) continue; trail(l.t, l.age, .26, 1.4, .5 * dim); ctx.globalAlpha = dim; dot(p, 2.1, shade(l.age)); ctx.globalAlpha = 1; }
+    if (dim) for (const l of live) { const q = at(l.t, l.age), p = pt(q[0], q[1]); if (!p) continue; trail(l.t, l.age, .26, 1.4, .5 * dim); ctx.globalAlpha = dim; dot(p, 2.1, shade(l.age), tok.dark && ['rgba(255,255,255,.3)', .7]); ctx.globalAlpha = 1; }
     if (drop) for (const l of drop.set) { const y = Math.min(drop.y, life(l)), q = at(l, y), p = pt(q[0], q[1]); trail(l, y, 1.2, 1.8, .8); if (p) dot(p, 3.6, shade(y), ['#fff', .9]); }
     if (one) {
       const t = one.t, y = Math.min(one.y, life(t)); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.beginPath(); let pen = false;
@@ -94,7 +94,7 @@ function makeGlobe(canvas, D, opt) {
   // hands on: drag to turn, tap the sea to drop a handful of lumps
   let held = null;
   canvas.addEventListener('pointerdown', e => { held = { x: e.clientX, y: e.clientY, r: rot.slice(), m: 0, id: e.pointerId }; });
-  addEventListener('pointermove', e => { if (!held || e.pointerId !== held.id) return; const dx = e.clientX - held.x, dy = e.clientY - held.y; held.m = Math.max(held.m, Math.hypot(dx, dy)); if (held.m > 5) { want = null; spin = false; canvas.setPointerCapture?.(e.pointerId); rot[0] = held.r[0] + dx * 57.3 / R; rot[1] = Math.max(-80, Math.min(80, held.r[1] - dy * 57.3 / R)); if (calm) draw(); } }, { signal: opt.signal });
+  addEventListener('pointermove', e => { if (!held || e.pointerId !== held.id) return; const dx = e.clientX - held.x, dy = e.clientY - held.y; held.m = Math.max(held.m, Math.hypot(dx, dy)); if (held.m > 5) { want = null; spin = false; canvas.setPointerCapture?.(e.pointerId); rot[0] = held.r[0] + dx * 57.3 / R; rot[1] = Math.max(-80, Math.min(80, held.r[1] - (e.pointerType === 'touch' ? 0 : dy * 57.3 / R))); if (calm) draw(); } }, { signal: opt.signal });
   const up = e => { if (!held || e.pointerId !== held.id) return; const tap = held.m <= 5 && e.type === 'pointerup'; held = null; if (tap) hit(e); };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   function hit(e) { const b = canvas.getBoundingClientRect(), g = proj.invert([e.clientX - b.left, e.clientY - b.top]); if (!g || Math.hypot(e.clientX - b.left - cx, e.clientY - b.top - cy) > R) return; const go = () => api.dropAt(g[0], g[1]); opt.ready ? opt.ready().then(go) : go(); }

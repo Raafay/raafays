@@ -29,7 +29,7 @@ function makeMap(box, D, opt) {
     for (let x = Math.floor(x0 / 20) * 20; x < x1; x += 20) for (let y = Math.floor(b[1] / 20) * 20; y < a[1]; y += 20) out.push((((x + 540) % 360) - 180) + '_' + y);
     return out;
   }
-  function tokens() { const g = n => { const e = document.createElement('i'); e.style.color = `var(${n})`; document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; }; tok = { land: g('--land'), ink: g('--ink') }; }
+  function tokens() { const g = n => { const e = document.createElement('i'); e.style.color = `var(${n})`; document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; }; tok = { land: g('--land'), ink: g('--ink'), water: g('--water') }; }
   function size() { const r = box.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; ask(); }
   function ask() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
   function clamp() { z = Math.max(Math.log2(Math.max(W / 256, H / 256 * .8)), Math.min(11, z)); const half = H / 2 / S(); let m = my(cy); m = Math.max(my(80) + half * .6, Math.min(my(-68) - half * .6, m)); if (half < .4) cy = un(m); cx = ((cx + 540) % 360) - 180; }
@@ -42,7 +42,7 @@ function makeMap(box, D, opt) {
     queued = false; if (!W) return;
     if (goal) { const k = calm ? 1 : .16; cx += (((goal.lon - cx + 540) % 360) - 180) * k; cy += (goal.lat - cy) * k; z += (goal.z - z) * k; if (Math.abs(goal.z - z) < .01 && Math.abs(goal.lat - cy) < .002 && Math.abs(goal.lon - cx) < .002) goal = null; else ask(); }
     clamp(); used = []; const fine = z >= DET, line = z >= LINE, keys = fine ? inView() : []; if (fine) keys.forEach(tile);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#2b7a80'; ctx.fillRect(0, 0, W, H);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = tok.water; ctx.fillRect(0, 0, W, H);
     const got = fine ? keys.map(k => tiles.get(k)).filter(t => t && t.land) : [], all = fine && keys.every(k => { const t = tiles.get(k); return t && !t.wait; });
     world2(s => { ctx.fillStyle = tok.land; if (!all) ctx.fill(world); for (const t of got) { ctx.fill(t.land); ctx.lineWidth = .7 / s; ctx.strokeStyle = tok.land; ctx.stroke(t.land); } });
 
