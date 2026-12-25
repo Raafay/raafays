@@ -23,7 +23,7 @@
     here = n = real(n);
     $$('main > .screen').forEach(s => s.classList.toggle('on', s.id === n)); document.body.dataset.at = n; let name = '';
     $$('a', bar).forEach(a => { if (a.hash !== '#' + n) return a.removeAttribute('aria-current'); a.setAttribute('aria-current', 'page'); name = a.textContent; bar.scrollLeft = a.offsetLeft - bar.offsetLeft - (bar.clientWidth - a.offsetWidth) / 2; });
-    document.title = n === 'globe' ? 'World ambergris atlas' : name + ' | World ambergris atlas'; scrollTo({ top: y, behavior: 'instant' }); dispatchEvent(new CustomEvent('screen', { detail: n }));
+    document.title = n === 'globe' ? 'Ambergris Finder' : name + ' | Ambergris Finder'; scrollTo({ top: y, behavior: 'instant' }); dispatchEvent(new CustomEvent('screen', { detail: n }));
   }
   function go(n) {
     if (n !== here) history.pushState(null, '', n === 'globe' ? location.pathname + location.search : '#' + n); left[n] = 0; show(n);
@@ -157,7 +157,7 @@
 
   // ---------- the lock ----------
   // Each sealed file is gzip inside AES-GCM under one random key. The password, stretched, opens only that key.
-  // To change the password, set a new one on the private "Atlas password" page and put the record it saves in locked/key.json.
+  // To change the password, set a new one on the private "Ambergris Finder password" page and put the record it saves in locked/key.json.
   const un64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0)), bytes = t => new TextEncoder().encode(t), GCM = 'AES-GCM';
   async function keyFor(pw) {
     const L = await get('locked/key.json'), base = await crypto.subtle.importKey('raw', bytes(pw.normalize('NFKC').trim()), 'PBKDF2', false, ['deriveKey']);

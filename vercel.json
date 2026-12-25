@@ -1,23 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "mkdir -p dist/ambergris && cp -R index.html style.css count.js discoveries fonts motion phonics science imposter play social-games sites dist/ && cp -R ambergris/index.html ambergris/world dist/ambergris/",
+  "buildCommand": "mkdir -p dist && cp -R index.html style.css count.js discoveries fonts motion phonics science imposter play social-games sites ambergris dist/",
   "outputDirectory": "dist",
   "trailingSlash": true,
   "headers": [
-    {
-      "source": "/ambergris/(.*)",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "private, no-store"
-        }
-      ]
-    },
     {
       "source": "/sites/(.*)",
       "headers": [

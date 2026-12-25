@@ -111,3 +111,6 @@ details{border-top:1px solid var(--line);padding:6px 0}details:last-of-type{bord
 /* night mode button */
 .lamp{display:none;flex:none;width:44px;height:44px;margin-right:-10px;place-items:center;border:0;border-radius:50%;background:none;color:var(--soft)}.js .lamp{display:grid}.lamp:hover{color:var(--ink)}.top .lamp svg{width:20px;height:20px;stroke-width:1.5}.lamp[aria-pressed=true] .moon,.lamp[aria-pressed=false] .sun{display:none}
 @media(max-width:600px){.lamp{margin:0 calc(var(--gut) - 12px) 0 -8px}}
+
+/* arriving from raafays.com: the wave ends on this navy, then it fades into the page */
+.arrive::before{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;background:radial-gradient(ellipse at 75% 34%,#124454,transparent 62%),linear-gradient(118deg,#0c2344 27%,#0a1827);animation:arrive .42s cubic-bezier(.25,.1,.22,1) forwards}@keyframes arrive{to{opacity:0;visibility:hidden}}
