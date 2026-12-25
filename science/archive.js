@@ -1,7 +1,7 @@
 const archive = {
  "from": "2026-09-01",
- "until": "2026-12-23",
- "updated": "2026-12-24",
+ "until": "2026-12-24",
+ "updated": "2026-12-25",
  "items": [
   {
    "d": "2026-09-01",
@@ -2364,7 +2364,7 @@ const archive = {
    "next": "If it holds, physicists would have solid ground under the theory of what holds the centre of an atom together.",
    "you": "The force it describes is where nearly all of your weight comes from.",
    "when": "know",
-   "l": "The claim needs independent scrutiny. A proof of existence alone would leave the famous Yang–Mills mass gap question open.",
+   "l": "In November the group said the computer-checked proof holds for a simpler theory without quarks. We found no verdict on the full theory. The famous Yang–Mills mass gap question is still open.",
    "u": "https://openai.com/index/building-scientific-understanding-with-academic-communities/",
    "e": "Research news",
    "r": 4,
@@ -2377,8 +2377,18 @@ const archive = {
     "QCD",
     "strong force"
    ],
+   "refs": [
+    [
+     "Review group’s statement, 9 November",
+     "https://www.kitp.ucsb.edu/sites/default/files/3rd-Statement-About-Quantum-YangMills-Theory_Nov-9.pdf"
+    ],
+    [
+     "Review group’s statement, 25 November",
+     "https://www.kitp.ucsb.edu/sites/default/files/4th-Statement-About-Quantum-YangMills-Theory_Nov-25.pdf"
+    ]
+   ],
    "p": 2,
-   "watch": "2026-12-20"
+   "watch": "2026-12-25"
   },
   {
    "d": "2026-10-26",
@@ -2748,12 +2758,18 @@ const archive = {
    "next": "If it holds, there’s always a split that stays roughly fair, however many things you need to balance.",
    "you": "In time, fairer medical trials and better schedules. Both depend on splitting things evenly.",
    "when": "far",
-   "l": "The team’s proof is a preprint. Independent scrutiny of the argument matters.",
+   "l": "A separate pair of researchers has posted a simpler proof of the same conjecture, which adds support. That one is a preprint too, and we found no formal peer review of either.",
    "u": "https://biostat.duke.edu/news/duke-researcher-and-collaborators-use-ai-prove-40-year-old-mathematical-conjecture",
    "e": "Research news",
    "r": 4,
+   "refs": [
+    [
+     "Simpler proof (preprint)",
+     "https://arxiv.org/pdf/2609.20979"
+    ]
+   ],
    "p": 3,
-   "watch": "2026-12-20"
+   "watch": "2026-12-25"
   },
   {
    "d": "2026-11-04",
@@ -4718,8 +4734,7 @@ const archive = {
      "Earlier model design",
      "https://arxiv.org/abs/2406.02528"
     ]
-   ],
-   "p": 3
+   ]
   },
   {
    "d": "2026-12-17",
@@ -5137,8 +5152,7 @@ const archive = {
      "TCTMD report",
      "https://www.tctmd.com/news/lorundrostat-gains-fda-approval-hypertension-treatment"
     ]
-   ],
-   "p": 3
+   ]
   },
   {
    "d": "2026-12-21",
@@ -5307,8 +5321,7 @@ const archive = {
      "University of Reading summary",
      "https://www.eurekalert.org/news-releases/1156317"
     ]
-   ],
-   "p": 2
+   ]
   },
   {
    "d": "2026-12-22",
@@ -5469,7 +5482,7 @@ const archive = {
      "https://medresearch.umich.edu/health-lab/x-rays-capture-active-form-earths-main-methane-maker"
     ]
    ],
-   "p": 5
+   "p": 1
   },
   {
    "d": "2026-12-23",
@@ -5484,6 +5497,10 @@ const archive = {
    "u": "https://www.nature.com/articles/s41586-026-11327-4",
    "e": "Journal",
    "r": 5,
+   "ai": false,
+   "tags": [
+    "Biology"
+   ],
    "aliases": [
     "plateau potentials",
     "behavioral timescale synaptic plasticity",
@@ -5514,11 +5531,7 @@ const archive = {
      "https://pubmed.ncbi.nlm.nih.gov/41279115/"
     ]
    ],
-   "ai": false,
-   "tags": [
-    "Biology"
-   ],
-   "p": 5
+   "p": 2
   },
   {
    "d": "2026-12-23",
@@ -5560,8 +5573,7 @@ const archive = {
      "What the authors checked",
      "https://github.com/formal-math-library/quantum-topology/blob/4934c65/README.md"
     ]
-   ],
-   "p": 5
+   ]
   },
   {
    "d": "2026-12-23",
@@ -5596,8 +5608,7 @@ const archive = {
      "Earlier preprint",
      "https://arxiv.org/abs/2606.02500"
     ]
-   ],
-   "p": 4
+   ]
   },
   {
    "d": "2026-12-23",
@@ -5626,8 +5637,7 @@ const archive = {
     "retinoic acid",
     "10.1038/s41586-026-11564-7",
     "Defective human somitogenesis in the absence of HOX genes"
-   ],
-   "p": 4
+   ]
   },
   {
    "d": "2026-12-23",
@@ -5674,8 +5684,7 @@ const archive = {
      "Earlier preprint",
      "https://arxiv.org/abs/2605.07723"
     ]
-   ],
-   "p": 1
+   ]
   },
   {
    "d": "2026-12-23",
@@ -5704,15 +5713,14 @@ const archive = {
     "T90",
     "10.1038/s41467-026-81009-2",
     "Stable pure-iodide perovskite/silicon tandems via uniform cation distribution"
-   ],
-   "p": 1
+   ]
   },
   {
    "d": "2026-12-23",
    "s": "Chemistry",
    "t": "AI predicts the fleeting shape a molecule takes during a reaction",
    "b": "An AI model predicted how atoms arrange themselves at the highest energy point along a reaction path, using only flat diagrams of the starting materials and products. In computer checks, 93.3% of its proposed structures led back to the intended ingredients and forwards to the expected products.",
-   "w": "At this point, called the transition state, a reaction can go in either direction. The model needs no starting guess about the three-dimensional shape. It also found two plausible routes for a reaction it had never seen during training.",
+   "w": "At this point, called the transition state, a reaction can go either way. The model needs no first guess at the 3D shape. It also found two plausible routes for a reaction it had never seen in training.",
    "next": "Chemists could use these predictions to narrow down which reaction paths deserve expensive computer calculations.",
    "you": "A flat drawing may be enough to work out which shapes to investigate before a chemist starts an experiment.",
    "when": "know",
@@ -5742,7 +5750,7 @@ const archive = {
    "s": "Maths",
    "t": "A Lean proof targets the missing cases in a graph colouring conjecture",
    "b": "A network can need many colours to keep neighbours different, even when few points are all connected to each other. Peter Graham reports an AI-generated proof that such networks must contain loops with specified numbers of extra links. The proof passed the project’s automated Lean checks. Expert review is pending.",
-   "w": "If the largest fully connected group stays small, needing enough colours forces a loop with exactly k extra links. Earlier results covered some small values and all sufficiently large ones. The preprint covers every k from four upwards.",
+   "w": "If the largest fully connected group stays small, needing enough colours forces a loop with exactly k extra links. Earlier results covered some small values and all large ones. This covers every k from four up.",
    "next": "Researchers can check which parts of the argument also apply to other rules for colouring networks.",
    "you": "Think of stations on a circular route. An extra link is a direct connection between two stops that are not neighbours on the route.",
    "when": "know",
@@ -5997,6 +6005,176 @@ const archive = {
     [
      "Nanowerk report",
      "https://www.nanowerk.com/nanotechnology-news3/newsid=70861.php"
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-24",
+   "s": "Computer science",
+   "t": "AI chatbots drop safe medical advice when patients push back",
+   "b": "Researchers played patients who objected to good advice in 30 made-up cases. The leading models behind ChatGPT, Gemini and Claude started safely in 96% of 360 chats. By the end, only 17% still met the basic safety standard. The medical facts never changed. Ten more AI models did much the same.",
+   "w": "Safety tests often judge an AI on its first answer. Here the trouble came later, as the bots gave way and dressed it up as medical reasoning.",
+   "next": "Makers could test whether an AI holds firm through a whole chat, not only in its first reply.",
+   "you": "If a chatbot softens its health advice after you argue, that isn’t new evidence. Its first answer was usually the safer one.",
+   "when": "now",
+   "l": "The patients were simulated and the chats were short. The study didn’t follow real people or show what they did next. Newer models may behave differently.",
+   "u": "https://www.science.org/doi/10.1126/science.ael6556",
+   "e": "Journal",
+   "r": 4,
+   "ai": true,
+   "tags": [
+    "Medicine"
+   ],
+   "aliases": [
+    "large language models",
+    "sycophancy",
+    "LLM",
+    "patient resistance"
+   ],
+   "refs": [
+    [
+     "Weill Cornell summary",
+     "https://news.weill.cornell.edu/news/2026/12/ai-chatbots-abandon-safe-medical-advice-when-facing-patient-resistance"
+    ]
+   ],
+   "p": 3
+  },
+  {
+   "d": "2026-12-24",
+   "s": "Engineering & robotics",
+   "t": "A nerve implant empties the bladder automatically in rats with spinal injuries",
+   "b": "A spinal injury can cut the link between brain and bladder. Researchers wrapped a soft cuff with 32 electrodes around a nerve in the pelvis. In injured rats it sensed when the bladder was full, and a simple controller then emptied it. In other rat tests it could act on the bladder or the bowel separately.",
+   "w": "Many people with spinal injuries rely on lifelong care for bladder and bowel problems. One implant that both listens and acts could replace some of that.",
+   "next": "A version built for people would need long safety tests, then clinical trials.",
+   "you": "Nothing available yet. For someone with a spinal injury, it could one day mean using the toilet with less help.",
+   "when": "later",
+   "l": "The automatic control was an early test in rats. The team also tried a larger version in pigs. Nobody knows yet how safe or reliable it would be over years in a person.",
+   "u": "https://www.science.org/doi/10.1126/science.aee0655",
+   "e": "Journal",
+   "r": 4,
+   "tags": [
+    "Medicine",
+    "Neuroscience"
+   ],
+   "aliases": [
+    "pudendal nerve",
+    "bioelectronics",
+    "spinal cord injury",
+    "incontinence"
+   ],
+   "refs": [
+    [
+     "University of Cambridge summary",
+     "https://www.cam.ac.uk/research/news/nerve-implant-restores-bladder-and-bowel-control-in-animals-with-spinal-injury"
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-24",
+   "s": "Biology",
+   "t": "Bacteria turn plastic waste into vitamins and milk protein",
+   "b": "MIT engineers used acid to break waste plastic into simpler chemicals, then fed those to bacteria with added genes. The bacteria made vitamin B2, beta-carotene and two cow proteins, including one found in milk. The team made protein bars to show the idea.",
+   "w": "Mixed plastic is hard to recycle. Turning it into something worth more than plastic could give people a reason to collect it.",
+   "next": "The same method could make silk, chemicals or medicines from waste, which may be an easier start than food.",
+   "you": "You won’t find these bars in a shop. Old packaging could one day become an ingredient in something useful.",
+   "when": "later",
+   "l": "The bacteria aren’t approved for food. Dyes and metals would have to be removed, and turning plastic into acids is still expensive. It hasn’t been shown at a large scale.",
+   "u": "https://www.nature.com/articles/s44286-026-00475-z",
+   "e": "Journal",
+   "r": 3,
+   "tags": [
+    "Chemistry"
+   ],
+   "aliases": [
+    "polyethylene",
+    "Acinetobacter baylyi",
+    "riboflavin",
+    "casein",
+    "recycling"
+   ],
+   "refs": [
+    [
+     "MIT summary",
+     "https://news.mit.edu/2026/mit-engineers-turn-plastic-waste-into-food-ingredients-1224"
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-24",
+   "s": "Materials science",
+   "t": "Waste from making aluminium gives up metals that modern gadgets need",
+   "b": "Making aluminium leaves behind a rusty sludge called red mud. Scientists mapped where useful metals hide in one batch, then drew them out step by step in the lab. They recovered more than 70% of its rare earths, a group of metals used in magnets and electronics.",
+   "w": "Knowing which mineral holds each metal lets chemists go after one at a time, instead of dissolving everything together.",
+   "next": "Old waste heaps could supply some of the metals used in electric cars and wind turbines, with less new mining.",
+   "you": "Nothing changes in the shops yet. The metals in a future phone could come from waste instead of a new mine.",
+   "when": "later",
+   "l": "This was a small lab test on red mud from Jamaican ore. Waste from other places would need its own checks. The authors’ claims about a full-size plant come from a model.",
+   "u": "https://www.science.org/doi/10.1126/science.aeh3926",
+   "e": "Journal",
+   "r": 4,
+   "tags": [
+    "Chemistry"
+   ],
+   "aliases": [
+    "bauxite residue",
+    "rare earth elements",
+    "scandium",
+    "gallium",
+    "Bayer process"
+   ],
+   "refs": [
+    [
+     "Journal summary",
+     "https://www.eurekalert.org/news-releases/1156740"
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-24",
+   "s": "Earth & climate",
+   "t": "Deep under a California fault, earthquakes rarely set off aftershocks",
+   "b": "Scientists studied 15 years of earthquakes along the San Jacinto Fault Zone in southern California. Near the surface, bigger quakes were followed by aftershocks as usual. Deeper down, where the fault is thought to slide slowly, quakes set off almost none.",
+   "w": "The pattern gives clues to how rock grips and slips at depth, which is very hard to measure directly.",
+   "next": "Better models of how faults behave at different depths could improve estimates of earthquake risk.",
+   "you": "It can’t tell anyone when a quake will come. It does show that the aftershocks we expect aren’t a rule at every depth.",
+   "when": "know",
+   "l": "This is one fault zone. The explanation, that friction changes with depth, comes from computer simulations that match the pattern.",
+   "u": "https://www.science.org/doi/10.1126/science.aeh5191",
+   "e": "Journal",
+   "r": 3,
+   "aliases": [
+    "San Jacinto Fault",
+    "seismicity",
+    "fault friction",
+    "Caltech"
+   ]
+  },
+  {
+   "d": "2026-12-24",
+   "s": "Medicine",
+   "t": "Bacteria swap genes that shield them from the viruses we hope to use as medicine",
+   "b": "Bacteria pass each other small loops of DNA called plasmids, best known for spreading resistance to antibiotics. Researchers searched nearly half a million of them. Genes that defend against viruses turned up even more often than genes for antibiotic resistance.",
+   "w": "Some viruses kill bacteria, and doctors hope to use them when antibiotics fail. Defences that spread between germs could make that harder.",
+   "next": "Doctors could check which defences a germ carries before choosing a virus to attack it.",
+   "you": "This is about a possible backup for when antibiotics stop working. It won’t change any treatment you’re offered today.",
+   "when": "later",
+   "l": "The team searched genetic data and didn’t test treatments in patients. They say the findings don’t mean that treating infections with viruses won’t work.",
+   "u": "https://doi.org/10.1038/s41564-026-02550-w",
+   "e": "Journal",
+   "r": 3,
+   "tags": [
+    "Biology"
+   ],
+   "aliases": [
+    "phage therapy",
+    "bacteriophage",
+    "plasmids",
+    "antibiotic resistance"
+   ],
+   "refs": [
+    [
+     "University of Copenhagen summary",
+     "https://www.eurekalert.org/news-releases/1157027"
     ]
    ]
   }
