@@ -1,7 +1,7 @@
 // The open page shows the globe and its story. The ranked coasts, the map and the place search are sealed files in locked/,
 // and nothing here can open them without the password. Values from files go in as text; the one piece of markup is the sealed page itself.
 {
-  const V = document.currentScript.dataset.v;
+  const V = document.currentScript.dataset.v, PLAIN = 'plain' in document.currentScript.dataset;   // plain: the private copy, with nothing sealed
   const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
   const put = (e, a, k) => { for (const n in a) if (a[n] != null) n === 'on' ? e.addEventListener('click', a[n]) : e.setAttribute(n, a[n]); e.append(...k.flat(9).filter(x => x != null && x !== '')); return e; };
   const h = (t, a = {}, ...k) => put(document.createElement(t), a, k), s = (t, a = {}, ...k) => put(document.createElementNS('http://www.w3.org/2000/svg', t), a, k);
@@ -26,7 +26,7 @@
     document.title = n === 'globe' ? 'World ambergris atlas' : name + ' | World ambergris atlas'; scrollTo({ top: y, behavior: 'instant' }); dispatchEvent(new CustomEvent('screen', { detail: n }));
   }
   function go(n) {
-    if (n !== here) history.pushState(null, '', n === 'globe' ? location.pathname : '#' + n); left[n] = 0; show(n);
+    if (n !== here) history.pushState(null, '', n === 'globe' ? location.pathname + location.search : '#' + n); left[n] = 0; show(n);
     const head = $('h1,h2', document.getElementById(here)); if (head) { head.tabIndex = -1; head.focus({ preventScroll: true }); }
   }
   history.scrollRestoration = 'manual'; addEventListener('scroll', () => { left[here] = scrollY; }, { passive: true });
@@ -193,6 +193,10 @@
     });
   }
   (async () => {
+    if (PLAIN) {
+      const read = n => get((n.includes('/') ? '' : 'data/') + n + '.json'), [site, maps, land, t0, tiles] = await Promise.all(['site', 'maps', 'land110', 'tracks0', 'tiles'].map(read));
+      stop = globe(site, land, t0, () => read('tracks1')); start({ ...site, tiles }, maps, read); show(asked()); return shown();
+    }
     let key; try { key = localStorage.getItem('atlas') && await pocket(d => d.get('atlas')); } catch {}
     if (key) try { await openAll(key); show(asked()); shown(); return; } catch (x) { console.error(x); }
     door(); show(asked()); await openStory();
