@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "mkdir -p dist/ambergris && cp -R index.html style.css discoveries fonts motion phonics science imposter play social-games sites dist/ && cp ambergris/index.html dist/ambergris/",
+  "buildCommand": "mkdir -p dist/ambergris && cp -R index.html style.css discoveries fonts motion phonics science imposter play social-games sites dist/ && cp -R ambergris/index.html ambergris/world dist/ambergris/",
   "outputDirectory": "dist",
   "trailingSlash": true,
   "headers": [
