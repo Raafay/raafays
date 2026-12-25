@@ -70,6 +70,18 @@ input:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:transp
 .nudge{margin:0 0 22px;padding:16px 16px 18px;border:1px dashed var(--rule);display:grid;gap:12px;justify-items:start}
 .nudge .go{height:46px}
 
+.nudge strong{font-weight:500}
+.answers{display:flex;flex-wrap:wrap;gap:10px}
+.plain{height:46px;padding:0 18px;border:1px solid #6587a8;border-radius:5px;background:none;color:var(--ink);font:inherit;cursor:pointer}.plain:hover{border-color:var(--ink)}
+.latest{margin:30px 2px 0}.latest h2{margin-bottom:6px}
+.feed li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:0 12px;padding:11px 0;border-top:1px solid var(--faint)}
+.feed li:first-child{border-top:0}
+.feed time{color:var(--fine);font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums}
+.feed strong{display:block;font-weight:500;font-size:16px;line-height:1.35;letter-spacing:-.01em}
+.feed span span{display:block;color:var(--soft);font-size:14.5px;line-height:1.45;overflow-wrap:anywhere}
+.block .latest{margin:0}
+.ways{display:flex;gap:22px}
+
 /* ---------- one site ---------- */
 .head{margin:6px 2px 22px}.head .lead{margin-top:10px;font-size:18px;line-height:1.4}.head .back{color:var(--blue);text-decoration:underline;text-decoration-color:var(--rule)}
 .block{padding:18px 16px 20px}.block+.block{border-top:1px solid var(--rule)}
@@ -104,6 +116,13 @@ input:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:transp
  .site strong{font-size:23px}.site .n{font-size:32px}.site .n small{font-size:13.5px}.bars{height:44px;gap:3px}
  .block{padding:26px 28px 28px}.big{height:210px;gap:5px}.big i::after{height:210px}
  .honeys strong{font-size:18px}.honeys b{font-size:36px}.honeys span{font-size:14.5px}.steps{padding:28px}
+}
+@media(min-width:1000px){
+ main{max-width:1180px}
+ .desk{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:44px;align-items:start}
+ .desk .site{grid-template-columns:minmax(0,1fr) minmax(0,210px) 78px;gap:4px 26px}
+ .desk .latest{margin:4px 0 0}
+ .desk .feed li{grid-template-columns:96px minmax(0,1fr)}
 }
 @media(max-width:400px){.controls{flex-wrap:wrap}.field{flex-basis:100%}#door .go{width:100%}}
 @media(prefers-reduced-motion:no-preference){

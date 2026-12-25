@@ -122,27 +122,45 @@ async function readToken(env) {
 
 // Asks for one day at a time, because Cloudflare rounds the counts when asked for a longer stretch.
 function dayQuery(zones, days) {
-  const parts = days.map((d, i) => `d${i}:httpRequestsAdaptiveGroups(limit:1000,orderBy:[count_DESC],filter:{datetime_geq:"${d}T00:00:00Z",datetime_leq:"${d}T23:59:59Z",edgeResponseContentTypeName:"html",edgeResponseStatus:200,clientCountryName:"GB"}){count sum{visits} avg{sampleInterval} dimensions{clientRequestPath userAgentBrowser clientDeviceType}}`);
+  const parts = days.map((d, i) => `d${i}:httpRequestsAdaptiveGroups(limit:2000,orderBy:[count_DESC],filter:{datetime_geq:"${d}T00:00:00Z",datetime_leq:"${d}T23:59:59Z",edgeResponseContentTypeName:"html",edgeResponseStatus:200,clientCountryName:"GB"}){count avg{sampleInterval} dimensions{clientIP datetimeMinute clientRequestPath userAgentBrowser userAgentOS clientDeviceType}}`);
   return `{viewer{zones(filter:{zoneTag_in:${JSON.stringify(zones)}}){zoneTag ${parts.join(' ')}}}}`;
 }
 
-function countDay(groups) {
-  const out = { visits: 0, opens: 0, phone: 0, pages: {}, rough: false };
+// One home or phone connection. Newer addresses change their second half all the time, so only the first counts.
+function network(ip) {
+  if (!ip.includes(':')) return ip;
+  const [a, b = ''] = ip.toLowerCase().split('::'), head = a ? a.split(':') : [], tail = b ? b.split(':') : [];
+  const all = ip.includes('::') ? [...head, ...Array(Math.max(0, 8 - head.length - tail.length)).fill('0'), ...tail] : head;
+  return all.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, '')).join(':');
+}
+const label = (env, ip) => sha('network ' + env.SEAL + network(ip));
+
+// A visit is one device on one connection, until it goes quiet for half an hour.
+// Five pages inside one minute is a robot pretending to be a person.
+function visitsIn(groups) {
+  const people = new Map();
   for (const g of groups) {
     const d = g.dimensions;
     if (NOT_PEOPLE.test(d.userAgentBrowser || 'unknown') || NOT_PAGES.test(d.clientRequestPath)) continue;
-    out.visits += g.sum.visits;
-    out.opens += g.count;
-    if (d.clientDeviceType === 'mobile') out.phone += g.sum.visits;
-    const path = d.clientRequestPath.length > 1 ? d.clientRequestPath.replace(/\/$/, '') : '/';
-    out.pages[path] = (out.pages[path] || 0) + g.count;
-    if (g.avg.sampleInterval > 2.5) out.rough = true;
+    const who = [network(d.clientIP), d.userAgentBrowser, d.userAgentOS, d.clientDeviceType].join(' ');
+    if (!people.has(who)) people.set(who, []);
+    people.get(who).push({ t: Date.parse(d.datetimeMinute), n: g.count, page: d.clientRequestPath.length > 1 ? d.clientRequestPath.replace(/\/$/, '') : '/', d });
   }
-  out.pages = Object.fromEntries(Object.entries(out.pages).sort((a, b) => b[1] - a[1]).slice(0, 15));
-  return out;
+  const out = [];
+  for (const opens of people.values()) {
+    opens.sort((a, b) => a.t - b.t);
+    let v = null;
+    for (const o of opens) {
+      if (!v || o.t - v.last > 1800000) out.push(v = { at: o.t, last: o.t, ip: o.d.clientIP, os: o.d.userAgentOS, kind: o.d.clientDeviceType, opens: 0, pages: {}, minutes: {} });
+      v.last = o.t; v.opens += o.n;
+      v.pages[o.page] = (v.pages[o.page] || 0) + o.n;
+      v.minutes[o.t] = (v.minutes[o.t] || 0) + o.n;
+    }
+  }
+  return out.filter((v) => Math.max(...Object.values(v.minutes)) < 5);
 }
 
-async function fetchDays(env, token, days) {
+async function readVisits(env, token, days) {
   const sites = JSON.parse(env.SITES).filter((s) => s.zone);
   const r = await fetch('https://api.cloudflare.com/client/v4/graphql', {
     method: 'POST',
@@ -151,36 +169,105 @@ async function fetchDays(env, token, days) {
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.data || j.errors?.length) throw new Error('Cloudflare said no: ' + (j.errors?.[0]?.message || r.status));
-  const rows = [];
+  const mine = new Set(await myNetworks(env)), labels = new Map(), out = [];
   for (const z of j.data.viewer.zones) {
     const site = sites.find((s) => s.zone === z.zoneTag);
-    if (site) days.forEach((d, i) => rows.push({ site: site.domain, day: d, ...countDay(z['d' + i]) }));
+    if (!site) continue;
+    for (const [i, day] of days.entries()) {
+      const groups = z['d' + i], visits = visitsIn(groups);
+      for (const v of visits) {
+        const n = network(v.ip);
+        if (!labels.has(n)) labels.set(n, await label(env, v.ip));
+        v.who = labels.get(n); v.mine = mine.has(v.who); delete v.ip;
+      }
+      out.push({ site, day, visits, rough: groups.some((g) => g.avg.sampleInterval > 2.5) });
+    }
   }
-  if (!rows.length) throw new Error('That key can see no sites');
-  return rows.filter((x) => !x.rough);
+  if (!out.length) throw new Error('That key can see no sites');
+  return out;
 }
 
-const saveDay = (env, x) => env.DB.prepare(
-  'INSERT INTO days (site, day, visits, opens, phone, pages) VALUES (?1, ?2, ?3, ?4, ?5, ?6) ' +
-  'ON CONFLICT(site, day) DO UPDATE SET visits = excluded.visits, opens = excluded.opens, phone = excluded.phone, pages = excluded.pages'
-).bind(x.site, x.day, x.visits, x.opens, x.phone, JSON.stringify(x.pages));
+// Only daily totals are kept. Addresses, times and single visits are read, added up and let go.
+async function saveDays(env, read) {
+  const { results } = await env.DB.prepare('SELECT site, MIN(day) AS first FROM days GROUP BY site').all();
+  const first = Object.fromEntries(results.map((r) => [r.site, r.first]));
+  const rows = read.filter((x) => !x.rough && !(x.day < first[x.site.domain])).map((x) => {
+    const others = x.visits.filter((v) => !v.mine), pages = {};
+    others.forEach((v) => Object.entries(v.pages).forEach(([p, n]) => { pages[p] = (pages[p] || 0) + n; }));
+    const top = Object.fromEntries(Object.entries(pages).sort((a, b) => b[1] - a[1]).slice(0, 15));
+    return env.DB.prepare(
+      'INSERT INTO days (site, day, visits, opens, phone, pages, mine) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ' +
+      'ON CONFLICT(site, day) DO UPDATE SET visits = excluded.visits, opens = excluded.opens, phone = excluded.phone, pages = excluded.pages, mine = excluded.mine'
+    ).bind(x.site.domain, x.day, others.length, others.reduce((n, v) => n + v.opens, 0), others.filter((v) => v.kind === 'mobile').length, JSON.stringify(top), x.visits.length - others.length);
+  });
+  if (rows.length) await env.DB.batch(rows);
+}
 
-async function sync(env, token, back = 2) {
-  for (let from = back; from >= 0; from -= 5) {
-    const days = [];
-    for (let i = from; i > from - 5 && i >= 0; i--) days.push(isoDay(Date.now() - i * DAY));
-    const rows = await fetchDays(env, token, days);
-    if (rows.length) await env.DB.batch(rows.map((x) => saveDay(env, x)));
-  }
+const daysBack = (from, count) => Array.from({ length: count }, (_, i) => from - i).filter((i) => i >= 0).map((i) => isoDay(Date.now() - i * DAY));
+
+async function sync(env, token) {
+  await saveDays(env, await readVisits(env, token, daysBack(2, 3)));
   await put(env, 'synced', new Date().toISOString());
 }
 
 async function connect(body, env) {
   const token = String(body.token || '').trim();
   if (!/^[A-Za-z0-9_-]{30,120}$/.test(token)) return json({ error: 'shape' }, 400);
-  try { await sync(env, token, 2); } catch (e) { return json({ error: 'refused' }, 400); }
+  try { await sync(env, token); } catch (e) { return json({ error: 'refused' }, 400); }
   await saveToken(env, token);
   return json({ ok: true });
+}
+
+/* ---------- leaving Raafay's own visits out ---------- */
+
+// The connections he signs in from, scrambled. Nobody else's are kept.
+const myNetworks = async (env) => JSON.parse((await get(env, 'mine')) || '[]');
+async function addMine(env, who) {
+  const list = await myNetworks(env);
+  if (list.includes(who)) return;
+  await put(env, 'mine', JSON.stringify([...list, who].slice(-60)));
+  await put(env, 'recount', '1');
+}
+
+// The page asks for the last 30 days a few at a time, so no single request does too much.
+async function recount(body, env) {
+  if (body.done) {
+    await drop(env, 'recount');
+    if (body.quiet) await put(env, 'ask', String(Date.now() + 7 * DAY));
+    return json({ ok: true });
+  }
+  const from = Math.min(29, Math.max(0, Number(body.from) || 0));
+  let read;
+  try { read = await readVisits(env, await readToken(env), daysBack(from, 5)); } catch (e) { return json({ error: 'refused' }, 400); }
+  await saveDays(env, read);
+  const busy = {};
+  for (const x of read) for (const v of x.visits) {
+    if (v.mine) continue;
+    const b = busy[v.who] = busy[v.who] || { n: 0, days: [], sites: [] };
+    b.n++;
+    if (!b.days.includes(x.day)) b.days.push(x.day);
+    if (!b.sites.includes(x.site.name)) b.sites.push(x.site.name);
+  }
+  return json({ busy: Object.fromEntries(Object.entries(busy).sort((a, b) => b[1].n - a[1].n).slice(0, 12)) });
+}
+
+async function mine(body, env) {
+  if (/^[0-9a-f]{64}$/.test(body.who || '')) await addMine(env, body.who);
+  else await put(env, 'ask', String(Date.now() + 30 * DAY));
+  return json({ ok: true });
+}
+
+// Read live each time and never saved.
+async function latest(env) {
+  const token = await readToken(env).catch(() => null);
+  if (!token) return json({ latest: [] });
+  let read;
+  try { read = (await Promise.all([readVisits(env, token, daysBack(6, 4)), readVisits(env, token, daysBack(2, 3))])).flat(); } catch (e) { return json({ error: 'refused' }, 400); }
+  const all = read.flatMap((x) => x.visits.filter((v) => !v.mine).map((v) => ({
+    site: x.site.domain, at: new Date(v.at).toISOString(), os: v.os, kind: v.kind, pages: Object.keys(v.pages).slice(0, 4), more: Math.max(0, Object.keys(v.pages).length - 4)
+  }))).sort((a, b) => (a.at < b.at ? 1 : -1));
+  const seen = {};
+  return json({ latest: all.filter((v, i) => (seen[v.site] = (seen[v.site] || 0) + 1) <= 8 || i < 8) });
 }
 
 /* ---------- what the page shows ---------- */
@@ -215,23 +302,27 @@ async function readProducts(env) {
 async function data(req, env) {
   const fresh = new URL(req.url).searchParams.get('fresh') === '1';
   const synced = await get(env, 'synced');
-  let connected = !!(await get(env, 'token')), stuck = false;
+  const connected = !!(await get(env, 'token'));
+  let stuck = false;
+  const ip = req.headers.get('CF-Connecting-IP');
+  if (ip) await addMine(env, await label(env, ip));
   if (fresh && connected && Date.now() - Date.parse(synced || 0) > 300000) {
     try { await sync(env, await readToken(env)); } catch (e) { stuck = true; }
   }
-  const { results } = await env.DB.prepare("SELECT site, day, visits, opens, phone, pages FROM days WHERE day >= date('now', '-29 days') ORDER BY day").all();
+  const { results } = await env.DB.prepare("SELECT site, day, visits, phone, pages, mine FROM days WHERE day >= date('now', '-29 days') ORDER BY day").all();
   const sites = JSON.parse(env.SITES).map((s) => {
-    const mine = results.filter((r) => r.site === s.domain), pages = {};
-    mine.forEach((r) => Object.entries(JSON.parse(r.pages)).forEach(([p, n]) => { pages[p] = (pages[p] || 0) + n; }));
+    const own = results.filter((r) => r.site === s.domain), pages = {};
+    own.forEach((r) => Object.entries(JSON.parse(r.pages)).forEach(([p, n]) => { pages[p] = (pages[p] || 0) + n; }));
     return {
       name: s.name, domain: s.domain, counted: !!s.zone, shop: !!s.shop,
-      days: mine.map((r) => [r.day, r.visits, r.phone]),
+      days: own.map((r) => [r.day, r.visits, r.phone, r.mine]),
       pages: Object.entries(pages).sort((a, b) => b[1] - a[1]).slice(0, 6)
     };
   });
   let honey = null;
   try { honey = await shop(env); } catch (e) { honey = null; }
-  return json({ today: isoDay(Date.now()), synced: fresh ? await get(env, 'synced') : synced, connected, stuck, sites, shop: honey });
+  return json({ today: isoDay(Date.now()), synced: fresh ? await get(env, 'synced') : synced, connected, stuck, sites, shop: honey,
+    recount: connected && !!(await get(env, 'recount')), ask: connected && Date.now() > Number((await get(env, 'ask')) || 0) });
 }
 
 async function loads(domain) {
@@ -270,7 +361,10 @@ export default {
     if (!session) return json({ error: 'signin' }, 401);
     if (req.method === 'GET' && path === '/data') return data(req, env);
     if (req.method === 'GET' && path === '/up') return up(env);
+    if (req.method === 'GET' && path === '/latest') return latest(env);
     if (req.method === 'POST' && path === '/connect') return connect(body, env);
+    if (req.method === 'POST' && path === '/recount') return recount(body, env);
+    if (req.method === 'POST' && path === '/mine') return mine(body, env);
     if (req.method === 'POST' && path === '/logout') {
       await env.DB.prepare('DELETE FROM sessions WHERE id = ?1').bind(session).run();
       return json({ ok: true });

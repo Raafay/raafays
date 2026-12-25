@@ -7,7 +7,7 @@ const form = document.getElementById('door-form'), pw = document.getElementById(
 const note = document.getElementById('door-note'), oops = document.getElementById('door-error');
 const send = form.querySelector('.go'), reveal = document.getElementById('reveal');
 const SERVICE = 'https://raafays-tracker.hasamzcars.workers.dev/';
-let state = {}, data = null, up = null, setupCode = null, grown = false;
+let state = {}, data = null, up = null, setupCode = null, grown = false, latest = null, busy = null, counting = false;
 
 const h = (tag, props, ...kids) => {
   const el = document.createElement(tag);
@@ -28,6 +28,7 @@ const noon = (day) => new Date(day + 'T12:00:00Z');
 const dayName = (day) => noon(day).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 const shortDay = (day) => noon(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const shift = (day, n) => new Date(noon(day).getTime() + n * 864e5).toISOString().slice(0, 10);
+const clock = (t) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 const list = (a) => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 
 // This device's sign-in. It lasts 90 days, or until Sign out.
@@ -129,7 +130,7 @@ function bars(site, count, big) {
 const updated = () => {
   if (!data.synced) return '';
   const t = new Date(data.synced), today = t.toDateString() === new Date().toDateString();
-  return 'Updated ' + (today ? 'today at ' : dayName(data.synced.slice(0, 10)) + ' at ') + t.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  return 'Updated ' + (today ? 'today at ' : dayName(data.synced.slice(0, 10)) + ' at ') + clock(t);
 };
 
 function health() {
@@ -141,25 +142,67 @@ function health() {
   return `${list(down)} ${down.length === 1 ? 'isn’t' : 'aren’t'} loading. The other ${word(n - down.length).toLowerCase()} ${n - down.length === 1 ? 'is' : 'are'} fine.`;
 }
 
+const device = (v) => {
+  const phone = v.kind === 'mobile';
+  return { iOS: phone ? 'an iPhone' : 'an iPad', Android: phone ? 'an Android phone' : 'an Android tablet', MacOSX: 'a Mac', Windows: 'a Windows computer', ChromeOS: 'a Chromebook' }[v.os] || (phone ? 'a phone' : 'a computer');
+};
+function when(at) {
+  const t = new Date(at), then = t.toLocaleDateString('en-CA'), now = new Date();
+  if (then === now.toLocaleDateString('en-CA')) return clock(t);
+  if (then === new Date(now - 864e5).toLocaleDateString('en-CA')) return 'Yesterday ' + clock(t);
+  return t.toLocaleDateString('en-GB', { weekday: 'short' }) + ' ' + clock(t);
+}
+// '/supply-chains/olive-oil' reads better as 'olive oil'.
+const page = (p) => p === '/' ? 'home page' : p.split('/').pop().replace(/[-_]+/g, ' ').trim() || p;
+const cap = (t) => t[0].toUpperCase() + t.slice(1);
+
+// Who has been on, newest first. Read live and never saved.
+function feed(site) {
+  if (!data.connected) return null;
+  const head = h('h2', null, 'Latest visits'), mine = (latest || []).filter((v) => !site || v.site === site.domain).slice(0, 8);
+  const body = latest === null ? h('p', { class: 'small' }, 'Looking…')
+    : latest === false ? h('p', { class: 'small' }, 'Couldn’t read these just now.')
+    : !mine.length ? h('p', { class: 'small' }, 'Nobody in the last 7 days, apart from you.')
+    : h('ol', { class: 'feed' }, mine.map((v) => h('li', null, h('time', { datetime: v.at }, when(v.at)),
+      h('span', null, site ? null : h('strong', null, data.sites.find((s) => s.domain === v.site).name),
+        h('span', null, cap(list(v.pages.map(page).concat(v.more ? [v.more + ' more'] : []))) + ', on ' + device(v))))));
+  return h('section', { class: 'latest' }, head, body);
+}
+
+// One question at a time, and only when a connection looks like someone who works on these sites.
+function question() {
+  if (counting) return h('div', { class: 'nudge' }, h('p', null, 'Taking your own visits out of the numbers…'));
+  if (!busy) return null;
+  const say = async (body) => {
+    const was = busy; busy = null;
+    try { await call('mine', body); } catch { busy = was; return route(); }
+    if (body.who) tidy(true); else route();
+  };
+  return h('div', { class: 'nudge' },
+    h('p', null, h('strong', null, 'Is this you? '), `One internet connection has visited ${busy.sites.length > 3 ? word(busy.sites.length).toLowerCase() + ' of your sites' : list(busy.sites)} ${busy.n} times, ${busy.days.length > 5 ? `on ${busy.days.length} days since ${shortDay(busy.days[0])}` : 'on ' + list(busy.days.map(shortDay))}.`),
+    h('div', { class: 'answers' }, h('button', { class: 'go', type: 'button', on: { click: () => say({ who: busy.who }) } }, 'Yes, leave it out'), h('button', { class: 'plain', type: 'button', on: { click: () => say({}) } }, 'No, count it')));
+}
+
 function showList() {
   document.title = 'My websites';
   const sites = data.sites.map((s) => ({ ...s, week: week(s) }))
     .sort((a, b) => (b.counted - a.counted) || (b.week.now - a.week.now));
-  const now = sites.reduce((n, s) => n + s.week.now, 0);
-  const all = sites.filter((s) => s.counted), before = all.every((s) => s.week.before !== null) ? all.reduce((n, s) => n + s.week.before, 0) : null;
+  const all = sites.filter((s) => s.counted), now = all.reduce((n, s) => n + s.week.now, 0);
+  const before = all.every((s) => s.week.before !== null) ? all.reduce((n, s) => n + s.week.before, 0) : null;
+  const today = all.reduce((n, s) => n + (s.days.find((d) => d[0] === data.today)?.[1] || 0), 0);
   const rows = sites.map((s) => h('li', null, h('a', { class: 'site', href: '#' + s.domain },
     h('span', null, h('strong', null, s.name), up && up[s.domain] === false ? h('span', { class: 'at down' }, 'Not loading') : h('span', { class: 'at' }, s.domain)),
     s.counted ? [bars(s, 14).box,
       h('span', { class: 'n' }, s.week.now.toLocaleString('en-GB'), h('small', null, s.week.before === null ? 'visits' : 'was ' + s.week.before.toLocaleString('en-GB')))]
       : h('span', { class: 'none' }, 'Not counted yet'))));
   view.replaceChildren(
-    h('header', { class: 'top' }, h('h1', { tabindex: '-1' }, health()), h('p', { class: 'lead' }, `${visits(now)} in the last 7 days${against(now, before)}`)),
-    data.connected ? (data.stuck ? h('div', { class: 'nudge' }, h('p', null, 'Cloudflare has stopped accepting your key, so the numbers have paused.'), h('a', { class: 'go', href: '#connect' }, 'Add a new key')) : '')
+    h('header', { class: 'top' }, h('h1', { tabindex: '-1' }, health()), h('p', { class: 'lead' }, `${visits(today)} today, ${now.toLocaleString('en-GB')} in the last 7 days${against(now, before)}`)),
+    data.connected ? (data.stuck ? h('div', { class: 'nudge' }, h('p', null, 'Cloudflare has stopped accepting your key, so the numbers have paused.'), h('a', { class: 'go', href: '#connect' }, 'Add a new key')) : question() || '')
       : h('div', { class: 'nudge' }, h('p', null, 'Visit numbers are paused. Connect Cloudflare once and they’ll update every hour.'), h('a', { class: 'go', href: '#connect' }, 'Connect Cloudflare')),
-    h('ul', { class: 'rows frame' + (grown ? '' : ' grow') }, rows),
+    h('div', { class: 'desk' }, h('ul', { class: 'rows frame' + (grown ? '' : ' grow') }, rows), feed() || ''),
     h('footer', { class: 'foot' },
-      h('p', { class: 'small' }, `${updated()}. A visit is someone in the UK opening the site in a normal browser, including you. Most robots are left out.`),
-      h('button', { class: 'back', type: 'button', on: { click: signOut } }, 'Sign out')));
+      h('p', { class: 'small' }, `${updated()}. A visit is someone in the UK opening the site, however many pages they look at. Your own visits and most robots are left out.`),
+      h('p', { class: 'ways' }, data.connected ? h('a', { class: 'back', href: '#connect' }, 'Change key') : null, h('button', { class: 'back', type: 'button', on: { click: signOut } }, 'Sign out'))));
   grown = true;
 }
 
@@ -168,7 +211,6 @@ function arrow() {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   s.setAttribute('viewBox', '0 0 18 18'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', 'M16 9H3m5-5L3 9l5 5'); s.append(p); return s;
 }
-const page = (p) => p === '/' ? 'Home page' : p;
 
 function chart(s, extra) {
   const first = s.days[0][0], span = Math.min(30, Math.round((noon(data.today) - noon(first)) / 864e5) + 1);
@@ -206,32 +248,34 @@ function honey() {
 
 function showSite(s) {
   document.title = s.name;
-  const w = week(s), total = s.days.reduce((n, d) => n + d[1], 0), phone = s.days.reduce((n, d) => n + d[2], 0);
+  const w = week(s), total = s.days.reduce((n, d) => n + d[1], 0), phone = s.days.reduce((n, d) => n + d[2], 0), own = s.days.reduce((n, d) => n + d[3], 0);
   const lead = !s.counted ? 'Visits aren’t counted on this site yet.' : `${visits(w.now)} in the last 7 days${against(w.now, w.before)}`;
   view.replaceChildren(goBack(),
     h('header', { class: 'head' }, h('h1', { tabindex: '-1' }, s.name),
       h('p', { class: 'lead' }, lead, ' ', up && up[s.domain] === false ? 'The site isn’t loading at the moment.' : ''),
       h('a', { class: 'back', href: 'https://' + s.domain + '/', target: '_blank', rel: 'noopener' }, 'Open ' + s.domain)),
-    s.counted && s.days.length ? h('div', { class: 'frame' }, chart(s, total ? `${phone.toLocaleString('en-GB')} of the ${visits(total)} since ${shortDay(s.days[0][0])} ${total === 1 ? 'was' : 'were'} on a phone.` : ''),
+    s.counted && s.days.length ? h('div', { class: 'frame' }, chart(s, total ? `${phone.toLocaleString('en-GB')} of the ${visits(total)} since ${shortDay(s.days[0][0])} ${total === 1 ? 'was' : 'were'} on a phone.${own ? ` Another ${own.toLocaleString('en-GB')} ${own === 1 ? 'was' : 'were'} you, left out.` : ''}` : own ? `All ${visits(own)} since ${shortDay(s.days[0][0])} were you, left out.` : ''),
+      data.connected ? h('div', { class: 'block' }, feed(s)) : null,
       s.shop ? honey() : null,
-      s.pages.length > 1 ? h('div', { class: 'block' }, h('h2', null, 'Pages opened most'), h('ol', { class: 'pages' }, s.pages.map(([p, n]) => h('li', null, h('span', null, page(p)), h('span', null, times(n)))))) : null)
+      s.pages.length > 1 ? h('div', { class: 'block' }, h('h2', null, 'Pages opened most'), h('ol', { class: 'pages' }, s.pages.map(([p, n]) => h('li', null, h('span', null, cap(page(p))), h('span', null, times(n)))))) : null)
       : h('p', { class: 'small' }, s.counted ? 'No visits yet.' : 'It runs outside Cloudflare, which does the counting. For now this page only checks that it loads.'));
 }
 
 function showConnect() {
-  document.title = 'Connect Cloudflare';
+  const title = data.connected ? 'Change the Cloudflare key' : 'Connect Cloudflare';
+  document.title = title;
   const make = 'https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=' + encodeURIComponent('[{"key":"analytics","type":"read"}]') + '&accountId=*&zoneId=all&name=' + encodeURIComponent('My websites');
   const box = h('input', { id: 'key', type: 'password', autocomplete: 'off', required: true, spellcheck: 'false', autocapitalize: 'none', maxlength: '200' });
   const bad = h('p', { class: 'error', role: 'alert' }), go = h('button', { class: 'go', type: 'submit' }, 'Connect');
-  view.replaceChildren(goBack(), h('header', { class: 'head' }, h('h1', { tabindex: '-1' }, 'Connect Cloudflare'),
-    h('p', { class: 'lead' }, 'You’ll make a key that can read visit numbers and nothing else. You only do this once.')),
+  view.replaceChildren(goBack(), h('header', { class: 'head' }, h('h1', { tabindex: '-1' }, title),
+    h('p', { class: 'lead' }, 'The key only needs to read visit numbers. Give it one permission, Analytics, set to Read.')),
   h('ol', { class: 'steps frame' },
-    h('li', null, h('div', null, h('p', null, 'Open Cloudflare. The form is already filled in, so press Continue to summary, then Create Token, then Copy.'), h('a', { class: 'go', href: make, target: '_blank', rel: 'noopener' }, 'Open Cloudflare'))),
+    h('li', null, h('div', null, h('p', null, 'Open Cloudflare. If the form isn’t filled in for you, start with a Zone policy, pick all your zones, search for Analytics and set it to Read. Then press Continue to summary, Create token, and copy the key.'), h('a', { class: 'go', href: make, target: '_blank', rel: 'noopener' }, 'Open Cloudflare'))),
     h('li', null, h('div', null, h('p', null, 'Come back here and paste the key.'),
       h('form', { on: { submit: async (e) => {
         e.preventDefault(); if (go.disabled) return;
         bad.textContent = ''; go.disabled = true; go.textContent = 'Connecting…';
-        try { await call('connect', { token: box.value }); box.value = ''; data = await call('data'); location.hash = ''; }
+        try { await call('connect', { token: box.value }); box.value = ''; latest = null; data = await call('data'); location.hash = ''; more(); }
         catch (err) { bad.textContent = { shape: 'That doesn’t look like a whole key. Copy it again and paste it here.', refused: 'Cloudflare didn’t accept that key. Copy it again, or make a new one with the button above.' }[err.code] || problems.broken; }
         go.disabled = false; go.textContent = 'Connect';
       } } }, h('label', { for: 'key' }, 'Key'), h('div', { class: 'controls' }, h('div', { class: 'field' }, box), go), bad)))));
@@ -248,16 +292,49 @@ addEventListener('hashchange', () => { if (state.in) route(true); });
 
 async function signOut() {
   try { await call('logout', {}); } catch { /* the door shows either way */ }
-  keep(null); data = null; up = null; grown = false; state.in = false; view.replaceChildren(); history.replaceState(null, '', '/sites/'); showDoor();
+  keep(null); latest = null; busy = null; data = null; up = null; grown = false; state.in = false; view.replaceChildren(); history.replaceState(null, '', '/sites/'); showDoor();
+}
+
+const calm = () => data && location.hash !== '#connect';
+
+// Go back over the last 30 days with his own connections left out, a few days at a time.
+async function tidy(show) {
+  if (counting) return;
+  counting = true; if (show && calm()) route();
+  const people = {};
+  try {
+    for (const from of [29, 24, 19, 14, 9, 4]) {
+      for (const [who, b] of Object.entries((await call('recount', { from })).busy)) {
+        const p = people[who] = people[who] || { who, n: 0, days: [], sites: [] };
+        p.n += b.n; p.days.push(...b.days); p.sites = [...new Set([...p.sites, ...b.sites])];
+      }
+    }
+    // Someone who keeps opening several of these sites is probably him. A client only opens their own.
+    const top = Object.values(people).filter((p) => p.n >= 15 && p.days.length >= 3 && p.sites.length > 1).sort((a, b) => b.n - a.n)[0];
+    busy = top ? { ...top, days: top.days.sort() } : null;
+    await call('recount', { done: true, quiet: !busy });
+    data = await call('data');
+    if (show) seeLatest();
+  } catch { /* the numbers stay as they were, and the next visit tries again */ }
+  counting = false; if (calm()) route();
+}
+function seeLatest() {
+  call('latest').then((r) => { latest = r.latest; }, () => { latest = latest || false; }).then(() => { if (calm()) route(); });
+}
+async function more() {
+  if (!data?.connected) return;
+  seeLatest();
+  if (Date.now() - Date.parse(data.synced || 0) > 300000) await call('data?fresh=1').then((d) => { if (data) { data = d; if (calm()) route(); } }).catch(() => {});
+  // The first time, say what is happening. After that it runs quietly.
+  const first = data && !data.sites.some((s) => s.days.some((d) => d[3]));
+  if (data?.recount || (data?.ask && !busy)) tidy(data.recount && first);
 }
 
 // Show what is saved straight away, then check the sites and fetch newer numbers behind it.
 async function open() {
   data = await call('data'); route();
-  const calm = () => location.hash !== '#connect';
-  call('up').then((r) => { up = r.up; if (data && calm()) route(); }).catch(() => {});
-  if (data.connected && Date.now() - Date.parse(data.synced || 0) > 300000)
-    call('data?fresh=1').then((d) => { if (data) { data = d; if (calm()) route(); } }).catch(() => {});
+  call('up').then((r) => { up = r.up; if (calm()) route(); }).catch(() => {});
+  more();
 }
 
 (async () => {
