@@ -1,0 +1,114 @@
+/* My websites. Same drawing-board look as the raafays.com home page. */
+*{box-sizing:border-box}
+:root{
+ color-scheme:dark;
+ --paper:#0c2344;--ink:#f6fbff;--soft:#c9daf0;--fine:#a3c4e2;--rule:#517097;--faint:#29476f;
+ --blue:#93d6ff;--teal:#70ebd9;--warn:#ffc48f;--press:#193c69;
+ --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+ background:var(--paper);color:var(--ink);
+ font:400 16px/1.45 "Helvetica Neue",Helvetica,Arial,-apple-system,sans-serif;-webkit-text-size-adjust:100%
+}
+body{margin:0;min-height:100svh;padding:max(26px,env(safe-area-inset-top)) 4.4% 40px;-webkit-font-smoothing:antialiased;
+ background-image:linear-gradient(#b6daff0a 1px,transparent 1px),linear-gradient(90deg,#b6daff0a 1px,transparent 1px);background-size:36px 36px;background-position:center top}
+main{max-width:960px;margin:0 auto}
+[hidden]{display:none!important}
+h1,h2,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+h1{font-weight:500;font-size:clamp(27px,5vw,44px);line-height:1.12;letter-spacing:-.035em;text-wrap:balance}
+h2{font-weight:500;font-size:19px;line-height:1.25;letter-spacing:-.02em}
+a{color:var(--blue);text-underline-offset:4px}
+svg{fill:none;stroke:currentColor;stroke-width:1.6}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.lead{color:var(--soft);max-width:48ch;text-wrap:pretty}
+.small{color:var(--fine);font-size:14px;line-height:1.5;max-width:62ch;text-wrap:pretty}
+.error{color:var(--warn);font-size:15px;min-height:22px;margin-top:10px}
+.away{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+/* A ruled box with a small cross on each corner, as on the home page. */
+.frame{position:relative;border:1px solid var(--rule);background:#0c2344e6}
+.frame::before,.frame::after,.rows li::before,.rows li::after{content:"";position:absolute;z-index:2;width:11px;height:11px;pointer-events:none;
+ background:linear-gradient(var(--blue),var(--blue)) center/1px 100% no-repeat,linear-gradient(var(--blue),var(--blue)) center/100% 1px no-repeat}
+.frame::before,.frame::after{top:-6px}.frame::before{left:-6px}.frame::after{right:-6px}
+.rows li{position:relative}.rows li+li{border-top:1px solid var(--rule)}
+.rows li::before,.rows li::after{bottom:-6px}.rows li::before{left:-6px}.rows li::after{right:-6px}
+
+.back{display:inline-flex;align-items:center;gap:9px;min-height:44px;color:var(--fine);font-size:15px;text-decoration:none;background:none;border:0;padding:0;font-family:inherit;cursor:pointer}
+.back svg{width:17px;height:17px}.back:hover{color:var(--ink)}
+
+/* ---------- signing in ---------- */
+#door{max-width:560px;margin:0 auto}
+.doorway{padding:8px 24px 24px}
+.doorway h1{margin-top:14px}.doorway .lead{margin-top:10px}
+form{margin-top:26px}
+label{display:block;font-size:15px;color:var(--soft);margin-bottom:8px}
+.controls{display:flex;gap:10px}.field{position:relative;flex:1;min-width:0}
+input,.go{height:52px;border-radius:5px;font:inherit;appearance:none}
+input{width:100%;padding:0 46px 0 14px;font-size:18px;color:var(--ink);background:#07182b;border:1px solid #6587a8;caret-color:var(--teal)}
+input:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:transparent}input::-ms-reveal{display:none}
+.go{border:0;padding:0 22px;font-weight:600;background:var(--teal);color:#052620;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}
+.go:hover{background:#a1fff1}.go:disabled{opacity:.65;cursor:wait}
+#reveal{position:absolute;inset:0 0 0 auto;width:46px;border:0;background:none;color:#a8c2d9;cursor:pointer;display:grid;place-items:center}
+#reveal svg{width:21px}#reveal[aria-pressed=false] .slash{display:none}#reveal:focus-visible{outline-offset:-5px}
+.blank i{display:block;height:38px;border-top:1px solid var(--faint)}
+.blank i:nth-child(n+3){opacity:.75}.blank i:nth-child(n+5){opacity:.45}
+
+/* ---------- all sites ---------- */
+.top{margin:4px 2px 24px}.top .lead{margin-top:8px;font-size:17px}
+.site{display:grid;grid-template-columns:minmax(0,1fr) 72px 56px;gap:4px 12px;align-items:center;min-height:78px;padding:13px 14px;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:background-color .16s}
+.site:hover,.site:active{background:var(--press)}.site:focus-visible{outline-offset:-3px}
+.site strong{display:block;font-weight:500;font-size:18px;line-height:1.2;letter-spacing:-.025em}
+.site span.at{display:block;margin-top:4px;color:var(--fine);font:400 12px/1.3 var(--mono);letter-spacing:-.02em;overflow-wrap:anywhere}
+.site span.down{color:var(--warn);font:500 14px/1.3 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:0}
+.site .n{text-align:right;font-weight:500;font-size:25px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.site .n small,.site .none{display:block;margin-top:6px;font-weight:400;font-size:12.5px;line-height:1.2;letter-spacing:0;color:var(--fine);white-space:nowrap}
+.site .none{grid-column:2/4;text-align:right;margin:0;font-size:14px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:34px}
+.bars i{flex:1;min-width:0;height:max(2px,calc(var(--h)*100%));background:var(--blue);transform-origin:bottom}
+.bars i.zero{background:var(--rule)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:6px 24px;margin:20px 2px 0}
+.foot .small{flex:1 1 300px}
+
+.nudge{margin:0 0 22px;padding:16px 16px 18px;border:1px dashed var(--rule);display:grid;gap:12px;justify-items:start}
+.nudge .go{height:46px}
+
+/* ---------- one site ---------- */
+.head{margin:6px 2px 22px}.head .lead{margin-top:10px;font-size:18px;line-height:1.4}.head .back{color:var(--blue);text-decoration:underline;text-decoration-color:var(--rule)}
+.block{padding:18px 16px 20px}.block+.block{border-top:1px solid var(--rule)}
+.pick{display:flex;justify-content:space-between;gap:12px;color:var(--soft);font-size:15px;margin-bottom:14px;font-variant-numeric:tabular-nums}
+.pick b{font-weight:500;color:var(--ink)}
+.big{height:150px;gap:3px;touch-action:pan-y;cursor:crosshair}.big i{position:relative}
+.big i.on{background:var(--teal)}
+.big i::after{content:"";position:absolute;inset:auto 0 0;height:150px}
+.ends{display:flex;justify-content:space-between;margin-top:8px;color:var(--fine);font-size:13px}
+.pages{margin-top:10px}.pages li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--faint)}
+.pages li:first-child{border-top:0}.pages span:first-child{overflow-wrap:anywhere}.pages span:last-child{color:var(--soft);font-variant-numeric:tabular-nums}
+.block>.small{margin-top:10px}
+
+/* The shop's own photo. Its three jars sit on thirds, so each column lines up under its jar. */
+.shelf{aspect-ratio:1579/880;background:#f3e9d4 url(https://dnrhoney.com/images/shelf-sidr.webp) 50% 100%/180.5% auto no-repeat}
+.honeys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.honeys div{padding:14px 8px 18px;text-align:center}.honeys div+div{border-left:1px solid var(--faint)}
+.honeys strong{display:block;font-weight:500;font-size:15.5px;line-height:1.25;letter-spacing:-.015em}
+.honeys b{display:block;margin-top:10px;font-weight:500;font-size:27px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.honeys span{display:block;margin-top:4px;color:var(--fine);font-size:13px;line-height:1.35}
+
+.steps{counter-reset:s;display:grid;gap:22px;padding:20px 16px 22px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:26px minmax(0,1fr);gap:0 6px}
+.steps li::before{content:counter(s);color:var(--blue);font-weight:500}
+.steps .go{margin-top:12px}.steps form{margin-top:12px}.steps input{padding-right:14px}
+
+@media(min-width:720px){
+ body{padding-top:56px}
+ .doorway{padding:14px 40px 34px}
+ .top{margin-bottom:32px}
+ .site{grid-template-columns:minmax(0,1fr) minmax(0,300px) 92px;gap:4px 34px;min-height:92px;padding:16px 28px}
+ .site strong{font-size:23px}.site .n{font-size:32px}.site .n small{font-size:13.5px}.bars{height:44px;gap:3px}
+ .block{padding:26px 28px 28px}.big{height:210px;gap:5px}.big i::after{height:210px}
+ .honeys strong{font-size:18px}.honeys b{font-size:36px}.honeys span{font-size:14.5px}.steps{padding:28px}
+}
+@media(max-width:400px){.controls{flex-wrap:wrap}.field{flex-basis:100%}#door .go{width:100%}}
+@media(prefers-reduced-motion:no-preference){
+ .grow .bars i{animation:grow .5s cubic-bezier(.2,.7,.25,1) both;animation-delay:calc(var(--i)*16ms)}
+ @keyframes grow{from{transform:scaleY(0)}}
+}
+@media(prefers-reduced-motion:reduce){.site{transition:none}}
+@media(forced-colors:active){.bars i{background:CanvasText}.go{border:1px solid ButtonText}}

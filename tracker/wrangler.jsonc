@@ -1,0 +1,15 @@
+{
+  // The private service behind raafays.com/sites. The page itself is ../sites.
+  // SITES (the list of websites) and SEAL (the secret that locks the stored key) are set in
+  // Cloudflare and kept there on every deploy, so they are not written here.
+  // To update it after changing worker.js, run from this folder:  npx wrangler deploy --keep-vars
+  "name": "raafays-tracker",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "triggers": { "crons": ["7 * * * *"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "raafays-tracker", "database_id": "cdc51f22-73eb-4a64-9468-300b0f829a9a" },
+    { "binding": "SHOP", "database_name": "dnrhoney-shop-stats", "database_id": "2d86e9d8-8883-4729-8ff2-74b2518d57b0" }
+  ]
+}

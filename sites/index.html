@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#0c2344">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>My websites</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<main>
+ <section id="door" class="frame" aria-labelledby="door-title">
+  <div class="doorway">
+   <a class="back" href="/"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M16 9H3m5-5L3 9l5 5"/></svg>raafays.com</a>
+   <h1 id="door-title">My websites</h1>
+   <p id="door-note" class="lead" hidden></p>
+   <form id="door-form" method="post" hidden>
+    <input class="away" type="text" name="username" autocomplete="username" value="raafay" tabindex="-1" aria-hidden="true" readonly>
+    <label for="password">Password</label>
+    <div class="controls">
+     <div class="field">
+      <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200" spellcheck="false" autocapitalize="none" aria-describedby="door-error">
+      <button id="reveal" type="button" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/></svg></button>
+     </div>
+     <button class="go" type="submit">Sign in</button>
+    </div>
+    <p id="door-error" class="error" role="alert"></p>
+   </form>
+   <noscript><p class="lead">Turn on JavaScript to sign in.</p></noscript>
+  </div>
+  <div class="blank" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ </section>
+ <div id="view" hidden></div>
+</main>
+</body>
+</html>
