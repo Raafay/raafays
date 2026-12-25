@@ -14,6 +14,25 @@
   const where2 = p => p.name.includes(p.country) ? '' : p.country;
   const side = d => d < 0 ? 'All sides' : 'The ' + DIR[d];
   const years = d => d < 11 / 12 ? Math.round(d * 12) + ' months' : d.toFixed(1).replace('.0', '') + (d.toFixed(1) === '1.0' ? ' year' : ' years');
+
+  // ---------- screens ----------
+  // One screen at a time, each with its own address (#map, #tests). A click swaps the screen; Back returns to where you were.
+  const bar = $('.top nav'), left = {}; let here = 'globe';
+  const known = n => { const e = n && document.getElementById(n); return e && e.matches('main > .screen') ? n : ''; }, asked = () => decodeURIComponent(location.hash.slice(1)), real = n => known(n) || (n && (known('coasts') || known('best'))) || 'globe';   // a locked screen leads to the password
+  function show(n, y = 0) {
+    here = n = real(n);
+    $$('main > .screen').forEach(s => s.classList.toggle('on', s.id === n)); document.body.dataset.at = n; let name = '';
+    $$('a', bar).forEach(a => { if (a.hash !== '#' + n) return a.removeAttribute('aria-current'); a.setAttribute('aria-current', 'page'); name = a.textContent; bar.scrollLeft = a.offsetLeft - bar.offsetLeft - (bar.clientWidth - a.offsetWidth) / 2; });
+    document.title = n === 'globe' ? 'World ambergris atlas' : name + ' | World ambergris atlas'; scrollTo({ top: y, behavior: 'instant' }); dispatchEvent(new CustomEvent('screen', { detail: n }));
+  }
+  function go(n) {
+    if (n !== here) history.pushState(null, '', n === 'globe' ? location.pathname : '#' + n); left[n] = 0; show(n);
+    const head = $('h1,h2', document.getElementById(here)); if (head) { head.tabIndex = -1; head.focus({ preventScroll: true }); }
+  }
+  history.scrollRestoration = 'manual'; addEventListener('scroll', () => { left[here] = scrollY; }, { passive: true });
+  addEventListener('popstate', () => { const n = real(asked()); show(n, left[n] || 0); });
+  document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); go(a.hash.slice(1)); });
+
   const themed = []; new MutationObserver(() => themed.forEach(f => f())).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => themed.forEach(f => f()));
 
   // small chart sheet for one coast
@@ -30,17 +49,21 @@
   let atlas, goMap;
 
   function card(p, maps) {
-    return h('article', { class: 'card', id: 'c-' + p.id }, mini(maps[p.id], 'Map of ' + p.name + ', coast coloured by how much ambergris lands'), h('h3', {}, p.name), h('div', { class: 'c' }, p.country),
-      h('div', { class: 'big' }, h('b', {}, num(p.x)), h('span', {}, 'an average shore, on the best 10 km of beach')), h('p', {}, p.why),
+    return h('article', { class: 'card' }, h('div', { class: 'cardtop' }, mini(maps[p.id], 'Map of ' + p.name + ', coast coloured by how much ambergris lands'), h('div', {}, h('h3', {}, p.name), h('div', { class: 'c' }, p.country), h('div', { class: 'big' }, h('b', {}, num(p.x)), h('span', {}, 'an average shore, on the best 10 km of beach')))), h('p', {}, p.why),
       facts([['Where to walk', p.walk], ['Beach in reach', (p.beach >= 100 ? 'About ' : '') + p.beach + ' km'], ['Could be', num(p.v[0]) + ' to ' + num(p.v[1]) + ', depending on the version of the model'], ['Best months', span(p.m0)], ['Washes in from', side(p.from)], ['Time at sea', 'Half land within ' + years(p.age)], ['Can you keep it?', [keep(p.keep), ' ' + (p.keepnote || '')]], ['Take care', p.care]]),
       h('button', { class: 'btn', on: () => goMap(p.at[0], p.at[1], p.z || 8) }, 'Open on the map'));
   }
-  function deck(box, list, maps) {
-    const d = h('div', { class: 'deck', tabindex: 0, role: 'group', 'aria-label': box.dataset.label }, list.map(p => card(p, maps))), go = n => { const w = d.firstChild.getBoundingClientRect().width + 22; d.scrollBy({ left: n * w, behavior: calm ? 'auto' : 'smooth' }); };
-    d.addEventListener('keydown', e => { if (e.target !== d) return; if (e.key === 'ArrowRight') { go(1); e.preventDefault(); } if (e.key === 'ArrowLeft') { go(-1); e.preventDefault(); } });
-    box.append(d, h('div', { class: 'arrows' }, h('button', { 'aria-label': 'Previous coast', on: () => go(-1) }, '‹'), h('button', { 'aria-label': 'Next coast', on: () => go(1) }, '›'))); return d;
+  function picker(box, list, maps) {
+    const wide = matchMedia('(min-width:900px)'), aside = $('.side', box), mx = Math.max(...list.map(p => p.x)); let at = -1, open;
+    const rows = list.map((p, i) => h('button', { 'aria-expanded': 'false', on: () => pick(i) }, h('span', { class: 'n' }, (i + 1) + '. ' + p.name + ' ', h('i', {}, where2(p))), h('span', { class: 'b' }, h('u', { style: `width:${p.x / mx * 78}%` }), h('b', {}, num(p.x)))));
+    function pick(i, quiet) {
+      const y = rows[i].getBoundingClientRect().top, shut = !quiet && !wide.matches && i === at; open?.remove(); rows.forEach(r => r.setAttribute('aria-expanded', 'false')); at = shut ? -1 : i;
+      if (!shut) { open = card(list[i], maps); wide.matches ? aside.replaceChildren(open) : rows[i].after(open); rows[i].setAttribute('aria-expanded', 'true'); }
+      if (!quiet) scrollBy({ top: rows[i].getBoundingClientRect().top - y, behavior: 'instant' });       // the row you tapped stays under your finger
+    }
+    $('.rank', box).append(...rows.map(r => h('li', {}, r))); if (wide.matches) pick(0, true);
+    wide.addEventListener('change', () => { if (wide.matches || at >= 0) pick(Math.max(0, at), true); });
   }
-  const show = id => { const c = $('#c-' + id), d = c.parentNode; d.scrollTo({ left: c.offsetLeft - d.offsetLeft - parseFloat(getComputedStyle(d).paddingLeft), behavior: calm ? 'auto' : 'smooth' }); d.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); };
 
   function strip(m) { return h('div', { class: 'strip' }, m.map((v, i) => { const r = v * 12 / 100, k = Math.max(0, Math.min(1, (r - .55) / 1.25)); return h('span', { class: i === NOW ? 'now' : null, title: MON[i] + ': ' + v.toFixed(0) + '% of the year’s landings', style: `background:color-mix(in oklab,#ffe7d6,#c62f08 ${Math.round(k * 100)}%);color:${k > .55 ? '#fff' : '#3a1500'}` }, M3[i][0]); })); }
 
@@ -48,7 +71,7 @@
   function scatter(box, S) {
     const g = s('svg', { role: 'img', 'aria-label': 'Each dot is a coast. Up means more ambergris lands there. Left means fewer people are around to find it.' }); box.append(g);
     const draw = () => {
-      const W = box.clientWidth, H = W < 600 ? 430 : 480, L = 40, R = 14, T = 30, B = 46, X = e => L + (W - L - R) * e / 100, lg = Math.log2, Y = v => T + (H - T - B) * (1 - (lg(Math.max(.5, Math.min(S.top, v))) + 1) / (lg(S.top) + 1)); g.replaceChildren(); g.setAttribute('viewBox', `0 0 ${W} ${H}`); g.style.height = H + 'px';
+      const W = box.clientWidth; if (!W) return; const H = W < 600 ? 430 : 480, L = 40, R = 14, T = 30, B = 46, X = e => L + (W - L - R) * e / 100, lg = Math.log2, Y = v => T + (H - T - B) * (1 - (lg(Math.max(.5, Math.min(S.top, v))) + 1) / (lg(S.top) + 1)); g.replaceChildren(); g.setAttribute('viewBox', `0 0 ${W} ${H}`); g.style.height = H + 'px';
       for (const v of [1, 2, 4, 8, 16].filter(v => v <= S.top)) g.append(s('path', { d: `M${L} ${Y(v)}H${W - R}`, stroke: '#fff', 'stroke-opacity': v === 1 ? .8 : .25, 'stroke-width': 1 }), s('text', { x: L - 8, y: Y(v) + 5, 'text-anchor': 'end' }, v + '×'));
       g.append(s('text', { x: L - 8, y: Y(.5) + 5, 'text-anchor': 'end' }, '½×'));
       g.append(s('text', { x: L, y: H - 10 }, 'Hardly anyone about'), s('text', { x: W - R, y: H - 10, 'text-anchor': 'end' }, 'Busy, well watched'), s('text', { x: L, y: 14 }, 'Lands, against the world average'));
@@ -58,14 +81,13 @@
       names.sort((a, b) => (a[3] === '#ffd23f' ? 0 : 1) - (b[3] === '#ffd23f' ? 0 : 1));
       for (const [t, x, y] of names) { const w = t.length * 7.3; for (const [a, dx, dy] of [['start', 12, 5], ['end', -12, 5], ['start', 6, -13], ['end', -6, -13], ['start', 6, 23], ['end', -6, 23]]) { const l = a === 'start' ? x + dx : x + dx - w, r = [l - 2, y + dy - 13, l + w + 2, y + dy + 4]; if (l < L - 30 || l + w > W || r[1] < 16 || used.some(u => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] && r[3] > u[1])) continue; used.push(r); g.append(s('text', { x: x + dx, y: y + dy, 'text-anchor': a, class: 'b' }, t)); break; } }
     };
-    new ResizeObserver(draw).observe(box);
+    new ResizeObserver(() => requestAnimationFrame(draw)).observe(box);
   }
 
   const decode = t => t.rows.map(r => { const p = [], q = t.q; let x = r[1], y = r[2]; p.push(x / q, y / q); for (let i = 3; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; let a = x / q; a = ((a + 540) % 360 + 360) % 360 - 180; p.push(a, y / q); } return { p, end: r[0] }; });
 
   function start(site, m, read) {
-    const mx = Math.max(...site.best.map(p => p.x)); $('#rank').append(...site.best.map((p, i) => h('li', {}, h('button', { on: () => show(p.id) }, h('span', { class: 'n' }, (i + 1) + '. ' + p.name + ' ', h('i', {}, where2(p))), h('span', { class: 'b' }, h('u', { style: `width:${p.x / mx * 78}%` }), h('b', {}, num(p.x)))))));
-    deck($('#bestdeck'), site.best, m); deck($('#quietdeck'), site.quiet, m); scatter($('#eyes'), { top: site.top, dots: site.dots, best: site.best, quiet: site.quiet });
+    picker($('#best'), site.best, m); picker($('#quiet'), site.quiet, m); scatter($('#eyes'), { top: site.top, dots: site.dots, best: site.best, quiet: site.quiet });
     $('#nowm').textContent = MON[NOW]; const good = [...site.best, ...site.quiet].filter(p => p.m0 >= 0 && [0, 1, 2].some(k => (p.m0 + k) % 12 === NOW)).map(p => p.short); $('#nowlist').textContent = good.length ? good.slice(0, -1).join(', ') + (good.length > 1 ? ' and ' : '') + good.at(-1) : 'none of these coasts';
     $('#months').append(...[...site.best, ...site.quiet, ...site.home.list.filter(p => !site.quiet.some(q => q.short === p.short)).slice(0, 2)].map(p => h('div', { class: 'mrow' }, h('b', {}, p.name + (where2(p) ? ', ' + where2(p) : '')), strip(p.m))));
     $('#homemap').append(mini(site.home.map, 'Map of Britain and Ireland, coast coloured by how much ambergris lands')); $('#homelist').append(...site.home.list.map(p => h('li', {}, h('button', { on: () => goMap(p.at[0], p.at[1], 8.6) }, h('div', {}, h('b', {}, p.name), h('br'), h('span', {}, p.note)), h('em', {}, num(p.x))))));
@@ -74,7 +96,7 @@
 
   // runs the globe and its four steps; returns a way to end it
   function globe(site, land, t0, extra) {
-    const cv = $('#globe'), said = $('#said'), first = said.textContent, end = new AbortController(), signal = end.signal;
+    const cv = $('#ball'), said = $('#said'), first = said.textContent, end = new AbortController(), signal = end.signal;
     const geo = { type: 'MultiPolygon', coordinates: land.rings.map(r => { const o = []; let x = 0, y = 0; for (let i = 0; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; o.push([x / land.q, y / land.q]); } if (o[0][0] !== o.at(-1)[0] || o[0][1] !== o.at(-1)[1]) o.push(o[0]); return [o]; }) };
     const T = decode(t0), D = { step: t0.step, tracks: T, crowd: T.map((_, i) => i).slice(1), whales: site.whales, hot: site.hot, finds: site.finds.map(f => [f[0], f[1], Math.min(1.9, .85 + .12 * (f[3] || 1))]), quiet: site.quiet.map(p => [p.lo, p.la]), land: geo };
     const say = t => { said.textContent = t; }, where = e => site.where[e - 1];
@@ -90,19 +112,24 @@
     });
     const tint = () => g.tokens(), fit = new ResizeObserver(() => g.size()), eye = new IntersectionObserver(e => g.run(e[0].isIntersecting)); themed.push(tint); fit.observe(cv); eye.observe(cv);
     const later = setTimeout(top, 6000); cv.addEventListener('pointerdown', top, { passive: true });
-    const steps = $$('.steps li'), set = li => { if (!li) { g.mode('live'); g.look(-30, 34); g.spin(true); say(first); return; } const m = li.dataset.mode; if (m === 'one') { say(''); g.follow(0); } else { g.mode(m); say(li.dataset.say || first); if (li.dataset.look) { const [a, b] = li.dataset.look.split(',').map(Number); g.look(a, b); } g.spin(m !== 'quiet'); } };
-    const wide = innerWidth >= 900; let cur; const pick = () => { const y = innerHeight * (wide ? .55 : .78); let b = null; for (const l of steps) if (l.getBoundingClientRect().top < y) b = l; if (b !== cur) { cur = b; set(b); } }; addEventListener('scroll', () => requestAnimationFrame(pick), { passive: true, signal }); pick();
+    const pages = $$('.page'), next = $('#next'), back = $('#back'), count = $('#count'); let at = 0;
+    const turn = i => {
+      at = i; const d = pages[i].dataset; pages.forEach((p, k) => p.classList.toggle('on', k === i)); back.style.visibility = i ? '' : 'hidden'; next.textContent = d.next || 'Next'; count.textContent = `${i + 1} of ${pages.length}`; $('.pages').scrollTop = 0; if (here === 'globe') scrollTo({ top: 0, behavior: 'instant' });
+      g.clear(); if (d.mode === 'one') { say(''); g.follow(0); } else { g.mode(d.mode); say(d.say || first); const [a, b] = d.look.split(',').map(Number); g.look(a, b); g.spin(d.mode !== 'quiet'); }
+    };
+    next.addEventListener('click', () => at < pages.length - 1 ? turn(at + 1) : go(next.dataset.to), { signal }); back.addEventListener('click', () => turn(Math.max(0, at - 1)), { signal });
+    addEventListener('keydown', e => { if (here !== 'globe' || e.altKey || e.metaKey || e.ctrlKey || e.target.matches('input')) return; if (e.key === 'ArrowRight' && at < pages.length - 1) turn(at + 1); if (e.key === 'ArrowLeft' && at) turn(at - 1); }, { signal }); turn(0);
     return () => { end.abort(); clearTimeout(later); fit.disconnect(); eye.disconnect(); g.run(false); themed.splice(themed.indexOf(tint), 1); };
   }
 
   function lazyMap(site, read) {
-    const wrap = $('#mapwrap'); let ready; goMap = async (lo, la, z, quietly) => { if (!quietly) wrap.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); await open(); atlas.fly(lo, la, z); atlas.choose(lo, la); };
+    const wrap = $('#mapwrap'); let ready; goMap = async (lo, la, z) => { go('map'); await open(); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); atlas.fly(lo, la, z); atlas.choose(lo, la); };
     const open = () => ready ||= (async () => {
       const [land, dots] = await Promise.all([get('data/land50.json'), read('coasts')]);
-      atlas = makeMap(wrap, { land, dots, has: new Set(site.tiles), tile: k => read('tiles/' + k), best: site.best, quiet: site.quiet, finds: site.finds.map(f => ({ lo: f[0], la: f[1], n: f[3] || 1 })) }, { onPick: spot, onZoom: () => {} }); themed.push(() => atlas.tokens());
+      atlas = makeMap(wrap, { land, dots, has: new Set(site.tiles), tile: k => read('tiles/' + k), best: site.best, quiet: site.quiet, finds: site.finds.map(f => ({ lo: f[0], la: f[1], n: f[3] || 1 })) }, { onPick: spot, full: true }); themed.push(() => atlas.tokens());
     })();
-    new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); open(); } }, { rootMargin: '900px' }).observe(wrap);
-    const box = $('#spot'), key = $('#mapkey');
+    addEventListener('screen', e => { if (e.detail === 'map') open(); }); setTimeout(open, 1500);
+    const box = $('#spot'), key = $('#mapkey > div').parentNode;
     function spot(r) {
       box.hidden = !r; key.hidden = !!r; if (!r) return; const top = 100 - r.p; box.replaceChildren(h('button', { class: 'x', 'aria-label': 'Close', on: () => { box.hidden = true; key.hidden = false; atlas.clear(); } }, '×'), h('h3', {}, r.n || 'Unnamed coast'), h('div', { class: 'c small' }, r.c || ''),
         h('div', { class: 'big' }, h('b', {}, num(r.x / 10)), h('span', {}, 'the world average, for each km of shore')),
@@ -111,7 +138,6 @@
     }
     const chips = $$('#views button'); chips.forEach(b => b.addEventListener('click', async () => { await open(); chips.forEach(c => c.setAttribute('aria-pressed', c === b)); atlas.view(b.dataset.v); $$('#mapkey > div').forEach(k => k.hidden = k.dataset.v !== b.dataset.v); }));
     $('#zin').addEventListener('click', () => open().then(() => atlas.zoom(1))); $('#zout').addEventListener('click', () => open().then(() => atlas.zoom(-1)));
-    const fb = $('#zfull'); const setFull = v => { wrap.classList.toggle('full', v); document.documentElement.style.overflow = v ? 'hidden' : ''; fb.textContent = v ? 'Close' : 'Full screen'; atlas.full(v); }; fb.addEventListener('click', () => open().then(() => setFull(!wrap.classList.contains('full')))); addEventListener('keydown', e => { if (e.key === 'Escape' && wrap.classList.contains('full')) setFull(false); });
     // place search: one small file per first letter
     const inp = $('#q'), out = $('#hits'), books = {}, flat = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\bst\.? /g, 'saint ').replace(/\b([dl])['’]/g, '$1 ').replace(/[’'`‘ʻʼ]/g, '').trim(); let turn = 0;
     const GEN = new Set('playa praia praias plage plages spiaggia plaja pantai pulau isla islas islote ilha ilhas ile iles isle isles island islands nosy the beach bahia baie punta cala caleta strand strande de del della di da do das dos du des la el le les los las l d of nisi nisida insel teluk tanjung ko koh gili jazirat ras'.split(' ')), core = t => { const w = t.split(/\s+/); let i = 0; while (i < w.length - 1 && GEN.has(w[i])) i++; return w.slice(i).join(' '); };
@@ -146,7 +172,7 @@
   async function openAll(key) {
     const a = await unseal(key, 'atlas'), read = n => a.files[n] ? unseal(key, a.files[n]) : Promise.reject(Error(n)), [land, t0] = await Promise.all([get('data/land110.json'), read('tracks0')]);
     stop(); $('main').innerHTML = a.main; $('.top nav').innerHTML = a.nav;
-    stop = globe(a.site, land, t0, () => read('tracks1')); start(a.site, a.maps, read); shown();
+    stop = globe(a.site, land, t0, () => read('tracks1')); start(a.site, a.maps, read);
     const shut = $('#shut'); pocket(d => d.get('atlas')).then(k => { shut.hidden = !k; }).catch(() => {}); shut.addEventListener('click', async () => { flag(); await pocket(d => d.delete('atlas')).catch(() => {}); location.replace(location.pathname); });
   }
   async function openStory() {
@@ -154,21 +180,21 @@
     stop = globe({ ...d, hot: [], quiet: [] }, land, d.tracks, () => get('data/more.json'));
   }
   function door() {
-    const form = $('#key'), pw = $('#pw'), see = $('#see'), go = $('#go'), oops = $('#oops'), label = go.textContent;
+    const form = $('#key'), pw = $('#pw'), see = $('#see'), btn = $('#go'), oops = $('#oops'), label = btn.textContent;
     see.addEventListener('click', () => { const v = pw.type === 'password'; pw.type = v ? 'text' : 'password'; see.textContent = v ? 'Hide' : 'Show'; see.setAttribute('aria-pressed', v); });
     form.addEventListener('submit', async e => {
-      e.preventDefault(); if (go.disabled) return; oops.textContent = ''; if (!pw.value.trim()) return pw.focus();
+      e.preventDefault(); if (btn.disabled) return; oops.textContent = ''; if (!pw.value.trim()) return pw.focus();
       if (!window.DecompressionStream || !crypto.subtle) { oops.textContent = 'This browser is too old to open the coasts. Update it and try again.'; return; }
-      go.disabled = true; go.textContent = 'Opening';
+      btn.disabled = true; btn.textContent = 'Opening';
       try {
         const key = await keyFor(pw.value), stay = $('#stay').checked; if (stay) await pocket(d => d.put(key, 'atlas')).then(() => flag(1)).catch(x => console.error(x));
-        await openAll(key); const b = $('#best'), h2 = $('h2', b); h2.tabIndex = -1; h2.focus({ preventScroll: true }); b.scrollIntoView({ behavior: 'instant' });
-      } catch (x) { console.error(x); go.disabled = false; go.textContent = label; oops.textContent = { password: 'That password does not open it. Check it and try again.', 'locked/key.json': 'No password has been set yet. Try again later.' }[x.message] || 'The coasts did not load. Check your connection and try again.'; if (x.message === 'password') pw.select(); }
+        await openAll(key); const n = asked() === 'coasts' || !known(asked()) ? 'best' : asked(); history.replaceState(null, '', '#' + n); here = n; go(n);
+      } catch (x) { console.error(x); btn.disabled = false; btn.textContent = label; oops.textContent = { password: 'That password does not open it. Check it and try again.', 'locked/key.json': 'No password has been set yet. Try again later.' }[x.message] || 'The coasts did not load. Check your connection and try again.'; if (x.message === 'password') pw.select(); }
     });
   }
   (async () => {
     let key; try { key = localStorage.getItem('atlas') && await pocket(d => d.get('atlas')); } catch {}
-    if (key) try { await openAll(key); if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView(); return; } catch (x) { console.error(x); }
-    door(); if (location.hash.length > 1 && !document.getElementById(location.hash.slice(1))) $('#door').scrollIntoView(); await openStory();
+    if (key) try { await openAll(key); show(asked()); shown(); return; } catch (x) { console.error(x); }
+    door(); show(asked()); await openStory();
   })().catch(e => { console.error(e); shown(); $('#said').textContent = 'The globe did not load. Reload the page to try again.'; });
 }

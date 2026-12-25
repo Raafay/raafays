@@ -1,7 +1,7 @@
 // The zoomable coast map. One canvas, Mercator, drawn from this page's own files: no outside map service.
 function makeMap(box, D, opt) {
   const cv = box.querySelector('canvas'), ctx = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  let W = 0, H = 0, dpr = 1, cx = 0, cy = 20, z = 1.2, view = 'land', pick = null, queued = false, full = false, tok = {}, goal = null;
+  let W = 0, H = 0, dpr = 1, cx = 0, cy = 20, z = 1.2, view = 'land', pick = null, queued = false, full = !!opt.full, tok = {}, goal = null;
   const rad = Math.PI / 180, DET = 4.1, LINE = 5.2;
   const mx = lon => (lon + 180) / 360, my = lat => { const s = Math.sin(Math.max(-84, Math.min(84, lat)) * rad); return .5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI); };
   const un = y => (2 * Math.atan(Math.exp(Math.PI * (1 - 2 * y))) - Math.PI / 2) / rad, S = () => 256 * 2 ** z;
@@ -90,6 +90,6 @@ function makeMap(box, D, opt) {
   function fly(lon, lat, to, lift = W < 600 ? .2 : 0) { const k = Math.min(11, to); lat = un(my(lat) + lift * H / (256 * 2 ** k)); goal = { lon, lat, z: k }; let d = goal.lon - cx; if (d > 180) goal.lon -= 360; if (d < -180) goal.lon += 360; ask(); }
 
   new ResizeObserver(size).observe(box);
-  tokens(); size();
+  if (full) cv.style.touchAction = 'none'; tokens(); size();
   return { fly, choose, zoom(d) { const t = goal ? goal.z : z; goal = { lon: goal ? goal.lon : cx, lat: goal ? goal.lat : cy, z: Math.max(1, Math.min(11, t + d)) }; ask(); }, view(v) { view = v; ask(); }, full(v) { full = v; cv.style.touchAction = v ? 'none' : 'pan-y'; setTimeout(size, 30); }, tokens() { tokens(); ask(); }, clear() { pick = null; ask(); }, home() { goal = null; cx = 0; cy = 20; z = 0; pick = null; ask(); }, get z() { return z; } };
 }

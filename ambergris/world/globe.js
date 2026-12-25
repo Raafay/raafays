@@ -94,7 +94,7 @@ function makeGlobe(canvas, D, opt) {
   // hands on: drag to turn, tap the sea to drop a handful of lumps
   let held = null;
   canvas.addEventListener('pointerdown', e => { held = { x: e.clientX, y: e.clientY, r: rot.slice(), m: 0, id: e.pointerId }; });
-  addEventListener('pointermove', e => { if (!held || e.pointerId !== held.id) return; const dx = e.clientX - held.x, dy = e.clientY - held.y; held.m = Math.max(held.m, Math.hypot(dx, dy)); if (held.m > 5) { want = null; spin = false; canvas.setPointerCapture?.(e.pointerId); rot[0] = held.r[0] + dx * 57.3 / R; rot[1] = Math.max(-80, Math.min(80, held.r[1] - (e.pointerType === 'touch' ? 0 : dy * 57.3 / R))); if (calm) draw(); } }, { signal: opt.signal });
+  addEventListener('pointermove', e => { if (!held || e.pointerId !== held.id) return; const dx = e.clientX - held.x, dy = e.clientY - held.y; held.m = Math.max(held.m, Math.hypot(dx, dy)); if (held.m > 5) { want = null; spin = false; canvas.setPointerCapture?.(e.pointerId); rot[0] = held.r[0] + dx * 57.3 / R; rot[1] = Math.max(-80, Math.min(80, held.r[1] - dy * 57.3 / R)); if (calm) draw(); } }, { signal: opt.signal });
   const up = e => { if (!held || e.pointerId !== held.id) return; const tap = held.m <= 5 && e.type === 'pointerup'; held = null; if (tap) hit(e); };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   function hit(e) { const b = canvas.getBoundingClientRect(), g = proj.invert([e.clientX - b.left, e.clientY - b.top]); if (!g || Math.hypot(e.clientX - b.left - cx, e.clientY - b.top - cy) > R) return; const go = () => api.dropAt(g[0], g[1]); opt.ready ? opt.ready().then(go) : go(); }
