@@ -6,6 +6,7 @@ const door = document.getElementById('door'), view = document.getElementById('vi
 const form = document.getElementById('door-form'), pw = document.getElementById('password');
 const note = document.getElementById('door-note'), oops = document.getElementById('door-error');
 const send = form.querySelector('.go'), reveal = document.getElementById('reveal');
+const SERVICE = 'https://raafays-tracker.hasamzcars.workers.dev/';
 let state = {}, data = null, up = null, setupCode = null, grown = false;
 
 const h = (tag, props, ...kids) => {
@@ -29,11 +30,20 @@ const shortDay = (day) => noon(day).toLocaleDateString('en-GB', { day: 'numeric'
 const shift = (day, n) => new Date(noon(day).getTime() + n * 864e5).toISOString().slice(0, 10);
 const list = (a) => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 
+// This device's sign-in. It lasts 90 days, or until Sign out.
+let pass = null;
+try { pass = localStorage.getItem('my-websites'); } catch { /* it lasts until the page closes */ }
+function keep(value) {
+  pass = value;
+  try { if (value) localStorage.setItem('my-websites', value); else localStorage.removeItem('my-websites'); } catch { /* as above */ }
+}
+
 async function call(path, body) {
-  const r = await fetch('/sites/api/' + path + '/', body === undefined ? { cache: 'no-store' } :
-    { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Sites': '1' }, body: JSON.stringify(body) });
+  const headers = pass ? { Authorization: 'Bearer ' + pass } : {};
+  const r = await fetch(SERVICE + path, body === undefined ? { cache: 'no-store', credentials: 'omit', headers } :
+    { method: 'POST', credentials: 'omit', headers: { ...headers, 'Content-Type': 'application/json', 'X-Sites': '1' }, body: JSON.stringify(body) });
   const out = await r.json().catch(() => ({ error: 'broken' }));
-  if (r.status === 401) { state.in = false; data = null; showDoor(); }
+  if (r.status === 401) { keep(null); state.in = false; data = null; showDoor(); }
   if (!r.ok) throw Object.assign(new Error(out.error || 'broken'), { code: out.error || 'broken' });
   return out;
 }
@@ -81,10 +91,10 @@ form.addEventListener('submit', async (e) => {
   try {
     if (setupCode) {
       const salt = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
-      await call('setup', { code: setupCode, salt, key: await stretch(pw.value, salt) });
+      keep((await call('setup', { code: setupCode, salt, key: await stretch(pw.value, salt) })).pass);
       state.salt = salt; state.ready = true; setupCode = null;
     } else {
-      await call('login', { key: await stretch(pw.value, state.salt) });
+      keep((await call('login', { key: await stretch(pw.value, state.salt) })).pass);
     }
     pw.value = ''; state.in = true;
     await open();
@@ -238,7 +248,7 @@ addEventListener('hashchange', () => { if (state.in) route(true); });
 
 async function signOut() {
   try { await call('logout', {}); } catch { /* the door shows either way */ }
-  data = null; up = null; grown = false; state.in = false; view.replaceChildren(); history.replaceState(null, '', '/sites/'); showDoor();
+  keep(null); data = null; up = null; grown = false; state.in = false; view.replaceChildren(); history.replaceState(null, '', '/sites/'); showDoor();
 }
 
 // Show what is saved straight away, then check the sites and fetch newer numbers behind it.
@@ -247,7 +257,7 @@ async function open() {
   const calm = () => location.hash !== '#connect';
   call('up').then((r) => { up = r.up; if (data && calm()) route(); }).catch(() => {});
   if (data.connected && Date.now() - Date.parse(data.synced || 0) > 300000)
-    fetch('/sites/api/data/?fresh=1', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((d) => { if (d && data) { data = d; if (calm()) route(); } }).catch(() => {});
+    call('data?fresh=1').then((d) => { if (data) { data = d; if (calm()) route(); } }).catch(() => {});
 }
 
 (async () => {

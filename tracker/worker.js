@@ -3,7 +3,7 @@
 // numbers, and gives nothing away without a sign-in. Site names and keys live in Cloudflare, not here.
 const enc = new TextEncoder();
 const DAY = 86400000;
-const COOKIE = '__Secure-sites';
+const SITE = 'https://raafays.com';
 const NOT_PEOPLE = /unknown|curl|bot|headless|crawl|spider|wget|python|http/i;
 const NOT_PAGES = /\.(ico|png|jpg|svg|php|xml|txt|env|json|js|css|map)$|^\/(wp-|\.|cdn-cgi)/i;
 
@@ -20,7 +20,16 @@ function same(a, b) {
   return d === 0;
 }
 
-function json(body, status = 200, headers = {}) {
+// Only the page on raafays.com may read an answer.
+const SHARE = {
+  'Access-Control-Allow-Origin': SITE,
+  'Access-Control-Allow-Methods': 'GET, POST',
+  'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Sites',
+  'Access-Control-Max-Age': '86400',
+  Vary: 'Origin'
+};
+
+function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
@@ -28,7 +37,7 @@ function json(body, status = 200, headers = {}) {
       'Cache-Control': 'private, no-store',
       'X-Content-Type-Options': 'nosniff',
       'X-Robots-Tag': 'noindex, nofollow',
-      ...headers
+      ...SHARE
     }
   });
 }
@@ -42,14 +51,12 @@ const drop = (env, k) => env.DB.prepare('DELETE FROM kv WHERE k = ?1').bind(k).r
 /* ---------- signing in ---------- */
 
 async function signedIn(req, env) {
-  const m = (req.headers.get('Cookie') || '').match(/(?:^|;\s*)__Secure-sites=([0-9a-f]{64})(?:;|$)/);
+  const m = (req.headers.get('Authorization') || '').match(/^Bearer ([0-9a-f]{64})$/);
   if (!m) return null;
   const id = await sha(m[1]);
   const row = await env.DB.prepare('SELECT expires FROM sessions WHERE id = ?1').bind(id).first();
   return row && row.expires > Date.now() ? id : null;
 }
-
-const cookie = (value, seconds) => `${COOKIE}=${value}; Path=/sites; Max-Age=${seconds}; HttpOnly; Secure; SameSite=Strict`;
 
 async function newSession(env) {
   const token = random(32), now = Date.now();
@@ -57,7 +64,7 @@ async function newSession(env) {
     env.DB.prepare('DELETE FROM sessions WHERE expires < ?1').bind(now),
     env.DB.prepare('INSERT INTO sessions (id, expires) VALUES (?1, ?2)').bind(await sha(token), now + 90 * DAY)
   ]);
-  return cookie(token, 90 * 86400);
+  return token;
 }
 
 // Ten wrong tries in ten minutes closes the door for the rest of those ten minutes.
@@ -83,7 +90,7 @@ async function setup(body, env) {
   ]);
   await put(env, 'salt', body.salt);
   await put(env, 'pass', await sha(body.key));
-  return json({ ok: true }, 200, { 'Set-Cookie': await newSession(env) });
+  return json({ pass: await newSession(env) });
 }
 
 async function login(body, env) {
@@ -91,7 +98,7 @@ async function login(body, env) {
   const pass = await get(env, 'pass');
   if (!pass || !same(await sha(String(body.key || '')), pass)) { await failed(env); return json({ error: 'password' }, 403); }
   await drop(env, 'fails');
-  return json({ ok: true }, 200, { 'Set-Cookie': await newSession(env) });
+  return json({ pass: await newSession(env) });
 }
 
 /* ---------- the Cloudflare key, stored sealed ---------- */
@@ -245,13 +252,14 @@ async function up(env) {
 
 export default {
   async fetch(req, env) {
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: SHARE });
     const path = new URL(req.url).pathname.replace(/\/+$/, '') || '/';
     if (req.method === 'GET' && path === '/state') {
       return json({ in: !!(await signedIn(req, env)), ready: !!(await get(env, 'pass')), salt: await get(env, 'salt') });
     }
     let body = {};
     if (req.method === 'POST') {
-      // A form on another website can't send this header, and the cookie never travels from one.
+      // A form on another website can't send this header.
       if (req.headers.get('X-Sites') !== '1') return json({ error: 'bad' }, 400);
       const text = await req.text();
       try { body = text.length < 4000 ? JSON.parse(text || '{}') : {}; } catch (e) { /* treated as empty */ }
@@ -265,7 +273,7 @@ export default {
     if (req.method === 'POST' && path === '/connect') return connect(body, env);
     if (req.method === 'POST' && path === '/logout') {
       await env.DB.prepare('DELETE FROM sessions WHERE id = ?1').bind(session).run();
-      return json({ ok: true }, 200, { 'Set-Cookie': cookie('', 0) });
+      return json({ ok: true });
     }
     return json({ error: 'missing' }, 404);
   },
