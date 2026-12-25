@@ -153,7 +153,7 @@ function visitsIn(groups, loaded) {
     const who = device(d);
     if (!((loaded.get(who) || 0) >= 2)) continue;
     if (!people.has(who)) people.set(who, []);
-    people.get(who).push({ t: Date.parse(d.datetimeMinute), n: g.count, page: d.clientRequestPath.length > 1 ? d.clientRequestPath.replace(/\/$/, '') : '/', d });
+    people.get(who).push({ t: Date.parse(d.datetimeMinute), n: g.count, seen: g.count / g.avg.sampleInterval, page: d.clientRequestPath.length > 1 ? d.clientRequestPath.replace(/\/$/, '') : '/', d });
   }
   const out = [];
   for (const opens of people.values()) {
@@ -163,10 +163,16 @@ function visitsIn(groups, loaded) {
       if (!v || o.t - v.last > 1800000) out.push(v = { at: o.t, last: o.t, ip: o.d.clientIP, place: o.d.clientCountryName || 'XX', os: o.d.userAgentOS, kind: o.d.clientDeviceType, opens: 0, pages: {}, minutes: {} });
       v.last = o.t; v.opens += o.n;
       v.pages[o.page] = (v.pages[o.page] || 0) + o.n;
-      v.minutes[o.t] = (v.minutes[o.t] || 0) + o.n;
+      v.minutes[o.t] = (v.minutes[o.t] || 0) + o.seen;
     }
   }
   return out.filter((v) => Math.max(...Object.values(v.minutes)) < 5);
+}
+
+// How finely Cloudflare measured the day as a whole: 1 is every request, 10 is one in ten.
+function roughness(groups) {
+  const all = groups.reduce((n, g) => n + g.count, 0), seen = groups.reduce((n, g) => n + g.count / g.avg.sampleInterval, 0);
+  return seen ? all / seen : 1;
 }
 
 async function readVisits(env, token, days) {
@@ -194,7 +200,7 @@ async function readVisits(env, token, days) {
         if (!labels.has(n)) labels.set(n, await label(env, v.ip));
         v.who = labels.get(n); v.mine = mine.has(v.who); delete v.ip;
       }
-      out.push({ site, day, visits, rough: groups.some((g) => g.avg.sampleInterval > 2.5) });
+      out.push({ site, day, visits, rough: roughness(groups) > 2.5 });
     }
   }
   if (!out.length) throw new Error('That key can see no sites');
