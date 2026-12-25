@@ -297,7 +297,7 @@ function showSite(s) {
     h('header', { class: 'head' }, h('h1', { tabindex: '-1' }, s.name),
       h('p', { class: 'lead' }, lead, ' ', up && up[s.domain] === false ? 'The site isn’t loading at the moment.' : ''),
       h('a', { class: 'back', href: 'https://' + s.domain + '/', target: '_blank', rel: 'noopener' }, 'Open ' + s.domain)),
-    s.counted && s.days.length ? h('div', { class: 'frame' }, chart(s, total ? `${phone.toLocaleString('en-GB')} of the ${visits(total)} since ${shortDay(s.days[0][0])} ${total === 1 ? 'was' : 'were'} on a phone.${own ? ` Another ${own.toLocaleString('en-GB')} ${own === 1 ? 'was' : 'were'} you, left out.` : ''}` : own ? `All ${visits(own)} since ${shortDay(s.days[0][0])} were you, left out.` : ''),
+    s.counted && s.days.length ? h('div', { class: 'frame' }, chart(s, total ? `${phone.toLocaleString('en-GB')} of the ${visits(total)} since ${shortDay(s.days[0][0])} ${total === 1 ? 'was' : 'were'} on a phone.${own ? ` Another ${own.toLocaleString('en-GB')} ${own === 1 ? 'was' : 'were'} you, left out.` : ''}` : own ? `${own === 1 ? 'The only visit' : 'All ' + visits(own)} since ${shortDay(s.days[0][0])} ${own === 1 ? 'was' : 'were'} you, left out.` : ''),
       s.places && Object.keys(s.places).length ? h('div', { class: 'block' }, world([s], true)) : null,
       data.connected ? h('div', { class: 'block' }, feed(s)) : null,
       s.shop ? honey() : null,
