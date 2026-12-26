@@ -1,7 +1,7 @@
 const archive = {
  "from": "2026-09-01",
- "until": "2026-12-24",
- "updated": "2026-12-25",
+ "until": "2026-12-25",
+ "updated": "2026-12-26",
  "items": [
   {
    "d": "2026-09-01",
@@ -344,7 +344,7 @@ const archive = {
    "next": "Knowing where these equations can fail helps researchers build better models of turbulence, the messy part of weather, flight and blood flow.",
    "you": "Tomorrow’s forecast stays the same. In the long run, better forecasts and planes that burn less fuel.",
    "when": "far",
-   "l": "The proof relies on an outside push. What happens without one is still open, and no prize has been awarded.",
+   "l": "This proof relies on an outside push. In November two mathematicians claimed the same without one, but key number checks had not been released when last reported. No prize has been awarded.",
    "u": "https://openai.com/index/navier-stokes-solution/",
    "e": "Research news",
    "r": 5,
@@ -359,13 +359,21 @@ const archive = {
     [
      "Clay Institute statement",
      "https://www.claymath.org/news/navier-stokes-announcement/"
+    ],
+    [
+     "A simplified proof by two mathematicians",
+     "https://arxiv.org/abs/2611.41379"
+    ],
+    [
+     "Paper noting the later claim",
+     "https://arxiv.org/pdf/2612.04720"
     ]
    ],
    "p": 5,
    "m": 3,
    "rank": 4,
    "note": "A question about fluid flow that goes back almost a century now has a worked example that a computer can check. It relies on an outside push, which matters for what it proves.",
-   "watch": "2026-12-22"
+   "watch": "2026-12-26"
   },
   {
    "d": "2026-09-08",
@@ -3468,7 +3476,7 @@ const archive = {
    "m": 3,
    "rank": 1,
    "note": "How far can the number of primes up to a given number stray from the expected count? Riemann’s 1859 hypothesis puts a tight limit on that error. Generations of mathematicians have had to assume it to prove other results.",
-   "watch": "2026-12-22"
+   "watch": "2026-12-26"
   },
   {
    "d": "2026-11-21",
@@ -5481,8 +5489,7 @@ const archive = {
      "Michigan and SLAC",
      "https://medresearch.umich.edu/health-lab/x-rays-capture-active-form-earths-main-methane-maker"
     ]
-   ],
-   "p": 1
+   ]
   },
   {
    "d": "2026-12-23",
@@ -6176,6 +6183,98 @@ const archive = {
      "University of Copenhagen summary",
      "https://www.eurekalert.org/news-releases/1157027"
     ]
+   ]
+  },
+  {
+   "d": "2026-12-24",
+   "s": "Materials science",
+   "t": "A sensor tells three near-identical gases apart by their shape",
+   "b": "Some gases are made of exactly the same atoms, joined up differently. That makes them hard to tell apart. A team in Tokyo coated tiny zinc oxide wires with magnesium oxide. Straight molecules touched more of the surface and let go slowly. Branched ones let go sooner, which gave each of the three gases its own pattern.",
+   "w": "Sensors usually rely on strong chemical attraction, which drowns out small differences in shape. Weakening it let a much fainter pull do the sorting.",
+   "next": "Tough, long-lasting sensors that pick out one particular gas from its close relatives.",
+   "you": "One day, a small sensor that warns you when food is going off or the air isn’t safe. For now it has sorted three lab gases.",
+   "when": "later",
+   "l": "The university’s summary describes tests on three forms of one chemical. It gives no results for mixtures, food, breath or everyday air.",
+   "u": "https://doi.org/10.1038/s41467-026-80737-9",
+   "e": "Journal",
+   "r": 3,
+   "tags": [
+    "Chemistry"
+   ],
+   "aliases": [
+    "butylamine",
+    "isomers",
+    "van der Waals",
+    "nanowires",
+    "electronic nose"
+   ],
+   "refs": [
+    [
+     "University of Tokyo summary",
+     "https://www.t.u-tokyo.ac.jp/en/press/pr2026-12-24-001"
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-25",
+   "s": "Medicine",
+   "t": "Weekend-only exercise may protect about as well as spreading it out",
+   "b": "A review pooled seven long-running studies of 693,463 adults. People who packed at least 150 minutes of brisk activity into one or two days had about a 24% lower death rate than inactive people. Spreading it over three or more days gave about 31%. The study found no clear difference between the two active groups.",
+   "w": "Many people miss exercise targets because weekdays are full. This compares both patterns with doing little, and with each other.",
+   "next": "Health advice could put more weight on the weekly total and less on which days it happens.",
+   "you": "If your weekdays are full, a long bike ride or brisk walk at the weekend may still count for a lot.",
+   "when": "now",
+   "l": "The authors rate the evidence as low certainty. These studies show a link, not proof that exercise caused it. The link weakened over longer follow-up, and a small gap between the two patterns is still possible.",
+   "u": "https://doi.org/10.1136/bmjebm-2025-114375",
+   "e": "Journal",
+   "r": 4,
+   "aliases": [
+    "weekend warrior",
+    "physical activity",
+    "meta-analysis",
+    "MVPA"
+   ],
+   "p": 1
+  },
+  {
+   "d": "2026-12-25",
+   "s": "Medicine",
+   "t": "A two-part malaria vaccine passes its first safety test in people",
+   "b": "Today’s licensed malaria vaccines act before the parasite reaches the blood. A new pair of ingredients targets it once it is there. In a UK trial of 33 healthy adults, there were no serious side effects. With a delayed third dose, blood from people given both slowed the parasite in the lab better than either alone.",
+   "w": "A second line of defence could catch parasites that slip past the first. One of the two ingredients has already given partial protection to children in Africa.",
+   "next": "Trials in places where malaria is common, then perhaps a combined jab that attacks the parasite at more than one stage.",
+   "you": "Nothing to ask your doctor for yet. One day, stronger protection for children who live with malaria, and maybe for travellers.",
+   "when": "later",
+   "l": "The trial was small, and nobody was exposed to malaria. Only 6 of 16 people given both reached the level linked to protection in animal tests. Other scientists have not yet reviewed the paper.",
+   "u": "https://www.medrxiv.org/content/10.64898/2026.12.23.26371270v1",
+   "e": "Preprint",
+   "r": 3,
+   "aliases": [
+    "RH5.1",
+    "R78C",
+    "Matrix-M",
+    "Plasmodium falciparum",
+    "blood-stage vaccine"
+   ]
+  },
+  {
+   "d": "2026-12-25",
+   "s": "Biology",
+   "t": "A second gene-cutting tool can spread a trait through malaria mosquitoes",
+   "b": "A gene drive is a stretch of DNA that gets passed to more young than normal inheritance allows. Researchers built one for a major African malaria mosquito using a cutting tool called Cas12a, in place of the usual Cas9. It targets a gene that females need to develop properly. How well it spread depended on temperature.",
+   "w": "Mosquitoes can evolve to resist a gene drive. A second cutting tool opens up new places in their DNA to aim at.",
+   "next": "Drives that are harder to resist could one day shrink the mosquito populations that carry malaria.",
+   "you": "Your summer bites won’t change. This is aimed at a mosquito that spreads malaria in Africa, and it’s still at the research stage.",
+   "when": "far",
+   "l": "The summary reports how the drive is inherited and that females carrying one copy still bred normally. It does not report a mosquito population shrinking. Other scientists have not yet reviewed the paper.",
+   "u": "https://www.biorxiv.org/content/10.64898/2026.12.23.776533v1",
+   "e": "Preprint",
+   "r": 3,
+   "aliases": [
+    "CRISPR",
+    "Anopheles gambiae",
+    "doublesex",
+    "genetic engineering"
    ]
   }
  ]
