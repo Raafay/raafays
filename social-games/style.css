@@ -4,7 +4,7 @@
 /* Every game has a colour. The TV and every phone turn that colour together. */
 :root { --ink: #1c1242; --white: #fff; font: 400 17px/1.35 Gabarito, system-ui, sans-serif; -webkit-text-size-adjust: 100% }
 [data-game] { --bg: var(--ink); --fg: #fff; --btn: #fff; --btn-fg: var(--ink); --pop: #ffcf33; --veil: rgba(255,255,255,.16); --edge: rgba(255,255,255,.4) }
-[data-game=quiz] { --bg: #35cfc0; --fg: var(--ink); --btn: var(--ink); --btn-fg: #fff; --pop: #ffcf33; --veil: rgba(28,18,66,.1); --edge: rgba(28,18,66,.45) }
+[data-game=quiz] { --bg: #8fdcff; --fg: var(--ink); --btn: var(--ink); --btn-fg: #fff; --pop: #ffcf33; --veil: rgba(28,18,66,.1); --edge: rgba(28,18,66,.45) }
 [data-game=spy] { --bg: #0c5f47; --pop: #ffcf33 }
 [data-game=bluff] { --bg: #ffc02e; --fg: var(--ink); --btn: var(--ink); --btn-fg: #fff; --pop: #fff; --veil: rgba(28,18,66,.1); --edge: rgba(28,18,66,.45) }
 [data-game=forehead] { --bg: #d3341f; --pop: #ffcf33 }
