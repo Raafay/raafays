@@ -140,9 +140,10 @@ export class Room extends DurableObject {
   }
 
   async run(who, m) {
-    const extra = {}
-    if (['start', 'next', 'skip', 'go', 'got', 'pass', 'word'].includes(m.a) || !files['packs.json']) extra.packs = await load(this.env, 'packs.json')
-    if (m.a === 'start' && this.room?.game === 'quiz') extra.quiz = await load(this.env, 'quiz.json')
+    // The quiz has no use for the cards, so its answers never wait for them.
+    const extra = {}, quiz = this.room?.game === 'quiz'
+    if (!quiz && (['start', 'next', 'skip', 'go', 'got', 'pass', 'word'].includes(m.a) || !files['packs.json'])) extra.packs = await load(this.env, 'packs.json')
+    if (quiz && m.a === 'start') extra.quiz = await load(this.env, 'quiz.json')
     if (m.a === 'place' || (m.a === 'start' && this.room?.game === 'tiles')) {
       const list = await load(this.env, 'words.txt')
       if (list) extra.isWord = finder(list)
@@ -252,7 +253,7 @@ export class Room extends DurableObject {
       await this.ctx.storage.deleteAll()
       return
     }
-    if (!files['packs.json']) await load(this.env, 'packs.json')
+    if (this.room.game !== 'quiz' && !files['packs.json']) await load(this.env, 'packs.json')
     this.presence()
     tick(this.room, this.context())
     await this.save()

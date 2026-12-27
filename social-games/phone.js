@@ -56,7 +56,7 @@ export function Lobby({s, send, share}) {
         ${Object.entries(choices).map(([v, text]) => html`<button type="button" key=${v} class=${String(values[k]) === v ? 'on' : ''} aria-pressed=${String(values[k]) === v}
           onClick=${() => send('opt', {k, v: /^\d+$/.test(v) ? Number(v) : v})}>${text}</button>`)}
       </div></fieldset>`)}` : html`<ol class="how">${GAMES[s.game].how.map(t => html`<li>${t}</li>`)}</ol>
-      ${s.game === 'quiz' && html`<div class="picked"><h3>Categories</h3><p>${s.opts.cats.length ? s.opts.cats.map(categoryName).join(', ') : 'Everything'}</p></div>`}`}
+      ${s.game === 'quiz' && html`<div class="picked"><h3>Categories</h3><p>${Object.keys(CATEGORIES).filter(id => s.opts.cats.includes(id)).map(categoryName).join(', ') || 'Everything'}</p></div>`}`}
     <div class="people"><h3>${s.players.length === 1 ? 'Just you so far' : s.players.length + ' of you'}</h3>
       <div class="crowd">${s.players.map(p => html`<${Who} key=${p.id} p=${p} />`)}</div>
       <button class="link" onClick=${share}>Send the link to someone</button>
