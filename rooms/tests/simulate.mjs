@@ -5,7 +5,7 @@ import * as E from '../engine.js'
 import { judge, bag, EMPTY, VALUE, BONUS, SIZE, CENTRE } from '../../social-games/tiles-rules.js'
 
 const root = new URL('../../social-games/', import.meta.url)
-const packs = JSON.parse(readFileSync(new URL('packs.json', root)))
+const packs = JSON.parse(readFileSync(new URL('packs.json', root))), quiz = JSON.parse(readFileSync(new URL('quiz.json', root)))
 const wordSet = new Set(readFileSync(new URL('words.txt', root), 'utf8').trim().split('\n'))
 const short = [...wordSet].filter(w => w.length <= 5)
 
@@ -19,9 +19,9 @@ const stats = {}, oops = {}
 for (let run = 0; run < RUNS; run++) {
   seed = run * 7919 + 1
   const chaos = run % 3 // 0 = polite, 1 = messy, 2 = awful
-  const gameId = E.GAME_IDS[run % 5]
+  const gameId = E.GAME_IDS[run % E.GAME_IDS.length]
   let now = 1e12
-  const ctx = () => ({now, rand, packs, isWord: w => wordSet.has(w.toLowerCase())})
+  const ctx = () => ({now, rand, packs, quiz, isWord: w => wordSet.has(w.toLowerCase())})
   const room = E.createRoom('TEST', gameId, now)
   let nextToken = 0
   const token = () => (++nextToken).toString(16).padStart(32, '0')
@@ -41,6 +41,11 @@ for (let run = 0; run < RUNS; run++) {
     for (const p of room.players) assert(Number.isInteger(p.score) && p.score >= 0, 'bad score ' + p.score)
     for (const p of [null, ...room.players]) {
       const w = E.view(room, p, c), g = w.g
+      if (room.game === 'quiz' && room.phase === 'ask') {
+        assert(!('right' in g) && !('picked' in g) && !('gain' in g) && !JSON.stringify(g).includes('"right"'), 'quiz answer leaked')
+        assert(g.a.length === 4 && g.q && g.n <= g.of && (!p || g.mine === room.g.picks[p.id]?.v), 'quiz question wrong')
+      }
+      if (room.game === 'quiz' && room.phase === 'reveal') assert(g.picked.flat().every(id => byId(id)) && g.a[g.right] !== undefined, 'quiz reveal wrong')
       if (room.game === 'spy' && !['lobby', 'result', 'final'].includes(room.phase)) {
         if (!p || p.id === room.g.spy || !room.g.in.includes(p.id)) assert(g.place === undefined, 'spy place leaked')
         else assert(g.place === room.g.place, 'player has no place')
@@ -100,10 +105,17 @@ for (let run = 0; run < RUNS; run++) {
     const g = room.g, s = room.stage, host = byId(E.hostOf(room, now))
     const before = room.stage
     const doIt = m => { send(p, m); if (chaos && rand() < .3) { const st = room.stage; send(p, m); if (['next', 'skip', 'start', 'go'].includes(m.a) && before !== st) assert(room.stage === st, 'double tap moved twice') } }
-    if (room.phase === 'lobby') { if (rand() < .3) send(host, {a: 'start', s}); return }
+    if (room.phase === 'lobby') {
+      if (room.game === 'quiz' && rand() < .6) return void send(host, one([{a: 'opt', k: 'cats', v: one(Object.keys(quiz)), on: rand() < .7}, {a: 'opt', k: 'rounds', v: one([5, 10, 15, 20])}, {a: 'opt', k: 'secs', v: one([10, 15, 25])}, {a: 'opt', k: 'cats', v: 'all'}]))
+      if (rand() < .3) send(host, {a: 'start', s})
+      return
+    }
     if (room.phase === 'final') return
     if (rand() < .02) return send(host, {a: 'skip', s})
-    if (room.game === 'spy') {
+    if (room.game === 'quiz') {
+      if (room.phase === 'ask') doIt({a: 'answer', v: Math.floor(rand() * 4), s})
+      else if (rand() < .4) doIt({a: 'next', s})
+    } else if (room.game === 'spy') {
       if (room.phase === 'talk') { if (rand() < .1) doIt({a: 'vote', s}); else if (rand() < .05) doIt({a: 'guess', v: one(g.places), s}) }
       else if (room.phase === 'vote') doIt({a: 'cast', id: one(room.players).id, s})
       else if (room.phase === 'last') send(byId(g.spy), {a: 'guess', v: one(g.places), s})
@@ -136,6 +148,7 @@ for (let run = 0; run < RUNS; run++) {
     else if (r < .9 && p) send(rand() < .3 ? null : p, one([
       {}, {a: 'place'}, {a: 'place', v: [{}]}, {a: 'place', v: [{n: 1, i: 1e9}]}, {a: 'place', v: 'x'}, {a: 'swap', v: [null, 1e9]}, {a: 'swap'}, {a: 'guess'}, {a: 'guess', v: {}}, {a: 'guess', v: '    '},
       {a: 'lie', v: ''}, {a: 'lie', v: '\u202e<b>'}, {a: 'lie', v: 'x'.repeat(500)}, {a: 'lie', v: ['a']}, {a: 'choose', id: '__proto__'}, {a: 'cast', id: '__proto__'}, {a: 'cast'}, {a: 'game', v: 'constructor'}, {a: 'game', v: 'spy'},
+      {a: 'answer'}, {a: 'answer', v: '1'}, {a: 'answer', v: 9}, {a: 'opt', k: 'cats', v: '__proto__', on: true}, {a: 'opt', k: 'cats', v: 'constructor', on: true}, {a: 'opt', k: 'cats', v: ['food'], on: true}, {a: 'opt', k: 'cats'},
       {a: 'opt', k: '__proto__', v: 1}, {a: 'opt', k: 'secs', v: 60}, {a: 'got', c: -1}, {a: 'got', c: 'x'}, {a: 'word', v: 'x'}, {a: 'vote'}, {a: 'next'}, {a: 'skip'}, {a: 'go'}, {a: 'constructor'}, {a: 'toString'}, {a: 'piece'}, {a: 'lobby'}, {a: 'start'}, {a: 5}, {a: 'kick', id: 5}
     ]))
   }

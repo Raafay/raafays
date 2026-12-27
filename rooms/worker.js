@@ -16,17 +16,22 @@ const rand = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296
 const newCode = () => Array.from({length: 4}, () => 'BCDFGHJKLMNPQRSTVWXZ'[Math.floor(rand() * 20)]).join('')
 
 // The cards and the word list are ordinary files on the website.
-const files = {}
+const files = {}, fetched = {}
 async function load(env, name) {
-  if (files[name]) return files[name]
+  // The quiz is checked again every ten minutes, so new questions turn up by themselves.
+  if (files[name] && !(name === 'quiz.json' && Date.now() - fetched[name] > 6e5)) return files[name]
   for (let i = 0; i < 3; i++) {
     try {
       // The second try asks for a brand new copy, in case an error page was remembered.
       const res = await fetch(env.SITE + '/social-games/' + name + (i ? '?again=' + Date.now() : ''), {cf: {cacheTtl: 600, cacheEverything: true}})
-      if (res.ok) return files[name] = name.endsWith('.json') ? await res.json() : await res.text()
+      if (res.ok) {
+        files[name] = name.endsWith('.json') ? await res.json() : await res.text()
+        fetched[name] = Date.now()
+        return files[name]
+      }
     } catch {}
   }
-  return null
+  return files[name] || null
 }
 // Binary search through one long sorted string, so nothing has to be unpacked.
 function finder(list) {
@@ -137,6 +142,7 @@ export class Room extends DurableObject {
   async run(who, m) {
     const extra = {}
     if (['start', 'next', 'skip', 'go', 'got', 'pass', 'word'].includes(m.a) || !files['packs.json']) extra.packs = await load(this.env, 'packs.json')
+    if (m.a === 'start' && this.room?.game === 'quiz') extra.quiz = await load(this.env, 'quiz.json')
     if (m.a === 'place' || (m.a === 'start' && this.room?.game === 'tiles')) {
       const list = await load(this.env, 'words.txt')
       if (list) extra.isWord = finder(list)

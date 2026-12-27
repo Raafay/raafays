@@ -7,7 +7,12 @@ const put = (i, x, y, size, opts, turn = 0) => `<g transform="translate(${x} ${y
 const line = `stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`
 const tile = (l, x, y) => `<g transform="translate(${x} ${y})"><rect width="50" height="50" rx="7" fill="#ffe9bd" ${line}/><text x="25" y="37" text-anchor="middle" font-family="Gabarito" font-weight="800" font-size="34" fill="${INK}">${l}</text></g>`
 
+const paddle = (l, x, y, turn) => `<g transform="translate(${x} ${y}) rotate(${turn})"><path d="M0 28V104" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M0 28V104" stroke="#e3b485" stroke-width="5" stroke-linecap="round"/><rect x="-31" y="-34" width="62" height="62" rx="12" fill="#fff" ${line}/><text y="13" text-anchor="middle" font-family="Gabarito" font-weight="900" font-size="45" fill="${INK}">${l}</text></g>`
+
 const SCENES = {
+  // Three of them agree. The fourth is having second thoughts.
+  quiz: paddle('B', 40, 72, -9) + put(7, 28, 134, 88, {look: -1, down: -.6}) + paddle('B', 136, 48, 3) + put(1, 124, 116, 106, {look: 1, down: -.2}) +
+    paddle('B', 240, 74, -4) + put(5, 226, 130, 92, {look: 1}) + paddle('D', 344, 90, 11) + put(10, 316, 142, 80, {look: -1, down: .1}),
   // Everybody eyes the one in the hat.
   spy: put(1, 14, 128, 92, {look: 1}) + put(4, 108, 118, 98, {look: 1, down: .2}) +
     put(3, 210, 96, 122, {look: 1, down: -.2}) +

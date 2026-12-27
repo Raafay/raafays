@@ -51,7 +51,7 @@ function Library({goTo, say}) {
   return html`<div class="library">
     <header class="masthead"><a href="/">raafays.com</a>
       <h1>Social Games</h1>
-      <p>For 3 to 11 of you in the same room. Put the game on the TV and use your phones to play.</p>
+      <p>For up to 11 of you in the same room. Put the game on the TV and use your phones to play.</p>
       <form onSubmit=${join}><label for="code">Joining someone? Type their room code</label><div><input id="code" value=${code} onInput=${e => setCode(clean(e.target.value))} maxlength="5" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" /><button class="btn">Join</button></div></form>
       ${last && html`<p class="last">You were in room ${last}. <button class="link" onClick=${() => goTo({room: last})}>Go back in</button></p>`}
     </header>

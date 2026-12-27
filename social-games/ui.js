@@ -3,6 +3,13 @@
 import { html, useState, useEffect, useLayoutEffect, useRef } from './vendor/preact.js'
 
 export const GAMES = {
+  quiz: {
+    name: 'Quiz', players: '1 to 11', min: 1, time: 'About 5 minutes',
+    line: 'You pick the categories, from Harry Potter to quick maths. The fastest right answer scores the most.',
+    how: ['Choose some categories, like Harry Potter, food, films or sport. Or play with all of them.',
+      'Read the question, then tap your answer before time runs out. Your first tap counts.',
+      'The faster you are, the more you score. The last question is worth double.']
+  },
   spy: {
     name: 'Spy', players: '3 to 11', time: 'About 8 minutes a round',
     line: 'Everyone knows where you are, except one of you.',

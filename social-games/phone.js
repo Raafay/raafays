@@ -3,6 +3,7 @@
 import { html, useState, useEffect, useLayoutEffect, useRef, useMemo } from './vendor/preact.js'
 import { GAMES, Piece, Who, Icon, Clock, Fit, Canvas, PENS, useNow, secondsLeft, names, ranking, revealSteps, fit, play } from './ui.js'
 import { SIZE, BONUS, VALUE, judge } from './tiles-rules.js'
+import { CATEGORIES } from './quiz-list.js'
 
 const of = (s, id) => s.players.find(p => p.id === id)
 const nameOf = (s, id) => of(s, id)?.name || 'Someone'
@@ -29,6 +30,7 @@ const Waiting = ({s, ids}) => {
 // ---------- Lobby ----------
 
 const SETTINGS = {
+  quiz: [['rounds', 'Questions', {5: '5', 10: '10', 15: '15', 20: '20'}], ['secs', 'Time to answer', {10: '10 sec', 15: '15 sec', 25: '25 sec'}]],
   spy: [['mins', 'Time to talk', {4: '4 min', 6: '6 min', 8: '8 min', 10: '10 min'}]],
   bluff: [['rounds', 'Questions', {3: '3', 5: '5', 8: '8'}], ['kind', 'Type', {mix: 'Mixed', words: 'Weird words', facts: 'Odd facts'}]],
   forehead: [['secs', 'Time each', {45: '45 sec', 60: '60 sec', 90: '90 sec'}], ['pack', 'Cards', Object.fromEntries(['Mixed', 'Animals', 'Food', 'Places', 'Jobs', 'Around the house', 'Act it out'].map(x => [x, x]))]],
@@ -37,7 +39,7 @@ const SETTINGS = {
 }
 
 export function Lobby({s, send, share}) {
-  const host = isHost(s), here = s.players.filter(p => p.on).length, short = 3 - here
+  const host = isHost(s), here = s.players.filter(p => p.on).length, short = (GAMES[s.game].min || 3) - here
   const values = s.opts
   return html`
     ${s.note && html`<p class="note">${s.note}</p>`}
@@ -49,10 +51,12 @@ export function Lobby({s, send, share}) {
       <div class="picker" role="group" aria-label="Choose a game">
         ${Object.entries(GAMES).map(([id, g]) => html`<button key=${id} data-game=${id} class=${id === s.game ? 'on' : ''} aria-pressed=${id === s.game} onClick=${() => send('game', {v: id})}>${g.name}</button>`)}
       </div>
+      ${s.game === 'quiz' && html`<fieldset class="setting"><legend>Categories</legend><${Categories} s=${s} send=${send} /></fieldset>`}
       ${SETTINGS[s.game].map(([k, label, choices]) => html`<fieldset key=${s.game + k} class="setting"><legend>${label}</legend><div class="pills">
         ${Object.entries(choices).map(([v, text]) => html`<button type="button" key=${v} class=${String(values[k]) === v ? 'on' : ''} aria-pressed=${String(values[k]) === v}
           onClick=${() => send('opt', {k, v: /^\d+$/.test(v) ? Number(v) : v})}>${text}</button>`)}
-      </div></fieldset>`)}` : html`<ol class="how">${GAMES[s.game].how.map(t => html`<li>${t}</li>`)}</ol>`}
+      </div></fieldset>`)}` : html`<ol class="how">${GAMES[s.game].how.map(t => html`<li>${t}</li>`)}</ol>
+      ${s.game === 'quiz' && html`<div class="picked"><h3>Categories</h3><p>${s.opts.cats.length ? s.opts.cats.map(categoryName).join(', ') : 'Everything'}</p></div>`}`}
     <div class="people"><h3>${s.players.length === 1 ? 'Just you so far' : s.players.length + ' of you'}</h3>
       <div class="crowd">${s.players.map(p => html`<${Who} key=${p.id} p=${p} />`)}</div>
       <button class="link" onClick=${share}>Send the link to someone</button>
@@ -60,6 +64,40 @@ export function Lobby({s, send, share}) {
     <div class="dock"><${HostOnly} s=${s} waiting=${`Waiting for ${nameOf(s, s.host)} to start. Tap your piece to change it.`}>
       <${Btn} disabled=${short > 0} go=${() => send('start')}>${short > 0 ? `Waiting for ${short} more` : `Start ${GAMES[s.game].name}`}<//>
     <//></div>`
+}
+
+// ---------- Quiz ----------
+
+const categoryName = id => CATEGORIES[id] || id
+// Tap one to add it, tap it again to take it off. With none picked, you get everything.
+export const Categories = ({s, send}) => html`<div class="pills">
+  <button type="button" class=${s.opts.cats.length ? '' : 'on'} aria-pressed=${!s.opts.cats.length} onClick=${() => send('opt', {k: 'cats', v: 'all'})}>Everything</button>
+  ${Object.entries(CATEGORIES).map(([id, name]) => {
+    const on = s.opts.cats.includes(id)
+    return html`<button type="button" key=${id} class=${on ? 'on' : ''} aria-pressed=${on} onClick=${() => send('opt', {k: 'cats', v: id, on: !on})}>${name}</button>`
+  })}</div>`
+export const Tag = ({g}) => html`<p class="tag"><b>${categoryName(g.cat)}</b>${g.double && html`<b class="double">Double points</b>`}</p>`
+// True once everyone has had time to read the question.
+export const answersOpen = (s, now) => s.phase === 'reveal' || (!!s.deadline && now >= s.deadline - s.g.secs * 1000)
+
+function Quiz({s, send}) {
+  const g = s.g, now = useNow(100), [tapped, tap] = useState(null)
+  if (s.phase === 'ask') {
+    const open = answersOpen(s, now), mine = g.mine ?? tapped
+    return html`<div class="topline"><h3>Question ${g.n} of ${g.of}</h3><${Clock} s=${s} max=${g.secs} /></div>
+      <${Tag} g=${g} /><h2 class="question"><${Fit} text=${g.q} max=${31} lines=${5} lead=${1.08} /></h2>
+      <div class="choices four">${g.a.map((text, i) => html`<button key=${i} type="button" class=${'answer' + (mine === i ? ' on' : '') + (open ? '' : ' wait')} aria-pressed=${mine === i} aria-label=${open ? text : 'Answer ' + 'ABCD'[i] + ' is coming'}
+        disabled=${!open || mine != null} onClick=${async () => { tap(i); navigator.vibrate?.(20); if (!await send('answer', {v: i})) tap(null) }}><i>${'ABCD'[i]}</i>${open && html`<span>${text}</span>`}</button>`)}</div>
+      <div class="dock">${mine != null && s.players.length > 1 ? html`<${Waiting} s=${s} ids=${g.in} />` : html`<p class="hint">${open ? mine == null ? 'Your first tap counts' : '' : 'Get ready'}</p>`}</div>`
+  }
+  const points = g.gain[s.me], quickest = g.first?.id === s.me && s.players.length > 1
+  return html`<div class=${'verdict' + (points ? ' yes' : '')}><h1>${points ? 'Right!' : g.mine != null ? 'Not this time' : g.watching ? 'You’re in' : 'Out of time'}</h1>
+      <p>${points ? `+${points} points${quickest ? '. You were quickest' : ''}` : g.watching ? 'You’ll be playing from the next question.' : `Answer: ${g.a[g.right]}`}</p></div>
+    <p class="asked">${g.q}</p>
+    <ul class="marked">${g.a.map((text, i) => html`<li key=${i} class=${i === g.right ? 'right' : g.mine === i ? 'wrong' : ''}><b>${text}</b>
+      ${s.players.length > 1 && html`<span>${g.picked[i].map(id => of(s, id) && html`<${Piece} key=${id} i=${of(s, id).piece} />`)}</span>`}</li>`)}</ul>
+    <${Scores} s=${s} />
+    <div class="dock"><${HostOnly} s=${s}><${Btn} go=${() => send('next')}>${g.n < g.of ? 'Next question' : 'See who won'}<//><//></div>`
 }
 
 // ---------- Spy ----------
@@ -378,13 +416,13 @@ function Sketch({s, send, link, picture}) {
 
 function Final({s, send}) {
   const rows = ranking(s), mine = rows.find(r => r.ids.includes(s.me)), top = rows.filter(r => r.place === 1)
-  const won = mine?.place === 1 && mine.score > 0
-  return html`<div class="middle tight"><${Piece} i=${of(s, (won ? mine : top[0])?.ids[0])?.piece ?? 0} cls="big" /><h1>${won ? top.length > 1 ? 'You drew for first' : 'You won' : top.length ? `${top.map(r => r.name).join(' and ')} ${top.length > 1 || s.g.teams && / & /.test(top[0].name) ? 'win' : 'wins'}` : 'All done'}</h1></div>
+  const won = mine?.place === 1 && mine.score > 0, right = s.game === 'quiz' && mine ? s.g.hits[s.me] || 0 : null, alone = right != null && rows.length === 1
+  return html`<div class="middle tight"><${Piece} i=${of(s, (won ? mine : top[0])?.ids[0])?.piece ?? 0} cls="big" /><h1>${alone ? `${right} out of ${s.g.of}` : won ? top.length > 1 ? 'You drew for first' : 'You won' : rows.length && !rows[0].score ? 'Nobody scored' : top.length ? `${top.map(r => r.name).join(' and ')} ${top.length > 1 || s.g.teams && / & /.test(top[0].name) ? 'win' : 'wins'}` : 'All done'}</h1>${right != null && !alone && html`<p>You got ${right} out of ${s.g.of} right.</p>`}</div>
     <${Scores} s=${s} />
-    <div class="dock row"><${HostOnly} s=${s} waiting=${`${nameOf(s, s.host)} picks what’s next.`}><${Btn} cls="quiet" go=${() => send('lobby')}>Change game<//><${Btn} go=${() => send('start')}>Play again<//><//></div>`
+    <div class="dock row"><${HostOnly} s=${s} waiting=${`${nameOf(s, s.host)} picks what’s next.`}><${Btn} cls="quiet" go=${() => send('lobby')}>${s.game === 'quiz' ? 'Change categories' : 'Change game'}<//><${Btn} go=${() => send('start')}>Play again<//><//></div>`
 }
 
-const SCREENS = {spy: Spy, bluff: Bluff, forehead: Forehead, tiles: Tiles, sketch: Sketch}
+const SCREENS = {quiz: Quiz, spy: Spy, bluff: Bluff, forehead: Forehead, tiles: Tiles, sketch: Sketch}
 export function PhoneGame(props) {
   const {s} = props
   if (s.phase === 'lobby') return html`<${Lobby} ...${props} />`

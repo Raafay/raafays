@@ -4,7 +4,7 @@
 import { html, useState, useEffect, useMemo, useRef } from './vendor/preact.js'
 import qr from './vendor/qr.js'
 import { GAMES, Piece, Icon, Clock, Fit, Canvas, useNow, names, ranking, revealSteps, play, hush, isQuiet, allowSound, secondsLeft } from './ui.js'
-import { Question, spyStory, TileBoard, Blanks, Feed, lastMove } from './phone.js'
+import { Question, spyStory, TileBoard, Blanks, Feed, lastMove, Categories, Tag, answersOpen } from './phone.js'
 
 const of = (s, id) => s.players.find(p => p.id === id)
 const nameOf = (s, id) => of(s, id)?.name || 'Someone'
@@ -46,20 +46,32 @@ function Shelf({s}) {
 // ---------- Screens ----------
 
 function Lobby({s, send, joinURL}) {
-  const g = GAMES[s.game], n = s.players.length
+  const g = GAMES[s.game], n = s.players.length, least = g.min || 3
   return html`<div class="tv-lobby">
     <div class="about">
       <div class="tabs" role="group" aria-label="Choose a game">${Object.entries(GAMES).map(([id, x]) => html`<button key=${id} data-game=${id} class=${id === s.game ? 'on' : ''} onClick=${() => send('game', {v: id})}>${x.name}</button>`)}</div>
       <h1 key=${s.game}>${g.name}</h1><p class="line">${g.line}</p>
-      <ol class="how">${g.how.map(t => html`<li>${t}</li>`)}</ol>
+      ${s.game === 'quiz' ? html`<h3 class="pick">Pick your categories</h3><${Categories} s=${s} send=${send} />` : html`<ol class="how">${g.how.map(t => html`<li>${t}</li>`)}</ol>`}
     </div>
     <div class="ticket"><${QR} url=${joinURL} /><p>Scan this, or go to<br /><b>${JOIN}</b></p><strong>${s.code}</strong>
-      <p class="need">${s.note || (n < 3 ? n ? `${3 - n} more to start` : 'You need at least 3' : `${nameOf(s, s.host)} can start from their phone`)}</p></div>
+      <p class="need">${s.note || (n < least ? n ? `${least - n} more to start` : least > 1 ? `You need at least ${least}` : 'Join on your phone to start' : `${nameOf(s, s.host)} can start from their phone`)}</p></div>
   </div>`
 }
 
 const Head = ({s, left, children}) => html`<header><h3>${left}</h3>${children}<${Clock} s=${s} max=${s.phase === 'guess' ? s.span / 1000 - 3 : 0} /></header>`
 const NextUp = ({s, text}) => html`<p class="nextup">${nameOf(s, s.host)}, tap ${text} on your phone</p>`
+
+function Quiz({s}) {
+  const g = s.g, now = useNow(100), open = answersOpen(s, now), over = s.phase === 'reveal'
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+  const story = over && (g.first ? s.players.length > 1 ? `${nameOf(s, g.first.id)} was quickest, in ${g.first.secs.toFixed(1)} seconds.` : '' : 'Nobody got that one.')
+  return html`<header><h3>Question ${g.n} of ${g.of}</h3><${Clock} s=${s} max=${g.secs} /></header>
+    <${Tag} g=${g} /><h1 class="question"><${Fit} text=${g.q} max=${6.6 * rem} lead=${1.04} /></h1>
+    <div class=${'options four' + (over ? ' reveal' : '')}>${g.a.map((text, i) => html`<div key=${i} class=${'option' + (open ? '' : ' wait') + (over ? i === g.right ? ' truth' : ' dud' : '')}>
+      <em>${'ABCD'[i]}</em>${open && html`<b>${text}</b>`}
+      ${over && html`<i class=${g.picked[i].length > 4 ? 'lots' : ''}>${g.picked[i].map(id => html`<${Piece} key=${id} i=${of(s, id)?.piece ?? 0} />`)}</i>`}</div>`)}</div>
+    <p class="nextup">${over ? `${story} ${nameOf(s, s.host)}, tap ${g.n < g.of ? 'Next question' : 'See who won'} on your phone` : !open ? 'Get ready' : g.done.length ? '' : 'Answer on your phone'}</p>`
+}
 
 function Spy({s}) {
   const g = s.g
@@ -129,12 +141,12 @@ function Final({s}) {
   return html`<${Head} s=${s} left=${GAMES[s.game].name} /><div class="split end"><div class="podium">${podium.map(r => html`<div key=${r.key} class=${'step p' + r.place}>
       <span class="pair">${r.ids.map(id => of(s, id) && html`<${Piece} key=${id} i=${of(s, id).piece} down=${r.place === 1 ? -1 : 0} />`)}</span>
       <div style=${{height: 6 + 13 * (r.score / best) + 'rem'}}><b>${r.score}</b></div><em>${r.name}</em></div>`)}</div>
-    <div><h1>${first.length > 1 ? `${first.map(r => r.name).join(' and ')} draw` : `${first[0]?.name || 'Nobody'} ${/ & /.test(first[0]?.name || '') ? 'win' : 'wins'}`}</h1>
+    <div><h1>${rows.length && !rows[0].score ? 'Nobody scored' : first.length > 1 ? `${first.map(r => r.name).join(' and ')} draw` : `${first[0]?.name || 'Nobody'} ${/ & /.test(first[0]?.name || '') ? 'win' : 'wins'}`}</h1>
       ${rows.length > 3 && html`<ol class="scores">${rows.slice(3).map(r => html`<li key=${r.key}><em>${r.place}</em><b>${r.name}</b><span>${r.score}</span></li>`)}</ol>`}
       <p class="nextup">${nameOf(s, s.host)} can play again or change game</p></div></div>`
 }
 
-const SCREENS = {spy: Spy, bluff: Bluff, forehead: Forehead, tiles: Tiles, sketch: Sketch}
+const SCREENS = {quiz: Quiz, spy: Spy, bluff: Bluff, forehead: Forehead, tiles: Tiles, sketch: Sketch}
 
 export function TV({s, send, picture, joinURL, leave, status}) {
   const [quiet, setQuiet] = useState(isQuiet()), [full, setFull] = useState(!!document.fullscreenElement), [idle, setIdle] = useState(false)
@@ -157,6 +169,7 @@ export function TV({s, send, picture, joinURL, leave, status}) {
     before.current = s
     if (!b) return
     if (s.players.length > b.players.length) play('join')
+    else if (s.stage !== b.stage && s.game === 'quiz' && s.phase === 'reveal') play(s.g.first ? 'good' : 'bad')
     else if (s.stage !== b.stage) play(s.phase === 'final' ? 'win' : s.phase === 'result' || s.phase === 'shown' ? 'good' : s.phase === 'reveal' ? 'turn' : 'turn')
     else if ((s.g.done?.length || 0) > (b.g.done?.length || 0)) play(s.game === 'sketch' ? 'good' : 'lock')
     else if (s.game === 'forehead' && s.g.got > b.g.got) play('good')

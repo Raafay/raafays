@@ -1,10 +1,11 @@
 // The referee for the social games. No network code in here: every function
 // takes the room and changes it, so whole games can be played in tests.
 //
-// ctx = {now, rand, packs, isWord}
+// ctx = {now, rand, packs, quiz, isWord}
 //   now     the time in milliseconds
 //   rand    returns a number from 0 up to 1
 //   packs   the contents of social-games/packs.json (needed to start a round)
+//   quiz    the contents of social-games/quiz.json (needed to start a quiz)
 //   isWord  checks a word for Tiles (needed to play a word)
 
 import { EMPTY, RACK, VALUE, bag, judge } from '../social-games/tiles-rules.js'
@@ -30,6 +31,7 @@ export const norm = s => String(s).toLowerCase().normalize('NFKD').replace(/[\u0
 const tidy = (s, max) => (typeof s === 'string' ? s : '').replace(/[\x00-\x1f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max)
 
 export const OPTIONS = {
+  quiz: {rounds: [5, 10, 15, 20], secs: [10, 15, 25]},
   spy: {mins: [4, 6, 8, 10]},
   bluff: {rounds: [3, 5, 8], kind: ['mix', 'words', 'facts']},
   forehead: {secs: [45, 60, 90], pack: ['Mixed', 'Animals', 'Food', 'Places', 'Jobs', 'Around the house', 'Act it out']},
@@ -37,6 +39,7 @@ export const OPTIONS = {
   sketch: {secs: [60, 80, 120], turns: [1, 2]}
 }
 const DEFAULTS = {
+  quiz: {cats: [], rounds: 10, secs: 15},
   spy: {mins: 6}, bluff: {rounds: 5, kind: 'mix'}, forehead: {secs: 60, pack: 'Mixed'},
   tiles: {secs: 90, length: 'short', sides: 'auto'}, sketch: {secs: 80, turns: 1}
 }
@@ -174,20 +177,24 @@ export function act(room, who, m, ctx) {
     need(room.phase === 'lobby', 'Finish this game first.')
     need(typeof m.v === 'string' && Object.hasOwn(GAMES, m.v), 'That game isn’t here.')
     room.game = m.v
+    room.opts[m.v] ||= structuredClone(DEFAULTS[m.v]) // a room opened before this game was added
     room.note = ''
   }
   else if (m.a === 'opt') {
     boss()
     need(room.phase === 'lobby', 'You can change that between games.')
-    const allowed = OPTIONS[room.game]
-    need(typeof m.k === 'string' && Object.hasOwn(allowed, m.k) && allowed[m.k].includes(m.v), 'That setting isn’t available.')
-    room.opts[room.game][m.k] = m.v
+    const allowed = OPTIONS[room.game], now = room.opts[room.game]
+    if (room.game === 'quiz' && m.k === 'cats') now.cats = switchCategory(now.cats, m)
+    else {
+      need(typeof m.k === 'string' && Object.hasOwn(allowed, m.k) && allowed[m.k].includes(m.v), 'That setting isn’t available.')
+      now[m.k] = m.v
+    }
   }
   else if (m.a === 'start') {
     boss()
     need(['lobby', 'final'].includes(room.phase), 'You’ve already started.')
-    const ready = present(room, ctx).length
-    need(ready >= MIN, room.players.length >= MIN ? 'Some phones have dropped off. You need 3 connected.' : 'You need at least 3 players.')
+    const ready = present(room, ctx).length, least = game.min || MIN
+    need(ready >= least, room.players.length >= least ? `Some phones have dropped off. You need ${least} connected.` : least > 1 ? `You need at least ${least} players.` : 'Somebody needs to join first.')
     for (const p of room.players) p.score = 0
     room.note = ''
     room.g = {}
@@ -236,6 +243,98 @@ const allIn = (room, ids, done, ctx) => ids.every(id => {
   return !p || done(id) || away(p, ctx.now)
 })
 const others = (room, id) => room.players.filter(p => p.id !== id)
+
+// ---------- Quiz ----------
+
+// Categories are switched on or off one at a time, and none on means all of them.
+// Only the website knows their names, so adding one needs no change here.
+function switchCategory(list, m) {
+  if (m.v === 'all') return []
+  need(typeof m.v === 'string' && /^[a-z]{2,20}$/.test(m.v) && list.length < 60, 'That category isn’t available.')
+  const rest = list.filter(c => c !== m.v)
+  return m.on ? [...rest, m.v] : rest
+}
+
+const quiz = {
+  min: 1, floor: 1,
+  start(room, ctx) {
+    need(ctx.quiz, 'The questions didn’t load. Try again.')
+    const {cats, rounds} = room.opts.quiz, all = Object.keys(ctx.quiz), wanted = cats.filter(c => all.includes(c))
+    const from = shuffle(wanted.length ? wanted : all, ctx)
+    // The categories take turns, and the questions get harder as it goes on.
+    const slots = Array.from({length: rounds}, (_, i) => ({cat: from[i % from.length], level: i < rounds * .4 ? 0 : i < rounds * .75 ? 1 : 2}))
+    const list = []
+    for (const cat of from) for (const level of [0, 1, 2]) {
+      const spots = slots.flatMap((s, i) => s.cat === cat && s.level === level ? [i] : []), pile = ctx.quiz[cat][level]
+      if (spots.length) fresh(room, `quiz ${cat} ${level}`, pile.length, spots.length, ctx).forEach((card, i) => {
+        const [q, right, ...wrong] = pile[card], a = shuffle([right, ...wrong], ctx)
+        list[spots[i]] = {cat, q, a, right: a.indexOf(right)}
+      })
+    }
+    room.g = {list: list.filter(Boolean), n: -1, hits: {}}
+    quiz.ask(room, ctx)
+  },
+  ask(room, ctx) {
+    const g = room.g
+    g.n++
+    if (g.n >= g.list.length) return go(room, 'final', 0, ctx)
+    g.in = present(room, ctx).map(p => p.id)
+    g.picks = {}
+    g.gain = {}
+    // A few seconds to read the question before the answers show, longer for a longer one.
+    const reading = Math.min(6, Math.max(2.5, Math.round(2.4 + g.list[g.n].q.split(' ').length * .56) / 2))
+    go(room, 'ask', reading + room.opts.quiz.secs, ctx)
+  },
+  reveal(room, ctx) {
+    const g = room.g, q = g.list[g.n], most = g.n === g.list.length - 1 ? 200 : 100
+    for (const id in g.picks) if (g.picks[id].v === q.right) {
+      // Half the points for being right, and the rest for being quick.
+      g.gain[id] = Math.round(most * (1 + g.picks[id].left) / 2)
+      g.hits[id] = (g.hits[id] || 0) + 1
+      const p = byId(room, id)
+      if (p) p.score += g.gain[id]
+    }
+    go(room, 'reveal', 0, ctx)
+  },
+  act(room, me, m, ctx) {
+    const g = room.g
+    if (m.a === 'answer' && room.phase === 'ask') {
+      need(me && g.in.includes(me.id), 'You’re in from the next question.')
+      need([0, 1, 2, 3].includes(m.v), 'Pick one of the four.')
+      // The first tap is the one that counts.
+      g.picks[me.id] ||= {v: m.v, left: Math.max(0, Math.min(1, (room.deadline - ctx.now) / (room.opts.quiz.secs * 1000)))}
+      return
+    }
+    if (m.a === 'skip' && room.phase === 'ask') return quiz.reveal(room, ctx)
+    if (m.a === 'next' && room.phase === 'reveal') return quiz.ask(room, ctx)
+    return false
+  },
+  timeout(room, ctx) { if (room.phase === 'ask') quiz.reveal(room, ctx) },
+  check(room, ctx) {
+    if (room.phase !== 'ask' || !allIn(room, room.g.in, id => room.g.picks[id], ctx)) return false
+    quiz.reveal(room, ctx)
+    return true
+  },
+  joined(room, p) { if (room.phase === 'ask') room.g.in.push(p.id) },
+  left(room, p) {
+    room.g.in = room.g.in.filter(id => id !== p.id)
+    delete room.g.picks[p.id]
+  },
+  view(room, me) {
+    const g = room.g, of = g.list.length
+    if (room.phase === 'final') return {of, hits: g.hits}
+    const q = g.list[g.n], over = room.phase === 'reveal', secs = room.opts.quiz.secs
+    const first = over && Object.keys(g.gain).filter(id => g.picks[id]).sort((a, b) => g.picks[b].left - g.picks[a].left)[0]
+    return {
+      n: g.n + 1, of, cat: q.cat, q: q.q, a: q.a, secs, double: g.n === of - 1, in: g.in, done: over ? [] : Object.keys(g.picks),
+      watching: me ? !g.in.includes(me.id) : undefined, mine: me ? g.picks[me.id]?.v : undefined,
+      ...(over && {
+        right: q.right, gain: g.gain, picked: q.a.map((_, i) => Object.keys(g.picks).filter(id => g.picks[id].v === i)),
+        first: first && {id: first, secs: secs * (1 - g.picks[first].left)}
+      })
+    }
+  }
+}
 
 // ---------- Spy ----------
 
@@ -792,5 +891,5 @@ export function ink(room, me, m) {
 }
 export const allInk = room => ({t: 'ink', k: 'all', id: room.g.inkId, v: room.g.ink || []})
 
-const GAMES = {spy, bluff, forehead, tiles, sketch}
+const GAMES = {quiz, spy, bluff, forehead, tiles, sketch}
 export const GAME_IDS = Object.keys(GAMES)
