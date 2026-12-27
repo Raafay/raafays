@@ -1,6 +1,8 @@
 (() => {
   'use strict';
-  const key = 'phonics.reception.v1';
+  const key = 'phonics.reception.v1'; // the name from when there was only Reception. It holds every year now.
+  const year = document.body.dataset.year || 'reception';
+  const readAgain = /[2-6]/.test(year) ? 'Do it again' : 'Read again';
   const shapes = {
     forward: '<path d="M4 12h16m-7-7 7 7-7 7" stroke-width="3.2"/>',
     next: '<path d="m9 5 7 7-7 7"/>',
@@ -13,6 +15,8 @@
     listen: '<path d="M3 9v6h4l5 4V5L7 9H3Zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
     blend: '<path stroke-width="3" d="M3 11v2m6-7v12m6-10v8m6-5v2"/>',
     repeat: '<path d="M4 11a8 8 0 1 1 2.3 6.7M4 5v6h6"/>',
+    tick: '<path stroke-width="3.2" d="m5 12.5 4.5 4.5L19 7.5"/>',
+    erase: '<path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7 6-7Zm3 4.5 5 5m0-5-5 5"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
   };
   function icon(name) {
@@ -53,13 +57,15 @@
   // Fold old saved copies into one card per sound, keeping distinct readings
   // (moon and book, for instance) and the separate, optional revision deck.
   function cardKey(c) {
+    if (c.kind) return [c.year,c.kind,c.value].join('|');
     const variant = c.example && ({book:'short',cook:'short',this:'voiced',bags:'buzz'})[c.example];
     return [c.part,c.value,variant || ''].join('|');
   }
+  // Each year has its own revision, because the cards need that year's page.
   const due = data => {
     const unique = new Map();
     for (const entry of data.review) {
-      if (entry?.card?.value && entry.due <= day()) unique.set(cardKey(entry.card),entry);
+      if (entry?.card?.value && (entry.card.year || 'reception') === year && entry.due <= day()) unique.set(cardKey(entry.card),entry);
     }
     return [...unique.values()].slice(0,10);
   };
@@ -82,16 +88,23 @@
   function guide(note, onClose) {
     const sheet = panel('Parent guide', onClose);
     if (note) sheet.append(el('p', 'tip', note));
+    const little = year === 'reception' || year === 'year-1';
+    const tiles = little || year === 'year-2';
     for (const [title,body] of [
-      ['Listen', 'Tap the big letter to hear its sound on its own.'],
-      ['Sound it out', 'Tap the speaker or the word once. Each sound lights up, then you hear the whole word. You can also slide across the letters at your own pace. Tricky words and sentences play in full.'],
+      ['Listen', little ? 'Tap the big letter to hear its sound on its own.' : 'Tap the speaker, the word or the sentence to hear it.'],
+      little && ['Sound it out', 'Tap the speaker or the word once. Each sound lights up, then you hear the whole word. You can also slide across the letters at your own pace. Tricky words and sentences play in full.'],
+      ['Spell it', tiles ? 'Your child hears a word, then taps the tiles to build it. After two wrong tries, the right tile glows.' :
+        'Your child hears a word in a sentence, then types it. Right letters stay. After two tries the word shows, then hides as soon as they start typing.'],
+      little && ['Made-up words', 'Words like ' + (year === 'year-1' ? 'zabe' : 'voaf') + ' show whether your child is reading the sounds or guessing. The phonics check at the end of Year 1 uses them too.'],
+      !tiles && ['Words to know', 'These are on the national list for ' + (/[34]/.test(year) ? 'Years 3 and 4' : 'Years 5 and 6') + '. Each year here covers about half of it.'],
+      ['Stretch', 'The last few cards are harder. Do them together, or skip them.'],
       ['Move between cards', 'Tap the arrow or swipe up to move on. Swipe down to go back. Finish a lesson to earn a gold star beside its name.'],
-      ['Practise again', 'Each card appears once. Cards you play aloud are saved for an optional review the next day.'],
+      ['Practise again', 'Cards you play aloud, and any your child gets wrong, are saved for an optional review the next day.'],
       ['On this device', writable ? 'This browser saves your place and revision cards. No account is needed.' : 'Storage is unavailable. Progress will last only until you leave this page.']
-    ]) sheet.append(el('h3','',title),el('p','',body));
+    ].filter(Boolean)) sheet.append(el('h3','',title),el('p','',body));
     sheet.showModal();
   }
-  window.Practice = {icon,el,control,read,save,day,due,panel,guide,cardKey};
+  window.Practice = {year,readAgain,icon,el,control,read,save,day,due,panel,guide,cardKey};
   if (!document.body.classList.contains('home')) return;
 
   const help = document.querySelector('.help');
@@ -103,6 +116,7 @@
   const quick = document.querySelector('#quick');
   const rows = [...document.querySelectorAll('#weeks h2')];
   const names = ['Autumn','Spring','Summer'];
+  const termOf = a => a.dataset.slug.replace(/^year-\d\//,'').split('-')[0];
   terms.setAttribute('role','group');
   terms.setAttribute('aria-label','School term');
   function show(term) {
@@ -122,25 +136,30 @@
 
   function render(selected) {
     const data = read();
-    const current = all.find(a => a.dataset.slug === data.last);
+    const last = data.recent?.[year] || data.last; // the last lesson opened in this year
+    const current = all.find(a => a.dataset.slug === last);
     const term = typeof selected === 'string' ? selected : location.hash.slice(1).split('-')[0];
-    const lesson = current || all.find(a => term && a.dataset.slug.startsWith(term+'-')) || all[0];
+    const lesson = current || all.find(a => termOf(a) === term) || all[0];
     const progress = data.weeks[lesson.dataset.slug];
     const resume = progress && !progress.finished;
-    show(names.some(n => n.toLowerCase() === term) ? term : lesson.dataset.slug.split('-')[0]);
+    show(names.some(n => n.toLowerCase() === term) ? term : termOf(lesson));
     const hero = el('a', 'hero');
     hero.href = lesson.href;
     const copy = el('div', 'hero-copy');
     copy.append(el('span','hero-week',lesson.dataset.title));
-    copy.append(el('strong','',resume ? 'Continue' : progress?.finished ? 'Read again' : 'Start practice'));
+    copy.append(el('strong','',resume ? 'Continue' : progress?.finished ? readAgain : 'Start practice'));
     const detail = el('span','hero-detail');
     detail.innerHTML = icon('clock');
     detail.append('5 minutes');
     copy.append(detail);
     const art = el('span','tiles');
     art.setAttribute('aria-hidden','true');
-    for (const unit of lesson.dataset.letters.split(' ')) {
-      art.append(el('i', unit.length > 1 ? 'compound' : '', unit));
+    const units = lesson.dataset.letters.split(' ');
+    for (const unit of units) art.append(el('i', unit.length > 1 ? 'compound' : '', unit));
+    const letters = units.join('').length;
+    if (units.length !== 3 || letters > 5) {
+      art.classList.add('spread');
+      art.style.setProperty('--em',letters*.56 + units.length*.72);
     }
     art.insertAdjacentHTML('beforeend','<svg viewBox="0 0 170 120" fill="none"><path d="M101 5q1 14 13 14-12 0-13 14 0-14-13-14Q101 19 101 5" fill="#ffdc67"/><path d="m15 33-6-7m17 1-2-9m109 81 5 8m6-18 9 4" stroke="#bcd9ff" stroke-width="4" stroke-linecap="round"/><circle cx="158" cy="25" r="4" fill="#7ce4cc"/><circle cx="53" cy="107" r="3" fill="#ffdb74"/></svg>');
     const play = el('span','hero-play');

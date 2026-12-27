@@ -1,0 +1,749 @@
+# Year 4 spelling and word building. Run   node make.js   after editing.
+# The way a lesson is written is explained at the top of lessons-year-3.txt.
+# The patterns and the "know" words come from the national curriculum for Years 3 and 4.
+
+# ============================================================
+# AUTUMN 1
+# ============================================================
+
+== Autumn 1, Week 1
+card: in-
+tiles: in com plete
+rule: in- | [in]visible | In can mean not: visible, invisible. It can also mean in or into: inside.
+words:
+  [in]correct | wrong | Cross out the incorrect answer.
+  [in]complete | not finished | The jigsaw is incomplete.
+  [in]active | not moving or working | The volcano has been inactive for years.
+  [in]secure | not safe, or not sure of yourself | The wobbly shelf felt insecure.
+  [in]formal | relaxed, not for special events | It was an informal lunch in the garden.
+  [in]definite | with no clear end
+  [in]human | very cruel
+  [in]sincere | not meaning what you say
+  [in]accurate | not exact
+  [in]visible | not able to be seen
+know:
+  a[cc]ident | something bad that was not planned | I dropped the jug by accident.
+  a[cc]iden[tally] | not on purpose | She accidentally stood on my foot.
+stretch:
+  spell: [in]dependent | able to do things without help | The bear cubs became independent.
+  Which word means not able to be heard? | inaudible | invisible | incorrect
+  In which word does in not mean not? | inside | inactive | incorrect
+
+== Autumn 1, Week 2
+card: im-
+tiles: im poss ible
+rule: im- | [im]possible | Before m or p, in turns into im: mature, immature.
+words:
+  [im]patient | not able to wait | The impatient queue began to push.
+  [im]perfect | with some mistakes | The old vase was imperfect but lovely.
+  [im]mature | acting younger than you are | It was immature to sulk.
+  [im]polite | rude | It is impolite to stare.
+  [im]mobile | not able to move | The broken bus was immobile.
+  [im]mortal | living for ever
+  [im]practical | not sensible or useful
+  [im]probable | not likely
+  [im]pure | mixed with something else
+  [im]balance | when things are not even
+know:
+  act[u]al | real | This is the actual size of the egg.
+  actua[ll]y | really | I actually enjoyed the climb.
+stretch:
+  spell: [im]measurable | too big to measure | Her joy was immeasurable.
+  Mortal means it will die one day. What is an immortal hero? | one who lives for ever | one who is ill | one who is tiny
+  Don't be so ..., we're nearly there. | impatient | unpatient | inpatient
+
+== Autumn 1, Week 3
+card: il- ir-
+tiles: il leg al
+rule: il- | [il]legal | Before l, in turns into il.
+rule: ir- | [ir]regular | Before r, in turns into ir.
+words:
+  [il]legible | impossible to read | His messy writing was illegible.
+  [il]logical | not making sense | Her answer was completely illogical.
+  [il]legal | against the law | It is illegal to drop litter.
+  [ir]regular | not even, or not following the pattern | The rock had an irregular shape.
+  [ir]responsible | not careful or sensible | It is irresponsible to leave a fire burning.
+  [il]literate | not able to read or write
+  [ir]relevant | nothing to do with it
+  [ir]resistible | too tempting to say no to
+  [ir]replaceable | so special that nothing else will do
+  [ir]rational | not based on clear thinking
+know:
+  a[dd]ress | where someone lives | Write the address on the parcel.
+  bel[ie]ve | think something is true | I believe you.
+stretch:
+  spell: [ir]reversible | not able to be undone | Burning wood is an irreversible change.
+  Which start makes logical mean not logical? | il- | ir- | im-
+  Your lost teddy was irreplaceable. Could you buy another just like it? | no | yes | only in a big shop
+
+== Autumn 1, Week 4
+card: inter-
+tiles: inter net
+rule: inter- | [inter]national | Inter means between or among.
+words:
+  [inter]act | do things with each other | The robots interact with visitors.
+  [inter]net | computers linked all round the world | We searched the internet for facts.
+  [inter]view | a meeting where someone asks questions | The reporter asked for an interview.
+  [inter]val | a break in the middle of a show | We bought ice cream in the interval.
+  [inter]national | between countries | The international match is on Friday.
+  [inter]change | a place where roads or railways join
+  [inter]city | between cities
+  [inter]lock | fit together tightly
+  [inter]cept | stop something on its way
+  [inter]twine | twist together
+know:
+  b[i]cy[c]le | a bike | She rode her bicycle to work.
+  b[usi]ness | buying and selling, or a company | Their business sells honey.
+stretch:
+  spell: [inter]galactic | between galaxies | The intergalactic ship landed softly.
+  What does intercontinental mean? | between continents | under a continent | against a continent
+  ? An interpreter helps people who ... | speak different languages | are lost at sea | want to sing
+
+== Autumn 1, Week 5
+card: anti-
+tiles: anti septic
+rule: anti- | [anti]septic | Anti means against.
+words:
+  [anti]clockwise | the opposite way to a clock's hands | Turn the lid anticlockwise.
+  [anti]septic | a cream or liquid that kills germs | Put some antiseptic on the cut.
+  [anti]social | not thinking about other people | Loud music at night is antisocial.
+  [anti]dote | a cure for poison | The doctor had an antidote for the bite.
+  [anti]freeze | a liquid that stops engines freezing | Dad put antifreeze in the car.
+  [anti]climax | a let-down after lots of excitement
+  [anti]biotic | medicine that kills bacteria
+  [anti]virus | a program that protects a computer
+  [anti]gravity | working against the pull of the earth
+  [anti]perspirant | something that stops you sweating
+know:
+  cal[e]nd[a]r | a chart of days and months | Mark the date on the calendar.
+  [c]entury | one hundred years | The bridge is a century old.
+stretch:
+  spell: [anti]bacterial | working against germs | Wash your hands with antibacterial soap.
+  ? An antidote works against ... | poison | noise | dust
+  Which start means against? | anti- | inter- | sub-
+
+== Autumn 1, Review
+
+# ============================================================
+# AUTUMN 2
+# ============================================================
+
+== Autumn 2, Week 1
+card: -tion
+tiles: in ven tion
+rule: -tion | inven[tion] | The most common way to spell shun. Use it when the root ends in t or te.
+words:
+  injec[tion] | medicine given with a needle | The injection did not hurt.
+  comple[tion] | the end of a job | The bridge is near completion.
+  hesita[tion] | a pause before you act | He jumped without hesitation.
+  atten[tion] | listening and looking carefully | Pay attention to the road signs.
+  inven[tion] | something new that someone has made | The wheel was a great invention.
+  direc[tion] | the way something is going
+  pollu[tion] | dirt in the air, water or land
+  promo[tion] | moving up to a better job
+  crea[tion] | something that has been made
+  situa[tion] | what is happening at a certain time
+know:
+  c[er]t[ai]n | completely sure | Are you certain you locked it?
+  con[s]ider | think carefully about | Please consider my idea.
+stretch:
+  spell: multiplica[tion] | working out times sums | We practised our multiplication.
+  What is the root of hesitation? | hesitate | hesit | hesitat
+  Which doing word gives us pollution? | pollute | pollen | polish
+
+== Autumn 2, Week 2
+card: -ssion
+tiles: per mi ssion
+rule: -ssion | permi[ssion] | Use ssion when the root ends in ss or mit: discuss, discussion; permit, permission.
+words:
+  permi[ssion] | being allowed to do something | You need permission to go in.
+  discu[ssion] | a talk about something | We had a discussion about bees.
+  confe[ssion] | saying you did something wrong | The thief made a confession.
+  admi[ssion] | being let in | The admission price has gone up.
+  expre[ssion] | the look on your face | She had a puzzled expression.
+  mi[ssion] | an important job
+  progre[ssion] | moving forward step by step
+  se[ssion] | a period of time for one activity
+  impre[ssion] | an idea of what something is like
+  percu[ssion] | instruments you hit or shake
+know:
+  contin[ue] | carry on | We will continue after lunch.
+  disa[pp]ear | vanish | The sun will disappear behind the hill.
+stretch:
+  spell: transmi[ssion] | sending something from one place to another | The radio transmission was faint.
+  Submit becomes submission. What does permit become? | permission | permition | permittion
+  Which of these is a percussion instrument? | a drum | a flute | a violin
+
+== Autumn 2, Week 3
+card: -sion
+tiles: di vi sion
+rule: -sion | divi[sion] | If you hear zhun, it is spelt sion. Roots ending in d or se often use sion too: extend, extension.
+words:
+  divi[sion] | sharing into equal groups | We learned division with counters.
+  confu[sion] | a muddle | There was confusion at the station.
+  deci[sion] | a choice you have made | It was a hard decision.
+  colli[sion] | a crash | The collision bent the front wheel.
+  exten[sion] | an extra part added on | They built an extension on the house.
+  inva[sion] | when an army enters another land
+  televi[sion] | a screen that shows programmes
+  expan[sion] | getting bigger
+  ten[sion] | a feeling of being tight or worried
+  explo[sion] | a loud, sudden burst
+know:
+  expe[rie]nce | something that happens to you | Riding a camel was a great experience.
+  exp[eri]ment | a test to find something out | The experiment went pop.
+stretch:
+  spell: comprehen[sion] | understanding | We did a reading comprehension.
+  Decide becomes decision. What does collide become? | collision | collition | collidion
+  In which word does the ending say zhun? | vision | mansion | tension
+
+== Autumn 2, Week 4
+card: -cian
+tiles: mu si cian
+rule: -cian | magi[cian] | Use cian when the root ends in c or cs: music, musician. It is often a person's job.
+words:
+  magi[cian] | someone who does tricks | The magician pulled out a scarf.
+  musi[cian] | someone who plays music | The musician tuned her violin.
+  electri[cian] | someone who mends wires and lights | The electrician fixed the lamp.
+  politi[cian] | someone who helps to run a country | The politician gave a speech.
+  opti[cian] | someone who checks your eyes | The optician tested my eyes.
+  techni[cian] | someone who looks after machines
+  physi[cian] | a doctor
+  beauti[cian] | someone whose job is beauty treatments
+  statisti[cian] | someone who studies numbers and data
+  clini[cian] | a doctor or nurse who treats people
+know:
+  extr[e]me | very great | The desert has extreme heat.
+  gramm[ar] | the rules of a language | Good grammar makes writing clear.
+stretch:
+  spell: mathemati[cian] | an expert in maths | The mathematician solved it in seconds.
+  Paed comes from the Greek word for child. Who does a paediatrician look after? | children | teachers | pets
+  The ... mended the fuse. | electrician | electrition | electrission
+
+== Autumn 2, Week 5
+card: tion, ssion, sion or cian?
+tiles: a c tion
+rule: which one? | educa[tion] | Find the root word first, then choose the ending.
+words:
+  educa[tion] | teaching and learning | Every child deserves an education.
+  revi[sion] | studying again before a test | I did some revision for the quiz.
+  proce[ssion] | people walking along in a line | The procession passed our house.
+  collec[tion] | a group of things you have gathered | She has a collection of shells.
+  subtrac[tion] | taking one number from another | Use subtraction to find the change.
+  aggre[ssion] | acting in an angry way
+  pen[sion] | money for people who have stopped working
+  tacti[cian] | someone clever at making plans
+  man[sion] | a very large house
+  recep[tion] | the front desk, or a party after a wedding
+know:
+  incr[ea]se | get bigger | Prices increase every year.
+  int[e]rest | wanting to know more | He has an interest in birds.
+pick:
+  The root is confess. Which ending fits? | -ssion | -tion | -cian
+  The root is invent. Which ending fits? | -tion | -sion | -cian
+  The root is music. Which ending fits? | -cian | -tion | -sion
+stretch:
+  spell: examina[tion] | a test, or a close look | The doctor finished the examination.
+  The root is explode. What is the noun? | explosion | explotion | explocian
+  The root is possess. What is the noun? | possession | possesion | posession
+
+== Autumn 2, Review
+
+# ============================================================
+# SPRING 1
+# ============================================================
+
+== Spring 1, Week 1
+card: -eous -ious
+tiles: s er ious
+rule: -ous | courage[ous] | Keep the e in courage so the g stays soft. In other words you hear ee before ous: serious.
+words:
+  courage[ous] | very brave | The courageous diver went first.
+  outrage[ous] | shocking | The price was outrageous.
+  ser[ious] | not joking | She gave me a serious look.
+  cur[ious] | wanting to find out | The curious monkey opened the box.
+  obv[ious] | easy to see or understand | The answer is obvious.
+  hid[eous] | very ugly
+  spontan[eous] | done without planning
+  vigor[ous] | full of energy
+  tremend[ous] | very great
+  court[eous] | polite
+know:
+  [k]nowle[dge] | what you know | Her knowledge of the stars is amazing.
+  mater[ial] | cloth, or what something is made of | The bag is made of strong material.
+stretch:
+  spell: simultan[eous] | happening at the same time | There were two simultaneous bangs.
+  Why does courageous keep its e? | to keep the g soft | to make it longer | by mistake
+  What is a courteous person like? | polite | short | lonely
+
+== Spring 1, Week 2
+card: -ally
+tiles: magic ally
+rule: -ally | basic[ally] | If a word ends in ic, add ally. Watch out for publicly, which breaks the rule.
+words:
+  basic[ally] | in the main way | It is basically a giant sandwich.
+  dramatic[ally] | in an exciting way | The weather changed dramatically.
+  tru[ly] | really | I am truly sorry.
+  who[lly] | completely | It was wholly my idea.
+  public[ly] | where everyone can see or hear | He thanked her publicly.
+  frantic[ally] | in a hurried, worried way
+  magic[ally] | as if by magic
+  comic[ally] | in a funny way
+  energetic[ally] | with lots of energy
+  terrific[ally] | very, or very well
+know:
+  med[i]cine | something that makes you better | Take your medicine with water.
+  men[tion] | say something quickly | Did he mention the time?
+stretch:
+  spell: enthusiastic[ally] | with great excitement | The crowd clapped enthusiastically.
+  She waved ... for help. | frantically | franticly | franticaly
+  Which word breaks the ally rule? | publicly | basically | magically
+
+== Spring 1, Week 3
+card: sc
+tiles: sc i ence
+rule: sc | [sc]ience | In some words that came from Latin, the c after s is silent.
+words:
+  [sc]ene | part of a play or film | The last scene made me cry.
+  [sc]issors | a tool for cutting paper | Pass me the scissors.
+  di[sc]ipline | training yourself to do the right thing | Karate takes discipline.
+  cre[sc]ent | a thin, curved moon shape | A crescent moon hung in the sky.
+  [sc]ience | the study of the world and how it works | We grow beans in science.
+  fa[sc]inate | interest someone very much
+  de[sc]end | go down
+  a[sc]end | go up
+  mu[sc]le | the part of your body that makes you move
+  [sc]ent | a smell
+know:
+  nat[ur]al | made by nature | Honey is a natural food.
+  o[cc]a[s]ion | a special event | The wedding was a happy occasion.
+stretch:
+  spell: fa[sc]inating | very interesting | The museum was fascinating.
+  Ascend means go up. What does descend mean? | go down | go round | go in
+  Which word has a silent c? | scent | scarf | scare
+
+== Spring 1, Week 4
+card: -gue -que
+tiles: u ni que
+rule: -gue | lea[gue] | From French. At the end of a word, gue says g.
+rule: -que | uni[que] | From French. At the end of a word, que says k.
+words:
+  lea[gue] | a group of teams that play each other | We are top of the league.
+  ton[gue] | the part of your mouth you taste with | The hot soup burned my tongue.
+  dialo[gue] | talking in a story or play | The play has funny dialogue.
+  uni[que] | the only one of its kind | Every fingerprint is unique.
+  anti[que] | very old and worth a lot | The antique clock still works.
+  catalo[gue] | a list of things for sale
+  ro[gue] | someone who is not honest
+  va[gue] | not clear
+  mos[que] | a building where Muslims pray
+  grotes[que] | very strange and ugly
+know:
+  o[cc]asiona[lly] | sometimes | We occasionally eat out.
+  o[pp]osite | as different as can be | Left is the opposite of right.
+stretch:
+  spell: techni[que] | a way of doing something | She has a good swimming technique.
+  Which word ends with a k sound? | antique | tongue | league
+  If something is unique, how many are there? | one | two | hundreds
+
+== Spring 1, Week 5
+card: affect or effect?
+tiles: e ff e c t
+rule: same sound | [e]ffect | Affect is usually the action. Effect is the end result.
+words:
+  [ac]cept | say yes to something offered | I accept your kind offer.
+  [ex]cept | not including | Everyone came except Omar.
+  [a]ffect | change something | Will the rain affect the match?
+  [e]ffect | the result of a change | The medicine had no effect.
+  s[ce]ne | a part of a play | The final scene is on a ship.
+  s[ee]n | looked at
+  med[al] | a round metal prize
+  me[ddle] | poke into other people's business
+  b[all] | a round toy
+  b[awl] | cry loudly
+know:
+  r[eig]n | the time someone rules | His reign lasted ten years.
+  ordin[a]ry | normal, nothing special | It began as an ordinary day.
+pick:
+  The noise had no ... on the baby. | effect | affect
+  I like all fruit ... melon. | except | accept
+  She won a gold ... | medal | meddle
+stretch:
+  Which one is usually a doing word? | affect | effect
+  Heavy ... stopped play. | rain | rein | reign
+  Hold the horse's ... with both hands. | reins | rains | reigns
+
+== Spring 1, Review
+
+# ============================================================
+# SPRING 2
+# ============================================================
+
+== Spring 2, Week 1
+card: number words: bi- tri- oct-
+tiles: tri angle
+rule: bi- tri- oct- | [tri]angle | Some word parts are numbers: uni 1, bi 2, tri 3, quad 4, oct 8, cent 100.
+words:
+  [tri]angle | a shape with three sides | Draw a triangle with a ruler.
+  [oct]opus | a sea animal with eight arms | The octopus squeezed into a jar.
+  [bi]noculars | a tool for seeing far with both eyes | I watched the owl through binoculars.
+  [cent]imetre | one hundredth of a metre | The ant is one centimetre long.
+  [uni]form | clothes that are all the same | Our uniform is green.
+  [quad]ruple | make four times as big
+  [tri]athlon | a race with swimming, cycling and running
+  [oct]agon | a shape with eight sides
+  [cent]ipede | a crawling creature with lots of legs
+  [bi]lingual | able to speak two languages
+know:
+  parti[cu]l[ar] | this one and not another | Is there a particular book you want?
+  pec[u]l[iar] | odd | The soup had a peculiar taste.
+stretch:
+  spell: [tri]ceratops | a dinosaur with three horns | The triceratops ate plants.
+  ? Someone who speaks three languages is ... | trilingual | bilingual | monolingual
+  Cent means hundred. How many years does a bicentenary mark? | 200 | 100 | 50
+
+== Spring 2, Week 2
+card: port, aqua
+tiles: ex port
+rule: port | trans[port] | Port means carry.
+rule: aqua | [aqua]rium | Aqua means water.
+words:
+  trans[port] | ways of carrying people or things | Trams are a kind of transport.
+  ex[port] | send goods to another country | They export olives by ship.
+  [port]able | easy to carry | We took a portable stove.
+  [aqua]rium | a tank or building for sea animals | Sharks swam round the aquarium.
+  [aqua]tic | living in water | Otters are aquatic animals.
+  im[port] | bring goods in from another country
+  re[port]er | someone who gathers the news
+  sup[port] | hold up, or help
+  [aqua]naut | someone who works deep under water
+  [port]folio | a case for carrying drawings
+know:
+  popul[ar] | liked by lots of people | Football is popular here.
+  posi[tion] | the place where something is | Find a good position to see from.
+stretch:
+  spell: [aqua]marine | a blue-green colour | She wore an aquamarine ring.
+  Aud means hear. What is an audible sound? | one you can hear | one you can see | one you can carry
+  Which word means bring goods into a country? | import | export | report
+
+== Spring 2, Week 3
+card: gu that says g
+tiles: gu e ss
+rule: gu | [gu]ess | The u keeps the g hard. Without it, guess would start like gem.
+words:
+  [gu]itar | an instrument with strings | She plays the guitar.
+  [gu]ilty | having done something wrong | He looked guilty with jam on his chin.
+  [gu]est | someone you invite | Our guest brought flowers.
+  dis[gu]ise | something you wear so nobody knows you | The spy wore a clever disguise.
+  [gu]ess | say what you think without being sure | Can you guess my age?
+  [gu]inea pig | a small, furry pet
+  [gu]ardian | someone who looks after a child
+  mis[gu]ided | based on a wrong idea
+  [gu]idance | help and advice
+  [gu]esswork | trying to find an answer by guessing
+know:
+  po[ss]e[ss] | own | Do you possess a passport?
+  po[ss]e[ss]ion | something you own | This ring is my favourite possession.
+stretch:
+  spell: safe[gu]ard | protect | Helmets safeguard your head.
+  Why is there a u in guilty? | to keep the g hard | to make a w sound | by mistake
+  What does a guardian do? | looks after someone | guesses answers | plays music
+
+== Spring 2, Week 4
+card: -ary -ery -ory
+tiles: ba k ery
+rule: -ary -ery -ory | bak[ery] | These endings can sound the same, so learn them in groups.
+words:
+  Janu[ary] | the first month | It often snows in January.
+  gloss[ary] | a list of words and their meanings | Look it up in the glossary.
+  imagin[ary] | not real | She has an imaginary dragon.
+  bak[ery] | a shop that makes and sells bread | The bakery smells wonderful.
+  batt[ery] | something that stores power | The torch needs a new battery.
+  mem[ory] | something you remember
+  vict[ory] | a win
+  fact[ory] | a place where things are made
+  discov[ery] | finding something new
+  slipp[ery] | smooth and hard to hold
+know:
+  po[ss]ible | able to be done | Is it possible to see Mars?
+  pre[ss]ure | a pushing force | Check the pressure in the tyre.
+stretch:
+  spell: laborat[ory] | a room for science | The laboratory was full of glass jars.
+  The path was wet and ... | slippery | slipperey | slippary
+  Which word means not real? | imaginary | imaginery | imaginory
+
+== Spring 2, Week 5
+card: vowels that hide
+tiles: ch o c o
+rule: hidden vowels | choc[o]late | Some vowels are hard to hear. Say the word slowly, the way it is spelt: choc-o-late.
+words:
+  choc[o]late | a sweet made from cocoa | The chocolate melted in my pocket.
+  cam[e]ra | a machine for taking photos | Smile at the camera!
+  comf[or]table | cosy | This sofa is comfortable.
+  sev[e]ral | more than two, but not a lot | I have read it several times.
+  fam[i]ly | people related to you | My family likes long walks.
+  gen[e]ral | to do with most people or things
+  jew[e]llery | rings, necklaces and bracelets
+  priv[a]te | only for some people
+  sim[i]lar | almost the same
+  rem[e]dy | a cure
+know:
+  prob[ab]ly | almost certainly | It will probably rain.
+  purpo[se] | the reason for something | What is the purpose of this button?
+stretch:
+  spell: ex[tra]ordin[a]ry | very unusual | The acrobat was extraordinary.
+  Which letter do people often forget in chocolate? | the second o | the h | the t
+  I have seen it ... times. | several | sevral | severel
+
+== Spring 2, Review
+
+# ============================================================
+# SUMMER 1
+# ============================================================
+
+== Summer 1, Week 1
+card: -ive
+tiles: ac t ive
+rule: -ive | creat[ive] | Ive makes describing words: create, creative; attract, attractive.
+words:
+  creat[ive] | good at making new things | My creative sister paints shells.
+  expens[ive] | costing a lot | That is an expensive watch.
+  mass[ive] | very big | A massive wave hit the wall.
+  protect[ive] | keeping you safe | Wear a protective helmet.
+  adject[ive] | a describing word | Soft is an adjective.
+  attract[ive] | nice to look at
+  invent[ive] | good at thinking up ideas
+  negat[ive] | less than nought, or meaning no
+  posit[ive] | sure, hopeful or good
+  nat[ive] | belonging to a place by birth
+know:
+  re[c]ent | not long ago | This is a recent photo.
+  reg[u]l[ar] | happening again and again at even times | We have a regular bus.
+stretch:
+  spell: imaginat[ive] | full of new ideas | It was an imaginative story.
+  What does a talkative person do a lot? | talk | walk | take
+  Which doing word is inside decisive? | decide | divide | describe
+
+== Summer 1, Week 2
+card: over- under-
+tiles: over flow
+rule: over- | [over]flow | Over means above, or too much.
+rule: under- | [under]ground | Under means below, or not enough.
+words:
+  [over]flow | spill over the top | Turn off the tap or it will overflow.
+  [over]sleep | sleep for too long | Set an alarm so you do not oversleep.
+  [over]take | go past | The red car tried to overtake.
+  [under]ground | below the earth | Rabbits dig underground homes.
+  [under]line | draw a line below | Please underline the date.
+  [over]react | make too big a fuss
+  [over]due | late
+  [under]estimate | think something is smaller than it is
+  [under]cover | working in secret
+  [over]hear | hear something not meant for you
+know:
+  sep[a]rate | apart | Keep the eggs separate.
+  su[pp]ose | think something is likely | I suppose we could walk.
+stretch:
+  spell: [over]whelming | too much to cope with | The noise was overwhelming.
+  ? An overcrowded bus has ... | too many people | no people | too few people
+  ? If a cake is underbaked, it needs ... | more time | less time | more sugar
+
+== Summer 1, Week 3
+card: its, it's, wolves'
+tiles: i t 's
+rule: its or it's? | it['s] | It's is short for it is. Its, with no apostrophe, means belonging to it.
+words:
+  its tail | the tail that belongs to it
+  it['s] late | it is late
+  the twin[s'] bedroom | a room shared by two twins
+  James['s] scarf | the scarf that belongs to James
+  the wolve[s'] den | the den of more than one wolf
+  the women['s] race | a race for more than one woman
+  a week['s] holiday | a holiday that lasts one week
+  two week[s'] holiday | a holiday that lasts two weeks
+spell:
+  its | belonging to it | The dog chased its tail.
+  it['s] | short for it is | I think it's going to rain.
+  wolve[s'] | belonging to more than one wolf | The wolves' den was empty.
+  women['s] | belonging to more than one woman | The women's race starts at two.
+know:
+  the[re]fore | for that reason | It rained, therefore we stayed in.
+  th[ough] | even if | It was fun, though it was cold.
+pick:
+  The cat washed ... paws. | its | it's
+  All five ... nests were empty. | birds' | bird's | birds
+  ... time to go. | It's | Its
+stretch:
+  The boy's kites. How many boys are there? | one | more than one | you can't tell
+  The boys' kite. How many kites are there? | one | more than one | you can't tell
+  My two ... names are Ali and Sam. | brothers' | brother's | brothers
+
+== Summer 1, Week 4
+card: ph
+tiles: ph o t o
+rule: ph | [ph]one | In words that came from Greek, the f sound is spelt ph.
+words:
+  [ph]otogra[ph] | a picture taken with a camera | This photograph is very old.
+  al[ph]abet | the letters from a to z | Say the alphabet backwards.
+  paragra[ph] | a group of sentences about one thing | Start a new paragraph here.
+  dol[ph]in | a clever sea animal | A dolphin leapt out of the water.
+  s[ph]ere | a ball shape | A marble is a small sphere.
+  ne[ph]ew | the son of your brother or sister
+  [ph]armacy | a shop that sells medicine
+  [ph]easant | a bird with a long tail
+  am[ph]ibian | an animal that lives in water and on land
+  atmos[ph]ere | the air around the earth
+know:
+  alth[ough] | even if | We went out, although it rained.
+  var[iou]s | several different | She tried on various hats.
+stretch:
+  spell: hemis[ph]ere | half of the earth | Britain is in the northern hemisphere.
+  Photo means light and graph means write. What is a photograph, word for word? | light writing | far writing | sound writing
+  What shape is a sphere? | a ball | a box | a cone
+
+== Summer 1, Week 5
+card: more silent letters
+tiles: h o n e s t
+rule: silent letters | [h]our | Look for the letter you can not hear: h, n, l, t, b.
+words:
+  [h]our | sixty minutes | The journey took an hour.
+  [h]onest | telling the truth | Be honest about the broken vase.
+  r[h]inoceros | a large animal with horns | The rhinoceros charged at the gate.
+  autum[n] | the season before winter | Leaves fall in autumn.
+  colum[n] | a tall pillar, or a list down a page | Add up each column.
+  sa[l]mon | a pink fish that swims up rivers
+  yo[l]k | the yellow part of an egg
+  bisc[u]it | a small, crisp cake
+  [g]nash | grind your teeth together
+  [w]rinkle | a small crease
+know:
+  w[eigh]t | how heavy something is | Guess the weight of the cake.
+  Feb[r]uary | the second month | It is cold in February.
+stretch:
+  spell: r[h]ubarb | a plant with pink stalks cooked in puddings | We made rhubarb crumble.
+  Which letter is silent in autumn? | n | m | t
+  Which word starts with a silent letter? | honest | happy | hotel
+
+== Summer 1, Review
+
+# ============================================================
+# SUMMER 2
+# ============================================================
+
+== Summer 2, Week 1
+card: -ship -hood -dom
+tiles: friend ship
+rule: -ship -hood -dom | friend[ship] | These endings make nouns: friendship, childhood, freedom.
+words:
+  friend[ship] | being friends | Their friendship lasted for years.
+  child[hood] | the time when you are a child | She spent her childhood in Lahore.
+  free[dom] | being free | The bird flew off to freedom.
+  king[dom] | a land ruled by a king or queen | The kingdom had three rivers.
+  member[ship] | belonging to a club | My library membership is free.
+  owner[ship] | when something is yours
+  neighbour[hood] | the area where you live
+  wis[dom] | knowing what is right and sensible
+  bore[dom] | the feeling of having nothing to do
+  partner[ship] | working together as a pair
+know:
+  fav[our]ite | the one you like best | Blue is my favourite colour.
+  lib[r]ary | a place to borrow books | Meet me outside the library.
+stretch:
+  spell: champion[ship] | a contest to find the best | She won the chess championship.
+  Which word means the time of being a parent? | parenthood | parentship | parentdom
+  Which ending turns wise into a noun? | -dom | -hood | -ship
+
+== Summer 2, Week 2
+card: ie
+tiles: f ie l d
+rule: ie | f[ie]ld | When the sound is ee, it is often spelt ie: chief, belief, shield.
+words:
+  ch[ie]f | the leader | The chief spoke first.
+  bel[ie]f | something you think is true | She has a strong belief in fairness.
+  n[ie]ce | the daughter of your brother or sister | My niece is two.
+  sh[ie]ld | something that protects you | The knight dropped his shield.
+  f[ie]ld | open land | Cows grazed in the field.
+  br[ie]f | short
+  gr[ie]f | great sadness
+  rel[ie]f | the good feeling when worry stops
+  f[ie]rce | angry and strong
+  p[ie]rce | make a hole in
+know:
+  sep[a]rate | not together | We sat in separate rows.
+  di[ff]e[r]ent | not the same | We took a different road.
+stretch:
+  spell: handkerch[ie]f | a cloth for wiping your nose | Grandad folded his handkerchief.
+  We felt ... when the storm passed. | relief | releif | relefe
+  Which word means great sadness? | grief | brief | chief
+
+== Summer 2, Week 3
+card: potatoes, pianos
+tiles: her oes
+rule: -oes | potat[oes] | Some words that end in o add es: heroes, tomatoes. Others just add s: pianos, photos.
+words:
+  tomat[oes] | red, juicy fruits used in salads | Slice the tomatoes thinly.
+  her[oes] | very brave people | The firefighters are heroes.
+  volcan[oes] | mountains that can erupt | Iceland has many volcanoes.
+  ech[oes] | sounds that bounce back | The cave was full of echoes.
+  pian[os] | large instruments with keys | The shop sells pianos.
+  phot[os] | pictures from a camera
+  zer[os] | more than one nought
+  radi[os] | machines that play music and news
+  kangar[oos] | Australian animals that hop
+  mosquit[oes] | small flies that bite
+know:
+  bel[ie]ve | think something is true | Can you believe how tall it is?
+  streng[th] | how strong something is | Test the strength of the rope.
+stretch:
+  spell: buffal[oes] | large wild cattle | Two buffaloes waded into the river.
+  We grew our own ... | tomatoes | tomatos | tomatose
+  Which one is spelt correctly? | photos | photoes | photose
+
+== Summer 2, Week 4
+card: -en -ify
+tiles: sharp en
+rule: -en | bright[en] | These endings make doing words: bright, brighten.
+rule: -ify | simpl[ify] | Simple, simplify. Pure, purify.
+words:
+  bright[en] | make lighter | Lamps brighten the room.
+  sharp[en] | make sharper | Please sharpen my pencil.
+  simpl[ify] | make easier | Can you simplify the rules?
+  terr[ify] | scare very much | Spiders terrify my uncle.
+  dark[en] | get darker | The sky began to darken.
+  length[en] | make longer
+  pur[ify] | make clean
+  magn[ify] | make something look bigger
+  solid[ify] | turn into a solid
+  loos[en] | make less tight
+know:
+  cal[e]nd[a]r | a chart of days and months | Turn the page of the calendar.
+  i[s]land | land with water all round it | Nobody lives on the island.
+stretch:
+  spell: strength[en] | make stronger | Exercise will strengthen your legs.
+  What does a magnifying glass do? | makes things look bigger | makes things louder | makes things clean
+  Which word means make something wider? | widen | wideify | wided
+
+== Summer 2, Week 5
+card: long words, ready for Year 5
+tiles: re con struct
+rule: word parts | [un]predict[able] | Find the root first, then add the start and the end.
+words:
+  [dis]appoint[ment] | being let down | The cancelled trip was a disappointment.
+  [un]believ[able] | hard to believe | The view was unbelievable.
+  [re]construct[ion] | building again | The reconstruction took a year.
+  [un]predict[able] | changing so you can't guess | The weather is unpredictable.
+  [im]patient[ly] | in a hurry, not wanting to wait | She tapped her foot impatiently.
+  [over]cook[ed] | cooked for too long
+  [in]describ[able] | too special for words
+  [un]deni[able] | certainly true
+  [re]produc[tion] | a copy
+  [over]confid[ent] | too sure of yourself
+know:
+  disa[pp]ear | vanish | Watch the rabbit disappear.
+  prob[ab]ly | almost certainly | They are probably asleep.
+stretch:
+  spell: [un]recognis[able] | changed so much you don't know it | Without his beard he was unrecognisable.
+  How many parts are in unbelievable? | 3 | 1 | 6 => un, believe and able
+  What is the root of reconstruction? | construct | reconcile | instruct
+
+== Summer 2, Review

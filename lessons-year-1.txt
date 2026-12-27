@@ -1,0 +1,648 @@
+# Year 1 phonics. Run   node make.js   after editing.
+#
+# How a lesson is written:
+#   sound: ay | p l ay | note     the letters, an example word, and a line shown under it
+#   words: d ay, t r ay           each word split into its sounds, with commas between words
+#   alien: v ay                   made-up words, as in the phonics check
+#   sentences:                    one per line, indented
+#   tricky: their people          the tricky words
+#   spell: tray, cloud            words from this lesson to build from tiles
+#   stretch spell: p l ay g r ou n d
+#   stretch read: a longer sentence
+#
+# Letters that do not make their usual sound have the sound after a slash: ea/e in head.
+# Two letters working apart are joined with a dash: sh a-e k is shake.
+# hear: at the top lists words that sound like another word, each with a sentence the
+# voice says when the word is spelled.
+# Reviews are made by make.js from the five weeks before them.
+
+hear:
+  beach | We made a sandcastle on the beach.
+  threw | She threw the ball to me.
+  bread | Can I have some bread and jam?
+  pear | I ate a juicy green pear.
+  write | I can write my name.
+  throne | The queen sat on her throne.
+  caught | He caught the ball with one hand.
+  four | A dog has four legs.
+
+# ============================================================
+# AUTUMN 1
+# ============================================================
+
+== Autumn 1, Week 1
+card: ai ee igh oa oo ar or
+tiles: s p oo n
+sound: ai | s n ai l | Two letters, one sound.
+sound: ee | s l ee p | Two letters, one sound.
+sound: igh | b r igh t | Three letters, one sound.
+sound: oa | t oa s t | Two letters, one sound.
+sound: oo | s p oo n | A long sound here.
+sound: oo/oo-short | f oo/oo-short t | A short sound here.
+sound: ar | sh ar k | Two letters, one sound.
+sound: or | s p or t | Two letters, one sound.
+words: t r ai l, s w ee p, f r igh t, c oa s t, s c oo p, c r oo/oo-short k, s m ar t, s t or k, b ur s t, c r ow n, p oi n t, b ear d
+alien: z ai t, z oo g, j ow f
+sentences:
+  A snail can sleep on toast.
+  Can you see the bright crown?
+  The shark has a smart beard!
+tricky: said have some were
+spell: spoon, toast, crown
+stretch spell: s t ar l igh t
+stretch read: The moon was so bright that the farmer did not need a torch.
+
+== Autumn 1, Week 2
+card: air er, queen, thicker
+tiles: qu ee n
+sound: air | ch air | Three letters, one sound.
+sound: er | th i ck er | A soft sound at the end of a word.
+sound: ear | s p ear | Three letters, one sound.
+sound: ur | ch ur ch | Two letters, one sound.
+sound: qu | qu ee n | These two letters go together.
+sound: s/z | t r ee s/z | Here the s says z.
+words: t ee th, s t air, sh ee t, air p or t, qu i ck er, sh ar p er, sh or t er, c oa ch e/i s/z, t or ch e/i s/z, l igh t n i ng, s t air s/z, m ar ch i ng
+alien: sh ur b, th oo m, ch oi sh
+sentences:
+  The queen sat on a short chair.
+  Lightning lit up the church.
+  My coach is quicker than a jet!
+tricky: come do there one
+spell: queen, sharper, torches
+stretch spell: th u n d er s t or m
+stretch read: The queen and the king sat next to the church in the dark.
+
+== Autumn 1, Week 3
+card: street, clown, scarf
+tiles: s t or m
+sound: ai | t r ai n | Blend t and r, then add ai.
+sound: ee | g r ee n | Blend g and r, then add ee.
+sound: igh | f l igh t | Blend f and l, then add igh.
+sound: oa | c l oa k | Blend c and l, then add oa.
+sound: oi | s p oi l | Blend s and p, then add oi.
+sound: ow | c l ow n | Blend c and l, then add ow.
+sound: ar | s c ar f | Blend s and c, then add ar.
+sound: or | s t or m | Blend s and t, then add or.
+words: s t r ee t, s c r ee n, s p ar k, f r ow n, t r ai n er, s p r i ng, s t r o ng, s p r i n t, s c r u b, f l oa t i ng, s l ee p er, s c r u n ch
+alien: s t r oi b, g l ee b, s p l ee m
+sentences:
+  The clown has a green scarf.
+  A frog sprints down the street!
+  The strong storm split the tree.
+tricky: what when out today
+spell: street, clown, scarf
+stretch spell: s t r o ng e/i s t
+stretch read: Six green frogs jumped from the tree into the deep pond.
+
+== Autumn 1, Week 4
+card: ay ou oy ea
+tiles: p l ay
+sound: ay | p l ay | The same sound as ai. You see ay at the end of a word.
+sound: ou | c l ou d | The same sound as ow in cow.
+sound: oy | t oy | The same sound as oi. You see oy at the end of a word.
+sound: ea | ea ch | The same sound as ee.
+words: d ay, t r ay, s t ay, sh ou t, r ou n d, m ou th, b oy, e/i n j oy, ea t, b ea ch, t ea m, d r ea m
+alien: v ay, g ou b, f l oy, th ea b
+sentences:
+  We play on the beach all day.
+  The boy has a round toy.
+  Do not shout in a boat!
+tricky: says little here today
+spell: tray, cloud, beach
+stretch spell: p l ay g r ou n d
+stretch read: Today the clouds are so round that they look like sheep.
+
+== Autumn 1, Week 5
+card: holiday, teacher
+tiles: t ea ch er
+sound: ay | c r ay o/er n | A longer word. Read it one part at a time.
+sound: ou | a/er b ou t | The a at the start is a soft sound.
+sound: oy | a/er nn oy | Two parts: a, nnoy.
+sound: ea | t ea ch er | Two parts: tea, cher.
+words: p l ay i ng, h o l i/er d ay, d i s p l ay, a/er r ou n d, th ou s/z a/er n d, f ou n d, d e/i s t r oy, e/i n j oy i ng, r ea d i ng, p ea n u t, t ea p o t, d r ea m i ng
+alien: z ay m o p, ch ou n i b, v ea k er
+sentences:
+  The teacher is reading to us.
+  I enjoy playing in the rain.
+  A thousand crayons fell off the desk!
+tricky: they you was my
+spell: about, reading, crayon
+stretch spell: u n d er g r ou n d
+stretch read: A thousand ants marched around the teapot and had a feast.
+
+== Autumn 1, Review
+
+# ============================================================
+# AUTUMN 2
+# ============================================================
+
+== Autumn 2, Week 1
+card: ir ie ue u
+tiles: b ir d
+sound: ir | b ir d | The same sound as ur in turn.
+sound: ie | p ie | The same sound as igh.
+sound: ue | b l ue | The same sound as oo in moon.
+sound: ue/yoo | r e s c ue/yoo | Here ue says you.
+sound: u/yoo | u/yoo n i c or n | Here the letter u says its own name.
+words: g ir l, f ir s t, sh ir t, th ir d, t ie, c r ie d, g l ue, t r ue, c l ue, v a l ue/yoo, m u/yoo s/z i c, h u/yoo m a/er n
+alien: z ir t, v ie b, s n ue
+sentences:
+  The first girl has a blue shirt.
+  Can you rescue the bird?
+  The unicorn likes pie and loud music!
+tricky: their people oh your
+spell: bird, glue, shirt
+stretch spell: b ir th d ay
+stretch read: The people rescued their little bird from the tree.
+
+== Autumn 2, Week 2
+card: o i a e
+tiles: t i g er
+sound: o/oa | o/oa p e/er n | Here o says its own name.
+sound: i/igh | t i/igh g er | Here i says its own name.
+sound: a/ai | p a/ai p er | Here a says its own name.
+sound: e/ee | e/ee v e/er n | Here e says its own name.
+words: c o/oa l d, g o/oa l d, m o/oa s t, p o/oa s t, f i/igh n d, k i/igh n d, w i/igh l d, ch i/igh l d, r o/oa b o t, s p i/igh d er, a/ai c or n, a/ai p r o/er n
+alien: z o/oa l d, g i/igh n d, f l o/oa s t
+sentences:
+  The spider is on my paper.
+  Can you find the gold robot?
+  She was kind to the wild tiger.
+tricky: Mr Mrs Ms ask
+spell: gold, robot, spider
+stretch spell: p o/er t a/ai t o/oa
+stretch read: Mrs Reed asked the child to find a kind tiger.
+
+== Autumn 2, Week 3
+card: a-e i-e o-e u-e
+tiles: c a k e
+sound: a-e | sh a-e k | The e at the end makes a say its name.
+sound: i-e | t i-e m | The e at the end makes i say its name.
+sound: o-e | h o-e m | The e at the end makes o say its name.
+sound: u-e | r u-e d | The same sound as oo in moon.
+sound: u-e/yoo | c u-e/yoo t | Here u-e says you.
+words: c a-e k, g a-e m, s n a-e k, p l a-e t, b i-e k, s l i-e d, s m i-e l, b o-e n, s t o-e n, r o-e p, f l u-e t, c u-e/yoo b
+alien: z a-e b, th r i-e m, g l o-e f, sh u-e p
+sentences:
+  The snake hid under the stone.
+  I can ride my bike home.
+  Take the plate off the cake!
+tricky: could would should our
+spell: snake, smile, stone
+stretch spell: s u n sh i-e n
+stretch read: Would you like to slide down a rope made of cake?
+
+== Autumn 2, Week 4
+card: e-e ew ie aw
+tiles: c l aw
+sound: e-e | th/th-voiced e-e s/z | The e at the end makes e say its name.
+sound: ew | ch ew | The same sound as oo in moon.
+sound: ew/yoo | n ew/yoo | Here ew says you.
+sound: ie/ee | sh ie/ee l d | Here ie says ee.
+sound: aw | c l aw | The same sound as or.
+words: a th l e-e t, g r ew, f l ew, s c r ew, f ew/yoo, f ie/ee l d, th ie/ee f, ch ie/ee f, s aw, d r aw, l aw n, c r aw l
+alien: th r aw, v ie/ee l d, s n ew
+sentences:
+  The thief ran across the field.
+  I saw a hawk with sharp claws.
+  We grew a few green beans.
+tricky: house mouse water want
+spell: grew, field, crawl
+stretch spell: n ew/yoo s/z p a/ai p er
+stretch read: The mouse chewed a hole in the newspaper.
+
+== Autumn 2, Week 5
+card: same sound, new spelling
+tiles: k i t e
+sound: ai ay a/ai a-e | b r a-e v | Four ways to spell one sound.
+sound: ee ea e/ee ie/ee e-e | c r ea m | Five ways to spell one sound.
+sound: igh ie i/igh i-e | k i-e t | Four ways to spell one sound.
+sound: oa o/oa o-e | n o-e s/z | Three ways to spell one sound.
+sound: oo ue u-e ew | th r ew | Four ways to spell one sound.
+words: p l ai n, s p r ay, s p a-e d, c l ea n, b r ie/ee f, th e-e m, t r ie d, b l i/igh n d, p r i-e d, f l oa t, b r o-e k, b l ew
+alien: g l ay, th o-e v, f r ee m, s m i-e f
+sentences:
+  The kite broke in the tree.
+  She threw a paper plane.
+  The chief tried the cream cake.
+tricky: people would want their
+spell: brave, cream, threw
+stretch spell: c o/er m p l e-e t
+stretch read: If you stay inside, you will not see the bright blue kites.
+
+== Autumn 2, Review
+
+# ============================================================
+# SPRING 1
+# ============================================================
+
+== Spring 1, Week 1
+card: y ea wh oe ou
+tiles: h a pp y
+sound: y/ee | f u nn y/ee | At the end of a long word, y says ee.
+sound: ea/e | h ea/e d | Here ea says e, as in bed.
+sound: wh | wh ee l | The same sound as w.
+sound: oe | t oe | The same sound as oa.
+sound: ou/oa | sh ou/oa l d er | Here ou says oa.
+words: h a pp y/ee, s u nn y/ee, p ar t y/ee, b a/ai b y/ee, b r ea/e d, r ea/e d y/ee, f ea/e th/th-voiced er, wh i-e t, wh a-e l, wh i s p er, g oe s/z, b ou/oa l d er
+alien: z u mm y/ee, wh i b, s m oe
+sentences:
+  The baby whale is happy.
+  Is there a feather on my head?
+  The white whale goes to a party.
+tricky: any many again
+spell: happy, bread, white
+stretch spell: s t r aw b e/er rr y/ee
+stretch read: Many funny birds landed on the boulder again.
+
+== Spring 1, Week 2
+card: y ow g ph
+tiles: s n ow
+sound: y/igh | f l y/igh | At the end of a short word, y says igh.
+sound: ow/oa | s n ow/oa | Here ow says oa.
+sound: g/j | g/j i/igh a/er n t | Before e, i or y, g can say j.
+sound: ph | ph o-e n | The same sound as f.
+words: c r y/igh, d r y/igh, s k y/igh, wh y/igh, g r ow/oa, th r ow/oa, y e ll ow/oa, w i n d ow/oa, g/j e m, m a g/j i c, d o l ph i n, e l e/i ph a/er n t
+alien: ph i m, g l y/igh, g/j e m p
+sentences:
+  An elephant cannot fly!
+  Why did the dolphin cry?
+  Look at the snow on my window.
+tricky: who whole where two
+spell: cry, yellow, magic
+stretch spell: b u tt er f l y/igh
+stretch read: Where did the giant hide his two magic phones?
+
+== Spring 1, Week 3
+card: le al c ve
+tiles: a pp le
+sound: le | a pp le | At the end of a word, le says ul.
+sound: al | m e t al | Another way to spell ul at the end.
+sound: c/s | i-e c/s | Before e, i or y, c says s.
+sound: ve | g i ve | At the end of a word, v always has an e.
+words: t a/ai b le, b o tt le, c a n d le, j u n/ng g le, p e d al, a n i m al, c/s i t y/ee, f a-e c/s, s p a-e c/s, p e n c/s i/er l, l i ve, t w e l ve
+alien: f u bb le, c/s e m, p l i-e c/s
+sentences:
+  The animals live in the jungle.
+  Twelve apples fell off the table.
+  Can I give you a pencil?
+tricky: school call different
+spell: apple, city, twelve
+stretch spell: c/s ir c le
+stretch read: Give the apple and the bottle to the little animal.
+
+== Spring 1, Week 4
+card: o-e o ou se ce ey
+tiles: m o n ey
+sound: o-e/u | s o-e/u m | Here o-e says u, as in cup.
+sound: o/u | m o/u th/th-voiced er | Here o says u, as in cup.
+sound: ou/u | y ou/u ng | Here ou says u, as in cup.
+sound: se | ch ee se | Here se says z.
+sound: se/s | h or se/s | Here se says s.
+sound: ce | f e n ce | Here ce says s.
+sound: ey | d o n/ng k ey | At the end of a word, ey says ee.
+words: d o-e/u n, g l o-e/u v, m o/u n th, b r o/u th/th-voiced er, m o/u n ey, d ou/u b le, p l ea se, g oo se/s, p r i n ce, v oi ce, v a ll ey, ch i m n ey
+alien: z e n ce, g l oo se/s, b i m p ey
+sentences:
+  My brother has some money.
+  Please give the horse a carrot.
+  The young donkey jumped the fence.
+tricky: thought through friend work
+spell: fence, money, horse
+stretch spell: a/er n o/u th/th-voiced er
+stretch read: My friend thought the noise came from the chimney.
+
+== Spring 1, Week 5
+card: ui ou, same sound, new spelling
+tiles: f r ui t
+sound: ui | f r ui t | The same sound as oo in moon.
+sound: ou/oo | s ou/oo p | Here ou says oo, as in moon.
+sound: ee ea y/ee ey | k ey | More ways to spell ee.
+sound: s ss c/s ce se/s | b ou n ce | Five ways to spell s.
+sound: z zz se | n oi se | Three ways to spell z.
+sound: oa ow/oa oe ou/oa | s l ow/oa | More ways to spell oa.
+words: s ui t, j ui ce, b r ui se, g r ou/oo p, j e ll y/ee, c l ea n er, p r i-e c/s, s i n ce, r ai se, n o-e s/z, b ow/oa l, e l b ow/oa
+alien: z ui ce, s p r ou n ce, m oa f
+sentences:
+  Drink the juice from the green bowl.
+  The whole group had soup.
+  The goose made a loud noise.
+tricky: any where friend school
+spell: juice, group, noise
+stretch spell: p i-e n a pp le
+stretch read: The queen gave each young prince a suit and a bowl of fruit.
+
+== Spring 1, Review
+
+# ============================================================
+# SPRING 2
+# ============================================================
+
+== Spring 2, Week 1
+card: or u are au aur oor al
+tiles: w or l d
+sound: or/ur | w or/ur d | After w, or says ur.
+sound: u/oo-short | b u/oo-short sh | Here u says oo, as in book.
+sound: are | sh are | The same sound as air.
+sound: au | l au n ch | The same sound as or.
+sound: aur | d i/igh n o/er s aur | The same sound as or.
+sound: oor | f l oor | The same sound as or.
+sound: al/or | w al/or k | Here al says or.
+words: w or/ur m, w or/ur l d, w or/ur s t, c are, s c are, s qu are, p u/oo-short dd i ng, s au ce, d oor, t al/or k, ch al/or k, a s t r o/er n au t
+alien: b l au k, s m oor, d r are
+sentences:
+  The dinosaur made the floor shake.
+  Take care near the square pond.
+  An astronaut cannot walk home!
+tricky: once laugh
+spell: world, square, chalk
+stretch spell: d i/igh n o/er s aur
+stretch read: Once, the worst storm in the world scared a little dinosaur.
+
+== Spring 2, Week 2
+card: tch ture al a
+tiles: c a tch
+sound: tch | m a tch | The same sound as ch.
+sound: ture | p i c ture | These four letters say cher.
+sound: al/ar | h al/ar f | Here al says ar.
+sound: a/ar | f a/ar th/th-voiced er | Here a says ar.
+words: c a tch, f e tch, h u tch, s t r e tch, k i tch e/er n, k e tch u p, c a p ture, c r ea ture, a/er d v e n ture, c al/ar m, p al/ar m, r a/ar th/th-voiced er
+alien: g l e tch, z a tch, m e p ture
+sentences:
+  My father is in the kitchen.
+  The creature ran to catch me!
+  We went on a big adventure.
+tricky: because eye
+spell: catch, kitchen, picture
+stretch spell: f ur n i ture
+stretch read: Stretch up and fetch the picture because it is rather high.
+
+== Spring 2, Week 3
+card: a ear ere, soft vowels
+tiles: b ear
+sound: a/or | b a/or ll | Before l, a often says or.
+sound: a/er | a/er g o/oa | A soft sound. Many long words have one.
+sound: a/o | s w a/o n | After w, a says o, as in hot.
+sound: ear/air | b ear/air | Here ear says air.
+sound: ere/air | th/th-voiced ere/air | Here ere says air.
+words: t a/or ll, s m a/or ll, a/or l w ay s/z, a/er l o-e n, b a/er ll oo n, l e m o/er n, w a/o s p, s w a/o p, s qu a/o sh, w ear/air, p ear/air, n o/oa wh ere/air
+alien: z a/or ll, qu a/o m p, f r a/or ll
+sentences:
+  The small swan swam alone.
+  I always wear a tall hat.
+  Where did the bear get that pear?
+tricky: once eye laugh because
+spell: small, swap, pear
+stretch spell: a/or l r ea/e d y/ee
+stretch read: The wasp and the bear both want to squash my lemon cake.
+
+== Spring 2, Week 4
+card: ear wr st sc or
+tiles: w r i t e
+sound: ear/ur | l ear/ur n | Here ear says ur.
+sound: wr | wr i s t | The w is silent.
+sound: st/s | wh i st/s le | The t is silent.
+sound: sc | sc i/igh e/er n ce | The c is silent.
+sound: or/er | a c t or/er | A soft sound at the end of a word.
+words: ear/ur th, ear/ur l y/ee, h ear/ur d, s ear/ur ch, wr i-e t, wr o ng, wr a p, l i st/s e/er n, sc i ss/z or/er s/z, d o c t or/er, t r a c t or/er, v i s/z i t or/er
+alien: wr e m, wr oo p, th ear/ur n
+sentences:
+  Listen to the early bird.
+  The doctor wraps my wrist.
+  Write down what you heard.
+tricky: their whole different two
+spell: earth, write, listen
+stretch spell: ear/ur th w or/ur m
+stretch read: The science teacher heard a whistle and searched for the tractor.
+
+== Spring 2, Week 5
+card: ch ch ze
+tiles: s ch oo l
+sound: ch/k | s ch/k oo l | Here ch says k.
+sound: ch/sh | ch/sh e f | Here ch says sh.
+sound: ze | f r ee ze | The same sound as z.
+words: e ch/k o/oa, a n/ng ch/k or/er, ch/k e m i s t, s t o/u m a/er ch/k, m e/i ch/k a n i c, p a r a/er ch/sh u-e t, b r ee ze, s n ee ze, s qu ee ze, s n oo ze, b r o n ze, m ai ze
+alien: g l oo ze, th r ee ze, b r e ff le
+sentences:
+  The chef had to sneeze.
+  I can hear an echo in the school.
+  A cold breeze made us freeze.
+tricky: thought through because friend
+spell: echo, sneeze, chemist
+stretch spell: or ch/k e/i s t r a/er
+stretch read: The chef heard an echo when he dropped the bronze bowl.
+
+== Spring 2, Review
+
+# ============================================================
+# SUMMER 1: practice for the phonics check in June.
+# Made-up words come first, as they do in the check.
+# ============================================================
+
+== Summer 1, Week 1
+card: check practice: ay a-e ea e
+tiles: z ay
+first: alien
+sound: ay | c l ay | Usually at the end of a word.
+sound: a-e | b r a-e k | Look for the e at the end.
+sound: ea | s t ea m | The same sound as ee.
+sound: e/ee | e/ee v e/er n | Here e says its own name.
+alien: z ay, th r ay, b l a-e f, s n a-e b, j ea m, c l ea b, ch o v, v i s t, m u l b, g r o sh
+words: s t r ay, s c r a-e p, b ea s t, s p ea k, ch e s t, b l a nk, sh e l f, d r i f t, s w u ng, f l a sh
+sentences:
+  The beast left a trail of clay.
+  Steam came off the brakes.
+tricky: again people
+spell: steam, scrape
+stretch spell: d ay d r ea m
+stretch read: At the end of each day, the beast speaks to the sea.
+
+== Summer 1, Week 2
+card: check practice: ie i-e o o-e
+tiles: g l i p e
+first: alien
+sound: ie | s p ie d | The same sound as igh.
+sound: i-e | p r i-e z | Look for the e at the end.
+sound: o/oa | m o/oa s t | Here o says its own name.
+sound: o-e | th r o-e n | Look for the e at the end.
+alien: g l i-e p, f r i-e n, s p r o-e b, v o-e p, f l o m p, y e ng, sh u b, d r i n t, qu e m p, th r a d
+words: c r i-e m, g l o-e b, s m o-e k, t r ie d, s w i f t, t r u nk, l u ng, m o th, b l i nk, s t r i p
+sentences:
+  The prize is a gold globe.
+  A moth landed on the throne.
+tricky: their could
+spell: throne, prize
+stretch spell: l i-e m s t o-e n
+stretch read: He tried to hide the prize behind a globe made of stone.
+
+== Summer 1, Week 3
+card: check practice: ue ew u-e aw
+tiles: g l aw
+first: alien
+sound: ue | c l ue | The same sound as oo in moon.
+sound: ew | c r ew | The same sound as oo in moon.
+sound: u-e | p r u-e n | Look for the e at the end.
+sound: aw | y aw n | The same sound as or.
+alien: g l aw, ch aw n, f r ew, g l u-e n, b r u-e k, p l ue, sh ar b, f u s p, qu ee p, s t r oi l
+words: s t r aw, sh aw l, b r ew, t r ue, r u-e l, s c oo p, m ar ch, w ee p, s p oi l t, th or n
+sentences:
+  The crew looked for a clue.
+  She gave a yawn and a stretch.
+tricky: would our
+spell: clue, yawn
+stretch spell: s c r ew d r i/igh v er
+stretch read: The crew threw a few straws and a prune into the blue sea.
+
+== Summer 1, Week 4
+card: check practice: ir ou oy ea
+tiles: th ir b
+first: alien
+sound: ir | s k ir t | The same sound as ur.
+sound: ou | s p r ou t | The same sound as ow in cow.
+sound: oy | j oy | The same sound as oi.
+sound: ea/e | th r ea/e d | Here ea says e, as in bed.
+alien: th ir b, v ir p, b r ou f, s l ou n d, s m oy, s p l e g, j ar n, f ee p, ch e p, g l or p
+words: t w ir l, s qu ir m, m ou th, h ou n d, e/i n j oy, s p r ea/e d, d u s k, s w i ng, s n or t, h oo f
+sentences:
+  Her skirt will twirl and twirl.
+  Spread jam on the toast.
+tricky: water mouse
+spell: twirl, mouth
+stretch spell: th ir t ee n
+stretch read: The third hound found a sprout and enjoyed it.
+
+== Summer 1, Week 5
+card: check practice: longer words
+tiles: g r i m p le
+first: alien
+sound: ph | ph o/oa t o/oa | The same sound as f.
+sound: wh | wh i s k er | The same sound as w.
+sound: ow/oa | p i ll ow/oa | Here ow says oa.
+sound: g/j | g/j i n g/j er | Before e, i or y, g can say j.
+alien: ph u s t, wh i l f, g l ar k, s p l i s k, r a b n i p, m i sh e/i t, v e m b er, c r a tt e/er n, l ur f y/ee, g r i m p le
+words: t ur n i p, r e p t i-e l, f i n i sh, v e l v e/i t, b l a n/ng k e/i t, h ar v e/i s t, sh a d ow/oa, g/j e n t le, p ur p le, d e/i l igh t
+sentences:
+  The reptile hid under my pillow.
+  Take a photo of the ginger cat.
+tricky: who where
+spell: photo, pillow
+stretch spell: a l ph a/er b e t
+stretch read: A gentle elephant with white whiskers slept on a velvet pillow.
+
+== Summer 1, Review
+card: full practice check: 40 words
+tiles: ch e ck
+check:
+  alien: i g, m e p, g a x, e m p, th a z, qu e ck, sh e v, d oi l, b l e n, f r i p, z o n d, h i l p
+  words: ch i ll, d ee p, h or n, qu i z, p l u m, t u s k, b e n d, s w i m
+  alien: z u-e d, j air, f l ir m, f a-e b, s c r i f t, s t r e ll, b r e m p t, s p l a ff
+  words: ph o-e n, b l a-e m, d ir t, sh i-e n, s t r i c t, sh r i nk, c r u n ch, s p l i n t, m o d er n, p l a s t i c, ch ar c oa l, d e/i l igh t
+
+# ============================================================
+# SUMMER 2
+# ============================================================
+
+== Summer 2, Week 1
+card: eigh aigh kn gn mb eer
+tiles: kn i f e
+sound: eigh | eigh t | Four letters, one sound: ai.
+sound: aigh | s t r aigh t | Four letters, one sound: ai.
+sound: ey/ai | g r ey/ai | Here ey says ai.
+sound: ea/ai | b r ea/ai k | Here ea says ai.
+sound: kn | kn ee | The k is silent.
+sound: gn | gn aw | The g is silent.
+sound: mb | th u mb | The b is silent.
+sound: eer | d eer | The same sound as ear in hear.
+words: w eigh, g r ea/ai t, s t ea/ai k, kn o ck, kn i-e f, kn igh t, gn o-e m, l a mb, c r u mb, c l i/igh mb, ch eer, s t eer
+sentences:
+  The knight knocked eight times.
+  The lamb licked up the crumbs.
+  Climb up and cheer!
+tricky: busy beautiful pretty hour
+spell: knife, crumb, great
+stretch spell: kn u ck le
+stretch read: It took the busy knight an hour to climb the beautiful hill.
+
+== Summer 2, Week 2
+card: su si dge y ge
+tiles: b r i dge
+sound: su/zh | t r ea/e su/zh re/er | Here su says zh.
+sound: si/zh | v i si/zh o/er n | Here si says zh.
+sound: dge | b r i dge | After a short vowel, j is spelt dge.
+sound: y/i | c r y/i s t al | In the middle of a word, y can say i.
+sound: ge | l ar ge | At the end of a word, ge says j.
+words: m ea/e su/zh re/er, t e l e/i v i si/zh o/er n, b a dge, h e dge, f r i dge, j u dge, g/j y/i m, m y/i th, c a/ai ge, h u/yoo ge, o r a/i n ge, s p o/u n ge
+sentences:
+  There is an orange in the fridge.
+  The huge badger hid the treasure.
+  Measure the bridge with a stick.
+tricky: move improve parents shoe
+spell: bridge, huge, measure
+stretch spell: h e dge h o g
+stretch read: My parents found a shoe and a crystal under the bridge.
+
+== Summer 2, Week 3
+card: ti ssi si ci
+tiles: s t a ti on
+sound: ti | p o/oa ti o/er n | In the middle of a word, ti says sh.
+sound: ssi | m i ssi o/er n | Here ssi says sh.
+sound: si/sh | m a n si/sh o/er n | Here si says sh.
+sound: ci | s p e ci al | Here ci says sh.
+words: a c ti o/er n, s t a/ai ti o/er n, f i c ti o/er n, l o/oa ti o/er n, p o/er s/z i ti o/er n, c o/er ll e c ti o/er n, p er m i ssi o/er n, d i s c u ssi o/er n, m a/er g/j i ci a/er n, m u/yoo s/z i ci a/er n, p r e ci ou/er s, d e/i l i ci ou/er s
+sentences:
+  The magician drank a potion.
+  Our mission is to find the mansion.
+  That cake looks special and delicious!
+tricky: beautiful move busy shoe
+spell: action, station, special
+stretch spell: a/er dd i ti o/er n
+stretch read: The musician had permission to play at the station.
+
+== Summer 2, Week 4
+card: augh our oar ore
+tiles: s c ore
+sound: augh | d augh t er | Four letters, one sound: or.
+sound: our | f our | The same sound as or.
+sound: oar | r oar | The same sound as or.
+sound: ore | m ore | The same sound as or.
+words: c augh t, t augh t, n augh t y/ee, p our, c our se/s, b oar d, s oar, s c ore, s n ore, s t ore, e/i x p l ore, b e/i f ore
+sentences:
+  My daughter likes to explore.
+  The naughty bear began to snore.
+  We scored four goals before lunch.
+tricky: pretty hour improve parents
+spell: caught, four, score
+stretch spell: s ea sh ore
+stretch read: Before the storm, fourteen birds soared over the shore.
+
+== Summer 2, Week 5
+card: long words, ready for Year 2
+tiles: r o ck e t
+sound: or aw au al/or ore | l aw n | More ways to spell or.
+sound: ur ir or/ur ear/ur | ear/ur th | More ways to spell ur.
+sound: air are ear/air ere/air | s c are | More ways to spell air.
+sound: ch tch ture | c a tch | More ways to spell ch.
+sound: j g/j ge dge | b r i dge | More ways to spell j.
+words: c a t er p i ll ar/er, c r o c o/er d i-e l, u m b r e ll a/er, h o s p i t al, c o/er m p u/yoo t er, y e s t er d ay, r e/i m e m b er, t o/er m o rr ow/oa, h e l i c o p t er, sc i/igh e/er n t i s t, k a n/ng g a/er r oo, d i ff e/er r e/er n t
+sentences:
+  The crocodile lost his umbrella.
+  A scientist can use a computer.
+  Tomorrow we will see a helicopter!
+tricky: people thought beautiful because
+spell: crocodile, computer, umbrella
+stretch spell: h i pp o/er p o t a/er m u/er s
+stretch read: Yesterday the kangaroo remembered where she had left her umbrella.
+
+== Summer 2, Review
+
+# ============================================================
+# Words used in sentences that are not in a word list above.
+# make.js needs their sounds to check them.
+# ============================================================
+extra: o/oa v er, f r o m, u s, w e n t, h a d, s w a m, th/th-voiced a n, f ar m er, u n d er, m ar ch ed/t, f ea s t, n ee d
+extra: l i t, n e x t, s p r i n t s, c l ou d s/z, c r ay o/er n s/z, a n t s, l ou d, r e s c ue/yoo d, r ee d, h i d, r i-e d, t a-e k, m a-e d
+extra: a/er c r o ss, h aw k, c l aw s/z, b ea n s/z, ch ew ed/d, h o-e l, p l a-e n, i f, i n s i-e d, k i-e t s, b ir d s/z, c a nn o t, h i-e d
+extra: ph o-e n s/z, a n i m al s/z, a pp le s/z, c a rr o/er t, c a-e m, g a-e v, s c are d, b o/oa th, wr a p s, s ear/ur ch ed/t, d r o pp ed/t
+extra: l e f t, b r a-e k s, e n d, s p ea k s, s ea, b e/i h i/igh n d, l oo/oo-short k ed/t, s t r aw s/z, e/i n j oy ed/d, wh i s k er s/z, s l e p t
+extra: kn o ck ed/t, t i-e m s/z, l i ck ed/t, c r u mb s/z, t oo/oo-short k, b a dg er, s t i ck, d r a nk, l oo/oo-short k s, b e/i g a n, s c ore d
+extra: g oa l s/z, l u n ch, f our t ee n, s oar ed/d, sh ore, l o s t, u-e/yoo s/z, r e/i m e m b er ed/d

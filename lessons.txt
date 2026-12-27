@@ -10,6 +10,9 @@
 #   sentences:                   one per line, indented
 #     Dad sat.
 #   tricky: is the               the tricky words
+#   spell: sat tap               words from this lesson to build from letter tiles
+#   alien: t a s, n i d          made-up words split into sounds, for a stretch
+#   stretch: The cat ...         a longer sentence, for a stretch
 #
 # A word in two parts has a - in the middle (rock-et). It shows in two colours.
 # A caption is lower case with no full stop (a tap). A sentence starts with a
@@ -29,6 +32,8 @@ sound: p | pat | A quick puff of air from closed lips. Keep it short. Do not add
 words: at sat pat tap
 sentences:
   a tap
+spell: sat tap
+alien: t a s
 
 == Autumn 1, Week 2
 sound: i | in | A short sound, as at the start of in.
@@ -40,6 +45,8 @@ sentences:
   Dad sat.
   Tip it in a pan.
   Did it tip?
+spell: pin man sad
+alien: n i d, m i p
 
 == Autumn 1, Week 3
 sound: g | dig | A quick sound from the back of the mouth, as at the start of get. Keep it short. Do not add uh.
@@ -52,6 +59,9 @@ sentences:
   A cat sat on a mat.
   Can a pig dig?
 tricky: is
+spell: dog cat kit
+alien: k i g, g o m
+stretch: A cat is on a mat. A dog is on top!
 
 == Autumn 1, Week 4
 sound: ck | sock | Two letters, one sound. It is the same sound as c and k, and it comes at the end of a word.
@@ -64,6 +74,9 @@ sentences:
   A duck is on a rock.
   Is it a red sock?
 tricky: I
+spell: red duck sun
+alien: m e ck, r u d
+stretch: I can run. I can get up on a red rock.
 
 == Autumn 1, Week 5
 sound: h | hat | A quiet breath out, like panting: h. Do not add uh.
@@ -76,6 +89,9 @@ sentences:
   A big bug is on a log.
   I had fun on a bus.
 tricky: the
+spell: hat bed leg
+alien: l u b, h i b
+stretch: The hen sat on a big bug on the bus.
 
 == Autumn 1, Review
 sound: s | sat
@@ -124,6 +140,9 @@ sentences:
   The doll is in the cot.
   Is the jam in the jug?
 tricky: put pull full as
+spell: bell kiss jam
+alien: j u ff, h e ff
+stretch: Pull the full bag off the bed.
 
 == Autumn 2, Week 2
 sound: v | van | A long buzzing sound. Put your top teeth on your bottom lip: vvv.
@@ -136,6 +155,9 @@ sentences:
   Is the box full?
   The wig is wet.
 tricky: and has his her
+spell: van box yes
+alien: w u x, y e v
+stretch: The vet has a box and his van is wet.
 
 == Autumn 2, Week 3
 card: z zz qu ch
@@ -150,6 +172,9 @@ sentences:
   The duck can quack!
   Chop up the chips.
 tricky: go no to into
+spell: zip chip quick
+alien: qu a zz, ch o b
+stretch: His ducks had chips and his dog had jam.
 
 == Autumn 2, Week 4
 sound: sh | ship | The quiet sound, as if hushing someone: shhh.
@@ -162,6 +187,9 @@ sentences:
   I think the fish is pink.
   Go to the shop with Dad.
 tricky: she push he of
+spell: ship ring pink
+alien: sh u ng, th o ck
+stretch: The king had a pink fish and a thin ring.
 
 == Autumn 2, Week 5
 card: s on the end
@@ -173,6 +201,9 @@ sentences:
   The dogs dig in the mud.
   Push the bags into the shed!
 tricky: we me be
+spell: bags hens rings
+alien: ch o g s/z, v e m s/z
+stretch: We had bags of nuts and he had cups of jam.
 
 == Autumn 2, Review
 sound: ff | off
@@ -217,6 +248,9 @@ sentences:
   I can see a light at night.
   Can we get in the boat?
 tricky: the to go she
+spell: rain feet light
+alien: v oa f, j igh
+stretch: The goat and the sheep wait in the rain at night.
 
 == Spring 1, Week 2
 card: oo oo ar or
@@ -230,6 +264,9 @@ sentences:
   The car is in the park.
   I put the fork in the jar.
 tricky: was you they
+spell: moon farm fork
+alien: v or p, k oo f
+stretch: The moon is high and we can see the dark farm.
 
 == Spring 1, Week 3
 sound: ur | turn | Two letters, one sound: ur, as in turn.
@@ -242,6 +279,9 @@ sentences:
   They sat down near the cow.
   Now turn the coin.
 tricky: my by all
+spell: turn cow coin
+alien: j ur b, v oi b
+stretch: The owl hid a coin near the cow in the barn.
 
 == Spring 1, Week 4
 card: air er
@@ -253,6 +293,9 @@ sentences:
   My kitten has long hair.
   The rabbit is in the garden.
 tricky: are sure pure
+spell: chair ham-mer let-ter
+alien: z air, m e bb er
+stretch: The big-ger rab-bit had din-ner on a chair in the gar-den.
 
 == Spring 1, Week 5
 card: longer words
@@ -270,6 +313,9 @@ sentences:
   Can the rocket go to the moon?
   Put the napkin in my pocket.
 tricky: was you they my
+spell: sun-set rock-et pock-et
+alien: t o b n i p, w e s p o d
+stretch: The rob-in and the rab-bit had a pic-nic in the farm gar-den.
 
 == Spring 1, Review
 sound: ai | rain
@@ -317,6 +363,9 @@ sentences:
   Look at the light on the road!
   I can hear the owl at night.
 tricky: was you they all
+spell: light road town
+alien: g oa ch, j ur n
+stretch: Look down the dark road and see if a car is near.
 
 == Spring 2, Week 2
 card: air er, double letters
@@ -334,6 +383,9 @@ sentences:
   Can you get the letter for me?
   This hammer is better!
 tricky: are sure my by
+spell: hair sum-mer kit-ten
+alien: qu air, l o mm er
+stretch: The kit-ten sat near the lad-der all sum-mer.
 
 == Spring 2, Week 3
 card: sheep, torch
@@ -351,6 +403,9 @@ sentences:
   Look at the sheep on the hill.
   Put the torch on the chair.
 tricky: you they all are
+spell: sheep torch shark
+alien: ch oo sh, th or sh
+stretch: The coach took the sheep to church in the rain.
 
 == Spring 2, Week 4
 card: cooking, farmyard
@@ -368,6 +423,9 @@ sentences:
   Dad is cooking popcorn.
   I am looking for my raincoat.
 tricky: was sure my all
+spell: cook-ing rain-coat farm-yard
+alien: z ee b i ng, m oi l c a p
+stretch: I am feed-ing the goat and look-ing for my fish-ing coat.
 
 == Spring 2, Week 5
 card: visit, boxes
@@ -385,6 +443,9 @@ sentences:
   I had raisins for dinner.
   Put the dishes in the sink.
 tricky: he she we be
+spell: box-es vis-it torch-es
+alien: z o sh e/i s/z, b i x e/i s/z
+stretch: The fox-es hid six torch-es and ten box-es in the shed.
 
 == Spring 2, Review
 sound: ai | rain
@@ -432,6 +493,9 @@ sentences:
   Jump in the pond!
   Put the milk on the desk.
 tricky: said so have like
+spell: tent milk jump
+alien: v e m p, g o s k
+stretch: My best gift is the red tent next to the pond.
 
 == Summer 1, Week 2
 card: frog, crab
@@ -449,6 +513,9 @@ sentences:
   I like the red flag.
   Stop and clap!
 tricky: some come love do
+spell: frog flag swim
+alien: p l o g, g r e m
+stretch: The crab and the frog swam and slid on the wet steps.
 
 == Summer 1, Week 3
 card: stamp, strap
@@ -466,6 +533,9 @@ sentences:
   Do you like crisps?
   I love to sprint to the shop.
 tricky: were here little says
+spell: stamp drink string
+alien: s t r i m p, s p l o n d
+stretch: The string is so strong that it will not snap.
 
 == Summer 1, Week 4
 card: sandpit
@@ -483,6 +553,9 @@ sentences:
   Here is my lunchbox.
   I can do a handstand!
 tricky: there when what one
+spell: lunch-box sand-pit hel-met
+alien: t r o g l u m p, s p i n z a t
+stretch: There is one pump-kin and a drum-kit in the sand-pit.
 
 == Summer 1, Week 5
 card: -ing -ed -est
@@ -500,6 +573,9 @@ sentences:
   The butter melted in the hot pan.
   Dad is helping me.
 tricky: out today
+spell: jump-ed land-ed soft-est
+alien: g l i m p i ng, v o n t e/i d
+stretch: The quick-est frog jump-ed and land-ed on the soft-est log.
 
 == Summer 1, Review
 sound: sh | shop
@@ -541,6 +617,9 @@ sentences:
   The snail is on the train!
   Can you paint a clown?
 tricky: said have like what
+spell: paint train toast
+alien: s p oi n d, b l ai t
+stretch: The clown had burnt toast and a snail on a spoon.
 
 == Summer 2, Week 2
 card: green, street
@@ -558,6 +637,9 @@ sentences:
   The brown dog ran down the street.
   Are the sweets free?
 tricky: were there one some
+spell: green street brown
+alien: s c r oo b, s p l ee t
+stretch: Three green frogs float down the street in the storm.
 
 == Summer 2, Week 3
 card: chimps, benches
@@ -575,6 +657,9 @@ sentences:
   Pack the brushes into the boxes.
   Can you see the frogs and the crabs?
 tricky: little says out today
+spell: bench-es dress-es crabs
+alien: f l u n ch e/i s/z, b r i s p s
+stretch: The chimps sat on the bench-es and had crisps for lunch.
 
 == Summer 2, Week 4
 card: raining, rained
@@ -592,6 +677,9 @@ sentences:
   The boat sailed down the river.
   The ducks are sleeping in the sun.
 tricky: what when there today
+spell: sleep-ing rain-ed cook-ed
+alien: d r oa m i ng, c l oo m ed/d
+stretch: It rain-ed all morn-ing, so the boat float-ed down the street.
 
 == Summer 2, Week 5
 card: quicker, softest
@@ -609,6 +697,9 @@ sentences:
   This is the softest bed.
   It is darker in winter.
 tricky: said like some do
+spell: quick-er dark-est thun-der
+alien: s m or p er, z igh t e/i s t
+stretch: In win-ter the nights are dark-er and the moon is bright-er.
 
 == Summer 2, Review
 sound: ai | paint

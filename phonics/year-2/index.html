@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// Only blend a transition from raafays.com. Leave direct visits and Back alone.
+(() => {
+  if (location.hash !== '#blend' || !/^\/phonics\/(year-\d\/)?$/.test(location.pathname)) return;
+  try { history.replaceState(history.state, '', location.pathname + location.search); } catch {}
+  const motion = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
+  if (motion.matches || document.hidden || !Element.prototype.animate ||
+      performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
+
+  // Start at the exact colour of the outgoing frame. Only opacity changes.
+  const tint = document.createElement('div');
+  tint.setAttribute('aria-hidden', 'true');
+  Object.assign(tint.style, {
+    position:'fixed', inset:'0', zIndex:'2147483645', pointerEvents:'none',
+    background:'radial-gradient(ellipse at 34% 23%,#e2ebff,transparent 64%),linear-gradient(160deg,#fffaf0,#f6f8fd 70%)'
+  });
+  function clear() {
+    tint.remove();
+    clearTimeout(deadline);
+    removeEventListener('pagehide', clear);
+    removeEventListener('pointerdown', clear, true);
+    removeEventListener('keydown', clear, true);
+    motion.removeEventListener?.('change', clear);
+  }
+  let deadline, start;
+  addEventListener('pagehide', clear);
+  addEventListener('pointerdown', clear, true);
+  addEventListener('keydown', clear, true);
+  motion.addEventListener?.('change', clear);
+  document.documentElement.append(tint);
+
+  // Start with the first visible content, without waiting for a full page load.
+  function reveal(now) {
+    if (!tint.isConnected) return;
+    // Stylesheets can postpone the first render on a cold connection.
+    if (start === undefined) {
+      start = now;
+      deadline = setTimeout(clear, 1200);
+    }
+    const first = document.querySelector('.mast');
+    if (!first && now - start < 550) return requestAnimationFrame(reveal);
+    const fade = tint.animate([{opacity:1}, {opacity:0}],
+      {duration:360, easing:'cubic-bezier(.25,.1,.22,1)', fill:'forwards'});
+    fade.finished.then(clear, clear);
+  }
+  requestAnimationFrame(reveal);
+})();
+</script>
+<title>Year 2 phonics and spelling practice | Raafays</title>
+<meta name="description" content="Free Year 2 spelling practice: silent letters, word endings, apostrophes and words that sound the same.">
+<link rel="canonical" href="https://raafays.com/phonics/year-2/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Raafays">
+<meta property="og:title" content="Year 2 phonics and spelling practice">
+<meta property="og:description" content="Free Year 2 spelling practice: silent letters, word endings, apostrophes and words that sound the same.">
+<meta property="og:url" content="https://raafays.com/phonics/year-2/">
+<meta property="og:image" content="https://raafays.com/phonics/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../style.css?v=b628b6e22f">
+<link rel="stylesheet" href="../practice.css?v=33ae341d43">
+<script defer src="../practice.js?v=8dcc0076ea"></script>
+<script defer src="/count.js"></script>
+</head>
+<body class="home" data-year="year-2" data-name="Year 2">
+<main>
+
+  <header class="mast">
+    <div><a class="brand" href="../../">raafays.com</a><span class="year">Year 2</span>
+      <h1>Phonics and spelling</h1></div>
+    <button class="circle help" hidden aria-label="Parent guide"></button>
+  </header>
+  <nav class="years" aria-label="School year">
+    <a href="../#reception">Reception</a>
+    <a href="../year-1/" aria-label="Year 1">1</a>
+    <a href="../year-2/" aria-current="page" aria-label="Year 2">2</a>
+    <a href="../year-3/" aria-label="Year 3">3</a>
+    <a href="../year-4/" aria-label="Year 4">4</a>
+    <a href="../year-5/" aria-label="Year 5">5</a>
+    <a href="../year-6/" aria-label="Year 6">6</a>
+  </nav>
+  <noscript>Pick a week, read each card and swipe up for the next one. Turn on JavaScript for sound, spelling and saved progress.</noscript>
+  <div id="quick"></div>
+  <div id="terms"></div>
+  <div id="weeks">
+  <h2 id="autumn-1">Autumn 1</h2>
+  <ol class="lessons" role="list">
+    <li><a href="autumn-1/week-1/" data-slug="year-2/autumn-1/week-1" data-count="28" data-letters="b a dge" data-title="Autumn 1 · Week 1">
+      <small>Week 1</small><span class="preview">dge ge</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="autumn-1/week-2/" data-slug="year-2/autumn-1/week-2" data-count="28" data-letters="g e m" data-title="Autumn 1 · Week 2">
+      <small>Week 2</small><span class="preview">g that says j</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="autumn-1/week-3/" data-slug="year-2/autumn-1/week-3" data-count="27" data-letters="c i t y" data-title="Autumn 1 · Week 3">
+      <small>Week 3</small><span class="preview">c that says s</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="autumn-1/week-4/" data-slug="year-2/autumn-1/week-4" data-count="28" data-letters="kn o t" data-title="Autumn 1 · Week 4">
+      <small>Week 4</small><span class="preview">kn gn</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="autumn-1/week-5/" data-slug="year-2/autumn-1/week-5" data-count="27" data-letters="wr a p" data-title="Autumn 1 · Week 5">
+      <small>Week 5</small><span class="preview">wr</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="autumn-1/review/" data-slug="year-2/autumn-1/review" data-count="40" data-letters="g e m" data-title="Autumn 1 · Review">
+      <small>Review</small><span class="preview phrase">All five weeks</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+  </ol>
+
+  <h2 id="autumn-2">Autumn 2</h2>
+  <ol class="lessons" role="list">
+    <li><a href="autumn-2/week-1/" data-slug="year-2/autumn-2/week-1" data-count="27" data-letters="t a b le" data-title="Autumn 2 · Week 1">
+      <small>Week 1</small><span class="preview">le</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="autumn-2/week-2/" data-slug="year-2/autumn-2/week-2" data-count="28" data-letters="c a m el" data-title="Autumn 2 · Week 2">
+      <small>Week 2</small><span class="preview">el al</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="autumn-2/week-3/" data-slug="year-2/autumn-2/week-3" data-count="27" data-letters="p u p il" data-title="Autumn 2 · Week 3">
+      <small>Week 3</small><span class="preview">il</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="autumn-2/week-4/" data-slug="year-2/autumn-2/week-4" data-count="27" data-letters="s k y" data-title="Autumn 2 · Week 4">
+      <small>Week 4</small><span class="preview">y that says igh</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="autumn-2/week-5/" data-slug="year-2/autumn-2/week-5" data-count="28" data-letters="b a b ies" data-title="Autumn 2 · Week 5">
+      <small>Week 5</small><span class="preview">y to ies</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="autumn-2/review/" data-slug="year-2/autumn-2/review" data-count="40" data-letters="c a m el" data-title="Autumn 2 · Review">
+      <small>Review</small><span class="preview phrase">All five weeks</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+  </ol>
+
+  <h2 id="spring-1">Spring 1</h2>
+  <ol class="lessons" role="list">
+    <li><a href="spring-1/week-1/" data-slug="year-2/spring-1/week-1" data-count="28" data-letters="c o p ied" data-title="Spring 1 · Week 1">
+      <small>Week 1</small><span class="preview phrase">copied, copying</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="spring-1/week-2/" data-slug="year-2/spring-1/week-2" data-count="28" data-letters="h a pp ier" data-title="Spring 1 · Week 2">
+      <small>Week 2</small><span class="preview phrase">happier, happiest</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="spring-1/week-3/" data-slug="year-2/spring-1/week-3" data-count="27" data-letters="h i k ing" data-title="Spring 1 · Week 3">
+      <small>Week 3</small><span class="preview">drop the e</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="spring-1/week-4/" data-slug="year-2/spring-1/week-4" data-count="27" data-letters="r u nn ing" data-title="Spring 1 · Week 4">
+      <small>Week 4</small><span class="preview phrase">double the letter</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="spring-1/week-5/" data-slug="year-2/spring-1/week-5" data-count="27" data-letters="s h i n y" data-title="Spring 1 · Week 5">
+      <small>Week 5</small><span class="preview">add y</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="spring-1/review/" data-slug="year-2/spring-1/review" data-count="40" data-letters="h a pp ier" data-title="Spring 1 · Review">
+      <small>Review</small><span class="preview phrase">All five weeks</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+  </ol>
+
+  <h2 id="spring-2">Spring 2</h2>
+  <ol class="lessons" role="list">
+    <li><a href="spring-2/week-1/" data-slug="year-2/spring-2/week-1" data-count="27" data-letters="w al k" data-title="Spring 2 · Week 1">
+      <small>Week 1</small><span class="preview">al all</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="spring-2/week-2/" data-slug="year-2/spring-2/week-2" data-count="27" data-letters="m o n th" data-title="Spring 2 · Week 2">
+      <small>Week 2</small><span class="preview">o that says u</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="spring-2/week-3/" data-slug="year-2/spring-2/week-3" data-count="27" data-letters="k ey" data-title="Spring 2 · Week 3">
+      <small>Week 3</small><span class="preview">ey</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="spring-2/week-4/" data-slug="year-2/spring-2/week-4" data-count="27" data-letters="w a sh" data-title="Spring 2 · Week 4">
+      <small>Week 4</small><span class="preview">wa qua</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="spring-2/week-5/" data-slug="year-2/spring-2/week-5" data-count="28" data-letters="w or d" data-title="Spring 2 · Week 5">
+      <small>Week 5</small><span class="preview">wor war</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="spring-2/review/" data-slug="year-2/spring-2/review" data-count="40" data-letters="m o n th" data-title="Spring 2 · Review">
+      <small>Review</small><span class="preview phrase">All five weeks</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+  </ol>
+
+  <h2 id="summer-1">Summer 1</h2>
+  <ol class="lessons" role="list">
+    <li><a href="summer-1/week-1/" data-slug="year-2/summer-1/week-1" data-count="27" data-letters="v i s ion" data-title="Summer 1 · Week 1">
+      <small>Week 1</small><span class="preview">s that says zh</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="summer-1/week-2/" data-slug="year-2/summer-1/week-2" data-count="28" data-letters="k i n d ness" data-title="Summer 1 · Week 2">
+      <small>Week 2</small><span class="preview">-ment -ness</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="summer-1/week-3/" data-slug="year-2/summer-1/week-3" data-count="28" data-letters="h e l p ful" data-title="Summer 1 · Week 3">
+      <small>Week 3</small><span class="preview">-ful -less</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="summer-1/week-4/" data-slug="year-2/summer-1/week-4" data-count="27" data-letters="s l ow ly" data-title="Summer 1 · Week 4">
+      <small>Week 4</small><span class="preview">-ly</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="summer-1/week-5/" data-slug="year-2/summer-1/week-5" data-count="27" data-letters="c a n ’ t" data-title="Summer 1 · Week 5">
+      <small>Week 5</small><span class="preview phrase">can’t, didn’t, it’s</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="summer-1/review/" data-slug="year-2/summer-1/review" data-count="40" data-letters="k i n d ness" data-title="Summer 1 · Review">
+      <small>Review</small><span class="preview phrase">All five weeks</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+  </ol>
+
+  <h2 id="summer-2">Summer 2</h2>
+  <ol class="lessons" role="list">
+    <li><a href="summer-2/week-1/" data-slug="year-2/summer-2/week-1" data-count="25" data-letters="d o g ’s" data-title="Summer 2 · Week 1">
+      <small>Week 1</small><span class="preview">the dog’s lead</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="summer-2/week-2/" data-slug="year-2/summer-2/week-2" data-count="27" data-letters="s t a tion" data-title="Summer 2 · Week 2">
+      <small>Week 2</small><span class="preview">-tion</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="summer-2/week-3/" data-slug="year-2/summer-2/week-3" data-count="21" data-letters="s ea s ee" data-title="Summer 2 · Week 3">
+      <small>Week 3</small><span class="preview phrase">there their they’re</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="summer-2/week-4/" data-slug="year-2/summer-2/week-4" data-count="21" data-letters="t w o" data-title="Summer 2 · Week 4">
+      <small>Week 4</small><span class="preview">to too two</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="summer-2/week-5/" data-slug="year-2/summer-2/week-5" data-count="27" data-letters="r e m e m ber" data-title="Summer 2 · Week 5">
+      <small>Week 5</small><span class="preview phrase">long words, ready for Year 3</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="summer-2/review/" data-slug="year-2/summer-2/review" data-count="32" data-letters="s t a tion" data-title="Summer 2 · Review">
+      <small>Review</small><span class="preview phrase">All five weeks</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+  </ol>
+  </div>
+  <footer><span id="storage"></span><a href="../audio-credits.txt">Audio credits</a></footer>
+
+</main>
+</body>
+</html>

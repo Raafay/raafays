@@ -1,0 +1,759 @@
+# Year 3 spelling and word building. Run   node make.js   after editing.
+#
+# From Year 3, schools move from phonics to spelling patterns and word parts.
+# The patterns and the "know" words come from the national curriculum for Years 3 and 4.
+#
+# How a lesson is written:
+#   rule: un- | [un]lock | line       the pattern, an example, and the rule in child's words
+#   words:                            word | meaning | sentence
+#                                     words with a sentence are typed in from hearing them
+#   know:                             two words from the national word list, written the same way
+#   pick:                             question | right answer | wrong answers => reason
+#   stretch:                          harder: "spell: word | meaning | sentence" or a question
+# [ ] marks the part shown in blue. A question with ... in it is a sentence with a gap.
+# A gap question starting with ? asks about meaning, so the voice stops before the gap.
+# Reviews are made by make.js: twenty words to spell from the five weeks before.
+
+# ============================================================
+# AUTUMN 1
+# ============================================================
+
+== Autumn 1, Week 1
+card: un-
+tiles: un lock
+rule: un- | [un]happy | Un means not, or the opposite. The rest of the word stays the same.
+words:
+  [un]lock | open with a key | We used a key to unlock the gate.
+  [un]fair | not right or equal | It is unfair to skip the queue.
+  [un]kind | mean, not nice | That was an unkind thing to say.
+  [un]well | ill | Zara felt unwell after lunch.
+  [un]tidy | messy | My untidy room has socks everywhere.
+  [un]safe | dangerous
+  [un]usual | strange, not what you expect
+  [un]load | take things out of a car or lorry
+  [un]certain | not sure
+  [un]known | not known by anyone
+know:
+  b[u]sy | with lots to do | We were too busy to stop.
+  of[t]en | many times | We often walk to school.
+stretch:
+  spell: [un]comfortable | not cosy | This chair is uncomfortable.
+  Which word can not take un- at the front? | obey | happy | tie => The opposite of obey is disobey.
+  What is the opposite of unpack? | pack | repack | packet
+
+== Autumn 1, Week 2
+card: dis-
+tiles: dis like
+rule: dis- | [dis]like | Dis also makes the opposite of a word.
+words:
+  [dis]agree | think something different | We disagree about the best team.
+  [dis]obey | not do what you are told | Dogs sometimes disobey their owners.
+  [dis]honest | not truthful | It is dishonest to cheat.
+  [dis]connect | undo a link | Please disconnect the hose.
+  [dis]trust | feel you can not trust someone | Cats distrust loud noises.
+  [dis]appoint | let someone down
+  [dis]order | a mess or muddle
+  [dis]courage | make someone want to give up
+  [dis]cover | find something out
+  [dis]comfort | feeling a bit sore or worried
+know:
+  a[pp]ear | come into sight | The moon will appear soon.
+  a[rr]ive | get to a place | The bus will arrive at nine.
+stretch:
+  spell: [dis]advantage | something that makes things harder | Wet shoes are a disadvantage in a race.
+  Connect means join. What does disconnect mean? | separate | repair | join again
+  The magician made the coin ... | disappear | dissappear | disapear
+
+== Autumn 1, Week 3
+card: mis-
+tiles: mis take
+rule: mis- | [mis]take | Mis means wrongly or badly. If the word starts with s, keep both: misspell.
+words:
+  [mis]behave | act badly | The puppies misbehave when they are bored.
+  [mis]lead | give someone the wrong idea | The sign could mislead drivers.
+  [mis]spell | spell a word wrongly | Try not to misspell your own name.
+  [mis]place | put something down and lose it | I always misplace my gloves.
+  [mis]count | count wrongly | It is easy to miscount the stars.
+  [mis]read | read wrongly
+  [mis]judge | get the wrong idea about something
+  [mis]understand | get the wrong meaning
+  [mis]fortune | bad luck
+  [mis]print | a mistake in a book or paper
+know:
+  ans[w]er | what you say back | Do you know the answer?
+  b[ui]ld | make something by joining parts | Let us build a den.
+stretch:
+  spell: [mis]understanding | when people get the wrong meaning | It was all a misunderstanding.
+  Fortune means luck. What is misfortune? | bad luck | good luck | no luck at all
+  I can't believe I ... that word! | misspelt | mispelt | misspellt
+
+== Autumn 1, Week 4
+card: re-
+tiles: re build
+rule: re- | [re]build | Re means again, or back.
+words:
+  [re]turn | come back or give back | Please return your books on Friday.
+  [re]heat | make hot again | Dad will reheat the soup.
+  [re]play | play again | Press the button to replay the song.
+  [re]fill | fill again | Can I refill my bottle?
+  [re]move | take away | Remember to remove your shoes.
+  [re]appear | come into sight again
+  [re]decorate | paint or paper a room again
+  [re]act | do something because of something else
+  [re]view | look at something again and say what you think
+  [re]cycle | use again
+know:
+  en[ough] | as much as you need | Have you had enough rice?
+  di[ff]e[r]ent | not the same | My socks are different colours.
+stretch:
+  spell: [re]discover | find again | She wants to rediscover her old toys.
+  You have finished a story, then you rewrite it. What do you do? | write it again | write it wrongly | write on both sides
+  Which word means pay back? | repay | prepay | unpay
+
+== Autumn 1, Week 5
+card: un- dis- mis- re-
+tiles: re wrap
+rule: un- dis- mis- re- | [un]wrap | Say the word in a sentence, then pick the start that makes sense.
+words:
+  [un]pack | take things out of a bag | It took an hour to unpack the car.
+  [mis]match | two things that do not go together | Odd socks are a mismatch.
+  [re]place | put back, or swap for a new one | We must replace the broken window.
+  [un]even | not flat or level | The path was uneven and bumpy.
+  [dis]approve | think something is wrong | My parents disapprove of late nights.
+  [re]pay | give money back
+  [mis]treat | treat badly
+  [dis]like | not like
+  [re]visit | go to a place again
+  [un]lucky | having bad luck
+know:
+  r[em]ember | keep in your mind | Please remember to feed the cat.
+  di[ff]icult | hard to do | That was a difficult climb.
+stretch:
+  spell: [re]arrange | put in a new order | Let us rearrange the chairs.
+  Which start makes tidy mean messy? | un- | re- | mis-
+  The plug came out, so I had to ... it. | reconnect | misconnect | unconnect
+
+== Autumn 1, Review
+
+# ============================================================
+# AUTUMN 2
+# ============================================================
+
+== Autumn 2, Week 1
+card: y that says i
+tiles: m y th
+rule: y | m[y]th | In the middle of some words, y says i. Many of these words came from Greek.
+words:
+  g[y]m | a room for exercise | We climb ropes in the gym.
+  p[y]ramid | a shape with a pointed top | The pyramid was built of stone.
+  m[y]stery | something nobody can explain | The missing cake is a mystery.
+  cr[y]stal | a clear stone with flat, shiny sides | The crystal sparkled in the sun.
+  s[y]rup | thick, sweet liquid | Pour some syrup on the pancakes.
+  l[y]rics | the words of a song
+  c[y]gnet | a baby swan
+  ox[y]gen | the gas we need to breathe
+  ph[y]sical | to do with the body
+  t[y]pical | just what you would expect
+know:
+  [ear]ly | before the usual time | We woke up early.
+  [ear]th | our planet, or soil | Worms live in the earth.
+stretch:
+  spell: g[y]mnastics | exercises like rolls and handstands | She is brilliant at gymnastics.
+  In which word does y say i, as in myth? | system | style | yellow
+  ? A cygnet is a baby ... | swan | snake | seal
+
+== Autumn 2, Week 2
+card: ou that says u
+tiles: t ou ch
+rule: ou | y[ou]ng | In some words, ou says u, as in cup.
+words:
+  t[ou]ch | feel with your hand | Do not touch the wet paint.
+  d[ou]ble | two times as much | I scored double my last score.
+  tr[ou]ble | a problem | The boat was in trouble.
+  c[ou]sin | the child of your aunt or uncle | My cousin lives in Leeds.
+  c[ou]ntry | a land with its own people and rules | Which country is the biggest?
+  c[ou]ple | two of something
+  enc[ou]rage | help someone feel they can do it
+  fl[ou]rish | grow well
+  n[ou]rish | give food that helps something grow
+  r[ou]gh | not smooth
+know:
+  gr[ou]p | several people or things together | Our group won the quiz.
+  thr[ough] | from one side to the other | We ran through the tunnel.
+stretch:
+  spell: c[ou]ntryside | land away from towns | We went for a walk in the countryside.
+  Which word rhymes with rubble? | trouble | table | noodle
+  My ... is called Hamza. | cousin | cusin | cousen
+
+== Autumn 2, Week 3
+card: eigh ei ey
+tiles: s l eigh
+rule: eigh ei ey | n[eigh]bour | Three spellings that can all say ai: sleigh, vein, they.
+words:
+  w[eigh] | find out how heavy something is | Can you weigh the flour?
+  sl[eigh] | a cart that slides on snow | The sleigh slid down the hill.
+  v[ei]n | a tube that carries blood | You can see a vein in your wrist.
+  ob[ey] | do what you are told | Good dogs obey their owners.
+  surv[ey] | a set of questions for lots of people | Our survey was about lunch.
+  fr[eigh]t | goods carried by ship, train or plane
+  r[ei]ns | straps used to steer a horse
+  v[ei]l | thin cloth worn over the face or head
+  pr[ey] | an animal hunted by another
+  gr[ey] | the colour between black and white
+know:
+  [eigh]t | the number 8 | A spider has eight legs.
+  [eigh]th | number 8 in order | August is the eighth month.
+stretch:
+  spell: r[ei]ndeer | a large deer that lives in the snow | A herd of reindeer crossed the ice.
+  The owl looked for its ... | prey | pray | prai
+  Which letters say ai in neighbour? | eigh | our | ne
+
+== Autumn 2, Week 4
+card: -ly
+tiles: s a d ly
+rule: -ly | sad[ly] | Add ly to say how something is done. If there is already an l, keep both: usually.
+words:
+  final[ly] | at last | We finally reached the top.
+  usual[ly] | most of the time | I usually walk to school.
+  complete[ly] | in every way | The box was completely empty.
+  careful[ly] | with care | Carry the eggs carefully.
+  sudden[ly] | quickly, with no warning | The lights suddenly went out.
+  quiet[ly] | without much noise
+  brave[ly] | in a brave way
+  secret[ly] | without anyone knowing
+  cruel[ly] | in an unkind way
+  equal[ly] | in the same amount
+know:
+  c[augh]t | grabbed something moving | She caught the ball.
+  compl[e]te | finished, with nothing missing | The puzzle is complete.
+stretch:
+  spell: unfortunate[ly] | by bad luck | The shop was unfortunately shut.
+  Which word tells you how someone spoke? | softly | softness | softer
+  The lion ... woke up. | suddenly | suddenley | sudenly
+
+== Autumn 2, Week 5
+card: happily, gently
+tiles: h a pp ily
+rule: -ily | happ[ily] | Ends in y? Change y to i. Ends in le? Swap le for ly: gentle, gently.
+words:
+  angr[ily] | in a cross way | The goose hissed angrily.
+  eas[ily] | with no trouble | She easily won the race.
+  gent[ly] | in a soft, careful way | Stroke the rabbit gently.
+  simp[ly] | in an easy way, or just | I simply love mangoes.
+  nois[ily] | with lots of noise | They noisily moved the chairs.
+  greed[ily] | wanting more than you need
+  hungr[ily] | wanting food
+  comfortab[ly] | in a cosy way
+  terrib[ly] | very badly
+  luck[ily] | by good luck
+know:
+  d[e]cide | make up your mind | I can't decide which to pick.
+  d[e]scribe | say what something is like | Can you describe the thief?
+stretch:
+  spell: clums[ily] | in a careless, bumpy way | He clumsily dropped the tray.
+  She held the chick ... | gently | gentely | gentlely
+  Which word means in a lazy way? | lazily | lazyly | laziness
+
+== Autumn 2, Review
+
+# ============================================================
+# SPRING 1
+# ============================================================
+
+== Spring 1, Week 1
+card: beginning, forgotten
+tiles: be gi nn ing
+rule: nn | begi[nn]ing | If the last beat is the strong one, double the last letter: forget, forgotten.
+words:
+  forgo[tt]en | not remembered | I have forgotten my password.
+  prefe[rr]ed | liked better | She preferred the red bike.
+  admi[tt]ed | said something was true | He admitted that he broke it.
+  begi[nn]er | someone just starting to learn | This book is for a beginner.
+  upse[tt]ing | making you feel sad | The film was upsetting.
+  forge[tt]ing | not remembering
+  regre[tt]ed | felt sorry about
+  permi[tt]ed | allowed
+  occu[rr]ed | happened
+  equi[pp]ed | having what you need
+know:
+  fam[ou]s | known by lots of people | The famous singer waved.
+  fav[our]ite | the one you like best | Mango is my favourite fruit.
+stretch:
+  spell: unforge[tt]able | too special to forget | The trip was unforgettable.
+  Which beat is strong in forget? | for-GET | FOR-get | both the same
+  The show is just ... | beginning | begining | beggining
+
+== Spring 1, Week 2
+card: gardening, opened
+tiles: gar den ing
+rule: n | garde[n]ing | If the last beat is not the strong one, do not double: open, opened.
+words:
+  limi[t]ed | kept to a small amount | We have limited time left.
+  ope[n]ed | not shut any more | She opened the letter slowly.
+  liste[n]ing | paying attention to sounds | Are you listening to me?
+  visi[t]or | someone who comes to see you | A visitor rang the bell.
+  answe[r]ed | gave an answer | Nobody answered the phone.
+  ente[r]ed | went in
+  offe[r]ed | asked if someone would like something
+  happe[n]ing | taking place
+  gathe[r]ing | coming together, or collecting
+  wande[r]ed | walked around with no plan
+know:
+  Feb[r]uary | the second month | Her birthday is in February.
+  for[w]ard | towards the front | Take one step forward.
+stretch:
+  spell: discove[r]ed | found for the first time | They discovered a new kind of frog.
+  Which word should not have a double letter? | gardening | beginning | forgotten
+  The shop ... at nine. | opened | oppened | openned
+
+== Spring 1, Week 3
+card: ch that says k
+tiles: s ch oo l
+rule: ch | s[ch]ool | In words that came from Greek, ch often says k.
+words:
+  s[ch]eme | a plan | They made a scheme to save water.
+  [ch]orus | the part of a song that repeats | Everyone sang the chorus.
+  [ch]emist | someone who sells medicine | The chemist gave us some cream.
+  e[ch]o | a sound that bounces back | We heard an echo in the cave.
+  [ch]aracter | a person in a story | My favourite character is the wizard.
+  an[ch]or | a heavy hook that stops a ship moving
+  stoma[ch] | the place your food goes
+  or[ch]estra | a large group of musicians
+  me[ch]anic | someone who mends engines
+  [ch]aos | complete confusion
+know:
+  c[e]ntre | the middle | Stand in the centre of the room.
+  cir[c]le | a round shape | Draw a circle round the answer.
+stretch:
+  spell: te[ch]nology | tools and machines that help people | New technology helps doctors.
+  Chronos is Greek for time. What is a chronicle? | a record of events in time | a loud noise | a kind of watch strap
+  The ... fixed our van. | mechanic | mekanic | mecanic
+
+== Spring 1, Week 4
+card: -sure
+tiles: t r ea sure
+rule: -sure | trea[sure] | When the end of a word says zher, it is spelt sure.
+words:
+  mea[sure] | find the size of something | Use a ruler to measure the line.
+  plea[sure] | a happy feeling | It was a pleasure to help.
+  lei[sure] | free time | She draws in her leisure time.
+  enclo[sure] | a place with a fence round it | The tiger enclosure was empty.
+  clo[sure] | when something shuts | The closure of the road was a surprise.
+  expo[sure] | being out in the open with no cover
+  compo[sure] | staying calm
+  displea[sure] | a feeling of being annoyed
+  mea[sure]ment | the size of something
+  trea[sure]d | loved and looked after
+know:
+  min[ute] | sixty seconds | Wait here for one minute.
+  l[ear]n | find out how to do something | We learn a new song each week.
+stretch:
+  spell: trea[sure]r | the person who looks after a club's money | Our treasurer counts the money.
+  ? Someone who loses their composure stops being ... | calm | tall | asleep
+  Can you ... the table? | measure | meazure | mesure
+
+== Spring 1, Week 5
+card: -ture
+tiles: na ture
+rule: -ture | pic[ture] | When the end of a word says cher, it is often spelt ture. But teach gives teacher.
+words:
+  adven[ture] | an exciting trip | Our adventure began at dawn.
+  crea[ture] | an animal or living thing | A strange creature lives in the pond.
+  furni[ture] | tables, chairs and beds | They moved the furniture upstairs.
+  cap[ture] | catch and keep | The guards tried to capture the spy.
+  mix[ture] | different things stirred together | Pour the mixture into the tin.
+  na[ture] | plants, animals and the world around us
+  fu[ture] | the time that is still to come
+  struc[ture] | something that has been built
+  punc[ture] | a small hole in a tyre
+  cul[ture] | the way a group of people live
+know:
+  i[m]agine | make a picture in your mind | Can you imagine a purple sky?
+  import[a]nt | mattering a lot | This is an important letter.
+stretch:
+  spell: manufac[ture] | make in a factory | They manufacture bikes here.
+  Which word has a smaller word, teach, inside it? | teacher | creature | texture
+  Struct means build. What is a structure? | something built | something seen | something eaten
+
+== Spring 1, Review
+
+# ============================================================
+# SPRING 2
+# ============================================================
+
+== Spring 2, Week 1
+card: brake or break?
+tiles: b r ea k
+rule: same sound | br[ea]k | These words sound the same but mean different things. Learn the spelling with the meaning.
+words:
+  br[ake] | the part that stops a bike | Squeeze the brake to stop.
+  br[eak] | smash, or a short rest | Be careful not to break the glass.
+  f[air] | treating everyone the same
+  f[are] | the money you pay to travel | The bus fare is two pounds.
+  gr[ate] | rub into tiny pieces | Please grate some cheese.
+  gr[eat] | very good, or very big
+  gr[oan] | a long, low sound | The giant gave a loud groan.
+  gr[own] | got bigger
+  pl[ain] | simple, with no pattern
+  pl[ane] | a machine that flies
+know:
+  fr[ui]t | apples, mangoes and so on | Eat some fruit every day.
+  h[ear]d | listened to, in the past | I heard a strange noise.
+pick:
+  We sat on the ... to Karachi. | plane | plain
+  You have ... so tall! | grown | groan
+  It was a ... day out. | great | grate
+stretch:
+  Which word sounds the same as pause? | paws | pose | pass
+  I like ... yoghurt with no fruit. | plain | plane | plaine
+  Which word sounds the same as flour? | flower | floor | flow
+
+== Spring 2, Week 2
+card: peace or piece?
+tiles: p ie ce
+rule: same sound | p[ie]ce | A trick can help: a piece of pie has pie at the start.
+words:
+  m[ai]l | letters and parcels | The mail came late today.
+  m[ale] | a boy or a man
+  m[ai]n | the most important | The main door is locked.
+  m[ane] | the long hair on a horse or lion | The lion shook his mane.
+  m[eat] | food from animals
+  m[eet] | come together with someone | Shall we meet at the park?
+  [kn]ot | a tied loop in string | There is a knot in my shoelace.
+  [n]ot | a word that means no
+  p[ea]ce | calm, with no fighting
+  p[ie]ce | a bit of something
+know:
+  h[ear]t | the part of you that pumps blood | My heart was beating fast.
+  h[eigh]t | how tall something is | Measure the height of the door.
+pick:
+  We all want ... and quiet. | peace | piece
+  The ... road is closed. | main | mane
+  Do ... run by the pool. | not | knot
+stretch:
+  Which sentence is spelt correctly? | I ate a piece of cake. | I ate a peace of cake.
+  A ... peacock has a bright tail. | male | mail | mayl
+  A lion with a mane is ... | a male | a mail | a main
+
+== Spring 2, Week 3
+card: sub-
+tiles: sub way
+rule: sub- | [sub]marine | Sub means under or below.
+words:
+  [sub]way | a path under a road | Use the subway to cross.
+  [sub]merge | go under water | Hippos submerge to keep cool.
+  [sub]heading | a smaller title under the main one | Write a subheading for each part.
+  [sub]tract | take away | If you subtract two, you get six.
+  [sub]title | words at the bottom of a film | I missed the first subtitle.
+  [sub]soil | the layer of earth under the top soil
+  [sub]zero | colder than nought degrees
+  [sub]divide | split into smaller parts
+  [sub]standard | not good enough
+  [sub]plot | a smaller story inside a story
+know:
+  hist[o]ry | what happened in the past | We learn history at school.
+  i[s]land | land with water all round it | We rowed to the island.
+stretch:
+  spell: [sub]terranean | under the ground | Moles live in subterranean tunnels.
+  Terra means earth. What does subterranean mean? | under the ground | above the clouds | across the sea
+  Marine means to do with the sea. What is marine life? | plants and animals in the sea | animals on a farm | life on the moon
+
+== Spring 2, Week 4
+card: super-
+tiles: super star
+rule: super- | [super]hero | Super means above, beyond or more than.
+words:
+  [super]market | a very large food shop | We need bread from the supermarket.
+  [super]star | a very famous person | The young singer became a superstar.
+  [super]vise | watch over people as they work | A teacher will supervise the trip.
+  [super]sonic | faster than sound | The supersonic jet roared past.
+  [super]human | beyond what people can normally do | It took superhuman strength to lift.
+  [super]natural | not explained by science
+  [super]power | a special power
+  [super]visor | someone in charge of a group of workers
+  [super]impose | put one picture on top of another
+  [super]b | excellent
+know:
+  leng[th] | how long something is | Swim one length of the pool.
+  lib[r]ary | a place to borrow books | The library opens at ten.
+stretch:
+  spell: [super]ior | better, or higher up | This rope is superior to that one.
+  Sonic means to do with sound. What goes at supersonic speed? | something faster than sound | something very loud | something very slow
+  Which start means the opposite of super-? | sub- | re- | un-
+
+== Spring 2, Week 5
+card: auto- tele-
+tiles: tele scope
+rule: auto- | [auto]graph | Auto means self.
+rule: tele- | [tele]phone | Tele means far away.
+words:
+  [auto]matic | working by itself | The automatic doors slid open.
+  [auto]biography | the story of your own life | She wrote her autobiography at eighty.
+  [tele]scope | a tube for looking at far away things | We saw Saturn through a telescope.
+  [tele]vision | a screen that shows programmes | The television is too loud.
+  [auto]pilot | a machine that flies the plane | The plane was on autopilot.
+  [auto]mobile | a car
+  [auto]cue | a screen that shows a speaker their words
+  [tele]port | move from place to place in an instant
+  [auto]mate | make a job happen by machine
+  [tele]photo | a camera lens for far away things
+know:
+  noti[ce] | see and pay attention to | Did you notice my new hat?
+  n[augh]ty | badly behaved | The naughty goat ate my scarf.
+stretch:
+  spell: [auto]matically | without needing anyone | The lights come on automatically.
+  Graph means write. What does autograph mean, word for word? | self writing | far writing | bad writing
+  Scope means look. What does telescope mean, word for word? | far look | self look | under look
+
+== Spring 2, Review
+
+# ============================================================
+# SUMMER 1
+# ============================================================
+
+== Summer 1, Week 1
+card: -ation
+tiles: in form ation
+rule: -ation | inform[ation] | Add ation to turn a doing word into a thing. Drop the e first: prepare, preparation.
+words:
+  prepar[ation] | getting ready | The party took hours of preparation.
+  invit[ation] | a card asking you to come | Did you get my invitation?
+  imagin[ation] | making pictures in your mind | Use your imagination to finish the story.
+  convers[ation] | a talk between people | We had a long conversation.
+  don[ation] | a gift of money or things | He made a donation to the zoo.
+  sens[ation] | a feeling
+  celebr[ation] | a party for something special
+  transl[ation] | words changed into another language
+  ador[ation] | great love
+  exagger[ation] | making something sound bigger than it is
+know:
+  p[er]haps | maybe | We could perhaps go by train.
+  potat[oes] | vegetables that grow under the ground | Peel the potatoes for dinner.
+stretch:
+  spell: determin[ation] | not giving up | Her determination helped her win.
+  Which doing word is inside preparation? | prepare | repair | prefer
+  Which one is spelt correctly? | donation | donateion | doneation
+
+== Summer 1, Week 2
+card: word families
+tiles: sign al
+rule: families | si[g]n | Words in a family share a spelling. You can hear the g in signal, so there is one in sign.
+words:
+  [sign]al | a light or sound that gives a message | Wait for the signal to go.
+  [sign]ature | your name, written by you | Put your signature at the bottom.
+  [medic]al | to do with doctors | They gave him medical help.
+  [act]or | someone who pretends in a play | The actor forgot his lines.
+  [real]ity | the way things really are | The dream became a reality.
+  re[act]ion | what you do when something happens
+  un[real] | like a dream
+  [medic]ation | tablets or medicine
+  de[sign] | plan how something will look
+  [act]ivity | something you do
+know:
+  promi[se] | say you will really do it | I promise to write to you.
+  q[uar]ter | one of four equal parts | A quarter of the pizza is left.
+stretch:
+  spell: de[sign]er | someone who plans how things will look | The designer drew a new coat.
+  Which word is not in the same family as sign? | sing | signal | signature
+  Dent means tooth. Who looks after your teeth? | a dentist | a student | a resident
+
+== Summer 1, Week 3
+card: leaf, leaves
+tiles: l ea ves
+rule: -ves | lea[ves] | Many words that end in f or fe change to ves when there is more than one.
+words:
+  kni[ves] | more than one knife | Put out the knives and forks.
+  wol[ves] | more than one wolf | The wolves howled at night.
+  hal[ves] | two equal parts | Cut the apple into halves.
+  shel[ves] | more than one shelf | The shelves are full of books.
+  loa[ves] | more than one loaf | We baked six loaves of bread.
+  thie[ves] | people who steal
+  cal[ves] | baby cows
+  scar[ves] | more than one scarf
+  roo[fs] | more than one roof. This one only adds s
+  chie[fs] | more than one chief. This one only adds s
+know:
+  ques[tion] | something you ask | Put up your hand to ask a question.
+  sent[e]nce | a group of words that makes sense | End each sentence with a full stop.
+stretch:
+  spell: oursel[ves] | us, and nobody else | We made lunch ourselves.
+  The baker sold twelve ... | loaves | loafs | loavs
+  What is the word for more than one chief? | chiefs | chieves | chiefes
+
+== Summer 1, Week 4
+card: the girls' coats
+tiles: g ir l s'
+rule: s' | the girl[s'] coats | If the word already ends in s, just add an apostrophe. If not, add 's: the children's coats.
+words:
+  the girl[s'] coats | coats that belong to more than one girl
+  the girl['s] coat | a coat that belongs to one girl
+  the boy[s'] bikes | bikes that belong to more than one boy
+  the bab[ies'] toys | toys that belong to more than one baby
+  the children['s] books | books that belong to more than one child
+  the men['s] team | a team of more than one man
+  the dog[s'] leads | leads that belong to more than one dog
+  the teacher[s'] room | a room for more than one teacher
+spell:
+  girl[s'] | belonging to more than one girl | The girls' coats are on the pegs.
+  children['s] | belonging to more than one child | The children's shoes got wet.
+  bab[ies'] | belonging to more than one baby | The babies' toys are on the floor.
+  boy[s'] | belonging to more than one boy | The boys' team won the cup.
+know:
+  spe[ci]al | not ordinary | Today is a special day.
+  str[aigh]t | not bent or curved | Draw a straight line.
+pick:
+  All three ... tails wagged. | dogs' | dog's | dogs
+stretch:
+  This is the horses' stable. How many horses live there? | more than one | one | none
+  The ... shoes were lined up. | women's | womens' | womens
+  Both ... toys were new. | babies' | baby's | babys'
+
+== Summer 1, Week 5
+card: -er -or
+tiles: sail or
+rule: -er -or | teach[er] | Both can mean a person who does something. Words ending in ct or ate usually take or: actor.
+words:
+  invent[or] | someone who makes something new | The inventor built a flying bike.
+  sail[or] | someone who works on a ship | The sailor climbed the mast.
+  build[er] | someone who makes houses | The builder mixed the cement.
+  profess[or] | a top teacher at a university | The professor lost her notes.
+  explor[er] | someone who travels to find new places | The explorer crossed the desert.
+  edit[or] | someone who corrects writing
+  creat[or] | someone who makes something
+  perform[er] | someone who sings, acts or dances for others
+  inspect[or] | someone who checks things
+  travell[er] | someone on a journey
+know:
+  strang[e] | odd, not normal | I heard a strange sound.
+  streng[th] | how strong you are | It took all my strength to lift it.
+stretch:
+  spell: conduct[or] | the leader of an orchestra | The conductor raised her stick.
+  What does a translator do? | changes words into another language | mends trains | fixes lights
+  The ... checked the tickets. | inspector | inspecter | inspectar
+
+== Summer 1, Review
+
+# ============================================================
+# SUMMER 2
+# ============================================================
+
+== Summer 2, Week 1
+card: -ous
+tiles: dan ger ous
+rule: -ous | danger[ous] | Ous often means full of. If the word ends in y, change y to i: fury, furious.
+words:
+  poison[ous] | full of poison | Some mushrooms are poisonous.
+  mountain[ous] | full of mountains | Nepal is a mountainous country.
+  furi[ous] | very angry | Mum was furious about the mess.
+  joy[ous] | full of joy | The joyous crowd began to sing.
+  enorm[ous] | very big | An enormous whale swam past.
+  humor[ous] | funny
+  glori[ous] | wonderful
+  nerv[ous] | worried about what might happen
+  jeal[ous] | wanting what someone else has
+  marvell[ous] | wonderful
+know:
+  su[r]prise | something you did not expect | The party was a surprise.
+  th[ough]t | an idea in your mind | I had a funny thought.
+stretch:
+  spell: adventur[ous] | ready to try new things | My adventurous aunt climbs mountains.
+  Fame gives you famous. What gives you nervous? | nerve | never | nest
+  What would a ravenous person like most? | a big meal | a long sleep | a new hat => Ravenous means very hungry.
+
+== Summer 2, Week 2
+card: ch that says sh
+tiles: ch e f
+rule: ch | [ch]ef | In words that came from French, ch often says sh.
+words:
+  ma[ch]ine | something with parts that does a job | The machine squashes cans.
+  para[ch]ute | cloth that slows you as you fall | Her parachute opened in the sky.
+  bro[ch]ure | a thin book with pictures and facts | We looked at a holiday brochure.
+  [ch]alet | a wooden house in the mountains | We stayed in a chalet by the lake.
+  mousta[ch]e | hair that grows above the lip | Grandad has a curly moustache.
+  [ch]ute | a slide for things to go down
+  qui[ch]e | a tart made with eggs and cheese
+  [ch]andelier | a fancy light with many arms
+  cro[ch]et | making things from wool with a hook
+  [ch]ic | stylish
+know:
+  br[ea]th | air going in or out of your body | Take a deep breath.
+  br[eathe] | take air in and out | We breathe through our noses.
+stretch:
+  spell: para[ch]utist | someone who jumps with a parachute | The parachutist landed in a tree.
+  In which word does ch say sh? | chalet | chorus | chicken
+  In which word does ch say k? | echo | chef | chase
+
+== Summer 2, Week 3
+card: silent letters
+tiles: c l i m b
+rule: silent letters | clim[b] | Some letters are written but not said. Long ago, many of them were.
+words:
+  lam[b] | a baby sheep | The lamb followed its mother.
+  cas[t]le | a strong building with towers | The castle has a deep moat.
+  whis[t]le | make a high sound by blowing | I can whistle a tune.
+  ha[l]f | one of two equal parts | She gave me half of her orange.
+  s[w]ord | a long blade used by knights | The knight dropped his sword.
+  com[b] | something you use on your hair
+  crum[b] | a tiny bit of bread or cake
+  lis[t]en | pay attention to sounds
+  ca[l]m | peaceful, not worried
+  [w]rist | the joint between your hand and arm
+know:
+  g[u]ard | keep safe | A dog will guard the house.
+  g[u]ide | someone who shows the way | Our guide knew the forest.
+stretch:
+  spell: plum[b]er | someone who mends pipes | The plumber fixed the tap.
+  Which letter is silent in thumb? | b | m | u
+  Which word has a silent w? | sword | swim | sweet
+
+== Summer 2, Week 4
+card: whose or who's?
+tiles: wh o s e
+rule: same sound | who[se] | Who's is short for who is. If who is does not fit, write whose.
+words:
+  h[eal] | get better after being hurt | The cut will heal in a week.
+  h[eel] | the back of your foot | I have a blister on my heel.
+  mi[ssed] | did not catch or hit | We missed the last bus.
+  mi[st] | thin fog
+  w[ea]ther | rain, sun, wind and snow | The weather was perfect.
+  w[he]ther | if | Ask whether she can come.
+  b[e]rry | a small, juicy fruit
+  b[u]ry | put in the ground and cover up
+  who[se] | belonging to which person
+  who['s] | short for who is
+know:
+  w[o]man | one female adult | A woman waved from the boat.
+  w[o]men | more than one female adult | Three women won medals.
+pick:
+  ... coat is this? | Whose | Who's
+  Dogs love to ... bones. | bury | berry
+  The ... hid the hills. | mist | missed
+stretch:
+  I don't know ... to laugh or cry. | whether | weather | wether
+  ... coming to the park? | Who's | Whose | Whos
+  What is he'll short for? | he will | he is | he all
+
+== Summer 2, Week 5
+card: long words, ready for Year 4
+tiles: un kind ness
+rule: word parts | [un]kind[ness] | Long words are built from parts. Spell one part at a time.
+words:
+  [dis]agree[ment] | when people think different things | The disagreement was soon over.
+  [re]place[ment] | something used instead | We need a replacement bulb.
+  [un]help[ful] | giving no help | That was an unhelpful answer.
+  care[lessly] | without taking care | He carelessly left the gate open.
+  [un]friend[ly] | not kind or welcoming | The cat looked unfriendly.
+  [re]us[able] | can be used again
+  [un]break[able] | too strong to break
+  hope[fully] | wanting something to happen
+  [dis]honest[ly] | not truthfully
+  [mis]place[d] | put down and lost
+know:
+  exer[c]ise | moving your body to stay fit | Swimming is good exercise.
+  for[w]ards | towards the front | Slide forwards on the mat.
+stretch:
+  spell: [un]success[fully] | without getting what you wanted | She tried unsuccessfully to catch the hen.
+  How many parts are in unkindness? | 3 | 2 | 5 => un, kind and ness
+  Which word means can be washed? | washable | washful | washness
+
+== Summer 2, Review

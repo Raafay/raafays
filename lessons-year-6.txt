@@ -1,0 +1,769 @@
+# Year 6 spelling and vocabulary. Run   node make.js   after editing.
+# The way a lesson is written is explained at the top of lessons-year-3.txt.
+# The "know" words finish the national curriculum list for Years 5 and 6 before the tests in May.
+# Spring 2 practises the twenty-word spelling test. Summer 2 gets ready for secondary school.
+
+# ============================================================
+# AUTUMN 1
+# ============================================================
+
+== Autumn 1, Week 1
+card: shus and shul, harder
+tiles: auda cious
+rule: shus and shul | auda[cious] | Find a relative first: audacity gives audacious, preference gives preferential.
+words:
+  auda[cious] | very daring | The audacious plan worked.
+  auspi[cious] | likely to go well | It was an auspicious start.
+  ostenta[tious] | showing off wealth | The ostentatious car had gold wheels.
+  quintessen[tial] | the perfect example of something | Tea is the quintessential British drink.
+  preferen[tial] | better than others get | Members get preferential treatment.
+  capri[cious] | changing for no reason
+  vexa[tious] | annoying
+  deferen[tial] | very respectful
+  creden[tials] | proof of who you are or what you can do
+  face[tious] | joking at the wrong time
+know:
+  a[cc]o[mm]odate | have room for | The hall can accommodate fifty people.
+  a[cc]ompany | go with someone | I will accompany you home.
+stretch:
+  spell: surrepti[tious] | done in secret | He took a surreptitious look.
+  ? An ostentatious person likes to ... | show off | hide away | save money
+  Audacity means daring. What is an audacious plan? | a bold one | a quiet one | a slow one
+
+== Autumn 1, Week 2
+card: ant and ent, harder
+tiles: per man ent
+rule: -ant -ent | reluct[ant] | Learn the whole family at once: reluctant, reluctance; transparent, transparency.
+words:
+  reluct[ant] | not keen to do something | She was reluctant to leave.
+  transpar[ent] | see-through | Glass is transparent.
+  extravag[ant] | spending too much | It was an extravagant party.
+  effici[ent] | working well without waste | The new heater is efficient.
+  perman[ent] | lasting for ever | The mark is permanent.
+  emin[ent] | famous and respected
+  resist[ance] | fighting against something
+  flamboy[ant] | bright, bold and showy
+  adolesc[ent] | a teenager
+  buoy[ant] | able to float, or cheerful
+know:
+  a[gg]re[ss]ive | ready to attack | The swan became aggressive.
+  amat[eur] | someone who does it for fun, not money | He is an amateur painter.
+stretch:
+  spell: transluc[ent] | letting some light through | Frosted glass is translucent.
+  Trans means across or through. What comes through a transparent window? | light | sound | water
+  A cork is ... | buoyant | bouyant | boyant
+
+== Autumn 1, Week 3
+card: able and ible, harder
+tiles: au d ible
+rule: -able -ible | access[ible] | Able is far more common. If there is no rule to help you, able is the better guess.
+words:
+  access[ible] | easy to reach or use | The museum is accessible to everyone.
+  irrit[able] | easily annoyed | Lack of sleep makes me irritable.
+  plaus[ible] | believable | It was a plausible excuse.
+  neglig[ible] | too small to matter | The cost is negligible.
+  hospit[able] | kind to guests | Our hosts were very hospitable.
+  inevit[able] | certain to happen
+  compat[ible] | able to work together
+  aud[ible] | loud enough to hear
+  despic[able] | very nasty
+  suscept[ible] | easily harmed by something
+know:
+  a[pp]arent | clear to see | His joy was apparent.
+  a[pp]re[ci]ate | be grateful for | I appreciate your help.
+stretch:
+  spell: incompat[ible] | not able to work together | The two plugs are incompatible.
+  Which word means easy to believe? | credible | edible | legible
+  ? A hospitable person is ... | welcoming | poorly | rude
+
+== Autumn 1, Week 4
+card: past or passed?
+tiles: p a ss ed
+rule: same sound | pa[ss]ed | Passed is always a verb. Past is everything else.
+words:
+  fa[r]ther | a greater distance | We walked farther than yesterday.
+  fa[th]er | a male parent
+  gue[ssed] | gave an answer without being sure | I guessed the right number.
+  gue[st] | someone invited
+  h[er]d | a group of cows or deer | A herd of deer crossed the road.
+  h[ear]d | listened to
+  l[e]d | guided, in the past | She led us through the maze.
+  l[ea]d | a soft, heavy metal
+  pa[ssed] | went by | We passed the old mill.
+  pa[st] | the time before now, or beyond
+know:
+  cem[e]tery | a place where people are buried | The cemetery is on the hill.
+  co[mm]i[tt][ee] | a group chosen to make decisions | The committee meets on Mondays.
+pick:
+  He walked ... the shop. | past | passed
+  The old pipe was made of ... | lead | led
+  An hour ... slowly. | passed | past
+stretch:
+  The guide ... us to safety. | led | lead | lade
+  The family wore black in ... | mourning | morning | mornin
+  In which sentence is it a verb? | I passed the test. | I drove past the test centre.
+
+== Autumn 1, Week 5
+card: stationary or stationery?
+tiles: station ery
+rule: same sound | station[e]ry | Stationery with an e is for envelopes. Stationary with an a is at a standstill.
+words:
+  pr[ec]ede | go before | A short talk will precede the film.
+  pr[oc]eed | go on | Please proceed to gate nine.
+  princip[al] | most important, or a head teacher | The principal reason is cost.
+  princip[le] | a rule you believe in
+  station[a]ry | not moving | The bus was stationary.
+  station[e]ry | pens, paper and envelopes
+  pro[fi]t | money made from selling | They made a small profit.
+  pro[phe]t | someone who brings a message from God
+  w[a]ry | careful because of danger
+  w[ea]ry | very tired
+know:
+  co[mm]unicate | share news or ideas | Whales communicate by singing.
+  con[science] | the voice inside that knows right from wrong | My conscience told me to own up.
+pick:
+  I bought envelopes from the ... shop. | stationery | stationary
+  Cheating is against her ... | principles | principals
+  The ... traveller fell asleep. | weary | wary
+stretch:
+  ... makes strong bridges. | Steel | Steal | Steele
+  Cede means go. What does precede mean, word for word? | go before | go back | go under
+  We must ... with care. | proceed | precede | procede
+
+== Autumn 1, Review
+
+# ============================================================
+# AUTUMN 2
+# ============================================================
+
+== Autumn 2, Week 1
+card: fore- out-
+tiles: fore cast
+rule: fore- | [fore]see | Fore means before, or in front.
+rule: out- | [out]number | Out can mean more, longer or better.
+words:
+  [fore]cast | a statement about what will happen | The forecast is for snow.
+  [fore]head | the part of your face above your eyes | He wiped his forehead.
+  [fore]ground | the front of a picture | There is a goat in the foreground.
+  [fore]see | know before it happens | Nobody could foresee the flood.
+  [out]number | be more than | The sheep outnumber the people.
+  [out]wit | beat by being clever
+  [fore]warn | tell someone about danger before it comes
+  [fore]father | a relative from long ago
+  [out]last | keep going longer than
+  un[fore]seen | not expected
+know:
+  con[scious] | awake, or knowing something | She was conscious of the time.
+  contr[o]versy | a big public disagreement | The new road caused controversy.
+stretch:
+  spell: [fore]shadow | hint at what is to come | Dark clouds foreshadow trouble.
+  Forewarned is forearmed. What does forearmed mean? | ready in advance | having four arms | holding a shield
+  Which part of a picture is nearest to you? | foreground | background | outground
+
+== Autumn 2, Week 2
+card: trans- circum-
+tiles: trans form
+rule: trans- | [trans]late | Trans means across, or change.
+rule: circum- | [circum]navigate | Circum means around.
+words:
+  [trans]late | change into another language | Can you translate this letter?
+  [trans]plant | move from one place to grow in another | We will transplant the seedlings.
+  [trans]form | change completely | Caterpillars transform into butterflies.
+  [circum]navigate | sail all the way round | They hope to circumnavigate the world.
+  [circum]stances | the facts around an event | It was the best we could do in the circumstances.
+  [trans]action | a piece of business
+  [trans]atlantic | crossing the Atlantic
+  [circum]vent | find a way around
+  [trans]it | on the way from one place to another
+  [trans]mit | send from one place to another
+know:
+  conven[ie]nce | being easy and useful | The shop is open late for your convenience.
+  co[rr]espond | match, or write letters to | The numbers correspond to the map.
+stretch:
+  spell: [circum]spect | careful before acting | Be circumspect about strangers online.
+  Spect means look. What does a circumspect person do? | looks all around first | never looks | looks away
+  Which word means crossing the Atlantic? | transatlantic | subatlantic | interatlantic
+
+== Autumn 2, Week 3
+card: therm, hydr, astro, aero
+tiles: astro naut
+rule: astro aero | [astro]naut | Astro means star, and aero means air.
+rule: therm hydr | [therm]ometer | Therm means heat, and hydr means water.
+words:
+  [hydr]ant | a water pipe in the street | Firefighters used the hydrant.
+  [therm]ometer | a tool for measuring heat | The thermometer read forty.
+  [astro]naut | someone who travels in space | The astronaut waved from the hatch.
+  [aero]plane | a machine that flies | An aeroplane crossed the sky.
+  [therm]al | to do with heat | Pack some thermal socks.
+  [astro]nomy | the study of stars and planets
+  [hydro]electric | making power from moving water
+  [hydro]gen | the lightest gas
+  [aero]bics | exercise that makes you breathe hard
+  [aero]sol | a can that sprays
+know:
+  criti[c]ise | say what is wrong with something | It is easy to criticise others.
+  desp[e]rate | needing something very badly | They were desperate for water.
+stretch:
+  spell: [therm]ostat | a switch that keeps heat steady | Turn the thermostat down.
+  Naut means sailor. What is an astronaut, word for word? | star sailor | air writer | water doctor
+  What does geothermal energy come from? | heat in the earth | moving water | the wind
+
+== Autumn 2, Week 4
+card: chron, psych, phil, phob
+tiles: syn chron ise
+rule: chron | syn[chron]ise | Chron means time.
+rule: psych | [psych]ology | Psych means mind.
+rule: phil phob | [phil]osophy | Phil means love, and phob means fear.
+words:
+  [chron]ological | in time order | Put the dates in chronological order.
+  syn[chron]ise | make things happen at the same time | We must synchronise our watches.
+  [psych]ology | the study of the mind | She is studying psychology.
+  [phil]osophy | the study of ideas about life | He teaches philosophy.
+  claustro[phob]ia | fear of small spaces | Lifts give him claustrophobia.
+  [chron]ic | going on for a long time
+  [psych]ologist | someone who studies the mind
+  [phil]anthropist | someone who gives a lot to good causes
+  ana[chron]ism | something in the wrong time
+  arachno[phob]ia | fear of spiders
+know:
+  disas[tr]ous | very bad | The picnic was disastrous.
+  emba[rr]a[ss] | make someone feel shy or silly | Please do not embarrass me.
+stretch:
+  spell: biblio[phil]e | someone who loves books | My aunt is a bibliophile.
+  Hydrophobia. What is it a fear of? | water | heat | heights
+  ? A knight checks his phone. That is ... | an anachronism | an antidote | an archive
+
+== Autumn 2, Week 5
+card: bene, mal, post
+tiles: bene fit
+rule: bene mal | [bene]fit | Bene means good, and mal means bad.
+rule: post- | [post]pone | Post means after.
+words:
+  [bene]fit | something good you get | One benefit is the view.
+  [bene]factor | someone who gives money to help | A secret benefactor paid for the roof.
+  [mal]function | stop working properly | The robot began to malfunction.
+  [mal]nourished | not having enough good food | The vet fed the malnourished kitten.
+  [post]pone | put off until later | We had to postpone the match.
+  [bene]volent | kind and generous
+  [mal]evolent | wishing harm to others
+  [mal]ice | wanting to hurt someone
+  [post]script | a note added after a letter, or PS
+  [pre]historic | from before history was written down
+know:
+  exa[gg]erate | make something sound bigger than it is | Do not exaggerate the size.
+  exist[e]nce | being real or alive | The existence of the cave was a secret.
+stretch:
+  spell: [bene]ficiary | someone who receives something good | The school was a beneficiary of the fund.
+  What is malpractice? | bad work by a professional | plenty of practice | work done after school
+  When do you write a postscript? | after the letter | before the letter | on the envelope
+
+== Autumn 2, Review
+
+# ============================================================
+# SPRING 1
+# ============================================================
+
+== Spring 1, Week 1
+card: augh and ough, harder
+tiles: l augh ter
+rule: augh ough | l[augh]ter | Laughter and daughter share four letters, but not the sound. Learn these by eye.
+words:
+  d[augh]ter | a girl, to her mum and dad | Their daughter is ten.
+  l[augh]ter | the sound of people laughing | The room filled with laughter.
+  distr[augh]t | very upset | The owner was distraught.
+  dr[augh]ty | with cold air blowing in | The old house is draughty.
+  thor[ough]fare | a main road | The street is a busy thoroughfare.
+  onsl[augh]t | a fierce attack
+  overwr[ough]t | too upset or excited
+  wr[ough]t | shaped by hammering, like iron
+  afterth[ough]t | something you think of later
+  h[augh]ty | thinking you are better than others
+know:
+  gover[n]ment | the people who run a country | The government passed a new law.
+  g[ua]rantee | a firm promise | We guarantee fresh bread every day.
+stretch:
+  spell: thor[ough]ness | taking great care | She checked it with great thoroughness.
+  Which word rhymes with after? | laughter | daughter | haughty
+  ? A haughty person thinks they are ... | better than others | very tired | in trouble
+
+== Spring 1, Week 2
+card: silent p, h and more
+tiles: p t er o
+rule: silent p, h | [p]terodactyl | Greek gave us odd starts: pn, ps, pt, rh and mn. Only the second letter is said, except in rh.
+words:
+  [p]neumonia | an illness of the lungs | He recovered from pneumonia.
+  [p]terodactyl | a flying reptile from dinosaur times | A pterodactyl soared over the cliff.
+  r[h]etorical | asked without wanting an answer | It was a rhetorical question.
+  [h]eir | someone who will inherit | The heir to the throne is six.
+  ex[h]austed | very tired | We were exhausted after the hike.
+  [h]onourable | honest and fair
+  sil[h]ouette | a dark outline
+  ex[h]ibition | a show of art or objects
+  [m]nemonic | a trick to help you remember
+  [p]seudonym | a made-up name used by a writer
+know:
+  hara[ss] | annoy again and again | Do not harass the ducks.
+  hind[ra]nce | something that gets in the way | The heavy coat was a hindrance.
+stretch:
+  spell: r[h]ododendron | a bush with big, bright flowers | The rhododendron is in bloom.
+  Pseudo means false. What is a pseudonym? | a made-up name | a middle name | a pet's name
+  Which letter is silent in heir? | h | e | r
+
+== Spring 1, Week 3
+card: words from French
+tiles: b a ll et
+rule: from French | balle[t] | English borrowed thousands of French words, and kept much of the spelling.
+words:
+  balle[t] | a kind of dance | The ballet had forty dancers.
+  bou[quet] | a bunch of flowers | He gave her a bouquet.
+  chau[ff][eur] | someone paid to drive | The chauffeur opened the door.
+  camou[flage] | colours that hide something | The moth has perfect camouflage.
+  souven[ir] | something that reminds you of a trip | I bought a souvenir in Paris.
+  croi[ss]ant | a curved French pastry
+  rende[z]vou[s] | a planned meeting
+  reserv[oir] | a lake that stores water
+  bu[ff]e[t] | a meal where you serve yourself
+  entrepren[eur] | someone who starts businesses
+know:
+  l[ei]sure | free time | What do you do in your leisure time?
+  marve[ll]ous | wonderful | We had a marvellous view.
+stretch:
+  spell: man[oeu]vre | a skilful move | Turning the bus was a tricky manoeuvre.
+  Which letters are silent in rendezvous? | z and s | n and d | r and v
+  What does an entrepreneur do? | starts businesses | enters races | teaches French
+
+== Spring 1, Week 4
+card: words that travelled
+tiles: py ja mas
+rule: borrowed words | [saffron] | English has travelled the world, and it brought words home.
+words:
+  pyjamas | loose clothes for sleeping. From Urdu and Persian | My pyjamas have stripes.
+  shampoo | soap for hair. From Hindi | The shampoo smells of lemon.
+  bungalow | a house with no upstairs. From Hindi | Gran lives in a bungalow.
+  algebra | maths with letters for numbers. From Arabic | We use letters in algebra.
+  saffron | a golden spice. From Arabic | A pinch of saffron turns rice gold.
+  zero | nothing. From Arabic
+  magazine | a thin book of stories and pictures. From Arabic
+  yoghurt | thick, sour milk. From Turkish
+  robot | a machine that can work alone. From Czech
+  tsunami | a giant wave. From Japanese
+know:
+  misch[ie]vous | naughty in a playful way | The mischievous kitten hid my sock.
+  ne[c]e[ss]ary | needed | Is it necessary to shout?
+stretch:
+  spell: orangutan | a large orange ape. From Malay, person of the forest | The orangutan swung from a branch.
+  Algebra, alcove and alkali all start with al. Which language did they come from? | Arabic | Welsh | Latin
+  Which word came from Japanese? | tsunami | robot | zero
+
+== Spring 1, Week 5
+card: cactus, cacti
+tiles: c a c t i
+rule: old plurals | cact[i] | Some words from Latin and Greek keep their old plurals: us to i, is to es, um and on to a.
+words:
+  cact[i] | more than one cactus | The cacti are in flower.
+  fung[i] | mushrooms and toadstools | The damp log was covered in fungi.
+  cris[es] | more than one crisis | The town survived two crises.
+  phenomen[a] | amazing things that happen | Rainbows are natural phenomena.
+  bacteri[a] | tiny living things. Some make us ill | Soap washes away bacteria.
+  radi[i] | more than one radius
+  oas[es] | places in a desert with water
+  criteri[a] | the rules something is judged by
+  antenn[ae] | an insect's feelers
+  formul[ae] | rules in maths and science
+know:
+  n[ui]s[a]nce | something annoying | That wasp is a nuisance.
+  parl[ia]ment | where a country's laws are made | The new law went through parliament.
+stretch:
+  spell: hypothes[es] | ideas to be tested | We tested two hypotheses.
+  One of them is called a ... | phenomenon | phenomena | phenomenum
+  What is the plural of oasis? | oases | oasises | oasi
+
+== Spring 1, Review
+
+# ============================================================
+# SPRING 2: practice for the spelling paper in May.
+# Twenty words, read out in sentences, like the real test.
+# ============================================================
+
+== Spring 2, Week 1
+card: test practice 1: twenty words
+tiles: te st
+rule: spelling test | 1 to 20 | Just like the real test: listen to the word, hear it in a sentence, then type it.
+know:
+  persu[a]de | make someone agree | He tried to persuade us.
+  prej[u]dice | an unfair opinion formed too soon | We must stand up to prejudice.
+spell:
+  unload | | Help me unload the van.
+  knives | | The knives are in the drawer.
+  thumb | | I hurt my thumb.
+  measure | | We need to measure the table.
+  dangerous | | The road is dangerous at night.
+  whistle | | The referee blew a whistle.
+  station | | The train left the station.
+  disagree | | They disagree about everything.
+  chemist | | The chemist closes at six.
+  question | | That is a good question.
+  journey | | The journey took all day.
+  delicious | | The soup was delicious.
+  league | | They won the league.
+  permission | | Ask for permission first.
+  receive | | You will receive a letter.
+  patient | | The doctor saw another patient.
+  rough | | The sea was rough.
+  possible | | Come as soon as possible.
+
+== Spring 2, Week 2
+card: test practice 2: twenty words
+tiles: te st
+rule: spelling test | 1 to 20 | If you are not sure, try it, look at it, and ask if it looks right.
+know:
+  privil[e]ge | a special right or treat | It is a privilege to be here.
+  profe[ss]ion | a job that needs training | Nursing is a skilled profession.
+spell:
+  untidy | | The shed is untidy.
+  calves | | Two calves were born today.
+  climbed | | We climbed the wall.
+  treasure | | They buried the treasure.
+  famous | | She is a famous chef.
+  castle | | The castle is open on Sunday.
+  fiction | | This book is fiction.
+  misplaced | | I misplaced my ticket.
+  echoes | | The echoes faded away.
+  mystery | | It remains a mystery.
+  chimney | | Smoke rose from the chimney.
+  cautious | | Be cautious near the edge.
+  unique | | Each snowflake is unique.
+  discussion | | We had a long discussion.
+  ceiling | | The ceiling needs painting.
+  ancient | | The city is ancient.
+  drought | | The drought lasted a year.
+  sensible | | That is a sensible idea.
+
+== Spring 2, Week 3
+card: test practice 3: twenty words
+tiles: te st
+rule: spelling test | 1 to 20 | Say the word in beats. Spell one beat, then the next.
+know:
+  pron[u]nciation | how a word is said | Check the pronunciation.
+  re[c]o[mm]end | say something is good | I recommend the lentil soup.
+spell:
+  rewrite | | Please rewrite the last line.
+  shelves | | He dusted the shelves.
+  knuckle | | I grazed my knuckle.
+  picture | | Hang the picture here.
+  nervous | | She felt nervous.
+  listening | | Nobody was listening.
+  collection | | His stamp collection is huge.
+  impossible | | It looked impossible.
+  stomach | | My stomach aches.
+  pyramid | | We climbed inside the pyramid.
+  donkeys | | The donkeys slept in the barn.
+  spacious | | The kitchen is spacious.
+  antique | | That lamp is an antique.
+  division | | We practised division.
+  deceive | | Do not deceive your friends.
+  distance | | We saw it in the distance.
+  plough | | The plough turned the soil.
+  reliable | | Our van is reliable.
+
+== Spring 2, Week 4
+card: test practice 4: twenty words
+tiles: te st
+rule: spelling test | 1 to 20 | Stuck? Think of another word in the same family.
+know:
+  [rhythm] | a steady beat | Clap to the rhythm.
+  sacrif[ice] | something you give up for others | Her parents made a great sacrifice.
+spell:
+  disappear | | The stars disappear at dawn.
+  halves | | Cut the oranges into halves.
+  wrapped | | I wrapped the present.
+  enclosure | | The lion enclosure is huge.
+  poisonous | | Some frogs are poisonous.
+  autumn | | The leaves fall in autumn.
+  musician | | The musician took a bow.
+  irregular | | The stones were irregular.
+  orchestra | | The orchestra tuned up.
+  gymnast | | The gymnast landed perfectly.
+  valleys | | Rivers run through the valleys.
+  ferocious | | The dog looked ferocious.
+  tongue | | I burnt my tongue.
+  decision | | It was the right decision.
+  conceited | | He was too conceited to listen.
+  emergency | | Ring the bell in an emergency.
+  although | | It was warm, although it was winter.
+  noticeable | | The change was noticeable.
+
+== Spring 2, Week 5
+card: test practice 5: twenty words
+tiles: te st
+rule: spelling test | 1 to 20 | Read every word back before you move on.
+know:
+  sinc[e]re | meaning what you say | It was a sincere apology.
+  sinc[e]rely | truly | I am sincerely grateful.
+spell:
+  misunderstood | | I misunderstood the question.
+  thieves | | The thieves left a clue.
+  gnawed | | The beaver gnawed the branch.
+  adventure | | The book is an adventure story.
+  courageous | | It was a courageous act.
+  doubt | | There is no doubt about it.
+  electrician | | An electrician rewired the house.
+  international | | It is an international airport.
+  character | | The main character is a fox.
+  rhinoceros | | A rhinoceros can run fast.
+  potatoes | | Boil the potatoes for ten minutes.
+  essential | | Sleep is essential.
+  technique | | Practise your technique.
+  confusion | | There was some confusion.
+  seize | | She tried to seize the rope.
+  confidence | | She spoke with confidence.
+  thoroughly | | Wash your hands thoroughly.
+  advice | | Thank you for your advice.
+
+== Spring 2, Review
+
+# ============================================================
+# SUMMER 1
+# ============================================================
+
+== Summer 1, Week 1
+card: omni, poly, mono
+tiles: poly gon
+rule: omni poly mono | [omni]vore | Omni means all, poly means many, and mono means one.
+words:
+  [omni]vore | an animal that eats plants and meat | A bear is an omnivore.
+  carni[vore] | an animal that eats meat | The tiger is a carnivore.
+  herbi[vore] | an animal that eats plants | A rabbit is a herbivore.
+  [mono]tonous | dull because it never changes | The work was monotonous.
+  [poly]gon | a shape with straight sides | A square is a polygon.
+  [mono]rail | a train on one rail
+  [poly]glot | someone who speaks many languages
+  [omni]bus | an old word for a bus. In Latin, for all
+  [sym]metry | when both sides match
+  [syn]onym | a word that means the same
+know:
+  su[ff]i[ci]ent | enough | There is sufficient food for all.
+  thor[ough] | careful and complete | She did a thorough search.
+stretch:
+  spell: [mono]chrome | in one colour, or black and white | The photo was monochrome.
+  Vor means eat. What does a voracious reader do? | reads a great deal | eats books | reads slowly
+  Glot means tongue. What can a polyglot do? | speak many languages | tie many knots | see many colours
+
+== Summer 1, Week 2
+card: lose or loose?
+tiles: l oo s e
+rule: easy to muddle | l[oo]se | These do not sound quite the same, but they are easy to mix up.
+words:
+  l[o]se | not win, or not be able to find | Try not to lose your ticket.
+  l[oo]se | not tight | The wheel is loose.
+  ch[oo]se | pick | You can choose any colour.
+  ch[o]se | picked, in the past | She chose the green one.
+  you['re] | short for you are | I think you're right.
+  you[r] | belonging to you
+  cloth[es] | things you wear
+  cloth[s] | pieces of material
+  th[a]n | used to compare
+  th[e]n | next, or at that time
+know:
+  ve[h]icle | something that carries people or goods | The vehicle had no lights.
+  ya[ch]t | a boat with sails | The yacht won the race.
+pick:
+  She is taller ... me. | than | then
+  My front tooth is ... | loose | lose
+  You should ... asked. | have | of
+stretch:
+  Which one is right? | could have | could of
+  We wiped the tables with damp ... | cloths | clothes | close
+  ... very kind. | You're | Your | Yore
+
+== Summer 1, Week 3
+card: formal words
+tiles: pur chase
+rule: formal words | discover | Some words suit a chat, others suit a letter. Discover is more formal than find out.
+words:
+  discover | find out | They hope to discover the truth.
+  request | ask for | We request your help.
+  purchase | buy | You may purchase tickets here.
+  commence | start | The show will commence at eight.
+  inform | tell | Please inform the office.
+  reside | live in a place
+  consume | eat or drink
+  depart | leave
+  obtain | get
+  terminate | end
+know:
+  a[cc]o[mm]odate | have room for | The lift can accommodate ten people.
+  ne[c]e[ss]ary | needed | Bring a coat if necessary.
+stretch:
+  spell: a[cc]o[mm]odation | a place to stay | The accommodation was clean.
+  Which is the most formal? | I regret to inform you | Sorry to say | Bad news
+  Which word is a formal way to say get? | obtain | grab | nab
+
+== Summer 1, Week 4
+card: the exact word
+tiles: vi v id
+rule: exact words | minuscule | Synonyms mean nearly the same. Antonyms are opposites. The exact word makes writing strong.
+words:
+  minuscule | extremely small | The writing was minuscule.
+  colossal | extremely big | A colossal wave rose up.
+  furtive | sly, hoping not to be seen | He gave a furtive glance.
+  jubilant | very happy because you won | The jubilant team danced.
+  lethargic | with no energy | The heat made us lethargic.
+  scarce | hard to find
+  abundant | more than enough
+  hostile | unfriendly
+  amiable | friendly
+  vivid | bright and clear
+know:
+  [rhythm] | a steady beat | The drummer kept the rhythm.
+  emba[rr]a[ss] | make someone feel shy or silly | Did I embarrass you?
+stretch:
+  spell: magnanimous | generous to someone you have beaten | She was magnanimous in victory.
+  Which word is an antonym of scarce? | abundant | rare | hidden
+  Which list goes from smallest to largest? | minuscule, large, colossal | colossal, large, minuscule | large, minuscule, colossal
+
+== Summer 1, Week 5
+card: man-eating shark
+tiles: ice - cold
+rule: - | ice[-]cold | A hyphen can change the meaning: a man-eating shark, or a man eating shark.
+words:
+  ice[-]cold | as cold as ice | I drank an ice-cold lemonade.
+  well[-]known | known by many people | She is a well-known author.
+  sugar[-]free | with no sugar in it | We chose sugar-free jelly.
+  kind[-]hearted | caring | Our kind-hearted neighbour helped.
+  short[-]sighted | not able to see far things clearly | He is short-sighted without glasses.
+  man[-]eating | that eats people
+  world[-]famous | known all over the world
+  old[-]fashioned | not modern
+  open[-]minded | ready to hear new ideas
+  hard[-]working | putting in lots of effort
+know:
+  misch[ie]vous | naughty in a playful way | The mischievous monkeys stole a hat.
+  co[mm]i[tt][ee] | a group chosen to make decisions | The committee said yes.
+stretch:
+  spell: self[-]conscious | shy about how you look | He felt self-conscious in the hat.
+  ? A man eating shark, with no hyphen, means ... | a man who is eating shark | a shark that eats people | a hungry shark
+  Which word means sign again? | re-sign | resign | design => Resign means give up your job.
+
+== Summer 1, Review
+
+# ============================================================
+# SUMMER 2: words for secondary school
+# ============================================================
+
+== Summer 2, Week 1
+card: words for maths
+tiles: hex a gon
+rule: maths words | para[ll]el | Secondary school has its own words. Spot the tricky part, then learn the rest around it.
+words:
+  para[ll]el | side by side and never meeting | Railway tracks are parallel.
+  perpendic[u]lar | meeting at a right angle | The wall is perpendicular to the floor.
+  isos[c]eles | with two equal sides | Draw an isosceles triangle.
+  denomin[a]tor | the bottom number of a fraction | The denominator of a half is two.
+  prob[a]bility | how likely something is | The probability of rain is high.
+  numer[a]tor | the top number of a fraction
+  diam[e]ter | the distance across a circle
+  hex[a]gon | a shape with six sides
+  int[e]ger | a whole number
+  equil[a]teral | with all sides the same length
+know:
+  con[science] | the voice inside that knows right from wrong | I returned it with a clear conscience.
+  con[scious] | awake, or knowing something | He was still conscious after the fall.
+stretch:
+  spell: h[y]poten[use] | the longest side of a right-angled triangle | Find the length of the hypotenuse.
+  Equi means equal and lateral means side. What is an equilateral triangle? | one with equal sides | one with no sides | one with one side
+  The numerator is at the top. Where is the denominator? | at the bottom | in the middle | on the left
+
+== Summer 2, Week 2
+card: words for science
+tiles: mole cule
+rule: science words | [photo]synthesis | Most science words are built from Greek and Latin parts, so take them apart.
+words:
+  photos[y]nthesis | how plants make food from light | Plants make food by photosynthesis.
+  org[a]nism | any living thing | A mushroom is a living organism.
+  h[y]pothesis | an idea you can test | Our hypothesis was wrong.
+  mole[c]ule | a tiny group of atoms | A water molecule has three atoms.
+  evap[o]ration | liquid turning into gas | Puddles dry up by evaporation.
+  [ch]loroph[y]ll | the green stuff in leaves
+  resp[i]ration | how living things get energy from food
+  circ[u]lation | the flow of blood round the body
+  skel[e]ton | the bones of the body
+  l[u]minous | giving out light
+know:
+  parl[ia]ment | where a country's laws are made | Visitors can watch parliament at work.
+  gover[n]ment | the people who run a country | The government built new schools.
+stretch:
+  spell: meta[morph]osis | a complete change, like tadpole to frog | A tadpole goes through metamorphosis.
+  Synthesis means putting together. What does a plant do in photosynthesis? | puts food together using light | takes a photo | sleeps in the dark
+  Morph means shape. What is metamorphosis? | a change of shape | a loud noise | a kind of rock
+
+== Summer 2, Week 3
+card: words for history and geography
+tiles: em pire
+rule: past and place | medi[ev]al | Names for the past and the planet. Medieval means from the Middle Ages.
+words:
+  ero[s]ion | land being worn away | The cliff shows signs of erosion.
+  arch[ae]ology | the study of old things found in the ground | She found coins on an archaeology dig.
+  medi[ev]al | from the Middle Ages | The medieval wall still stands.
+  pop[u]lation | how many people live in a place | The population of the village is ninety.
+  civ[i]lisation | a large group of people and their way of life | The Indus Valley civilisation built great cities.
+  cont[i]nent | one of the largest areas of land in the world
+  monar[ch]y | a country with a king or queen
+  emp[ire] | many lands ruled by one power
+  penin[s]ula | land almost surrounded by water
+  [ch]ron[o]logy | the order of events in time
+know:
+  exa[gg]erate | make something sound bigger than it is | Grandad likes to exaggerate.
+  g[ua]rantee | a firm promise | The watch has a two-year guarantee.
+stretch:
+  spell: Medite[rr]anean | the sea between Europe and Africa | We swam in the warm Mediterranean.
+  Mono means one and arch means ruler. What is a monarchy? | rule by one person | rule by nobody | rule by a crowd
+  ? Medi means middle and terra means land. Mediterranean means ... | in the middle of land | under the land | far from land
+
+== Summer 2, Week 4
+card: words for English and the arts
+tiles: meta phor
+rule: words about words | [meta]phor | Names for the tricks that writers and performers use.
+words:
+  meta[ph]or | saying one thing is another | My metaphor compared time to a river.
+  personif[i]cation | giving human feelings to things | She used personification to describe the storm.
+  a[ll]it[e]ration | words close together that start with the same sound | Slippery snake is alliteration.
+  onomatop[oei]a | words that sound like what they mean | Buzz and pop are onomatopoeia.
+  sol[i]lo[quy] | a speech an actor makes alone | The soliloquy made us cry.
+  sim[i]le | comparing with like or as
+  stan[z]a | a verse of a poem
+  prot[a]gonist | the main character
+  improv[i]sation | making it up as you go
+  [ch]oreogra[ph]y | planned dance steps
+know:
+  pron[u]nciation | how a word is said | Her French pronunciation is perfect.
+  privil[e]ge | a special right or treat | It was a privilege to meet her.
+stretch:
+  spell: juxta[position] | putting two different things side by side | The juxtaposition of old and new was striking.
+  Which one is a simile? | as brave as a lion | the lion roared | he is a lion
+  Which word is onomatopoeia? | sizzle | table | green
+
+== Summer 2, Week 5
+card: the hardest words of all
+tiles: c o lo nel
+rule: the hardest words | [colonel] | Colonel sounds like kernel. Lieutenant starts with left. Enjoy them.
+words:
+  bur[eau]cracy | too many rules and forms | The bureaucracy took weeks.
+  l[ieu]tenant | an army officer | The lieutenant gave the order.
+  col[o]nel | a senior army officer | The colonel read the map.
+  mi[ll]e[nn]ium | a thousand years | The tree is a millennium old.
+  super[s]ede | take the place of | New phones supersede old ones.
+  fu[ch]s[ia] | a bright pink-purple
+  da[chsh]und | a long dog with short legs
+  a[cq]uie[sc]e | agree without arguing
+  reco[nn]ai[ss]ance | going ahead to find out about a place
+  idios[y]ncra[s]y | an odd habit
+know:
+  ya[ch]t | a boat with sails | We sailed the yacht to the island.
+  thor[ough] | careful and complete | The doctor was very thorough.
+stretch:
+  spell: sesquipedalian | using very long words | The sesquipedalian professor confused everyone.
+  ? Sesqui means one and a half, and ped means foot. A sesquipedalian word is ... | very long | very short | about shoes
+  Which one is spelt correctly? | millennium | millenium | milennium
+
+== Summer 2, Review

@@ -1,0 +1,579 @@
+# Year 2 phonics and spelling. Run   node make.js   after editing.
+#
+# The patterns come from the spelling appendix of the national curriculum.
+#
+# How a lesson is written:
+#   rule: dge | bri[dge] | line    the pattern, an example, and the rule in child's words
+#   words: ba[dge]* e[dge]         [ ] marks the part shown in blue, * means spell it from tiles
+#                                  a space inside a word card is written _
+#                                  re-mem-ber shows a long word in beats
+#   decoys: ge j                   wrong tiles worth offering when spelling
+#   sentences:                     one per line, indented
+#   tricky: door floor             common exception words, from the national list
+#   pick:                          question | right answer | wrong answers => reason
+#   stretch:                       harder: "spell: word" or a question like the ones above
+# A question with ... in it is a sentence with a gap.
+# hear: at the top lists words that sound like another word, each with a sentence the
+# voice says when the word is spelled.
+# Reviews are made by make.js from the five weeks before them.
+
+hear:
+  knot | I can tie a knot in the rope.
+  knight | The knight rode a white horse.
+  gnaw | The dog likes to gnaw his bone.
+  write | I will write you a letter.
+  wrap | Help me wrap this present.
+  it's | Put your coat on, it's cold.
+  we're | Hurry up, we're late for school.
+  dog's | The dog's tail is wagging.
+  girl's | The girl's coat is red.
+  baby's | The baby's hat fell off.
+
+# ============================================================
+# AUTUMN 1
+# ============================================================
+
+== Autumn 1, Week 1
+card: dge ge
+tiles: b a dge
+rule: dge | bri[dge] | After a short vowel sound, the j at the end of a word is spelt dge.
+rule: ge | ca[ge] | After any other sound, it is spelt ge.
+words: ba[dge]* e[dge] fu[dge] do[dge]* ju[dge] a[ge] hu[ge]* chan[ge]* char[ge] bul[ge] lar[ge] villa[ge]*
+decoys: ge dge j
+sentences:
+  The judge had a huge badge.
+  We crossed the bridge to the village.
+  Change the wheel at the edge of the road.
+tricky: door floor poor
+stretch:
+  spell: porri[dge]
+  The bird sat in its ... | cage | cadge | caje
+  Which one is spelt correctly? | hedge | hege | hej
+
+== Autumn 1, Week 2
+card: g that says j
+tiles: g e m
+rule: g | [g]iant | Before e, i or y, the letter g often says j.
+rule: j | [j]acket | Before a, o or u, use the letter j.
+words: [g]em* ma[g]ic* ener[g]y [g]iraffe* [g]erm [g]entle ima[g]ine* [j]acket [j]oin ad[j]ust [j]og [j]umper*
+decoys: g j dge
+sentences:
+  The giraffe was gentle.
+  Put on your jacket before you jog.
+  Imagine a giant with a magic gem!
+tricky: because find kind
+stretch:
+  spell: [g]ymnast
+  I love ... tricks. | magic | majic | madgic
+  Which word has a g that says j? | giant | goat | grapes
+
+== Autumn 1, Week 3
+card: c that says s
+tiles: c i t y
+rule: c | [c]ity | Before e, i or y, the letter c says s.
+words: ra[c]e* fa[c]e pla[c]e spa[c]e* mi[c]e dan[c]e i[c]y fan[c]y pen[c]il* [c]ir[c]le* [c]ell ex[c]ited*
+decoys: s ss k
+sentences:
+  The mice had a race in space.
+  Draw a circle with your pencil.
+  We were excited to see the city.
+tricky: mind behind child
+stretch:
+  spell: bi[c]ycle
+  Two ... hid in the barn. | mice | mise | myse
+  In which word does c say s? | cent | cave | cube
+
+== Autumn 1, Week 4
+card: kn gn
+tiles: kn o t
+rule: kn | [kn]ee | The k is silent. Long ago, people said it out loud.
+rule: gn | [gn]ome | The g is silent here too.
+words: [kn]ock* [kn]ow [kn]ew [kn]it [kn]ot* [kn]ife* [kn]ight* [kn]eel [kn]uckle [gn]at [gn]aw* si[gn]
+decoys: n kn gn
+sentences:
+  The knight knew how to knit.
+  A gnat landed on my knuckle.
+  Kneel down and look for the sign.
+tricky: children wild climb
+stretch:
+  spell: [kn]apsack
+  I ... the answer! | know | no | now
+  Which word starts with a silent letter? | gnaw | grow | glow
+
+== Autumn 1, Week 5
+card: wr
+tiles: wr a p
+rule: wr | [wr]ist | The w is silent. Lots of wr words are about twisting: wrist, wrap, wring.
+words: [wr]ite* [wr]ote [wr]itten [wr]ong* [wr]ap* [wr]apper [wr]iggle* [wr]inkle* [wr]en [wr]eck [wr]estle [wr]eath
+decoys: r wr w
+sentences:
+  The worm wriggled under a leaf.
+  I wrote the wrong word.
+  Wrap the gift and write a card.
+tricky: most only both
+stretch:
+  spell: play[wr]ight
+  A wright is someone who makes things. What does a shipwright make? | ships | shoes | sheds
+  Please ... your name here. | write | right | rite
+
+== Autumn 1, Review
+
+# ============================================================
+# AUTUMN 2
+# ============================================================
+
+== Autumn 2, Week 1
+card: le
+tiles: t a b le
+rule: le | tab[le] | The most common way to spell the ul sound at the end of a word.
+words: app[le]* bott[le]* litt[le] midd[le]* simp[le] jung[le]* purp[le] puzz[le]* unc[le] need[le] peop[le] cast[le]
+decoys: el al il
+sentences:
+  My uncle lost a needle in the jungle.
+  The little bottle is purple.
+  Can you do the middle of the puzzle?
+tricky: old cold gold
+stretch:
+  spell: vegetab[le]
+  The king lived in a ... | castle | castel | castal
+  Which word ends in le? | candle | camel | pedal
+
+== Autumn 2, Week 2
+card: el al
+tiles: c a m el
+rule: el | cam[el] | Less common than le. Look for it after m, n, r, s, v and w.
+rule: al | met[al] | Lots of describing words end in al: final, local, normal.
+words: tunn[el]* squirr[el]* trav[el]* tow[el] jew[el] lab[el] ped[al]* capit[al] hospit[al]* anim[al] fin[al] loc[al]
+decoys: le el al il
+sentences:
+  The squirrel hid a jewel in the tunnel.
+  We travel to the capital by train.
+  The animal hospital is in our town.
+tricky: hold told every
+stretch:
+  spell: festiv[al]
+  Dry your hands on a ... | towel | towle | towal
+  Which one is spelt correctly? | animal | animel | animle
+
+== Autumn 2, Week 3
+card: il
+tiles: p u p il
+rule: il | penc[il] | Only a few words end in il, so learn them together.
+words: foss[il]* nostr[il]* pup[il]* stenc[il] lent[il]* bas[il] tons[il] turt[le] chann[el] med[al] sand[al] flann[el]*
+decoys: le el al
+sentences:
+  The pupil found a fossil on the beach.
+  Grandad puts lentils in the soup.
+  The camel has huge nostrils.
+tricky: everybody even great
+stretch:
+  spell: daffod[il]
+  I need to sharpen my ... | pencil | pencel | pencle
+  Which ending does turtle have? | le | el | il
+
+== Autumn 2, Week 4
+card: y that says igh
+tiles: s k y
+rule: y | fl[y] | The most common way to spell the igh sound at the end of a word.
+words: cr[y]* dr[y] tr[y] sk[y]* sp[y] sh[y] wh[y] repl[y]* suppl[y] m[y]self nearb[y]* butterfl[y]*
+decoys: igh ie i
+sentences:
+  Why is the spy so shy?
+  A butterfly landed nearby.
+  Try to reply before the paint is dry.
+tricky: break steak pretty
+stretch:
+  spell: multipl[y]
+  Which word rhymes with high? | sky | key | say
+  Look up at the ... | sky | skigh | skie
+
+== Autumn 2, Week 5
+card: y to ies
+tiles: b a b ies
+rule: ies | bab[ies] | Ends in a consonant and y? Change the y to i and add es.
+rule: ys | monke[ys] | Ends in a vowel and y? Just add s.
+words: fl[ies] cr[ies]* cit[ies]* part[ies] stor[ies]* berr[ies] repl[ies] pupp[ies]* bo[ys] ke[ys] donke[ys]* tra[ys]
+decoys: ys ies s
+sentences:
+  The babies love stories.
+  The puppies chased the flies.
+  We picked berries for the party.
+tricky: beautiful after fast
+stretch:
+  spell: butterfl[ies]
+  Two ... ate bananas. | monkeys | monkies | monkeies
+  One city, two ... | cities | citys | cityes
+
+== Autumn 2, Review
+
+# ============================================================
+# SPRING 1
+# ============================================================
+
+== Spring 1, Week 1
+card: copied, copying
+tiles: c o p ied
+rule: ied | cop[ied] | Before ed, change the y to i.
+rule: ying | cop[ying] | Before ing, keep the y. Two i's together would look odd.
+words: cr[ied] tr[ied]* dr[ied] repl[ied]* hurr[ied]* carr[ied] cr[ying]* tr[ying] hurr[ying] carr[ying]* fl[ying] stud[ying]
+decoys: yed ied ying iing
+sentences:
+  He cried when his kite stopped flying.
+  She hurried home carrying a cake.
+  I tried copying the picture.
+tricky: last past father
+stretch:
+  spell: multipl[ied]
+  The boy is ... his bag. | carrying | carriing | carrieing
+  Yesterday she ... her best. | tried | tryed | tryd
+
+== Spring 1, Week 2
+card: happier, happiest
+tiles: h a pp ier
+rule: ier | happ[ier] | Change the y to i, then add er to compare two things.
+rule: iest | happ[iest] | Change the y to i, then add est for the most of all.
+words: funn[ier] funn[iest]* sunn[ier]* sunn[iest] luck[ier] luck[iest]* bus[ier]* bus[iest] sill[iest]* eas[ier] eas[iest] heav[ier]
+decoys: yer yest ier iest
+sentences:
+  This is the funniest book of all.
+  My bag is heavier than yours.
+  Today is sunnier than yesterday.
+tricky: class grass pass
+stretch:
+  spell: friendl[iest]
+  Which word means the most sleepy? | sleepiest | sleepier | sleepily
+  This sum is ... than that one. | easier | easyer | easiest
+
+== Spring 1, Week 3
+card: drop the e
+tiles: h i k ing
+rule: ing | hik[ing] | Ends in e? Drop the e before you add ing, ed, er, est or y.
+words: mak[ing]* rid[ing]* writ[ing]* smil[ing] danc[ing] hop[ed]* lov[ed] bak[er] nic[er] nic[est]* brav[est] larg[er]
+decoys: ing eing ed est
+sentences:
+  The baker is making a cake.
+  We hoped it would be nicer today.
+  The bravest boy is riding a camel.
+tricky: plant path bath
+stretch:
+  spell: celebrat[ing]
+  She was ... a story. | writing | writeing | writting
+  Hope, hoped, ... | hoping | hopeing | hopping => Hopping comes from hop.
+
+== Spring 1, Week 4
+card: double the letter
+tiles: r u nn ing
+rule: pp | ho[pp]ing | A short vowel, then one last letter? Double that letter before ing, ed, er or est.
+words: ru[nn]ing* cla[pp]ed* si[tt]ing dro[pp]ed* bi[gg]er* ho[tt]est sa[dd]er swi[mm]ing* shu[tt]ing sto[pp]ed wi[nn]er pla[nn]ed
+decoys: n p t g m
+sentences:
+  The runner stopped and clapped.
+  It is the hottest day for swimming.
+  Dad dropped the bigger box.
+tricky: hour move prove
+stretch:
+  spell: forgo[tt]en
+  The rabbit is ... away. | hopping | hoping | hopeing => Hoping comes from hope.
+  Why does running have two n's? | the u is short | it sounds nicer | the u is long
+
+== Spring 1, Week 5
+card: add y
+tiles: s h i n y
+rule: y | shin[y] | Add y to make a describing word. Drop the e or double the letter first if you need to.
+words: nois[y]* smok[y] ston[y] rain[y] wind[y] cloud[y]* fu[nny] ru[nny] su[nny]* mu[ddy]* fo[ggy] spik[y]*
+decoys: y ey ny dy
+sentences:
+  The muddy dog shook on the shiny floor.
+  It was foggy and windy.
+  The noisy baby has a runny nose.
+tricky: improve sure sugar
+stretch:
+  spell: juic[y]
+  The sky was grey and ... | cloudy | cloudey | clouddy
+  Mud turns into ... | muddy | mudy | mudey
+
+== Spring 1, Review
+
+# ============================================================
+# SPRING 2
+# ============================================================
+
+== Spring 2, Week 1
+card: al all
+tiles: w al k
+rule: al | t[al]k | Before l or ll, a often says or.
+words: c[all]* w[all] sm[all]* f[all] [al]so [al]ways* [al]most* [al]ready w[al]k* st[al]k ch[al]k footb[all]
+decoys: or aw oll
+sentences:
+  I always walk along the wall.
+  We almost won at football.
+  The small chalk is already broken.
+tricky: eye could should
+stretch:
+  spell: [al]though
+  We ... eat lunch at noon. | always | allways | orlways
+  Which word has a silent l? | talk | tall | tail
+
+== Spring 2, Week 2
+card: o that says u
+tiles: m o n th
+rule: o | m[o]ther | In these words, o says u, as in cup.
+words: br[o]ther* [o]ther an[o]ther* M[o]nday m[o]nth* m[o]ney n[o]thing* s[o]n d[o]ne d[o]zen w[o]nder fr[o]nt*
+decoys: u o ou
+sentences:
+  My brother comes home on Monday.
+  There is nothing in front of the shop.
+  Mum put a dozen eggs in the box.
+tricky: would who whole
+stretch:
+  spell: w[o]nderful
+  Which word has the same o sound as mother? | front | frog | phone
+  There are twelve ... in a year. | months | munths | mounths
+
+== Spring 2, Week 3
+card: ey
+tiles: k ey
+rule: ey | donk[ey] | At the end of a word, ey can say ee. Add s for more than one: donkeys.
+words: k[ey] monk[ey]* vall[ey]* chimn[ey]* mon[ey] hon[ey]* troll[ey] jers[ey] turk[ey]* kidn[ey] hock[ey] journ[ey]
+decoys: y ee ie
+sentences:
+  The monkey slid down the chimney.
+  We made a journey through the valley.
+  Is there honey in the trolley?
+tricky: any many clothes
+stretch:
+  spell: parsl[ey]
+  Three ... carried the bags. | donkeys | donkies | donkeies
+  Bees make ... | honey | hunny | huney
+
+== Spring 2, Week 4
+card: wa qua
+tiles: w a sh
+rule: a | w[a]nt | After w and qu, the letter a often says o.
+words: w[a]tch* w[a]sh* w[a]nder* w[a]sp sw[a]n sw[a]p* w[a]llet wh[a]t squ[a]sh* squ[a]d qu[a]ntity sw[a]llow
+decoys: o a wh
+sentences:
+  Watch the swan wash its wings.
+  A wasp wandered into my wallet.
+  What did you swap for the squash?
+tricky: busy people water
+stretch:
+  spell: qu[a]lity
+  I ... to go home. | want | wont | whant
+  In which word does a say o? | swamp | stamp | shape
+
+== Spring 2, Week 5
+card: wor war
+tiles: w or d
+rule: or | w[or]d | After w, the letters or say ur.
+rule: ar | w[ar]m | After w, the letters ar say or.
+words: w[or]k* w[or]m* w[or]ld* w[or]th w[or]st w[or]se w[ar]ning* tow[ar]ds* sw[ar]m w[ar]drobe rew[ar]d dw[ar]f
+decoys: ur er or ar
+sentences:
+  The worm crawled towards the warm sun.
+  A swarm of bees is the worst!
+  There was a warning on the wardrobe.
+tricky: again half money
+stretch:
+  spell: w[or]thwhile
+  Which word has the ur sound? | world | warm | wander
+  The coat kept me ... | warm | worm | wom
+
+== Spring 2, Review
+
+# ============================================================
+# SUMMER 1
+# ============================================================
+
+== Summer 1, Week 1
+card: s that says zh
+tiles: v i s ion
+rule: s | trea[s]ure | Here the s makes a soft buzzing sound: zh.
+words: mea[s]ure* plea[s]ure* u[s]ual* televi[s]ion* vi[s]ion deci[s]ion lei[s]ure ca[s]ual vi[s]ual enclo[s]ure divi[s]ion* explo[s]ion
+decoys: z sh s
+sentences:
+  Can you measure the treasure chest?
+  It is a pleasure to meet you.
+  We had our usual hour of television.
+tricky: Mr Mrs parents
+stretch:
+  spell: u[s]ually
+  It was a hard ... to make. | decision | dezision | decishion
+  In which word does s say zh? | usual | sister | rose
+
+== Summer 1, Week 2
+card: -ment -ness
+tiles: k i n d ness
+rule: ment | enjoy[ment] | Add ment to turn a doing word into a thing: enjoy, enjoyment.
+rule: ness | kind[ness] | Add ness to turn a describing word into a thing. If it ends in y, change y to i.
+words: pay[ment]* move[ment]* agree[ment] excite[ment]* treat[ment] argu[ment] sad[ness] dark[ness]* ill[ness] good[ness] happi[ness]* lazi[ness]
+decoys: ment ness mint niss
+sentences:
+  The excitement kept us awake.
+  There was no movement in the darkness.
+  Your kindness filled her with happiness.
+tricky: Christmas because beautiful
+stretch:
+  spell: empti[ness]
+  Which word means being lonely? | loneliness | lonelyment | lonelyness
+  We made a ... for the bus. | payment | payness | paymint
+
+== Summer 1, Week 3
+card: -ful -less
+tiles: h e l p ful
+rule: ful | care[ful] | Add ful to mean full of. It has only one l.
+rule: less | care[less] | Add less to mean without.
+words: help[ful]* play[ful]* use[ful] hope[ful] wonder[ful] pain[ful]* end[less]* harm[less] fear[less]* spot[less] use[less] hope[less]
+decoys: ful full less les
+sentences:
+  The playful puppy is harmless.
+  A map is useful on a long road.
+  The fearless girl was very helpful.
+tricky: people clothes sugar
+stretch:
+  spell: plenti[ful]
+  Spotless means without a spot. What does fearless mean? | not afraid | very afraid | a bit cold
+  Be ... with that glass! | careful | carefull | carful
+
+== Summer 1, Week 4
+card: -ly
+tiles: s l ow ly
+rule: ly | quick[ly] | Add ly to say how something is done. If the word ends in y, change y to i.
+words: slow[ly]* loud[ly] kind[ly]* near[ly]* final[ly]* safe[ly] love[ly] sad[ly] happi[ly]* easi[ly] angri[ly] lucki[ly]
+decoys: ly ley y
+sentences:
+  The tortoise slowly walked home.
+  Luckily, the cat got home safely.
+  She kindly gave me her lovely scarf.
+tricky: improve whole busy
+stretch:
+  spell: hungri[ly]
+  He sang ... in the bath. | happily | happyly | happilly
+  Which word tells you how she ran? | quickly | quicker | quickness
+
+== Summer 1, Week 5
+card: can't, didn't, it's
+tiles: c a n ' t
+rule: ' | ca[n't] | The apostrophe shows where letters have been left out: can not, can't.
+words: ca[n't]* did[n't]* do[n't] is[n't] has[n't] could[n't]* it['s]* I['ll] we['re]* you['ve] they['ll] I['m]
+decoys: n nt s re
+sentences:
+  I can't find it, but I'll look again.
+  They'll come when we're ready.
+  It's late and she didn't sleep.
+tricky: could should would
+stretch:
+  spell: should[n't]
+  What is the short way to write will not? | won't | willn't | wo'nt
+  ... raining outside. | It's | Its | Its' => It's is short for it is.
+
+== Summer 1, Review
+
+# ============================================================
+# SUMMER 2
+# ============================================================
+
+== Summer 2, Week 1
+card: the dog's lead
+tiles: d o g 's
+rule: 's | the dog['s] lead | Add an apostrophe and s to show who something belongs to.
+words: the_girl['s]_coat the_child['s]_shoe my_mum['s]_keys the_man['s]_hat the_bird['s]_nest the_king['s]_crown Amir['s]_bike the_baby['s]_cot the_cat['s]_tail the_farmer['s]_field
+spell: dog['s] girl['s] baby['s] child['s]
+decoys: s s' 's ies
+sentences:
+  The king's crown fell in the bird's nest.
+  I found my mum's keys.
+  The farmer's dog is asleep.
+tricky: father children parents
+pick:
+  That is the ... tail. | cat's | cats | cates
+  Where is ... coat? | Zara's | Zaras | Zarases
+stretch:
+  The three ... played together. | dogs | dog's | dogs's => Nothing belongs to them here, so there is no apostrophe.
+  The ... nest was in the tree. | bird's | birds | birdes
+
+== Summer 2, Week 2
+card: -tion
+tiles: s t a tion
+rule: tion | sta[tion] | At the end of a word, tion says shun.
+words: mo[tion] na[tion] ac[tion]* fic[tion]* sec[tion] po[tion] posi[tion]* addi[tion]* subtrac[tion] atten[tion]* inven[tion] informa[tion]
+decoys: shun sion ton tion
+sentences:
+  Pay attention at the station.
+  My invention can do addition!
+  This section has fiction books.
+tricky: every everybody sure
+stretch:
+  spell: celebra[tion]
+  The bus ... is closed. | station | stashun | staition
+  Which one is spelt correctly? | potion | poshun | potien
+
+== Summer 2, Week 3
+card: there their they're
+tiles: s ea s ee
+rule: there their they're | [there] | There is a place. Their means it belongs to them. They're is short for they are.
+words:
+  h[ere] | in this place
+  h[ear] | listen with your ears
+  s[ee] | look with your eyes
+  s[ea] | the salty water at the beach
+  b[are] | with nothing on
+  b[ear] | a big furry animal
+  [o]ne | the number 1
+  w[o]n | came first
+  s[u]n | it shines in the sky
+  s[o]n | a boy, to his mum and dad
+pick:
+  Can you ... the birds singing? | hear | here
+  The ship sailed on the ... | sea | see
+  They lost ... ball. | their | there | they're
+  I can see a boat over ... | there | their | they're
+  Our team ... the match! | won | one
+tricky: water again eye
+stretch:
+  ... coming to tea. | They're | Their | There
+  Which word means with nothing on? | bare | bear | bair
+
+== Summer 2, Week 4
+card: to too two
+tiles: t w o
+rule: to too two | [two] | Two is a number. Too means also, or more than you want. Use to the rest of the time.
+words:
+  b[e] | what you are, or will turn into
+  b[ee] | an insect that makes honey
+  bl[ue] | the colour of the sky
+  bl[ew] | puffed out air
+  [n]ight | when it is dark
+  [kn]ight | a soldier in armour, long ago
+  qui[te] | a bit, or fairly
+  qui[et] | making little or no noise
+  [r]ight | correct, or not left
+  [wr]ite | put words on paper
+pick:
+  This soup is ... hot! | too | to | two
+  The wind ... my hat off. | blew | blue
+  A ... rode past the castle. | knight | night
+  Shh, please be ... | quiet | quite
+  We are going ... the park. | to | too | two
+tricky: great break steak
+stretch:
+  I have ... sisters. | two | too | to
+  The room was ... dark. | quite | quiet | kwite
+
+== Summer 2, Week 5
+card: long words, ready for Year 3
+tiles: r e m e m ber
+rule: beats | fan-tas-tic | Break a long word into beats. Read each beat, then join them up.
+words: re-mem-ber* to-geth-er* to-morr-ow* ad-ven-ture* im-por-tant diff-er-ent croc-o-dile um-brel-la won-der-ful* dan-ger-ous hel-i-cop-ter fam-i-ly
+decoys: bur gen tur fel
+sentences:
+  Remember your umbrella tomorrow.
+  We had a wonderful adventure together.
+  The crocodile is a dangerous animal.
+tricky: beautiful improve everybody
+stretch:
+  spell: ex-tra-or-din-ar-y
+  How many beats are in caterpillar? | 4 | 3 | 5
+  How many beats are in butterfly? | 3 | 2 | 4
+
+== Summer 2, Review

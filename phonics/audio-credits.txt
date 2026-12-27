@@ -1,9 +1,9 @@
 Phonics Practice audio credits
 
-All sound clips except voiced “th” are adapted from Buzzphonics by Debbie Dann.
+All sound clips except voiced “th” and “zh” are adapted from Buzzphonics by Debbie Dann.
 https://github.com/hellodeborahuk/buzzphonics/tree/f51eeb71cba61334328a37e6eda9733a89ffcb82/public/sounds
 The recordings were trimmed, levelled and converted to mono MP3. “nk” combines
-“ng” and “k” from the same set.
+“ng” and “k” from the same set, and “cher” combines “ch” and “er”.
 
 MIT License
 
@@ -35,6 +35,13 @@ The consonant was isolated, levelled and re-encoded. The original and this
 adapted clip are licensed under Creative Commons Attribution-ShareAlike 3.0
 Unported (CC BY-SA 3.0).
 https://creativecommons.org/licenses/by-sa/3.0/
+
+“zh” [ʒ] only
+Peter Isotalo, “Voiced palato-alveolar sibilant”, Wikimedia Commons.
+https://commons.wikimedia.org/wiki/File:Voiced_palato-alveolar_sibilant.ogg
+Via the MP3 conversion in https://github.com/Nico-Sanchez/schwa/blob/main/site/audio/zh.mp3
+The consonant was isolated, lengthened, levelled and re-encoded. The original and
+this adapted clip are licensed under CC BY-SA 3.0, as above.
 
 Whole words and sentences use a synthetic British English voice, bf_emma, generated locally with Kokoro-82M v1.0 from hexgrad (Apache 2.0) via kokoro-onnx. The clips are timed, trimmed and normalised for this site. No model weights are distributed.
 
