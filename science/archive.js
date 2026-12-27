@@ -1,7 +1,7 @@
 const archive = {
  "from": "2026-09-01",
- "until": "2026-12-25",
- "updated": "2026-12-26",
+ "until": "2026-12-26",
+ "updated": "2026-12-27",
  "items": [
   {
    "d": "2026-09-01",
@@ -4054,7 +4054,7 @@ const archive = {
    "m": 1,
    "rank": 6,
    "note": "A sphere in four dimensions can look normal yet behave differently once smoothness matters. This is a separate question from the three-dimensional puzzle that Grigori Perelman solved.",
-   "watch": "2026-12-22"
+   "watch": "2026-12-27"
   },
   {
    "d": "2026-12-05",
@@ -4124,7 +4124,7 @@ const archive = {
    "next": "Geometers could use their best tools on shapes with sharp points, which were off limits before.",
    "you": "The mystery is half the story: nobody has said who, or what, wrote it.",
    "when": "know",
-   "l": "The recipients reported that the code compiled. Understanding the proof and checking its exact scope require further work. How the original proof was produced remains unclear.",
+   "l": "Volunteers have since reported that the code passes an automatic check of its main claim. We found no public review of the maths by an expert in the field. Nobody has said who or what wrote it.",
    "u": "https://www.math.ias.edu/~bhatt/resolutions/index.html",
    "e": "Formal proof",
    "r": 5,
@@ -4134,7 +4134,7 @@ const archive = {
     "algebraic geometry"
    ],
    "p": 5,
-   "watch": "2026-12-22"
+   "watch": "2026-12-27"
   },
   {
    "d": "2026-12-07",
@@ -6275,6 +6275,112 @@ const archive = {
     "Anopheles gambiae",
     "doublesex",
     "genetic engineering"
+   ]
+  },
+  {
+   "d": "2026-12-26",
+   "s": "Medicine",
+   "t": "Serious heart problems and strokes were more common just after shingles",
+   "b": "Researchers in China studied 19,482 people aged 40 and over who had shingles and also a major heart or stroke event. They compared each person’s risky weeks with their own other weeks. In the first 14 days after a shingles diagnosis, these events were about six times as common. Over 90 days they were more than twice as common.",
+   "w": "Comparing people with themselves removes many differences between one person and another, such as sex or long-term health.",
+   "next": "Doctors could watch patients more closely in the weeks after shingles. Studies could test whether the vaccine lowers this risk too.",
+   "you": "Shingles may be more than a painful rash. Serious heart problems and strokes were more common in the weeks after it.",
+   "when": "now",
+   "l": "Everyone in the study had a heart or stroke event, so it shows when they happened, not how likely one is for you. It shows a link, not proof of cause. It covered one region of China and did not test the vaccine.",
+   "u": "https://doi.org/10.1136/bmjopen-2026-120536",
+   "e": "Journal",
+   "r": 4,
+   "aliases": [
+    "herpes zoster",
+    "MACCE",
+    "cardiovascular",
+    "self-controlled case series"
+   ]
+  },
+  {
+   "d": "2026-12-26",
+   "s": "Energy",
+   "t": "Restacking a battery’s atoms lets it get hotter before it runs out of control",
+   "b": "Batteries can catch fire when heat sets off a chain reaction inside. Chemists compared two versions of a common battery material, lithium cobalt oxide, that differ in how their layers of oxygen are stacked. In fully charged test cells, the usual version ran out of control at about 128°C. The other held on until about 173°C.",
+   "w": "It shows that the order of the layers, and not only the ingredients, affects how safely a battery handles heat.",
+   "next": "Battery makers could use the stacking order to design cells that store a lot of energy and cope better with heat.",
+   "you": "One day, a phone or laptop battery that is harder to set alight. You can’t buy this version yet.",
+   "when": "later",
+   "l": "These were test cells with a lithium metal side, unlike most batteries on sale. One kept 82.4% of its capacity after 100 charges, and everyday batteries need to last far longer.",
+   "u": "https://doi.org/10.1021/jacs.6c20046",
+   "e": "Journal",
+   "r": 4,
+   "tags": [
+    "Materials science"
+   ],
+   "aliases": [
+    "LiCoO2",
+    "LCO",
+    "thermal runaway",
+    "cathode",
+    "lithium-ion"
+   ]
+  },
+  {
+   "d": "2026-12-26",
+   "s": "Medicine",
+   "t": "Where alcohol carries cancer warnings, more drinkers know about the risk",
+   "b": "Canada’s Northwest Territories began requiring cancer warnings on alcohol in 2024. In 2026 surveys of 1,150 drinkers, 82% there knew that alcohol raises the risk of cancer. In the ten provinces, which have no such labels, 44% knew. In Yukon, where labels were tried for four months in 2017 and 2018, it was 80%.",
+   "w": "Alcohol is a leading preventable cause of cancer, yet many people don’t know it. This looks at labels in real shops, outside a lab.",
+   "next": "Other governments deciding on alcohol labels have real-world evidence to look at.",
+   "you": "Alcohol raises the risk of several cancers, including bowel and breast. In the provinces without labels, fewer than half of drinkers knew.",
+   "when": "now",
+   "l": "Nobody was surveyed before the labels arrived, so the study can’t prove they made the difference. It measured what people knew, not whether they drank less.",
+   "u": "https://doi.org/10.1016/j.drugpo.2026.105644",
+   "e": "Journal",
+   "r": 3,
+   "aliases": [
+    "warning label",
+    "Northwest Territories",
+    "Yukon",
+    "public health"
+   ]
+  },
+  {
+   "d": "2026-12-26",
+   "s": "Neuroscience",
+   "t": "A new map shows the relay of brain networks behind every spoken word",
+   "b": "Researchers combined long brain scans of 12 people, electrode recordings from 118 and electrical stimulation in 13. They found five neighbouring networks at work in speech. A language network starts, one that plans the movements follows, then others control breathing, voice and mouth. Disrupting each caused a different speech problem.",
+   "w": "Earlier maps showed parts of this. Here the place, the timing and the effect of disruption are drawn together in one picture.",
+   "next": "Surgeons could steer around speech areas more precisely, and implants that turn brain signals into speech could aim better.",
+   "you": "Saying “good morning” is a relay between five brain networks. The map could one day help people who lose their speech.",
+   "when": "later",
+   "l": "Only 12 people had the detailed scans and 13 had stimulation. It hasn’t yet been shown to improve surgery or implants. Other scientists have not yet reviewed the paper.",
+   "u": "https://www.biorxiv.org/content/10.64898/2026.12.20.774397v1",
+   "e": "Preprint",
+   "r": 4,
+   "aliases": [
+    "speech production",
+    "electrocorticography",
+    "fMRI",
+    "brain-computer interface",
+    "aphasia"
+   ]
+  },
+  {
+   "d": "2026-12-26",
+   "s": "Chemistry",
+   "t": "Polystyrene breaks down into a useful chemical at oven-like temperatures",
+   "b": "Polystyrene is hard to recycle well. Chemists heated it to between 160°C and 250°C with hydrogen and a reusable potassium-based helper on carbon. The plastic’s long chains came apart and turned mostly into ethylbenzene, a liquid the chemical industry already uses. It worked on polystyrene from consumer products too.",
+   "w": "Turning this plastic into one main useful chemical, without extreme conditions, has been difficult.",
+   "next": "Ethylbenzene is an ingredient for making new polystyrene, so old packaging could in principle become new plastic.",
+   "you": "Nothing changes for your recycling bin yet. One day, foam cups and packaging might be worth collecting.",
+   "when": "later",
+   "l": "This is laboratory chemistry. The summary gives no cost, no energy use and no test on a large scale, or on mixed and dirty household waste.",
+   "u": "https://doi.org/10.1002/anie.4616235",
+   "e": "Journal",
+   "r": 3,
+   "aliases": [
+    "potassium hydride",
+    "depolymerization",
+    "styrofoam",
+    "chemical recycling",
+    "plastic waste"
    ]
   }
  ]
