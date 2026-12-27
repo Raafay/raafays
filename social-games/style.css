@@ -144,7 +144,7 @@ dialog .dock { position: static; padding: 0; background: none }
 
 .tag { display: flex; flex-wrap: wrap; gap: 8px } .tag b { background: var(--ink); color: #fff; font-weight: 700; font-size: 16px; line-height: 1; padding: 8px 12px; border-radius: 9px } .tag .double { background: var(--pop); color: var(--ink) }
 /* The clock is running, so the question shrinks to keep all four answers on the screen. */
-.phone.phase-ask { height: 100svh; min-height: 330px } .phone.phase-ask main { min-height: 0 } .phone.phase-ask main > * { flex: none } .phone .question { flex: 1 1 0; min-height: 56px }
+.phone.phase-ask { height: 100svh; min-height: 330px } .phone.phase-ask main { min-height: 0 } .phone.phase-ask main > * { flex: none } .phone.phase-ask .question { flex: 1 1 0; min-height: 56px }
 .phone.phase-ask .dock .hint { padding: 0; min-height: 44px }
 .four .answer { justify-content: flex-start; gap: 14px; min-height: clamp(50px, 9.6svh, 68px); padding: 4px 16px 4px 10px; font-size: clamp(18px, 3.1svh, 22px); font-weight: 700 }
 .four .answer i { flex: none; width: clamp(36px, 6.2svh, 44px); aspect-ratio: 1; border-radius: 10px; display: grid; place-items: center; background: var(--bg); color: var(--ink); font: 900 23px/1 Gabarito } .four .answer span { animation: rise-in .22s ease-out }
@@ -231,7 +231,7 @@ dialog .dock { position: static; padding: 0; background: none }
   .easel { width: min(100% + 12px, 100svh - 252px); align-self: center } .pens button { height: 32px } .pens, .nibs { gap: 6px } .nibs button { height: 42px }
 }
 /* A phone on its side: answers go two by two. */
-@media (min-aspect-ratio: 3/2) and (max-height: 480px) { .phone.is-quiz { width: min(100%, 860px) } .phone.phase-ask .choices.four { grid-template-columns: 1fr 1fr } .phone.phase-ask .dock .hint { min-height: 24px } .phone .question { min-height: 44px } }
+@media (min-aspect-ratio: 3/2) and (max-height: 480px) { .phone.is-quiz { width: min(100%, 860px) } .phone.phase-ask .choices.four { grid-template-columns: 1fr 1fr } .phone.phase-ask .dock .hint { min-height: 24px } .phone.phase-ask .question { min-height: 44px } }
 .upright { display: none }
 @media (min-aspect-ratio: 3/2) and (max-height: 480px) { .upright { display: grid; place-content: center; justify-items: center; gap: 8px; text-align: center; position: fixed; inset: 0; z-index: 25; background: var(--bg); padding: 20px } }
 
