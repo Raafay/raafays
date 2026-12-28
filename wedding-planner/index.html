@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en-GB" data-v="8b6278f2538e">
+<head>
+<meta charset="utf-8">
+<title>Wedding Planner</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="82,000 wedding suppliers across the UK, with prices and real photos, for 282 cultures and faiths. Pick a town and see who is there.">
+<link rel="canonical" href="https://raafays.com/wedding-planner/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="raafays.com">
+<meta property="og:title" content="Wedding Planner">
+<meta property="og:description" content="82,000 wedding suppliers across the UK, with prices and real photos, for 282 cultures and faiths. Pick a town and see who is there.">
+<meta property="og:url" content="https://raafays.com/wedding-planner/">
+<meta property="og:image" content="https://raafays.com/wedding-planner/preview.jpg?v=2105bdbfc8ca">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The words Wedding Planner under two gold rings, beside a map of Britain at night lit up by wedding suppliers, with photos of a stately home, henna, a cake, flowers, a horse carriage and a tartan handfasting">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Wedding Planner">
+<meta name="twitter:description" content="82,000 wedding suppliers across the UK, with prices and real photos, for 282 cultures and faiths. Pick a town and see who is there.">
+<meta name="twitter:image" content="https://raafays.com/wedding-planner/preview.jpg?v=2105bdbfc8ca">
+<meta name="theme-color" content="#050b1a">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="lib/maplibre-gl.css?v=ab1e70d59ec4">
+<link rel="stylesheet" href="style.css?v=40a958bc6f66">
+<noscript><style>#load{display:none}</style></noscript>
+<script defer src="/count.js"></script>
+</head>
+<body data-view="start">
+<!-- loader -->
+<div id="load" role="status" aria-label="Loading Wedding Planner"><i></i><canvas></canvas><p aria-hidden="true">Wedding Planner</p></div>
+<script>
+/* While the list loads: two wedding rings made of light, and the word for a wedding in the languages of the people who live here. When it is ready every light flies to its place on the map. */
+if (location.hash === '#blend') history.replaceState(null, '', location.pathname + location.search);      /* arriving from the front page of raafays.com, which darkens on its way here */
+window.loader = (() => {
+  const el = document.getElementById('load'), cv = el.children[1], word = el.children[2], g = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, now = () => performance.now(), t0 = now(), N = innerWidth < 700 ? 1900 : 2600, T = Math.PI * 2;
+  const SAY = 'शादी,Priodas,شادی,Boda,婚礼,Banais,ਵਿਆਹ,Wesele,عرس,Düğün,বিয়ে,Mariage,Harusi,חתונה,Matrimonio,Ìgbéyàwó,திருமணம்,Hochzeit,결혼식,Bainis,લગ્ન,Γάμος,Aroos,Casamento,عروسی,Nuntă,結婚式,Весілля,Đám cưới,ሰርግ,Dasmë,Kasal'.split(',');
+  let W, H, R, cx, cy, k, step = 0, shown = 0, end = 0, to = null, seen = 0, raf = 0, last = t0;
+  try { seen = sessionStorage.getItem('wedding.seen'); sessionStorage.setItem('wedding.seen', 1); } catch {}
+  const rnd = (s => () => (s = Math.imul(s ^ s >>> 15, 1 | s), s ^= s + Math.imul(s ^ s >>> 7, 61 | s), ((s ^ s >>> 14) >>> 0) / 4294967296))(7 + (t0 * 997 | 0) + Date.now() % 9973);
+  const P = Array.from({ length: N }, (_, i) => ({ r: i % 2, u: (i + rnd() * 3) / N * T, v: (rnd() * 2 - 1) * .13, o: rnd() < .7 ? 1 : .955, x: rnd() * 1.3 - .65, y: rnd() * 1.5 - .75, at: ((i / N + .28 * (i % 2)) % 1) * .82 + rnd() * .18, z: .5 + rnd() ** 3 * 1.5, w: rnd() * T, q: rnd() }));
+  const dot = document.createElement('canvas'); dot.width = dot.height = 48; { const d = dot.getContext('2d'), f = d.createRadialGradient(24, 24, 0, 24, 24, 24); f.addColorStop(0, '#fff6e0'); f.addColorStop(.13, '#ffe3ae'); f.addColorStop(.26, '#ffb35c66'); f.addColorStop(.55, '#ff8f2a1c'); f.addColorStop(1, '#ff8f2a00'); d.fillStyle = f; d.fillRect(0, 0, 48, 48); }
+  function size() { W = innerWidth; H = innerHeight; k = Math.min(2, devicePixelRatio || 1); cv.width = W * k; cv.height = H * k; R = Math.min(W * .235, H * .15, 132); cx = W / 2; cy = H * .5 - R * .45; word.style.top = cy + R * 1.5 + 'px'; }
+  const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x), slow = x => x <= 0 ? 0 : x >= 1 ? 1 : x < .5 ? 4 * x * x * x : 1 - (2 - 2 * x) ** 3 / 2;
+  /* a point on one of the two rings, which are linked through each other and turn together */
+  function ring(p, t) {
+    const s = p.r ? 1 : -1, c = Math.cos(p.u), n = Math.sin(p.u), a = s * .42, b = p.r ? -.3 : .78; let x = c * p.o, y = n * p.o, z = p.v, nx = c, ny = n, nz = 0, q;
+    q = y * Math.cos(b) - z * Math.sin(b); z = y * Math.sin(b) + z * Math.cos(b); y = q; q = ny * Math.cos(b); nz = ny * Math.sin(b); ny = q;
+    q = x * Math.cos(a) + z * Math.sin(a); z = -x * Math.sin(a) + z * Math.cos(a); x = q + s * .58; q = nx * Math.cos(a) + nz * Math.sin(a); nz = -nx * Math.sin(a) + nz * Math.cos(a); nx = q;
+    const m = calm ? 0 : Math.sin(t * .9) * .4, C = Math.cos(m), S = Math.sin(m); q = x * C + z * S; z = -x * S + z * C; x = q; q = nx * C + nz * S; nz = -nx * S + nz * C;
+    const d = 1 / (1 - z * .16), shine = Math.max(0, q * .35 - ny * .62 + nz * .7); return [cx + x * R * d, cy + y * R * d, d, .3 + .3 * d * d * (z > -.2 ? 1 : .55) + .95 * shine ** 7];
+  }
+  function draw(T0) {
+    const t = (T0 - t0) / 1000, dt = Math.min(.05, (T0 - last) / 1000); last = T0; const goal = end ? 1 : Math.max(step, .97 * (1 - Math.exp(-t / .62))); shown += (goal - shown) * (calm ? 1 : 1 - Math.exp(-dt * (end ? 9 : 6)));
+    const f = end ? (T0 - end) / 1000 : 0; g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < N; i++) {
+      const p = P[i], a = slow((shown - p.at * .8) / .2), [rx, ry, d, l] = ring(p, t), sway = calm ? 0 : 1; let x = cx + p.x * W + Math.sin(t * .5 + p.w) * 14 * sway, y = cy + p.y * H + Math.cos(t * .4 + p.w) * 14 * sway, s = 2.2 + p.z * 1.5, o = .16 + .3 * p.q;
+      if (a) { x += (rx - x) * a; y += (ry - y) * a; s += ((2.6 + p.z * 1.9) * d * Math.max(.8, R / 100) - s) * a; o += (l * (.8 + .2 * Math.sin(t * 5 + p.w * 9)) - o) * a; }
+      if (f && to) { const m = to[i], b = slow((f - m[2] + .8) / .8); if (b) { const h = Math.sin(b * Math.PI) * (p.q - .5) * 130; x += (m[0] - x) * b + h; y += (m[1] - y) * b - Math.abs(h) * .5; s += (5 - s) * b; o += (.85 - o) * b; o *= 1 - ease((f - m[2] - .1) / .35); } } else if (f) o *= 1 - ease(f / .5);
+      if (o > .01) { g.globalAlpha = Math.min(1, o); s *= 2.4; g.drawImage(dot, x - s / 2, y - s / 2, s, s); }
+    }
+    if (shown > .9 && f < .5) { const [x, y, d] = ring({ r: 1, u: -1.05, v: 0, o: 1.13 }, t), tw = .55 + .45 * Math.abs(Math.sin(t * 2.6)), q = R * .5 * tw * ease((shown - .9) / .08) * (1 - ease(f / .4)); g.globalAlpha = 1; for (const [w, h] of [[q, q * .055], [q * .055, q], [q * .3, q * .3]]) g.drawImage(dot, x - w, y - h, w * 2, h * 2); }
+    if (!end || f < 2.3) raf = calm && !end ? 0 : requestAnimationFrame(draw); else el.remove();
+  }
+  let j = Math.floor(rnd() * SAY.length); const turn = () => { if (end) return; word.textContent = SAY[j++ % SAY.length]; word.dir = 'auto'; word.getAnimations?.().forEach(a => a.cancel()); word.animate?.([{ opacity: 0, transform: 'translateY(9px)' }, { opacity: 1, transform: 'none', offset: .22 }, { opacity: 1, transform: 'none', offset: .84 }, { opacity: 0, transform: 'translateY(-7px)' }], { duration: 760, easing: 'ease-out', fill: 'forwards' }); };
+  let clock = calm ? 0 : setTimeout(() => { turn(); clock = setInterval(turn, 760); }, seen ? 500 : 900);
+  size(); addEventListener('resize', size); document.body.classList.add('loading'); raf = requestAnimationFrame(draw);
+  return {
+    get on() { return !end; }, size: N, step(x) { step = Math.max(step, x); },
+    /* points: where each light should land, [x, y, when] in pixels and seconds. Resolves when the page may show itself */
+    async done(points) {
+      if (end) return; const least = calm ? 0 : seen ? 700 : 1900, wait = least - (now() - t0); step = 1; if (wait > 0) await new Promise(r => setTimeout(r, wait)); clearInterval(clock); clearTimeout(clock); to = typeof points === 'function' ? points(N) : points; end = now(); if (!raf) raf = requestAnimationFrame(draw);
+      word.animate?.([{ opacity: getComputedStyle(word).opacity }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); el.classList.add('out'); el.removeAttribute('role'); document.body.classList.remove('loading'); removeEventListener('resize', size); setTimeout(() => el.remove(), 2600);
+    }
+  };
+})();
+</script>
+<!-- /loader -->
+<div id="map"></div>
+
+<header id="top">
+  <a class="back" href="https://raafays.com/"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M16 9H3m5-5L3 9l5 5"/></svg><span>raafays.com</span></a>
+  <h1>Wedding Planner</h1>
+  <p class="lead">Everyone you need for a wedding, anywhere in the UK, whatever your culture.</p>
+  <form id="find" role="search" autocomplete="off">
+    <div class="where"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><input id="where" type="text" inputmode="search" enterkeyhint="search" placeholder="Town or postcode" aria-label="Town, postcode or supplier" role="combobox" aria-controls="hits" aria-expanded="false" aria-autocomplete="list" spellcheck="false"><button type="button" id="clear" aria-label="Clear the place" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10m0-10L5 15"/></svg></button></div>
+    <button type="button" id="who"><span>Any culture</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button>
+    <ul id="hits" role="listbox" aria-label="Places and suppliers" hidden></ul>
+  </form>
+  <button type="button" id="plan" aria-label="Your plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.6 3.5 9.4A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8.5 2.4C20.5 15.6 12 20.5 12 20.5Z"/></svg><b></b></button>
+</header>
+
+<main id="list" aria-live="off">
+  <div id="out"><p class="wait" id="wait">Turning on the lights</p><noscript><p class="wait">This page needs JavaScript to show its map and suppliers.</p></noscript></div>
+  <footer>
+    <p>Photos and prices come from each supplier’s own website and link back to it. Check them with the supplier before you book.</p>
+    <p>Is one of these yours? To change it or take it off, <a href="https://karimsingleorigin.com/">get in touch</a>.</p>
+    <p>Map and business data: <a href="https://overturemaps.org/">Overture Maps</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Marriage venues and places of worship: <a href="https://www.gov.uk/government/organisations/hm-passport-office">HM Passport Office</a>. Hygiene ratings: <a href="https://ratings.food.gov.uk/">Food Standards Agency</a>.</p>
+  </footer>
+</main>
+
+<button type="button" id="tomap" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4 2.500 5.700v11L7 15m0-11 6 2m-6-2v11m6-9 4.500-1.700v11L13 17m0-11v11m0 0-6-2"/></svg>Map</button>
+<div id="zoom"><button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button><button type="button" aria-label="Show the whole country"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4m6 0h4v4m0 6v4h-4m-6 0H3v-4"/></svg></button></div>
+<aside id="credit" aria-label="Map data">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, Overture</aside>
+
+<dialog id="sheet" aria-label="Supplier"></dialog>
+<dialog id="people" aria-labelledby="peopleh"></dialog>
+<dialog id="mine" aria-labelledby="mineh"></dialog>
+
+<script src="lib/maplibre-gl.js?v=e9981d3455ab" defer></script>
+<script src="map.js?v=082542c86f50" defer></script>
+<script src="app.js?v=d862923541a6" defer></script>
+</body>
+</html>

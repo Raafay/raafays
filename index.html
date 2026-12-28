@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Raafays</title>
-<meta name="description" content="Practise phonics and maths, read the latest research, play games together and explore the goods I source.">
+<meta name="description" content="Practise phonics and maths, read the latest research, play games together, plan a wedding and explore the goods I source.">
 <meta name="theme-color" content="#faf9f6">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="raafays.com">
@@ -76,8 +76,8 @@ h1 a:hover .mark{transform:rotate(100deg)}
 .science p{color:#e3ecfd;max-width:9.9em;text-wrap:balance}
 .science .action{position:relative;z-index:2}
 .science .action:focus-visible{outline-color:white}
-.science .action:hover,.amber:hover .action{background-color:#ffffff26}
-.science .action,.amber .action{border:1px solid #ffffff5c;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.science .action:hover,.amber:hover .action,.wedding:hover .action{background-color:#ffffff26}
+.science .action,.amber .action,.wedding .action{border:1px solid #ffffff5c;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .spectrum{background:radial-gradient(ellipse 55% 63% at 87% 58%,#193b83,transparent),linear-gradient(100deg,#06112b,#061d44)}
 .spectrum canvas{width:100%;height:100%}
 .games{background:#ffca32;color:#1c1242;--accent:#fff;--btn:#1c1242;grid-column:span 13}
@@ -94,6 +94,10 @@ h1 a:hover .mark{transform:rotate(100deg)}
 .ocean::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#003d3c94 0%,#00483d40 34%,transparent 53%)}
 .amber p{width:41%;max-width:9em;text-wrap:balance}
 .amber h2{font-size:clamp(2rem,2.86vw,2.875rem);text-shadow:0 1px 5px #00463240}
+.wedding{background:#050b1a;grid-column:1/-1;--accent:#fff;--btn:#829cdd24}
+.wedding p{color:#e3ecfd;max-width:15em;text-wrap:balance}
+.lights img{position:absolute;inset:0;object-position:100% 50%}
+.lights::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#050b1a 12%,#050b1ad9 30%,transparent 52%)}
 .shop{grid-column:span 8;min-height:calc(var(--rh)*.92);padding:calc(.82 * var(--pad))}
 .shop h2{font-size:clamp(1.75rem,2.2vw,2.25rem);letter-spacing:-.034em}
 .shop p{font-size:clamp(1rem,1.15vw,1.125rem);margin:.33em 0 0}
@@ -108,7 +112,7 @@ h1 a:hover .mark{transform:rotate(100deg)}
 .karim{background:#65482c}
 .peru img{object-position:50% 61%}
 .peru::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#150e08c4,#2413005e 39%,transparent 68%)}
-.ocean img,.products img,.tin,.peru img,.players svg{transition:transform .62s cubic-bezier(.22,1,.36,1)}
+.ocean img,.products img,.tin,.peru img,.lights img,.players svg{transition:transform .62s cubic-bezier(.22,1,.36,1)}
 @media(hover:hover){
  .tile:hover .action{transform:translateY(-2px);box-shadow:0 5px 18px #13193d1c}
  .phonics:hover .s{transform:translate(-4%,-6%) rotate(-19deg)}
@@ -117,7 +121,7 @@ h1 a:hover .mark{transform:rotate(100deg)}
  .maths:hover .bead{transform:translateX(-43px)}
  .maths:hover .bead.b{transition-delay:.07s}
  .maths:hover .bead.c{transition-delay:.14s}
- .tile:hover .ocean img,.tile:hover .products img,.tile:hover .peru img{transform:scale(1.045)}
+ .tile:hover .ocean img,.tile:hover .products img,.tile:hover .peru img,.tile:hover .lights img{transform:scale(1.045)}
  .tile:hover .tin{transform:translateY(-4%) rotate(5deg)}
  .games:hover .players svg{transform:translateY(-2%) scale(1.045);transform-origin:90% bottom}
 }
@@ -217,6 +221,8 @@ dialog label{display:block;line-height:1.35;max-width:18em}
  .ocean{background:linear-gradient(140deg,#007e77,#008682)}
  .ocean img{height:82%;width:100%;mask-image:linear-gradient(transparent,#000 19%)}
  .amber p{width:43%}
+ .wedding p{width:47%;max-width:9.6em}
+ .lights::after{background:radial-gradient(ellipse 62% 34% at 42% 17%,#050b1ae6 30%,transparent),linear-gradient(90deg,#050b1ae6 34%,#050b1a73 50%,transparent 62%)}
  .shop{padding:var(--pad);min-height:clamp(143px,37.2vw,198px)}
  .shop h2{font-size:clamp(1.58rem,6.9vw,2rem)}
  .shop p{font-size:clamp(1rem,4vw,1.12rem);max-width:10em}
@@ -261,7 +267,7 @@ dialog label{display:block;line-height:1.35;max-width:18em}
 .list .players svg{height:100%;width:auto;position:absolute;bottom:0}
 .list .ocean img{position:static;width:100%;height:100%;object-fit:cover;object-position:85%;mask-image:none}
 .list .products img{width:100%;height:100%;inset:0;mask-image:none}
-.list .products::after{display:none}
+.list .products::after,.list .lights::after{display:none}
 .list .tin{inset:9% 0 0 22%;width:56%;max-height:none}
 .list .info{display:grid;grid-template-columns:40% 1fr;gap:5%;align-items:center}
 .directory.list h2{font-size:clamp(1.35rem,2.3vw,1.95rem);font-weight:650;text-shadow:none;letter-spacing:-.035em}
@@ -443,6 +449,15 @@ dialog label{display:block;line-height:1.35;max-width:18em}
         <h2><a href="ambergris/" aria-label="Ambergris Finder – Explore the globe">Ambergris Finder</a></h2>
         <p>How it drifts from whale to shore.</p>
         <span class="action" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M1.5 4.5 7 2l6 2.5L18.5 2v13.5L13 18l-6-2.5L1.5 18ZM7 2v13.5m6-11V18"/></svg>Explore</span>
+      </div>
+    </section>
+
+    <section class="tile wedding">
+      <div class="art lights" aria-hidden="true"><picture><source media="(max-width:760px)" srcset="motion/wedding.webp"><img src="motion/wedding-wide.webp" alt=""></picture></div>
+      <div class="info">
+        <h2><a href="wedding-planner/" aria-label="Wedding Planner – Find suppliers">Wedding Planner</a></h2>
+        <p>82,000 suppliers across the UK, for every culture.</p>
+        <span class="action" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>Find suppliers</span>
       </div>
     </section>
 
@@ -1013,7 +1028,15 @@ function sciencePass(c,w,h,t){
  c.restore();
 }
 
+function firstLights(t){
+ for(let i=0;i<190;i++){
+  const a=r(i,5),x=r(i)*W,y=r(i,2)*H+(1-u(t,0,.8))*46*(a-.5),s=.7+2.1*r(i,3)**4,k=u(t,.08+.34*a,.34+.36*a);
+  dot(x,y,s*3.4,'ffb35c',.11*k);dot(x,y,s,'ffe3ae',(.3+.6*r(i,4))*k)
+ }
+}
+
 const motion={
+ 'wedding-planner/':{duration:1000,depart:.78,tones:['0c1733','050b1a'],draw:firstLights,wash:'radial-gradient(ellipse 90% 55% at 50% 44%,#13234a,#050b1a 72%)'},
  'science/':{duration:960,depart:.93,ribbon:true,tones:['061631','061631'],draw:sciencePass,wash:'#061631'},
  'phonics/':{duration:1380,depart:.61,tones:['fff5e1','f8dfbf'],draw:magnets('phonics','satpinmdgockeurhbfjlvwxyz'),
   wash:'radial-gradient(ellipse at 34% 23%,#e2ebff,transparent 64%),linear-gradient(160deg,#fffaf0,#f6f8fd 70%)'},
