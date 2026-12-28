@@ -4,29 +4,8 @@
 (() => {
   'use strict';
   if (!window.Practice) return;
-  const {el, icon} = window.Practice;
+  const {el, icon, press, shake} = window.Practice;
 
-  // Act as soon as a finger lands, so fast typing keeps up. A click with no finger
-  // before it comes from a keyboard or a screen reader.
-  function press(button, act) {
-    let touched = false, timer;
-    button.addEventListener('pointerdown', event => {
-      if (event.button) return;
-      clearTimeout(timer);
-      touched = true;
-      act();
-    });
-    for (const type of ['pointerup','pointercancel']) {
-      button.addEventListener(type, () => { timer = setTimeout(() => { touched = false; },400); });
-    }
-    button.addEventListener('click', () => { if (!touched) act(); });
-  }
-  function shake(node) {
-    node.classList.remove('shake');
-    void node.offsetWidth;
-    node.classList.add('shake');
-    setTimeout(() => node.classList.remove('shake'),450);
-  }
   function slots(count, cls) {
     const row = el('div','slots ' + cls);
     row.setAttribute('role','img');

@@ -2,7 +2,8 @@
 // A new card or gesture cancels both the current clip and any outstanding load.
 (() => {
   'use strict';
-  const base = new URL('.', document.currentScript.src);
+  const maths = document.body.dataset.subject === 'maths'; // the maths pages use this file too
+  const base = new URL(maths ? '../maths/' : '.', document.currentScript.src);
   const files = new Map(); // fetched, waiting to be decoded
   const buffers = new Map();
   let context, active, epoch = 0, speechEnd;
@@ -55,9 +56,10 @@
       });
       // Each decoded minute of audio takes about 11 MB. Keep only the
       // last two long tracks in memory on mobile, alongside the tiny sounds.
+      // Maths keeps more, because its numbers are in twelve short files.
       if (long) {
         const tracks = [...buffers].filter(([,b]) => b.long);
-        if (tracks.length >= 2) buffers.delete(tracks[0][0]);
+        if (tracks.length >= (maths ? 14 : 2)) buffers.delete(tracks[0][0]);
       }
       promise.long = long;
       buffers.set(key, promise);
@@ -121,6 +123,8 @@
       // Start fetching the whole word during the first sound, even on a cold visit.
       const last = find(sequence[sequence.length - 1]);
       if (sequence.length > 1 && context && last.long) load(last).catch(() => {});
+      // A maths question is joined from several files, so get them all ready first.
+      if (maths && context) await Promise.all(sequence.map(find).filter(found => found.long).map(found => load(found).catch(() => {})));
       for (let i = 0; i < sequence.length; i++) {
         if (epoch !== token) return;
         const item = sequence[i];

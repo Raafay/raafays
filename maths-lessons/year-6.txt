@@ -1,0 +1,484 @@
+# Year 6 maths, ages 10 to 11. The top of reception.txt explains how these files work.
+# The national tests are in the second week of May. Everything they need comes before then.
+
+== Autumn 1, Week 1
+card: Numbers to ten million
+tiles: 7,450,000
+learn: chart(7450620) | 7,450,620 | Read it in groups of three: seven million, four hundred and fifty thousand, six hundred and twenty.
+ask: figures in=100001..9999999 x2
+ask: worth n=1000001..9999999 high x2
+ask: order in=1000000..9999999 dir=mix close
+ask: sign in=1000000..9999999
+facts: 6 table t=6,7,8,9,12
+stretch: figures in=1000001..9999999 zeros
+stretch: biggest in=1000000..9999999 close from=4
+together: Look up the number of people in five countries. Put them in order, biggest first.
+covers: 6N1
+
+== Autumn 1, Week 2
+card: Rounding and negative numbers
+tiles: −7 0 12
+learn: numberLine({from:-10, to:15, step:1, every:5, jumps:[[-7, 0, '7'], [0, 12, '12']]}) | −7 to 12 is 19 | To find a gap across zero, count to zero and then on from it.
+ask: round to=1000,10000 n=100000..9999999 x2
+ask: round to=100000,1000000 n=1000000..9400000
+ask: across low=5..40 high=5..50 x2
+ask: colder ask=new,gap in=-12..15
+facts: 6 table t=6,7,8,9 form=mul,div
+stretch: next step=3,4,6,7 in=-40..30 back any
+stretch: clues in=20..99 t=3,4,5
+together: Find the coldest and warmest places on Earth today. How many degrees apart are they?
+covers: 6N2 6N3 6N4
+
+== Autumn 1, Week 3
+card: Long multiplication
+tiles: 2,417 × 36
+learn: column('×', [417, 36], {}) | 417 × 36 = 2,502 + 12,510 = 15,012 | First times the 6 ones, then times the 3 tens with a 0 in the ones place. Then add the rows.
+ask: written op=x digits=3 two x2
+ask: written op=x digits=4 two x2
+ask: paper op=x digits=3 two
+ask: paper op=x digits=4 two
+facts: 6 table t=6,7,8,9,12 / power ask=square n=2..12
+stretch: story type=mul max=60000 t=365,248,1250,1440 n=12..36 from=3
+stretch: mistake about=zero
+together: How many minutes are in a day? In a week? In a year? Use long multiplication.
+covers: 6C1 6C8
+
+== Autumn 1, Week 4
+card: Dividing by two-digit numbers
+tiles: 432 ÷ 15
+learn: shortDivision(12, 1548, {answer:'129', small:['', '', '3', '10']}) | 1,548 ÷ 12 = 129 | Write out the first few in the 12 times table to help: 12, 24, 36, 48, 60. Then divide a step at a time.
+ask: written op=÷ digits=3 by=11,12
+ask: written op=÷ digits=4 by=11,12
+ask: written op=÷ digits=3 by=13,14,15,16,17,18 long
+ask: written op=÷ digits=4 by=15,16,18,21,24,25 long
+ask: written op=÷ digits=4 by=14,15,16,18,23,25 long left
+ask: paper op=÷ digits=4 by=12,15,18,24
+facts: 6 table t=12,11,9,8 form=div
+stretch: leftover ask=up,down by=12,15,24 q=8..30
+stretch: divide by=15,16,24,25 q=21..60 left paper
+together: How many full weeks have you been alive? Divide your age in days by 7.
+covers: 6C2 6C3
+
+== Autumn 1, Week 5
+card: Order of operations
+tiles: 3 + 4 × 5
+learn: | 3 + 4 × 5 = 3 + 20 = 23 | Brackets first. Then multiply and divide. Add and take away last.
+ask: bidmas x2
+ask: bidmas hard x2
+ask: brackets
+ask: about to=1000 n=12000..85000
+facts: 6 table t=6,7,8,9 form=gap / power ask=square,cube n=2..12
+stretch: bidmas hard
+stretch: equal max=900 min=300 take
+together: Use 1, 2, 3 and 4 once each, with any signs and brackets. How many answers from 1 to 20 can you make?
+covers: 6C6 6C4 6C9
+
+== Autumn 1, Review
+card: Look back at Autumn 1
+tiles: 24 × 24
+facts: 6 table t=6,7,8,9,12 form=mul,div
+together: Mark a page of sums that you have filled in, with two mistakes hidden in it. Can your child find them?
+
+== Autumn 2, Week 1
+card: Factors, multiples and primes
+tiles: 2 × 3 × 5
+learn: array(5, 6) | 30 = 2 × 3 × 5 | Every number bigger than 1 is prime, or is made by multiplying primes. Thirty is two times three times five.
+ask: factor ask=common n=18..96 x2
+ask: multiple common max=90
+ask: prime n=2..100 ask=prime,not x2
+ask: primefactors n=12..110
+facts: 6 power ask=square,cube,root n=2..12
+stretch: factor ask=count n=48..120
+stretch: power ask=sum
+together: Pick any number under 100 and break it into primes. Race to finish first.
+covers: 6C5
+
+== Autumn 2, Week 2
+card: Simplest form, and ordering fractions
+tiles: ¾ > ½
+learn: wall([[3, 2], [12, 8], [4, 3], [12, 9]]) | {2/3} = {8/12}, {3/4} = {9/12} | To compare thirds and quarters, change both into twelfths. Nine twelfths is more than eight.
+ask: simplify parts=10 times=9 max=90 x2
+ask: fraccompare like=any show
+ask: fraccompare like=any,family sign
+ask: fracorder like=family from=4 down
+ask: fraccompare like=any over
+facts: 6 table t=6,7,8,9,12 form=div
+stretch: equal2 parts=3,4,5,6,7,8 times=3,4,6,7,8 back bottom max=80
+stretch: countfrac parts=3,4,5,6 to=5 over mixed back
+together: Which is the better score: 17 out of 20, or 21 out of 25? Turn them into fractions of 100.
+covers: 6F1 6F2
+
+== Autumn 2, Week 3
+card: Adding and taking away fractions
+tiles: ½ + ¼
+learn: wall([[12, 8], [12, 3], [12, 11]]) | {2/3} + {1/4} = {8/12} + {3/12} = {11/12} | Find a number in both times tables. Three and four both go into twelve, so use twelfths.
+ask: fracadd like=any op=+
+ask: fracadd like=any op=-
+ask: fracadd like=any over
+ask: fracadd like=family mixed op=+
+ask: fracadd like=any mixed op=+
+ask: fracadd like=family mixed op=-
+facts: 6 table t=6,7,8,9,12
+stretch: fracadd like=any mixed op=-
+stretch: towhole parts=12,15,20
+together: Share out a day in fractions: sleep, school, eating, playing. What is left over?
+covers: 6F3
+
+== Autumn 2, Week 4
+card: Multiplying and dividing fractions
+tiles: ½ × ¾
+learn: strip(12, 3, {rows:3, w:200}) | {1/3} × {3/4} = {3/12} = {1/4} | Multiply the tops and multiply the bottoms. Then simplify if you can. Times by less than one makes it smaller.
+ask: fractimes form=both x3
+ask: fractimes form=divide parts=2,3,4,5,6,8 x2
+ask: fractimes form=mixed parts=2,3,4,5
+facts: 6 table t=6,7,8,9 form=mul,div
+stretch: fractimes form=divide,both parts=5,6,7,8,9,10
+stretch: wholefrom parts=5,6,7,8,9 each=6..15
+together: Take half of a quarter of a sandwich. What fraction of the sandwich have you got?
+covers: 6F4 6F5
+
+== Autumn 2, Week 5
+card: Fractions as decimals
+tiles: ¼ = 0.25
+learn: chart('0.375') | {3/8} = 3 ÷ 8 = 0.375 | A fraction is a division. Three eighths means three divided by eight.
+ask: divide2 parts=2,4,5,8 x2
+ask: known of=1/8,3/8,5/8,7/8,1/4,3/4,3/5,4/5
+ask: shift by=10,100,1000 op=x,÷ n=11..999 places=2 deep=3 x2
+ask: decworth places=3
+facts: 6 known of=1/2,1/4,3/4,1/5,2/5,3/5,4/5,1/10,7/10,1/8 dir=decimal,percent
+stretch: known of=3/8,5/8,7/8,3/20,7/20,9/25 dir=back
+stretch: decorder places=2,3 from=5 close
+together: Use a calculator to turn 1 ÷ 7 into a decimal. Then try 2 ÷ 7 and 3 ÷ 7. What do you notice?
+covers: 6F6 6F7
+
+== Autumn 2, Review
+card: Look back at Autumn 2
+tiles: ½ ¼ 0.125
+facts: 6 table t=6,7,8,9,12 / known of=1/4,3/4,1/5,3/5,1/8 dir=decimal
+together: Write a fraction, a decimal and a percentage on cards. Put them in order on the floor.
+
+== Spring 1, Week 1
+card: Multiplying and dividing decimals
+tiles: 3.45 × 6
+learn: column('×', ['3.45', 6], {}) | 3.45 × 6 = 20.70 | Do it as 345 × 6 = 2,070. Then put the point back: there are two digits after it.
+ask: dectimes places=1 n=11..99
+ask: dectimes places=2 n=101..999 x2
+ask: decdivide by=2,3,4,5,6,8 q=101..999 places=2 paper x2
+ask: decdivide by=4,5,8 q=101..999 places=2 whole
+facts: 6 dectimes places=1 n=1..9
+stretch: decround to=2 places=3
+stretch: rate
+together: Work out the cost of 7 of something priced in pounds and pence. Check at the till.
+covers: 6F8 6F9 6F10
+
+== Spring 1, Week 2
+card: Percentages of amounts
+tiles: 15% of 360
+learn: equalBar(10, {shaded:3, whole:'240', each:'24'}) | 30% of 240 = 3 × 24 = 72 | Find ten per cent first by dividing by ten. Most other percentages can be built from that.
+ask: percentof p=10,20,30,40,60,70 by=10
+ask: percentof p=5,15,25,35,45,75 by=20 x2
+ask: percentof p=1,2,3,99 by=100
+ask: sale up p=10,15,20,25,30
+ask: morepercent
+facts: 6 percentof p=50,25,10,75 by=20
+stretch: percentof p=11,12,17,85,95 by=100
+stretch: sale up p=5,15,35,40 
+together: Work out 20% off something you would like to buy. Is it still too much?
+covers: 6R2
+
+== Spring 1, Week 3
+card: Ratio and scale
+tiles: 2 : 3
+learn: beside([frame(2, 3, {cells:5}), frame(2, 3, {cells:5})], {down:true}) | 2 blue for every 3 yellow | Two lots makes four blue and six yellow. Whatever you do to one side, do to the other.
+ask: forevery x2
+ask: recipe
+ask: shareratio
+ask: similar x2
+facts: 6 table t=6,7,8,9,12 form=gap
+stretch: map
+stretch: shareratio
+together: Make a drink with one part squash to five parts water. How much of each for a litre?
+covers: 6R1 6R3 6R4
+
+== Spring 1, Week 4
+card: Formulas and sequences
+tiles: 3n + 2
+learn: machine('n', ['× 3', '+ 2'], '3n + 2') | n = 5 gives 3 × 5 + 2 = 17 | A letter stands for a number. 3n means three times n.
+ask: formula form=letter x2
+ask: formula form=story
+ask: sequence ask=next step=3..9 low
+ask: sequence ask=nth step=2..9
+ask: expression
+facts: 6 formula form=letter / table t=7,8
+stretch: sequence ask=rule step=2..9
+stretch: sequence ask=nth step=3..12 low
+together: Write a formula for pocket money: £2 a week plus 50p for each job. How much for 4 jobs?
+covers: 6G1 6G2
+
+== Spring 1, Week 5
+card: Finding the missing number
+tiles: 2x + 3 = 11
+learn: bar('19', ['n', 'n', 'n', '4'], [5, 5, 5, 4]) | 3n + 4 = 19, so n = 5 | Take the 4 away first. That leaves 3n = 15. Then divide by three.
+ask: equation form=one x2
+ask: equation form=two x2
+ask: unknowns form=given,double
+ask: unknowns form=both,double
+facts: 6 equation form=one / table t=6,9
+stretch: howmany
+stretch: unknowns form=both
+together: Think of a number, double it and add 6. Tell someone the answer. Can they work out your number?
+covers: 6G3 6G4 6G5
+
+== Spring 1, Review
+card: Look back at Spring 1
+tiles: 25% 2 : 3 n
+facts: 6 percentof p=50,25,10,20,75 by=20 / equation form=one
+together: Double a recipe, then make it for three people instead of four. Which was harder?
+
+== Spring 2, Week 1
+card: Changing units, and miles
+tiles: 5 mi = 8 km
+learn: numberLine({from:0, to:40, step:8, every:8, jumps:[[0, 8, '5 mi'], [8, 16, '5 mi'], [16, 24, '5 mi']]}) | 15 miles = 24 km | Five miles is about eight kilometres. So count in fives and eights together.
+ask: convert pair=km:m,kg:g,l:ml places=2,3 x2
+ask: convert pair=m:cm,cm:mm places=1,2
+ask: imperial miles x2
+ask: timeconvert pair=minutes:hours,hours:days,seconds:minutes form=mixed,down to=12
+facts: 6 shift by=10,100,1000 op=x,÷ n=11..99 places=1 deep=3
+stretch: lengths pair=km:m,kg:g,l:ml,m:cm
+stretch: imperial
+together: Look at a road sign and change the miles to kilometres before you get there.
+covers: 6U1 6U2 6U3
+
+== Spring 2, Week 2
+card: Area, perimeter and volume
+tiles: ½ × b × h
+learn: heightShape('triangle', 10, 6) | Half of 10 × 6 = 30 cm² | A triangle is half of a rectangle or a parallelogram. Use the straight height, not the slanted side.
+ask: slantarea of=triangle x2
+ask: slantarea of=parallelogram
+ask: samearea
+ask: volume x2
+ask: compound ask=area,perimeter unit=cm,m
+facts: 6 table t=6,7,8,9,12 / power ask=cube,square n=2..10
+stretch: rectangle ask=side,length w=9..25 h=4..12 unit=cm,m
+stretch: volume count
+together: Draw three different rectangles with an area of 24 squares. Which has the longest edge?
+covers: 6U4 6U5 6U6 6U7
+
+== Spring 2, Week 3
+card: Missing angles
+tiles: 180° 360°
+learn: corners([[0, 100], [60, 0], [160, 100]], ['59°', '76°', '45°']) | 59 + 76 + 45 = 180 | Angles in a triangle always add up to 180°. In any four-sided shape they add up to 360°.
+ask: missingangle on=triangle x2
+ask: missingangle on=cross
+ask: missingangle on=isosceles
+ask: missingangle on=quad
+ask: missingangle on=point,line hard
+facts: 6 bond to=180 by=5 / bond to=360 by=10
+stretch: polygonangle
+stretch: missingangle on=isosceles,quad
+together: Cut out any paper triangle and tear off the corners. Put them together. What do they make?
+covers: 6S3 6S5
+
+== Spring 2, Week 4
+card: Circles, nets and drawing shapes
+tiles: r d 2r
+learn: beside([circleParts('radius'), circleParts('diameter'), circleParts('circumference')], {high:112, gap:10}) | radius, diameter, circumference | The diameter is twice the radius. The circumference is the distance all the way round.
+ask: circle ask=name
+ask: circle ask=length x2
+ask: net ask=cube
+ask: net ask=name
+ask: protractor
+facts: 6 double n=12..95 half=mix
+stretch: triangle
+stretch: polygonangle
+together: Draw a triangle with a 7 cm side, a 5 cm side and a 60° angle between them. Now make a net for a cube and fold it.
+covers: 6S1 6S2 6S3 6S4
+
+== Spring 2, Week 5
+card: Coordinates in all four quarters
+tiles: ( −3 , 2 )
+learn: grid({x0:-5, x1:5, y0:-5, y1:5, points:[[-3, 2, 'A'], [3, 2, 'B'], [-3, -2, 'C']]}) | A (−3, 2), B (3, 2), C (−3, −2) | Left of zero and below zero, the numbers are negative. B is A reflected in the y-axis.
+ask: coords four x2
+ask: coords four tap
+ask: translate four
+ask: reflect four x2
+facts: 6 table t=6,7,8,9,12 form=div
+stretch: corner four lean
+stretch: reflect four
+together: Play battleships with coordinates from −5 to 5.
+covers: 6S6 6S7
+
+== Spring 2, Review
+card: Look back at Spring 2
+tiles: cm² cm³ °
+facts: 6 table t=6,7,8,9,12 form=mul,div
+together: Measure a cereal box and work out its volume. Then find a box with a bigger one.
+
+== Summer 1, Week 1
+card: Pie charts, line graphs and the mean
+tiles: 3 + 5 + 7
+learn: pieChart([['Walk', 20, '20'], ['Bus', 10, '10'], ['Car', 10, '10']], 40) | mean of 3, 5 and 7 = 15 ÷ 3 = 5 | In a pie chart, half the circle is half the people. To find the mean, add them all up and share them out equally.
+ask: piechart x2
+ask: linegraph ask=read,change,when
+ask: mean x2
+ask: twoway max=120
+facts: 6 table t=6,7,8,9,12 / percentof p=50,25,10 by=20
+stretch: mean back
+stretch: linegraph ask=change
+together: Ask eight people for their favourite colour. Draw a pie chart, with 45° for each person.
+covers: 6D1 6D2
+
+== Summer 1, Week 2
+card: Test practice: sums
+tiles: + − × ÷
+learn: | 40 marks in 30 minutes | Do the ones you know first. Set out long sums neatly, and check the last digit makes sense.
+ask: paper op=+,- digits=5 second=4
+ask: paper op=x digits=4 two
+ask: paper op=÷ digits=4 by=12,15,18,24
+ask: fracadd like=any over
+ask: fractimes form=both,divide
+ask: percentof p=15,35,45,5 by=20
+ask: bidmas hard
+ask: decadd places=1,2,3 in=1..30
+facts: 8 table t=6,7,8,9,12 / table t=6,7,8,9,12 form=div / power ask=square n=2..12
+stretch: fracadd like=any mixed op=-
+stretch: dectimes places=2 n=101..999
+together: Do ten sums against the clock, then ten with no clock. Which ten had fewer mistakes?
+covers: 6C4 6C8 6F3 6F4 6F8
+
+== Summer 1, Week 3
+card: Test practice: problems
+tiles: ? ? ?
+learn: bar('£50', ['£12', '£12', '£12', '?'], [12, 12, 12, 14]) | £50 − 3 × £12 = £14 | Underline the numbers and what the question wants. Draw a bar if you are stuck. At the end, read the question again. Does your answer fit?
+ask: story type=twomul max=900
+ask: story type=taketwo max=90000 a=20000..90000 b=2500..14000 c=1500..9000
+ask: recipe
+ask: missingangle on=triangle,quad,isosceles
+ask: piechart
+ask: equation form=two
+ask: shareratio
+ask: convert pair=km:m,kg:g,l:ml places=2,3
+facts: 6 known of=1/4,3/4,1/5,2/5,3/5,1/8,3/8 dir=decimal,percent
+stretch: mean back
+stretch: sumdiff n=20..300 apart=90
+together: Read a long question out loud, then say it in your own words before you do any maths.
+covers: 6C7 6C8 6N4 6F11
+
+== Summer 1, Week 4
+card: Fractions, decimals and percentages
+tiles: ¾ 0.75 75%
+learn: equalBar(8, {shaded:3, each:'12.5%', whole:'100%'}) | {3/8} = 0.375 = 37.5% | Three names for the same amount. Pick whichever one makes the sum easiest.
+ask: known of=1/8,3/8,5/8,7/8,3/20,11/20,9/25,17/50 dir=decimal,percent x2
+ask: known of=1/4,3/4,1/5,3/5,1/8,3/20 dir=percentback
+ask: order3 x2
+ask: sale up p=10,15,20,25,40
+facts: 6 known of=1/2,1/4,3/4,1/5,2/5,3/5,4/5,1/8,3/8,1/10 dir=decimal,percent
+stretch: morepercent
+stretch: percentof p=12,17,85,95,99 by=100
+together: Work out your best subject score as a percentage. Then set a target for the next one.
+covers: 6F11 6R2 6F1
+
+== Summer 1, Week 5
+card: Big number detective
+tiles: 7 × 11 × 13
+learn: | 7 × 11 × 13 = 1,001 | Type any three-digit number twice, such as 482,482. It always divides by 1,001. Can you see why?
+ask: clues in=100..199 t=3,4,5
+ask: howmany
+ask: primefactors n=60..200
+ask: factor ask=count n=60..144
+ask: sequence ask=rule step=3..12
+ask: magic plus=5..60 by=2,3,5,7
+facts: 6 power ask=square,cube,root n=2..12
+stretch: unknowns form=both
+stretch: pyramid n=100..900 back
+together: Start with any number. If it is even, halve it. If it is odd, times by 3 and add 1. Where do you end up?
+covers: 6N4 6C5 6G5
+
+== Summer 1, Review
+card: Look back at Summer 1
+tiles: mean % n
+facts: 6 table t=6,7,8,9,12 / known of=1/4,3/4,1/5,2/5,3/5 dir=percent
+together: Teach a younger child something you found hard last year. You will know it for ever.
+
+== Summer 2, Week 1
+card: Money maths
+tiles: £ % ×
+learn: bar('£80', ['£64', '£16'], [64, 16]) | 20% off £80 is £64 | Shops, bills and savings are all percentages and multiplying. This is the maths you will use most.
+ask: sale up p=5,10,15,20,25,30,35 x2
+ask: rate
+ask: buy in=450..2950 max=5000
+ask: percentof p=2,3,5,12,15 by=100 unit=£
+ask: story type=muladd max=900 t=12,15,18,25,35 n=6..24
+facts: 6 percentof p=10,20,25,50,75 by=20
+stretch: formula form=story
+stretch: morepercent
+together: Plan a week of meals with a budget. Who can feed the family for less?
+covers: 6R2 6C8
+
+== Summer 2, Week 2
+card: Maps, models and scale
+tiles: 1 cm = 5 km
+learn: beside([shape('rectangle', {size:.5}), shape('rectangle')], {high:130, gap:20}) | scale factor 2 | Every side of the big one is twice as long. The angles stay the same.
+ask: map x2
+ask: similar x2
+ask: recipe
+ask: imperial miles
+facts: 6 table t=6,7,8,9,12 form=gap
+stretch: similar ask=factor
+stretch: forevery
+together: Measure your bedroom and draw it to scale on squared paper, with 1 square for 50 cm.
+covers: 6R1 6R3
+
+== Summer 2, Week 3
+card: Algebra puzzles
+tiles: a + b = ?
+learn: bar('26', ['x', 'x', '6'], [10, 10, 6]) | 2x + 6 = 26, so x = 10 | At secondary school you will use letters every day. You already know how: work backwards.
+ask: equation form=two max=20 x2
+ask: unknowns x2
+ask: sequence ask=rule step=2..9 low
+ask: expression
+facts: 6 equation form=one / formula form=letter
+stretch: unknowns form=both
+stretch: howmany
+together: Make up a “think of a number” trick where the answer is always 5. Can you explain why it works?
+covers: 6G1 6G2 6G3 6G4
+
+== Summer 2, Week 4
+card: Problems with many steps
+tiles: 1 2 3 4
+learn: bar(null, ['find', 'use', 'check'], [1, 1, 1]) | Find it. Use it. Check it. | Big problems are small ones in a row. Write each answer down with a word next to it, so you know what it is.
+ask: story type=bags max=200 t=12,15,18,24 n=12..60
+ask: shareratio
+ask: volume
+ask: timetable hard
+ask: leftover ask=up,down by=12,15,18,24 q=10..40
+ask: mean back
+facts: 6 table t=11,12 form=mul,div
+stretch: compound ask=area unit=m
+stretch: polygonangle
+together: Plan a real trip: the route, the times, the cost for everyone, and what is left from £100.
+covers: 6C7 6C8 6D2
+
+== Summer 2, Week 5
+card: Ready for secondary school
+tiles: −3 × 0.5 n
+learn: numberLine({from:-5, to:5, step:.5, every:1, dots:[-3.5, 0.5, 4]}) | −3.5   0.5   4 | Negative numbers, decimals and fractions all live on the same line. You can use every one of them.
+ask: next step=0.5,1.5,2.5 in=-8..12 back=mix
+ask: bidmas hard
+ask: fractimes form=both,divide,mixed
+ask: decorder places=1,2,3 close from=5
+ask: missingangle on=quad,triangle,isosceles,cross
+ask: reflect four
+facts: 8 table t=6,7,8,9,12 / table t=6,7,8,9,12 form=div / known of=1/4,3/4,1/5,1/8 dir=percent
+stretch: equation form=two max=25
+stretch: primefactors n=60..260
+together: Write a letter to next year’s Year 6 with your three best maths tips.
+covers: 6N3 6F7 6S7
+
+== Summer 2, Review
+card: Everything in primary maths
+tiles: 1 ½ 3.14
+facts: 8 table t=6,7,8,9,12 / table t=6,7,8,9,12 form=div / percentof p=10,25,50 by=20
+stretch: howmany
+stretch: mean back
+together: You have finished primary maths. Look back at the first Reception lesson together and see how far you have come.

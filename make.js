@@ -1,17 +1,18 @@
-// make.js turns the lesson files into the phonics pages.
+// make.js turns the lesson files into the phonics and maths pages.
 //
-//   lessons.txt            Reception
-//   lessons-year-1.txt     Year 1, and so on up to Year 6
+//   lessons.txt            phonics, Reception
+//   lessons-year-1.txt     phonics, Year 1, and so on up to Year 6
+//   maths-lessons/         maths, one file for each year
 //
 // After editing any of them, run:   node make.js
 //
-// It checks every word, sentence and question first. If anything breaks a rule
-// it lists the problems and changes nothing. The pages it writes are plain HTML,
-// so the site needs no build step.
+// It checks every word, sentence and question first, and works out every maths answer
+// a second way. If anything breaks a rule it lists the problems and changes nothing.
+// The pages it writes are plain HTML, so the site needs no build step.
 //
 // New words need recording. make.js says how many are missing, and until they are
 // recorded the site uses the voice on the child's own device. To record them, see
-// the top of tools/phonics-voice.py.
+// the top of tools/phonics-voice.py and tools/maths-voice.py.
 
 "use strict";
 const fs = require("fs");
@@ -21,6 +22,7 @@ const { readLessons, checkReception } = require("./tools/phonics-reception.js");
 const { readYear, checkYear1, checkSpellingYear } = require("./tools/phonics-years.js");
 const { YEARS, makeCards, lessonPage, yearPage, redirectPage } = require("./tools/phonics-pages.js");
 const { blends } = require("./phonics/blends.js");
+const { readMaths, buildMaths } = require("./tools/maths-build.js");
 
 const ROOT = __dirname;
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
@@ -52,6 +54,8 @@ for (const [id, text] of Object.entries(files)) {
   const names = years[id].map(l => l.name);
   if (names.length !== 36 || new Set(names).size !== 36) errors.push(`${id}: expected 36 lessons, each once, and found ${names.length}`);
 }
+const maths = readMaths(read);
+errors.push(...maths.errors);
 if (process.argv.includes("--report")) report.forEach(r => console.log(r));
 if (errors.length) {
   console.error(`\n${errors.length} problem(s). Nothing was changed.\n`);
@@ -147,11 +151,19 @@ for (const [old, name] of Object.entries(OLD_ADDRESSES)) {
   pages.push([`phonics/${old}/index.html`, redirectPage(to, `<link rel="stylesheet" href="../../style.css?v=${hash(read("style.css"))}">`)]);
 }
 
-const at = process.argv.indexOf("--voice");
-if (at > 0) fs.writeFileSync(process.argv[at + 1], JSON.stringify(wanted, null, 1));
+const sums = buildMaths(maths.years, { read, hash });
+pages.push(...sums.pages);
+
+for (const [flag, list] of [["--voice", wanted], ["--maths-voice", sums.wanted]]) {
+  const at = process.argv.indexOf(flag);
+  if (at > 0) fs.writeFileSync(process.argv[at + 1], JSON.stringify(list, null, 1));
+}
 
 pages.forEach(([file, html]) => write(file, html));
 const count = f => Object.entries(wanted).reduce((n, [t, keys]) => n + Object.keys(keys).filter(k => f(clips[t]?.times[k])).length, 0);
 const total = count(() => true), missing = count(time => !time);
-console.log(`All checks passed. Wrote ${Object.values(years).flat().length} lessons (${cardTotal} cards) for ${Object.keys(YEARS).length} years, and ${Object.keys(OLD_ADDRESSES).length} redirects.`);
-console.log(missing ? `${missing} of ${total} recordings are missing. See tools/phonics-voice.py.` : `All ${total} recordings are in place.`);
+const recorded = (missing, total, tool) => missing ? `${missing} of ${total} recordings are missing. See ${tool}.` : `All ${total} recordings are in place.`;
+console.log(`Phonics: all checks passed. Wrote ${Object.values(years).flat().length} lessons (${cardTotal} cards) for ${Object.keys(YEARS).length} years, and ${Object.keys(OLD_ADDRESSES).length} redirects.`);
+console.log(recorded(missing, total, "tools/phonics-voice.py"));
+console.log(`Maths: all ${maths.questions} questions checked. Wrote ${Object.values(maths.years).flat().length} lessons (${sums.cards} cards) for ${Object.keys(maths.years).length} years.`);
+console.log(recorded(sums.missing, sums.total, "tools/maths-voice.py"));

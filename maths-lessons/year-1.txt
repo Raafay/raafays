@@ -1,0 +1,487 @@
+# Year 1 maths, ages 5 to 6. The top of reception.txt explains how these files work.
+
+== Autumn 1, Week 1
+card: Numbers to 10
+tiles: 6 8 10
+learn: frame(8) | 8 | Eight fills the top row and three more. The number is 8, and the word is eight.
+ask: count n=5..10 look=scatter
+ask: give n=5..10
+ask: which n=5..10 look=frame
+ask: next in=0..10 back=mix
+ask: words in=1..10
+ask: words in=1..10 dir=write
+facts: 5 bond to=5
+stretch: next in=0..12 gap back=mix
+stretch: order in=0..10 from=5 dir=mix
+together: Write the numbers 0 to 10 on scraps of paper, mix them up and put them back in order.
+covers: 1N2 1N4 1N5
+
+== Autumn 1, Week 2
+card: One more, one less
+tiles: 7 + 1
+learn: numberLine({from:0, to:10, jumps:[[6, 7, '+ 1'], [6, 5, '− 1']]}) | | One more is the next number. One less is the number before.
+ask: more in=0..10 dir=more
+ask: more in=0..10 dir=less
+ask: more in=0..12 x2
+ask: next in=0..12 back
+ask: line in=0..10
+facts: 5 bond to=5
+stretch: more in=8..20
+stretch: more in=0..12 by=2
+together: On the stairs, stop anywhere. What number are you on? What is one more?
+covers: 1N3 1N1
+
+== Autumn 1, Week 3
+card: More, less and equal
+tiles: 5 = 5
+learn: twoRows(6, 4, 'boat', 'star') | | Six is more than four. Four is less than six. If they match, we say they are equal.
+ask: moreset n=3..10 ask=mix apart=2
+ask: same n=4..9
+ask: biggest in=0..10
+ask: biggest in=0..20 from=4
+ask: compare what=length,height
+ask: more in=0..10
+facts: 5 bond to=5 take zero
+stretch: moreset n=6..12 ask=mix apart=1
+stretch: biggest in=5..20 from=4 ask=smallest
+together: Who has more peas on their plate? Pair them up to find out.
+covers: 1N4 1U1
+
+== Autumn 1, Week 4
+card: Number lines and order
+tiles: 3 6 9
+learn: numberLine({from:0, to:10, arrow:7, blank:[7]}) | | Count along from zero, or look at the numbers on each side. The arrow points to seven.
+ask: line in=0..10 x2
+ask: line in=0..10 tap every=5
+ask: order in=0..10
+ask: order in=0..20 dir=mix
+ask: next in=0..15 gap
+facts: 5 bond to=5
+stretch: line in=0..20 every=5
+stretch: order in=0..20 from=5 dir=mix
+together: Peg numbers on a string in order. Take one away while your child looks away. Which one has gone?
+covers: 1N4 1N1
+
+== Autumn 1, Week 5
+card: Splitting numbers
+tiles: 8 = 5 + 3
+learn: bar(8, [5, 3]) | 8 = 5 + 3 | A whole can be split into parts. Five and three make eight, and so do six and two.
+ask: bond to=6 show=bar
+ask: bond to=7 show=bar
+ask: bond to=8 show=bar
+ask: bond to=9,10 show=bar
+ask: give n=6..10 have
+ask: add max=8 show=frame
+facts: 5 bond to=5
+stretch: two n=1..8 from=4
+stretch: pyramid n=1..3
+together: Split eight beans between two hands. How many ways can you do it?
+covers: 1A2 1A1
+
+== Autumn 1, Review
+card: Look back at Autumn 1
+tiles: 7 8 9
+facts: 5 bond to=5
+together: Ask your child to teach you one more and one less on a number line you draw.
+
+== Autumn 2, Week 1
+card: Adding to 10
+tiles: 4 + 5
+learn: numberLine({from:0, to:10, jumps:[[4, 9, '+ 5']]}) | 4 + 5 = 9 | The plus sign means add. The equals sign means both sides are worth the same.
+ask: add max=10 show=frame x2
+ask: add max=10 show=line
+ask: add max=10 x2
+ask: story type=add max=10 a=2..6 b=2..5 from=3
+facts: 5 bond to=5
+stretch: add max=10 gap=part
+stretch: true max=10 op=+
+together: Hide some toys in two bags. Peek in each one, then work out how many altogether.
+covers: 1A1 1A3 1A4
+
+== Autumn 2, Week 2
+card: Number bonds to 10
+tiles: 7 + 3
+learn: frame(7, 3) | 7 + 3 = 10 | Seven is full, and three spaces are empty. Learn these by heart, and other sums get easier.
+ask: bond to=10 show=frame x2
+ask: bond to=10 x2
+ask: bond to=10 show=bar
+ask: two to=10
+facts: 5 bond to=10
+stretch: bond to=10 take
+stretch: addthree n=1..8 ten max=18
+together: Say a number and your child says its partner to ten. Get faster each day.
+covers: 1A2
+
+== Autumn 2, Week 3
+card: Taking away to 10
+tiles: 9 − 4
+learn: things(9, {of:'bird', cross:4}) | 9 − 4 = 5 | The minus sign means take away. Cross them out, and count what is left.
+ask: take max=10 show=frame x2
+ask: take max=10 show=line
+ask: take max=10 x2
+ask: story type=take max=10 a=4..10 b=2..5 from=3
+facts: 5 bond to=10
+stretch: take max=10 gap=part
+stretch: true max=10 op=-
+together: Put out ten pasta shapes and take some for your pan. How many are left? Say it as a sum.
+covers: 1A1 1A3 1A4
+
+== Autumn 2, Week 4
+card: Families of sums
+tiles: 6 4 2
+learn: bar(9, [6, 3]) | 6 + 3 = 9 | One picture gives four sums: 6 + 3 = 9, 3 + 6 = 9, 9 − 3 = 6 and 9 − 6 = 3.
+ask: family max=10 x2
+ask: notfamily max=10
+ask: add max=10 gap=part,start
+ask: take max=10 gap=start
+ask: story type=more max=10 a=4..10 b=1..6 from=3
+facts: 5 bond to=10 / take max=10
+stretch: equal max=10
+stretch: add max=10 gap=part flip
+together: Draw a bar with 7 on top, and 5 and 2 below. Take turns to say a sum it shows.
+covers: 1A1 1A2 1A4
+
+== Autumn 2, Week 5
+card: Flat shapes and solid shapes
+tiles: 3 4 6
+learn: beside([solid('cube'), solid('cuboid'), solid('square-based pyramid'), solid('sphere')], {high:88, gap:12}) | | A box is a cuboid. A ball is a sphere. A pyramid comes to a point at the top.
+ask: shape of=circle,triangle,square,rectangle
+ask: shape find of=circle,triangle,square,rectangle
+ask: solid of=cube,cuboid,sphere,square-based_pyramid easy
+ask: solid find of=cube,cuboid,sphere,square-based_pyramid easy
+ask: solidface
+ask: sides of=triangle,square,rectangle
+facts: 5 bond to=10
+stretch: sides of=pentagon,hexagon,irregular_quadrilateral,irregular_pentagon
+stretch: patternfar
+together: Find a cuboid, a sphere and a cube at home. Draw round one face of each. What shape do you get?
+covers: 1S1
+
+== Autumn 2, Review
+card: Look back at Autumn 2
+tiles: 10 − 3
+facts: 5 bond to=10
+together: Make up number stories about your family at dinner. Who took two? How many are left?
+
+== Spring 1, Week 1
+card: Ten and ones
+tiles: 10 + 4
+learn: frame(10, 4) | 14 = 10 + 4 | The numbers from 11 to 19 are all one ten and some ones. Fourteen is ten and four.
+ask: count n=11..19 type
+ask: add a=10 b=1..9 max=19 show=frame
+ask: blocks n=11..19
+ask: parts n=11..19
+ask: more in=9..20
+ask: next in=8..20 back=mix
+facts: 5 bond to=10
+stretch: add a=10 b=1..9 max=19 gap=part,start
+stretch: line in=0..20 every=5
+together: Lay out ten coins in a row, then some more below. Say it as ten and some ones.
+covers: 1N2 1N4 1N5
+
+== Spring 1, Week 2
+card: Numbers to 20 in words
+tiles: 12 13 20
+learn: big('12') | twelve | Eleven and twelve have their own names. From thirteen to nineteen, listen for teen at the end.
+ask: words in=11..20 x2
+ask: words in=11..20 dir=write x2
+ask: order in=5..20 dir=mix
+ask: biggest in=8..20 from=4
+facts: 5 bond to=10
+stretch: clues in=1..20
+stretch: next in=0..20 step=2
+together: Write three numbers in words and hide them round the room. Can your child find twelve?
+covers: 1N5 1N4
+
+== Spring 1, Week 3
+card: Adding to 20
+tiles: 8 + 5
+learn: frame(8, 5) | 8 + 5 = 13 | Make ten first. Eight and two is ten, then three more makes thirteen.
+ask: add a=2..9 b=2..9 max=18 min=11 cross=yes show=frame x2
+ask: add a=11..17 b=1..8 max=20 cross=no
+ask: add a=2..9 b=2..9 max=18 min=11 cross=yes x2
+ask: story type=add max=20 a=4..9 b=4..9 from=3
+facts: 5 bond to=10
+stretch: addthree n=1..9 ten max=20
+stretch: pyramid n=1..5 max=20
+together: Play shops with two things. Nothing costs more than 10p. How much for both?
+covers: 1A3 1A4
+
+== Spring 1, Week 4
+card: Taking away to 20
+tiles: 13 − 5
+learn: numberLine({from:0, to:20, every:5, jumps:[[13, 10, '− 3'], [10, 8, '− 2']]}) | 13 − 5 = 8 | Go back to ten first. Take three, then take two more.
+ask: take a=11..19 b=1..8 cross=no
+ask: take a=11..18 b=2..9 cross=yes show=line x2
+ask: take a=11..18 b=2..9 cross=yes
+ask: story type=take max=20 a=11..19 b=2..8 from=3
+ask: story type=more max=20 a=11..20 b=5..12 from=3
+facts: 5 bond to=10 / bond to=10 take
+stretch: true max=20
+stretch: equal max=20
+together: Start at twenty and roll a dice. Take away what you roll. Who gets to zero first?
+covers: 1A3 1A4
+
+== Spring 1, Week 5
+card: Bonds to 20 and missing numbers
+tiles: 14 + 6
+learn: frame(14, 6) | 14 + 6 = 20 | If you know 4 + 6 = 10, you know 14 + 6 = 20.
+ask: bond to=20 show=frame
+ask: bond to=20 x2
+ask: take max=20 gap=start flip
+ask: add max=20 gap=part,start
+ask: story type=part max=20 a=8..20 b=3..12 from=3
+facts: 5 bond to=20
+stretch: take max=20 gap=start,part flip
+stretch: machine max=20 op=+,- back
+together: Cover some of twenty counters or beans with a cup. How many are underneath?
+covers: 1A2 1A4
+
+== Spring 1, Review
+card: Look back at Spring 1
+tiles: 20 − 6
+facts: 5 bond to=20
+together: Race to say a bond to 20 before the kettle boils. How many can you say?
+
+== Spring 2, Week 1
+card: Numbers to 50
+tiles: 20 + 7
+learn: blocks(34) | 34 | Three sticks of ten and four ones make thirty-four. The 3 comes first because it stands for tens.
+ask: blocks n=21..49 x2
+ask: next in=18..50 back=mix x2
+ask: more in=19..50
+ask: count n=21..30 type
+facts: 5 bond to=10 / bond to=10 take
+stretch: parts n=21..49
+stretch: order in=11..50 dir=mix from=4
+together: Guess how many pasta shapes are in a handful. Put them in tens to check.
+covers: 1N1 1N2 1N4
+
+== Spring 2, Week 2
+card: Counting in 2s, 5s and 10s
+tiles: 5 10 15
+learn: numberLine({from:0, to:20, step:1, every:5, jumps:[[0, 5, ''], [5, 10, ''], [10, 15, '']]}) | 5, 10, 15, 20 | You can count in jumps. Shoes come in twos. Fingers come in fives, or in tens.
+ask: next step=2 in=0..20
+ask: next step=5 in=0..50
+ask: next step=10 in=0..100
+ask: next step=2,5,10 in=0..60 gap
+ask: groups groups=2..6 of=2,5,10
+ask: array rows=3..7 of=2 form=count
+facts: 5 double n=1..10
+stretch: next step=2,5,10 in=0..100 back
+stretch: line in=0..50 step=5 every=10
+together: Count the shoes by the door in twos. Count everyone's fingers in fives.
+covers: 1N2
+
+== Spring 2, Week 3
+card: Length and height
+tiles: 3 7 10
+learn: ruler(7) | | Put the start of the pencil at zero. Then read the number at the tip. This one is seven centimetres.
+ask: compare what=length
+ask: compare what=height
+ask: ruler x3
+ask: story type=more max=20 a=8..18 b=4..12 from=3
+facts: 5 bond to=20
+stretch: ruler start
+stretch: sense
+together: Measure your feet with a ruler. Whose is the longest, and by how much?
+covers: 1U1 1U2
+
+== Spring 2, Week 4
+card: Weight, and how much it holds
+tiles: 1 2 5
+learn: beside([compare('weight', 7, 4, r), cup(.5)], {high:130}) | | The heavier side goes down. This pot is half full.
+ask: compare what=weight
+ask: compare what=capacity
+ask: scales unit=kg easy x2
+ask: howfull quarters
+ask: howfull five
+facts: 5 add max=10
+stretch: scales unit=kg between
+stretch: units
+together: Weigh the potatoes before you cook them. Guess first, then read the scales together.
+covers: 1U1 1U2
+
+== Spring 2, Week 5
+card: Numbers to 100
+tiles: 99 100 101
+learn: square([44, 45, 46, 35, 55], 45) | | On a hundred square, one more is a step across, and ten more is a step down.
+ask: blocks n=41..99
+ask: next in=40..100 back=mix x2
+ask: more in=30..100
+ask: more in=10..100 by=10 dir=more
+ask: next in=96..110
+facts: 5 bond to=10 / add max=10
+stretch: next in=94..120 back=mix gap
+stretch: more in=10..100 by=10
+together: Count on from 90 together and keep going past 100. How far can you get?
+covers: 1N1 1N2 1N3
+
+== Spring 2, Review
+card: Look back at Spring 2
+tiles: 50 60 70
+facts: 5 bond to=20
+together: Find a tape measure and measure five things. Put them in order of length.
+
+== Summer 1, Week 1
+card: Equal groups
+tiles: 3 × 5
+learn: groups(3, 5, 'star') | 5 + 5 + 5 = 15 | Three groups, with five in each. Count in fives: five, ten, fifteen.
+ask: groups groups=2..5 of=2,5 form=count x2
+ask: groups groups=2..4 of=2,5 form=adds
+ask: array rows=2..5 of=2,5 form=count x2
+ask: story type=mul max=30 t=2,5,10 n=2..3 from=3
+facts: 5 double n=1..10
+stretch: groups groups=3..6 of=3,4
+stretch: array rows=2..4 of=3,4 form=count
+together: Pack three small bags with five of anything in each. Count them in fives.
+covers: 1M1 1N2
+
+== Summer 1, Week 2
+card: Sharing and grouping
+tiles: 12 ÷ 3
+learn: groups(3, 4, 'apple') | | Twelve apples shared between three plates is four each. Every plate has to be the same.
+ask: share by=2 each=2..6
+ask: share by=2,3,4 each=2..5
+ask: share by=5 each=1..4
+ask: share group by=2,5 each=2..5 x2
+ask: story type=share max=20 t=2,4,5 n=2..5 from=3
+facts: 5 double n=1..10 half
+stretch: story type=group max=30 t=2,5,10 n=2..6 from=3
+stretch: share by=3,4 each=4..6
+together: Share twenty raisins between everyone at home. Is there a fair way? Are any left over?
+covers: 1M1
+
+== Summer 1, Week 3
+card: Halves
+tiles: 1 2 2
+learn: beside([strip(2, 1, {w:150}), pie(2, 1)], {high:92, gap:26}) | | A half is one of two equal parts. Both parts must be the same size.
+ask: equalparts part=half x2
+ask: shade parts=2 words
+ask: fractionof parts=2 one words show=things each=1..6
+ask: fractionof parts=2 one words each=2..10
+ask: double n=2..10 half
+facts: 5 double n=1..10 half=mix
+stretch: wholefrom parts=2 one each=2..10 show
+stretch: shade parts=2 words equal
+together: Cut toast in half in three different ways. Are the two parts always equal?
+covers: 1F1
+
+== Summer 1, Week 4
+card: Quarters
+tiles: 1 4 4
+learn: beside([pie(4, 1), strip(4, 1, {w:170})], {high:92, gap:26}) | | A quarter is one of four equal parts. Halve it, then halve it again.
+ask: equalparts part=quarter x2
+ask: shade parts=4 one words
+ask: shaded parts=2,4 one words
+ask: fractionof parts=4 one words show=things each=1..4
+ask: fractionof parts=2,4 one words each=1..5
+facts: 5 double n=1..10 half=mix
+stretch: shaded parts=2,4 words
+stretch: wholefrom parts=4 one each=1..5 show
+together: Cut an apple into quarters. How many quarters make a half? How many make a whole one?
+covers: 1F2 1F1
+
+== Summer 1, Week 5
+card: Turns and position
+tiles: 1 2 4
+learn: arrowTurn('up', 'clockwise') | | A quarter turn goes a little way round. Two quarter turns make a half turn. Four make a whole turn.
+ask: where x2
+ask: turn by=half,whole
+ask: turn by=quarter x2
+ask: turn by=quarter,half,three
+facts: 5 add max=10 / take max=10
+stretch: turn by=quarter,half,three both
+stretch: compass
+together: Stand facing the door. Follow orders: half turn, quarter turn, whole turn. Where are you facing now?
+covers: 1S2
+
+== Summer 1, Review
+card: Look back at Summer 1
+tiles: 5 + 5 + 5
+facts: 5 double n=1..10 half=mix
+together: Fold a sheet of paper into halves, then quarters. Colour one quarter.
+
+== Summer 2, Week 1
+card: Comparing numbers to 100
+tiles: 47 74 77
+learn: beside([blocks(47), blocks(74)], {high:120, gap:50}) | 47   74 | Look at the tens first. Seven tens are more than four tens, so 74 is the bigger number.
+ask: biggest in=20..99 from=3 x2
+ask: order in=20..99
+ask: line in=0..100 step=10 every=50
+ask: next in=60..105 back=mix
+ask: order in=10..99 dir=mix
+facts: 5 bond to=20
+stretch: biggest in=21..98 from=4
+stretch: clues in=1..50
+together: Each of you picks two numbers from 0 to 9 and makes the biggest number you can. Who wins?
+covers: 1N4 1N1 1N2
+
+== Summer 2, Week 2
+card: Coins and notes
+tiles: 5p 10p £1
+learn: coins([1, 2, 5, 10, 20, 50, 100, 200]) | | The number on a coin tells you what it is worth. A small coin can be worth more than a big one.
+ask: whichcoin ask=value x2
+ask: whichcoin ask=most
+ask: whichcoin ask=value coins=500,1000,2000,200,100
+ask: coins coins=1,2,5,10 n=2..3
+ask: swapcoin
+facts: 5 bond to=20 / add max=20 cross=no
+stretch: makemoney coins=1,2,5,10 in=6..19
+stretch: change from=10,20
+together: Sort the coins in a purse. How much is there in 10p coins?
+covers: 1U3
+
+== Summer 2, Week 3
+card: O’clock and half past
+tiles: 3 : 00
+learn: beside([clock(4, 0), clock(4, 30)], {high:150, gap:30}) | | At four o’clock the long hand is on twelve. At half past four it is on six, and the short hand has moved halfway to five.
+ask: clock to=60
+ask: clock to=30,60 x2
+ask: setclock to=60
+ask: setclock to=60,30 x2
+facts: 5 add max=20 cross=yes min=11 a=2..9 b=2..9
+stretch: later by=60 to=30,60
+stretch: sametime to=30,60
+together: Put a clock where you eat. What time is tea? What does the clock look like then?
+covers: 1U6
+
+== Summer 2, Week 4
+card: Days, months and time
+tiles: 7 12 60
+learn: | Monday, Tuesday, Wednesday | There are seven days in a week and twelve months in a year. After Sunday, the days start again.
+ask: days ask=after,before
+ask: days ask=today
+ask: days of=months
+ask: events
+ask: quicker
+ask: timeunit
+facts: 5 take a=11..18 b=2..9 cross=yes
+stretch: timefact of=4
+stretch: days of=months ask=before
+together: Look at a calendar. How many days until the weekend? How many weeks until a birthday?
+covers: 1U4 1U5 1U1 1U2
+
+== Summer 2, Week 5
+card: Puzzles and problems
+tiles: ? + 6
+learn: bar(15, [9, '?']) | 9 + _ = 15 | When you are stuck, draw it. Put what you know in the bar, then find the missing part.
+ask: story type=add max=20 a=5..12 b=4..8
+ask: story type=part max=20 a=11..20 b=4..9
+ask: story type=more max=20 a=11..20 b=4..9
+ask: take max=20 gap=start flip
+ask: groups groups=3..6 of=2,5,10
+ask: equal max=20
+facts: 5 bond to=20 / bond to=10
+stretch: sumdiff n=2..7 apart=4
+stretch: story type=start max=20
+together: Your turn to write a puzzle. Think of a number and give three clues.
+covers: 1A4 1M1
+
+== Summer 2, Review
+card: Ready for Year 2
+tiles: 100 ÷ 10
+facts: 5 bond to=20 / take a=11..18 b=2..9 cross=yes
+stretch: clues in=1..60
+stretch: pyramid n=2..6 max=20
+together: Look back at the first lesson of Year 1. Which bits are easy now? Which were hard?

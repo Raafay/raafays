@@ -1,0 +1,9 @@
+Maths Practice audio credits
+
+The questions are read by a synthetic British English voice, bf_emma, generated
+locally with Kokoro-82M v1.0 from hexgrad (Apache 2.0) via kokoro-onnx. The clips
+are timed, trimmed and normalised for this site, and joined up to read each
+question. No model weights are distributed.
+
+https://huggingface.co/hexgrad/Kokoro-82M
+https://github.com/thewh1teagle/kokoro-onnx

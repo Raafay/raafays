@@ -1,8 +1,10 @@
 (() => {
   'use strict';
-  const key = 'phonics.reception.v1'; // the name from when there was only Reception. It holds every year now.
+  // The maths pages use this file too. Each subject saves its own progress.
+  const maths = document.body.dataset.subject === 'maths';
+  const key = maths ? 'maths.v1' : 'phonics.reception.v1'; // the name from when there was only Reception. It holds every year now.
   const year = document.body.dataset.year || 'reception';
-  const readAgain = /[2-6]/.test(year) ? 'Do it again' : 'Read again';
+  const readAgain = maths || /[2-6]/.test(year) ? 'Do it again' : 'Read again';
   const shapes = {
     forward: '<path d="M4 12h16m-7-7 7 7-7 7" stroke-width="3.2"/>',
     next: '<path d="m9 5 7 7-7 7"/>',
@@ -33,6 +35,27 @@
     btn.setAttribute('aria-label', label);
     btn.innerHTML = icon(name);
     return btn;
+  }
+  // Act as soon as a finger lands, so fast typing keeps up. A click with no finger
+  // before it comes from a keyboard or a screen reader.
+  function press(button, act) {
+    let touched = false, timer;
+    button.addEventListener('pointerdown', event => {
+      if (event.button) return;
+      clearTimeout(timer);
+      touched = true;
+      act();
+    });
+    for (const type of ['pointerup','pointercancel']) {
+      button.addEventListener(type, () => { timer = setTimeout(() => { touched = false; },400); });
+    }
+    button.addEventListener('click', () => { if (!touched) act(); });
+  }
+  function shake(node) {
+    node.classList.remove('shake');
+    void node.offsetWidth;
+    node.classList.add('shake');
+    setTimeout(() => node.classList.remove('shake'),450);
   }
   function day(offset = 0) {
     const d = new Date();
@@ -90,7 +113,17 @@
     if (note) sheet.append(el('p', 'tip', note));
     const little = year === 'reception' || year === 'year-1';
     const tiles = little || year === 'year-2';
-    for (const [title,body] of [
+    for (const [title,body] of maths ? [
+      ['What it follows', year === 'reception' ? 'These lessons follow the early learning goals for the end of Reception in England.' : 'These lessons follow the national curriculum for maths in England, and cover every part of it for this year. Drawing, building and measuring real things are the jobs to try together at the end of a lesson.'],
+      ['Every lesson', 'Look at the first card together. Then come questions, a few quick facts, and one or two from earlier weeks. The numbers change each time, so any lesson can be done again.'],
+      ['Listen', little || year === 'year-2' ? 'Each question is read aloud. Tap the speaker to hear it again.' : 'Tap the speaker to hear the question read aloud.'],
+      ['When it goes wrong', 'A hint shows after the first try, and the answer after the second. That is fine. It comes back another day.'],
+      ['Use real things', little ? 'Buttons, pasta or fingers all help. Count them, move them and share them out.' : 'Keep paper and a pencil close. Drawing the problem is often the quickest way in.'],
+      ['Stretch', 'The last few cards are harder. Do them together, or skip them.'],
+      ['Move between cards', 'Tap the arrow or swipe up to move on. Swipe down to go back. Finish a lesson to earn a gold star beside its name.'],
+      ['Practise again', 'Questions your child gets wrong are saved for a short review the next day.'],
+      ['On this device', writable ? 'This browser saves your place and revision cards. No account is needed.' : 'Storage is unavailable. Progress will last only until you leave this page.']
+    ] : [
       ['Listen', little ? 'Tap the big letter to hear its sound on its own.' : 'Tap the speaker, the word or the sentence to hear it.'],
       little && ['Sound it out', 'Tap the speaker or the word once. Each sound lights up, then you hear the whole word. You can also slide across the letters at your own pace. Tricky words and sentences play in full.'],
       ['Spell it', tiles ? 'Your child hears a word, then taps the tiles to build it. After two wrong tries, the right tile glows.' :
@@ -104,7 +137,7 @@
     ].filter(Boolean)) sheet.append(el('h3','',title),el('p','',body));
     sheet.showModal();
   }
-  window.Practice = {year,readAgain,icon,el,control,read,save,day,due,panel,guide,cardKey};
+  window.Practice = {year,readAgain,icon,el,control,press,shake,read,save,day,due,panel,guide,cardKey};
   if (!document.body.classList.contains('home')) return;
 
   const help = document.querySelector('.help');
@@ -159,7 +192,7 @@
     const letters = units.join('').length;
     if (units.length !== 3 || letters > 5) {
       art.classList.add('spread');
-      art.style.setProperty('--em',letters*.56 + units.length*.72);
+      art.style.setProperty('--em',Math.max(3.4,letters*.56 + units.length*.72));
     }
     art.insertAdjacentHTML('beforeend','<svg viewBox="0 0 170 120" fill="none"><path d="M101 5q1 14 13 14-12 0-13 14 0-14-13-14Q101 19 101 5" fill="#ffdc67"/><path d="m15 33-6-7m17 1-2-9m109 81 5 8m6-18 9 4" stroke="#bcd9ff" stroke-width="4" stroke-linecap="round"/><circle cx="158" cy="25" r="4" fill="#7ce4cc"/><circle cx="53" cy="107" r="3" fill="#ffdb74"/></svg>');
     const play = el('span','hero-play');

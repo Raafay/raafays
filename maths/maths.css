@@ -1,0 +1,249 @@
+/* The maths cards. The page around them is styled by ../style.css and ../phonics/practice.css. */
+.pic {width:100%;height:100%;max-width:calc(var(--w) * 1.75px);max-height:calc(var(--h) * 1.75px);margin:auto}
+.pic text {font-family:var(--reading);-webkit-text-stroke:.015em currentColor}
+.pic text:not([fill]) {fill:var(--ink)}
+.pic-box {flex:1 1 0;min-height:84px;width:100%;display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr);place-items:center;overflow:hidden}
+.pic-box.hidden .pic {visibility:hidden}
+.pic-box.hidden:after {content:"?";position:absolute;font:400 90px/1 var(--reading);color:#a9cfc4}
+.reader[data-tone=back] {background:#f4f0ff}
+
+/* Each card is a column: the question, the picture, the sum, a hint, then the keys. */
+.maths {gap:clamp(6px,1.5vh,15px);padding-bottom:calc(122px + 4dvh + env(safe-area-inset-bottom))}
+.maths > .tag + *,.maths > .pad,.maths > .options,.maths > .bank,.maths > .check-key {margin-top:auto}
+.maths > .pic-box,.maths > .dots,.maths > .pic-box ~ * {margin-block:0}
+.maths .ask {margin-block:0;font-size:clamp(20px,3vh,30px);max-width:22em;color:var(--ink)}
+.maths .ask.long {font-size:clamp(17px,2.45vh,24px);max-width:27em}
+.maths > .tag + .ask {margin-top:auto}
+.caption {margin:0;font-size:1rem;font-weight:600;color:var(--soft)}
+.sum {margin:0;font:400 max(19px,min(calc((100vw - 46px) / (var(--n) * .57)),7.4vh,62px))/1.3 var(--reading);-webkit-text-stroke:.015em currentColor;white-space:nowrap;word-spacing:.02em}
+.sum.prose {white-space:normal;font-size:clamp(21px,3.4vh,32px);line-height:1.45;max-width:20em;text-wrap:balance}
+.box {display:inline-grid;place-items:center;min-width:1.55em;height:1.32em;padding:0 .2em .06em;margin-inline:.06em;border-radius:.24em;background:#fff;box-shadow:inset 0 0 0 2px #a9cfc4;vertical-align:middle;line-height:1;color:var(--ink);transition:background-color .2s,box-shadow .2s,color .2s}
+.prose .box {font-size:1.35em}
+.box.next {box-shadow:inset 0 0 0 3px #00836e}
+.box.right,.solved .box {background:none;box-shadow:none;color:#007561;min-width:0;padding-inline:0}
+.box.bad {color:#b3261e;box-shadow:inset 0 0 0 3px #e4867f}
+.told .box {background:#fff0b8;box-shadow:none;color:#6d4b00}
+.hole {display:inline-block;min-width:1.1em;height:1.1em;margin-inline:.12em;border-radius:50%;box-shadow:inset 0 0 0 2px #a9cfc4;background:#fff;vertical-align:-.16em;line-height:1.05}
+.hole.filled {box-shadow:none;background:none;color:#007561}
+.mix {display:inline-flex;align-items:center;gap:.1em;vertical-align:middle;line-height:1.1}
+.frac {display:inline-flex;flex-direction:column;align-items:center;font-size:.7em;line-height:1.16}
+.frac > span {padding:.02em .16em}
+.frac > span:first-child {border-bottom:.07em solid currentColor}
+.frac .box {min-width:1.45em;height:1.22em;margin-block:.08em}
+.ask .mix,.help .mix,.option .mix,.tile .mix,.place .mix,.answer .mix {font-size:1.08em;margin-inline:.08em}
+.help {margin:0;max-width:25em;padding:7px 15px 8px;border-radius:15px;background:#fff1c9;color:#4d3900;font:400 clamp(16px,2.35vh,21px)/1.34 var(--reading);text-wrap:balance}
+.help.long {font-size:clamp(15px,2.05vh,18.5px)}
+.help.why {background:#d9f3ea;color:#0c5246}
+.help:empty {display:none}
+.explain {text-wrap:pretty}
+
+/* The number pad: 1 to 5 above 6 to 0, like two hands. */
+.pad {display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(6px,1.7vw,10px);width:min(100%,440px);touch-action:none;transition:opacity .2s}
+.pad.wide {grid-template-columns:repeat(7,1fr);gap:clamp(5px,1.4vw,9px);width:min(100%,490px)}
+.pad.digits {grid-template-columns:repeat(5,1fr);width:min(100%,400px)}
+.pad .key {height:clamp(44px,7.3vh,62px);font-size:clamp(25px,3.9vh,35px);border-radius:14px}
+.pad .erase {background:#d8e8e4}
+.pad .tick {display:grid;place-items:center;padding:0;background:#00836e;color:#fff;box-shadow:0 3px 0 #006351}
+.pad .tick svg {width:30px;height:30px}
+.pad .double {grid-column:span 2}
+.pad.done {opacity:0}
+
+.maths .options {width:min(100%,430px)}
+.maths .option {-webkit-text-stroke:.012em currentColor}
+.maths .options.line {grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:min(100%,460px)}
+.maths .line .option {min-height:clamp(58px,9vh,84px);padding-inline:4px;font-size:min(clamp(23px,3.9vh,36px),calc((min(100vw,490px) - 40px) / var(--of) / (var(--n) * .6 + .9)));flex-wrap:wrap;gap:2px}
+.maths .line .option svg:not(.pic) {width:18px;height:18px}
+.maths .options.short.of4 {grid-template-columns:1fr 1fr}
+.maths .options.short .option {font-size:clamp(20px,3vh,27px);padding-inline:8px}
+.maths .options.short.of4 .option {font-size:min(clamp(20px,3vh,27px),calc((min(50vw,230px) - 37px) / (var(--n) * .58)))}
+.maths .options.text .option {font-size:clamp(18px,2.65vh,23px);min-height:clamp(44px,6.6vh,62px)}
+.pictures {flex:1 1 0;min-height:0;grid-auto-rows:minmax(0,1fr);gap:10px}
+.pictures .option {padding:7px;min-height:0;border-radius:20px}
+.pictures.cols {grid-template-columns:1fr 1fr}
+.pictures.cols.of3 .option:last-child {grid-column:1 / 3;justify-self:center;width:calc(50% - 5px)}
+.pictures .option.yes {background:#fff;box-shadow:0 0 0 5px #00836e}
+.pictures .option.no {opacity:.38;background:#fff}
+.again-look {align-self:center;padding:9px 20px;border-radius:99px;background:#fff;color:#00705e;font-weight:600;box-shadow:inset 0 0 0 1.5px #b5d9cf}
+
+.places {display:flex;justify-content:center;gap:8px;font:400 clamp(24px,4vh,36px)/1 var(--reading)}
+.place {display:grid;place-items:center;min-width:1.9em;height:1.6em;padding:0 .3em;border-radius:.34em;background:#fff;box-shadow:inset 0 0 0 2px #a9cfc4}
+.place.next {box-shadow:inset 0 0 0 3px #00836e}
+.place.filled {background:#d9f3ea;box-shadow:none;color:#00705e}
+.places.tall {flex-direction:column;gap:6px;font-size:clamp(20px,3vh,27px)}
+.tall .place {min-width:9em;height:1.55em}
+/* Fractions need more room. */
+.tops .place {height:2.05em}
+.maths .bank {min-height:0;align-content:center}
+.maths .tile {min-width:62px;font-size:clamp(25px,4vh,37px)}
+.maths .bank.wide .tile {font-size:clamp(20px,3vh,28px);height:clamp(46px,7vh,60px)}
+.tile.held {background:#ffe07a;box-shadow:0 4px 0 #dcb035}
+.is-two .bank {margin-block:auto!important}
+.is-two .tile {min-width:78px;height:clamp(60px,10vh,84px);font-size:clamp(30px,4.8vh,44px)}
+
+.check-key {display:grid;place-items:center;width:min(56%,210px);height:clamp(46px,7vh,60px);border-radius:20px;background:#00836e;color:#fff;box-shadow:0 4px 0 #006351}
+.check-key svg {width:32px;height:32px}
+.gone {visibility:hidden}
+.live .pic {overflow:visible}
+.tap {cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tap:focus-visible {outline:none;filter:drop-shadow(0 0 0 #c87903) drop-shadow(0 0 3px #c87903)}
+.is-coins .pic-box {flex:0 1 auto;height:clamp(70px,15vh,130px)}
+.tray {flex:1 1 0;min-height:64px;width:min(100%,430px);display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:4px;padding:8px;border-radius:20px;background:#ffffffa8;box-shadow:inset 0 0 0 2px #c3dcd5}
+.coin-key .pic {width:clamp(38px,6vh,52px);height:clamp(38px,6vh,52px)}
+
+/* Written methods, set out in columns. */
+.working {--c:min(46px,calc((100vw - 60px) / var(--w)),calc((100dvh - 524px) / var(--h)));display:grid;grid-template-columns:repeat(var(--w),var(--c));grid-template-rows:repeat(var(--h),var(--c));font:400 calc(var(--c) * .82)/1 var(--reading);-webkit-text-stroke:.012em currentColor;margin-block:auto 0}
+.digit {display:grid;place-items:center;position:relative}
+.digit.small {font-size:.5em;color:#c23a24;align-self:end;padding-bottom:.1em}
+.digit.before {align-self:start;justify-self:start;padding:.15em 0 0 .1em;font-size:.46em}
+.digit.crossed {opacity:.5;text-decoration:line-through;text-decoration-color:#c23a24;text-decoration-thickness:2px}
+.digit.done {color:#007561}
+.digit.by {justify-self:end;padding-right:.16em}
+.hole-digit {border-radius:.2em}
+.hole-digit.next {background:#fff;box-shadow:inset 0 0 0 3px #00836e;margin:1px}
+.hole-digit.bad {color:#b3261e;box-shadow:inset 0 0 0 3px #e4867f}
+.rule {border-top:2.6px solid var(--ink);height:0;align-self:start}
+.bus {border-top:2.6px solid var(--ink);border-left:2.6px solid var(--ink);border-top-left-radius:7px;pointer-events:none}
+.tip-line {margin:0;padding:6px 16px 7px;border-radius:14px;background:#fff;font:400 clamp(17px,2.5vh,22px)/1.3 var(--reading);max-width:24em;text-wrap:balance}
+.tip-line:empty {display:none}
+.tip-line.wrong {background:#fff1c9;color:#4d3900}
+.facts-line {margin:0;max-width:23em;text-wrap:balance;font:400 clamp(13px,1.8vh,16px)/1.45 var(--reading);color:var(--soft)}
+
+/* Quick facts and the tables check. */
+.dots {display:flex;gap:9px;padding-top:4px}
+.dot {width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px #a9cfc4}
+.dot.on {background:#00836e;box-shadow:none}
+.dot.late {background:#f0a500}
+.stage {flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%}
+.stage .sum {font-size:max(22px,min(calc((100vw - 46px) / (var(--n) * .57)),9vh,74px))}
+.stage .all-done {--n:10;color:#007561}
+.time-bar {width:min(100%,400px);height:9px;border-radius:9px;background:#dbeae6;overflow:hidden}
+.time-bar div {height:100%;background:#00836e;transform-origin:left;transform:scaleX(0)}
+.time-bar.run div {animation:tick-down 6s linear both}
+@keyframes tick-down {from {transform:scaleX(1)} to {transform:scaleX(0)}}
+.count {margin:0;min-height:1.4em;font-weight:600;color:var(--soft)}
+.start-check {width:auto;min-width:170px}
+.rest-line,.missed-list {margin:0;font:400 clamp(18px,2.8vh,25px)/1.5 var(--reading);color:var(--soft);max-width:22em}
+.missed-list {display:flex;flex-wrap:wrap;justify-content:center;gap:2px 26px;color:var(--ink)}
+.missed-list span {white-space:nowrap}
+
+/* The teaching card, and the list of something to do at home. */
+.look {flex:1 1 0;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vh,24px)}
+.look .pic {flex:0 1 auto;min-height:0;height:calc(var(--h) * 1.5px)}
+.look .sum {flex:none;color:var(--sound)}
+.is-look {padding-bottom:calc(126px + 4dvh + env(safe-area-inset-bottom))}
+.maths .explain {margin:0;max-width:24em;font-size:clamp(18px,2.7vh,25px);color:#33415f}
+.together {margin:20px 0 0;padding:14px 18px;border-radius:18px;background:#def6ee;color:#115d51;font-size:1rem;line-height:1.45;text-align:left;text-wrap:pretty}
+.together b {display:block;margin-bottom:2px}
+
+/* A table shrinks to fit the space it has. */
+.pic-box:has(.grid),.look:has(.grid) {container-type:size}
+.grid {border-collapse:separate;border-spacing:0;font:400 15px/1.2 var(--reading);font-size:min(20px,calc((100cqh / var(--rows) - 2px) / 2.12),calc((100cqw - 8px) / var(--wide)));white-space:nowrap;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #c3d2e6}
+.look .grid {font-size:min(19px,calc((68cqh / var(--rows) - 2px) / 2.12),calc((100cqw - 8px) / var(--wide)))}
+.grid th,.grid td {padding:.44em .85em;border-bottom:1.5px solid #dfe7f2;border-right:1.5px solid #dfe7f2;text-align:center;font-weight:400}
+.grid th {background:#eef3fc;text-align:left}
+.grid tr:last-child > * {border-bottom:0}
+.grid tr > :last-child {border-right:0}
+
+/* Without JavaScript the same cards still read top to bottom, with the answer to open. */
+body:not(.reader) section .sum .box {box-shadow:inset 0 0 0 2px #8995ad}
+.answer {font-size:1.125rem;line-height:1.5}
+.answer summary {padding:10px;font-weight:600;cursor:pointer;color:var(--sound)}
+.choices {display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin:0;padding:0;list-style:none;font:400 1.3rem/1.4 var(--reading)}
+.choices .pic {width:min(27vw,130px);height:min(24vw,18vh)}
+.start .look .sum,.start .note {color:inherit}
+.start .pic {background:#fff;border-radius:18px;padding:10px;box-sizing:border-box}
+
+@media (min-width:600px) and (min-height:481px) {
+  .pictures.cols.of3 {grid-template-columns:repeat(3,1fr)}
+  .pictures.cols.of3 .option:last-child {grid-column:auto;width:auto;justify-self:stretch}
+  .maths .options.pictures {width:min(100%,600px);max-height:380px}
+}
+@media (max-height:700px) {
+  .maths {gap:6px}
+  .pad .key {height:clamp(40px,7.2vh,46px)}
+  .working {--c:min(46px,calc((100vw - 60px) / var(--w)),calc((100dvh - 440px) / var(--h)))}
+}
+@media (max-height:540px) {
+  .maths {padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .pad .key {height:36px;font-size:23px;border-radius:11px}
+  .maths .ask {font-size:18px}
+  .maths .ask.long,.help,.tip-line {font-size:15px}
+  .help {padding:4px 12px 5px}
+  .pic-box {min-height:60px}
+  .working {--c:min(40px,calc((100vw - 60px) / var(--w)),calc((100dvh - 330px) / var(--h)))}
+}
+@media (max-height:480px) and (max-width:559px) {
+  .maths:has(> .help:not(:empty)) > .tag {display:none}
+}
+@media (max-height:540px) and (max-width:559px) {
+  .has-pic .pictures.of3 {grid-template-columns:repeat(3,1fr)}
+  .has-pic .pictures.cols.of3 .option:last-child {grid-column:auto;width:auto;justify-self:stretch}
+}
+/* A phone on its side: the picture goes on the left, and the keys or choices on the right.
+   The label, and then the hint, sit at the bottom between the two big buttons. */
+@media (max-height:480px) and (min-width:560px) {
+  .maths {--room:calc(100dvh - 138px - env(safe-area-inset-bottom));padding:50px max(28px,env(safe-area-inset-right)) calc(88px + env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left));gap:6px}
+  .maths > .tag,.maths > .help {position:absolute;left:132px;right:132px;bottom:calc(16px + env(safe-area-inset-bottom))}
+  .maths > .tag {top:auto;height:62px}
+  .maths > .help {width:fit-content;max-width:none;margin-inline:auto}
+  .maths:has(> .help:not(:empty)) > .tag {visibility:hidden}
+  .maths.has-pic,.maths:is(.is-type,.is-drill,.is-check,.is-look) {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;justify-items:center}
+  .maths:is(.has-pic,.is-type,.is-drill,.is-check) > :not(.tag,.help) {margin-block:0!important}
+
+  .maths.has-pic {grid-template-rows:minmax(0,1fr) auto auto auto auto minmax(0,1fr)}
+  .maths.has-pic > :not(.tag,.help) {grid-column:2;grid-row:5}
+  .maths.has-pic > .caption {grid-row:2}
+  .maths.has-pic > .ask {grid-row:3}
+  .maths.has-pic > :is(.sum,.places,.again-look,.tip-line,.tray) {grid-row:4}
+  .maths.has-pic > .tray {height:calc(var(--room) - 100px)}
+  .maths.has-pic > .facts-line {grid-row:2 / 4}
+  .maths.has-pic > .pic-box,.maths.has-pic > .working {grid-column:1;grid-row:1 / 7;height:var(--room);align-self:center}
+  .maths.has-pic > .working {height:auto;--c:min(40px,calc((45vw - 40px) / var(--w)),calc((100dvh - 140px) / var(--h)))}
+  .maths.has-pic > .pictures {height:calc(var(--room) - 56px)}
+
+  .maths:is(.is-type,.is-drill,.is-check) {grid-template-rows:1fr auto auto 1fr;align-content:stretch}
+  .maths:is(.is-type,.is-drill,.is-check) > .pad {grid-column:2;grid-row:1 / 5;align-self:center}
+  .is-type > .ask {grid-area:2 / 1}
+  .is-type > .sum {grid-area:3 / 1}
+  .maths.is-type.has-pic {grid-template-rows:auto auto minmax(0,1fr) auto}
+  .maths.is-type.has-pic > .caption {grid-area:1 / 1}
+  .maths.is-type.has-pic > .ask {grid-area:2 / 1}
+  .maths.is-type.has-pic > .pic-box {grid-area:3 / 1 / 5 / 2;height:100%}
+  .maths.is-type.has-pic > .sum {grid-area:1 / 2 / 4 / 3;align-self:center}
+  .maths.is-type.has-pic > .pad {grid-area:4 / 2}
+  .is-drill > .dots,.is-check > .count {grid-area:1 / 1;align-self:start}
+  .is-drill > .stage {grid-area:2 / 1 / 4 / 2}
+  .is-check > .time-bar {grid-area:2 / 1}
+  .is-check > .stage {grid-area:3 / 1}
+
+  .maths .ask {font-size:clamp(17px,5.2vh,22px);line-height:1.3}
+  .maths .ask.long,.has-pic .ask {font-size:clamp(15.5px,4.7vh,19px)}
+  .sum,.stage .sum {font-size:max(18px,min(calc((50vw - 50px) / (var(--n) * .57)),14vh,calc(36vh / var(--l,1)),56px))}
+  .is-pick:not(.has-pic) .sum {font-size:max(18px,min(calc((100vw - 90px) / (var(--n) * .57)),12vh,50px))}
+  .sum.prose {font-size:clamp(18px,5.4vh,24px)}
+  .help,.help.long,.tip-line {font-size:15px}
+  .pad {gap:6px}
+  .pad .key {height:clamp(38px,12.5vh,52px);font-size:24px}
+  .pictures.cols,.pictures.rows {grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}
+  .pictures.cols.of3 .option:last-child {grid-column:auto;width:auto;justify-self:stretch}
+  .maths .options.short.of4 {grid-template-columns:1fr 1fr;grid-auto-flow:row}
+  .maths.has-pic .options.short.of4 .option {font-size:min(20px,calc((min(25vw,235px) - 42px) / (var(--n) * .58)))}
+  .maths .options.text .option {min-height:36px;padding-block:3px 5px;font-size:17px}
+  .maths .options.text {gap:6px}
+  .maths .line .option {min-height:52px}
+  .has-pic .options.short.of3 {grid-template-columns:1fr;grid-auto-flow:row;gap:6px}
+  .has-pic .options.short .option {min-height:42px;padding-block:3px 5px;font-size:20px}
+  .is-coins .pic-box {height:var(--room)}
+  .places.tall {flex-flow:row wrap}
+  .tall .place {min-width:3em}
+  .maths.is-look {align-items:center}
+  .look {height:var(--room);gap:8px}
+  .look .sum {font-size:max(17px,min(calc((50vw - 50px) / (var(--n) * .57)),9vh,34px))}
+  .maths .explain {font-size:clamp(17px,5.4vh,20px);text-align:left}
+  .check-key {height:46px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .time-bar.run div {animation:tick-down 6s steps(6) both!important}
+}
+/* This font leaves a wide gap before some capital letters, unless its kerning is off. */
+.maths *,.preview,.tiles i {font-kerning:none!important}

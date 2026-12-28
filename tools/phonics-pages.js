@@ -293,7 +293,7 @@ ${chips}
   <div id="weeks">
 ${blocks.join("\n\n")}
   </div>
-  <footer><span id="storage"></span><a href="${up}audio-credits.txt">Audio credits</a></footer>
+  <footer><span id="storage"></span><span class="links"><a href="${up}../maths/${yearId === "reception" ? "#reception" : yearId + "/"}">Maths</a><a href="${up}audio-credits.txt">Audio credits</a></span></footer>
 
 </main>
 </body>

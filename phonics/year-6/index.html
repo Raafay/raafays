@@ -6,7 +6,7 @@
 <script>
 // Only blend a transition from raafays.com. Leave direct visits and Back alone.
 (() => {
-  if (location.hash !== '#blend' || !/^\/phonics\/(year-\d\/)?$/.test(location.pathname)) return;
+  if (location.hash !== '#blend' || !/^\/(phonics|maths)\/(year-\d\/)?$/.test(location.pathname)) return;
   try { history.replaceState(history.state, '', location.pathname + location.search); } catch {}
   const motion = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
   if (motion.matches || document.hidden || !Element.prototype.animate ||
@@ -64,8 +64,8 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../style.css?v=b628b6e22f">
-<link rel="stylesheet" href="../practice.css?v=33ae341d43">
-<script defer src="../practice.js?v=8dcc0076ea"></script>
+<link rel="stylesheet" href="../practice.css?v=fc86577b2d">
+<script defer src="../practice.js?v=bd34f408f6"></script>
 <script defer src="/count.js"></script>
 </head>
 <body class="home" data-year="year-6" data-name="Year 6">
@@ -257,7 +257,7 @@
     </a></li>
   </ol>
   </div>
-  <footer><span id="storage"></span><a href="../audio-credits.txt">Audio credits</a></footer>
+  <footer><span id="storage"></span><span class="links"><a href="../../maths/year-6/">Maths</a><a href="../audio-credits.txt">Audio credits</a></span></footer>
 
 </main>
 </body>

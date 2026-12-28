@@ -74,6 +74,7 @@ svg {display:block;width:22px;height:22px;flex:none}
 .status.progress:after {content:"";background:white;width:16px;height:16px;border-radius:50%}
 footer {display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin:24px 4px 0;font-size:.8rem;color:var(--soft)}
 footer a {text-decoration:underline;text-underline-offset:3px}
+.links {display:flex;gap:18px}
 @media (max-width:470px) {
   .tiles {right:4%;width:39%}
   .hero-play {position:absolute;left:clamp(18px,5vw,28px);bottom:20px;width:28px;height:28px}

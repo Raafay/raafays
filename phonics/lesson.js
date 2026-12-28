@@ -1,9 +1,11 @@
 (() => {
   'use strict';
+  // Reads one lesson, a card at a time. The maths pages use it too, with their own cards.
   if (!window.Practice || !window.ReadingAudio) return;
   const {el, control, read, save, day, due, panel, guide, year, readAgain} = window.Practice;
   const audio = window.ReadingAudio;
-  const makers = window.PhonicsTasks;
+  const maths = window.MathsCards;
+  const makers = maths || window.PhonicsTasks;
   const {lesson, title} = document.body.dataset;
   const main = document.querySelector('main');
   const end = main.querySelector('.end');
@@ -13,7 +15,7 @@
   const params = new URLSearchParams(location.search);
   const recap = params.get('practice') === 'recap';
   const repeat = params.has('restart');
-  const original = [...main.querySelectorAll('section:not(.end)')].map((section, idx) => {
+  const original = maths ? maths.fresh([...main.querySelectorAll('section:not(.end)')]) : [...main.querySelectorAll('section:not(.end)')].map((section, idx) => {
     const text = cls => section.querySelector('.'+cls)?.textContent || '';
     // Newer cards carry their own recordings and answers. The year and track go
     // with them, so a card saved for revision still works on another day's page.
@@ -23,11 +25,11 @@
   });
   const pending = due(store);
   if (recap && !pending.length) { location.replace(home); return; }
-  const cards = recap ? pending.map((item,idx) => ({...item.card,idx})) : original;
+  const cards = recap ? pending.map((item,idx) => ({...(maths ? maths.restore(item.card) : item.card),idx})) : original;
   const limit = cards.length;
   const keyOf = window.Practice.cardKey;
-  const label = c => c.kind === 'pick' ? c.options[c.right] : c.example ? c.value + ' (' + c.example + ')' : c.value;
-  const isTask = c => c?.kind === 'spell' || c?.kind === 'pick';
+  const label = c => c.short ? c.short.replace(/\{(?:(\S+) )?(\S+)\/(\S+)\}/g,(_,w,a,b) => (w ? w + ' ' : '') + a + '/' + b).replace(/_/g,'?') : c.kind === 'pick' ? c.options[c.right] : c.example ? c.value + ' (' + c.example + ')' : c.value;
+  const isTask = c => c?.kind === 'spell' || c?.kind === 'pick' || !!c?.task;
   // Old decks inserted optional repeats into the scroll positions. Map the
   // saved position back to the next original card before dropping the extras.
   if (Array.isArray(week.extras)) {
@@ -41,6 +43,7 @@
   const actualTitle = recap ? 'Today’s revision' : title;
   const star = end.querySelector('.star');
   star.remove();
+  const together = end.querySelector('.together'); // something to try away from the screen
   const top = el('header','reader-top');
   const pause = control('pause','Pause practice');
   const track = el('div','track');
@@ -83,6 +86,7 @@
   // The speaker and the printed word share one action, including examples.
   // Only use the curated sound groups. Splitting the spelling would break sh, oo, etc.
   function reading(c) {
+    if (maths) return {text:c.short,whole:{text:c.short},on:[],groups:null,sounds:null,label:c.hear};
     const text = c.example || c.value;
     const groups = c.kind ? c.units : (c.example || c.part === 'Words') && window.PhonicsBlends?.[text];
     const sounds = c.kind ? c.sounds : groups && window.PhonicsSounds?.[text];
@@ -97,7 +101,7 @@
   const readings = cards.map(reading);
   // The small label at the top of the newer kinds of card.
   function tag(c) {
-    const name = c.kind === 'spell' ? 'Spell it' : c.kind === 'pick' ? 'Which one?' : c.kind === 'rule' ? 'The pattern' :
+    const name = c.tag ? c.tag : maths ? c.stretch ? 'Think hard' : '' : c.kind === 'spell' ? 'Spell it' : c.kind === 'pick' ? 'Which one?' : c.kind === 'rule' ? 'The pattern' :
       c.made ? 'Made-up word' : c.know ? 'Word to know' : c.stretch ? 'Read it' : '';
     if (!name) return '';
     const line = el('p','tag');
@@ -114,9 +118,10 @@
     const node = el('section','card');
     node.inert = true;
     node.setAttribute('aria-hidden','true');
-    if (isTask(c)) {
+    if (isTask(c) || maths) {
       const task = tasks[index] = makers.make(c,scorer(c,node));
       node.classList.add('task');
+      if (maths) node.classList.add('maths','is-' + (c.how || c.kind),...(c.pic || c.how === 'column' ? ['has-pic'] : []));
       node.append(tag(c),...task.nodes);
       return node;
     }
@@ -166,9 +171,10 @@
         clearTimeout(arrive);
         if (sequence.length) audio.play(sequence.map(item => named[item] || item),() => {},() => {});
       },
-      wrong(text) {
+      wrong(text, one) { // "one" is a single fact out of a set
         answered.set(c.idx,false);
-        remember(c);
+        const single = one && maths.single(c,one);
+        remember(single ? maths.restore(single) : c);
         live.textContent = text;
         vibrate([18,50,18]);
       },
@@ -220,7 +226,7 @@
     helped.set(key,c);
     refresh();
     store.review = store.review.filter(entry => keyOf(entry.card) !== key);
-    store.review.push({card:c, due:day(1)});
+    store.review.push({card:c.saved || c, due:day(1)});
     store.review = store.review.slice(-400);
     persist(false,true);
   }
@@ -236,7 +242,7 @@
     next.setAttribute('aria-label',pos === limit-1 ? 'Finish lesson' : 'Next card');
     listen.setAttribute('aria-label',readings[pos].label);
     next.classList.toggle('ready',isTask(c) && sections[pos].classList.contains('solved'));
-    document.body.dataset.tone = c.stretch ? 'stretch' : isTask(c) ? 'task' : c.example ? 'sound' :
+    document.body.dataset.tone = c.tone ? c.tone : c.stretch ? 'stretch' : isTask(c) ? 'task' : c.example ? 'sound' :
       c.part === 'Tricky words' || c.know ? 'tricky' : 'read';
   }
   function summary(complete) {
@@ -250,12 +256,13 @@
     body.append(el('h2','cheer',complete ? 'Well done!' : 'See you soon!'),el('p','context',actualTitle));
     const stats = el('dl','stats');
     if (startIndex > 0) body.append(el('h3','context','This visit'));
-    for (const [name,result] of [['Cards viewed',viewed.size],['Words viewed',words.size],
+    for (const [name,result] of [['Cards viewed',viewed.size],...(maths ? [] : [['Words viewed',words.size]]),
         [answered.size ? 'Right first time' : 'Cards replayed',answered.size ? [...answered.values()].filter(Boolean).length + ' of ' + answered.size : helped.size],
         ['Time practising',clock()]]) {
       stats.append(el('dt','',name),el('dd','',result));
     }
     body.append(stats);
+    if (together && complete && !recap) body.append(together);
     if (helped.size) {
       const list = [...helped.values()].sort((a,b) => (answered.get(a.idx) === false ? 0 : 1) - (answered.get(b.idx) === false ? 0 : 1) || label(a).length-label(b).length);
       body.append(el('p','suggest','Practise again'),el('p','examples',list.slice(0,4).map(label).join('  ·  ')));
@@ -298,6 +305,7 @@
       if (sections[pos].contains(document.activeElement)) main.focus({preventScroll:true});
       sections[pos].inert = true;
       sections[pos].setAttribute('aria-hidden','true');
+      tasks[pos]?.leave?.();
     }
     pos = index;
     const c = cards[pos];
@@ -306,7 +314,7 @@
     viewed.add(c.idx);
     if (!c.example && /words/i.test(c.part)) words.add(c.value);
     // A spelling card must not give its word away.
-    live.textContent = (pos+1)+' of '+cards.length+'. '+c.part+'. '+(c.kind === 'spell' ? '' : c.kind === 'pick' ? c.value : label(c));
+    live.textContent = (pos+1)+' of '+cards.length+'. '+c.part+'. '+(c.kind === 'spell' ? '' : c.kind === 'pick' ? c.value : maths ? c.ask || label(c) : label(c));
     updateTop();
     persist();
     timer(true);
@@ -314,7 +322,8 @@
     lastShown = pos;
     // Enter should not skip a card that is still being typed.
     if (isTask(c) && document.activeElement === next) next.blur();
-    if (c.kind === 'spell' && !sections[pos].classList.contains('solved')) {
+    tasks[pos]?.arrive?.();
+    if ((c.kind === 'spell' || c.aloud) && !sections[pos].classList.contains('solved')) {
       // Say the word as the card arrives. Until a first tap the browser stays silent,
       // so point to the speaker instead.
       if (audio.ready()) arrive = setTimeout(() => play('word'),260);
@@ -380,7 +389,8 @@
     let sequence;
     clearTimeout(arrive);
     listen.classList.remove('nudge');
-    if (c.kind === 'pick') {
+    if (maths) { sequence = c.said; if (!sequence.length) return; }
+    else if (c.kind === 'pick') {
       const [before,after] = c.value.split('...');
       sequence = [{...whole,text:after == null ? c.value : c.full ? before : c.value.replace('...',c.options[c.right])}];
     } else if (c.kind === 'spell') {
@@ -407,7 +417,7 @@
     }, ok => {
       listen.classList.remove('active');
       // A spelling is saved for revision when it goes wrong, not for being heard.
-      if (ok) { if (!isTask(c)) remember(c); }
+      if (ok) { if (!isTask(c) && !maths) remember(c); }
       else message('Couldn’t play this sound. Please try again.');
       if (action === 'slide' && stroke?.drag) section.classList.remove('playing');
       else resetHighlights();
@@ -502,7 +512,7 @@
   });
   window.addEventListener('pagehide', () => { clearInteraction(); timer(false); });
   // Get sound ready on the first tap anywhere, so spelling cards can speak as they arrive.
-  if (cards.some(isTask)) for (const type of ['pointerup','touchend','click','keydown']) document.addEventListener(type,audio.unlock);
+  if (maths || cards.some(isTask)) for (const type of ['pointerup','touchend','click','keydown']) document.addEventListener(type,audio.unlock);
   // Safari on iPhone only shows a key being pressed if the page listens for touches.
   document.addEventListener('touchstart',() => {},{passive:true});
   window.addEventListener('pageshow', e => { if (e.persisted) timer(true); });
@@ -511,6 +521,6 @@
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   select(startIndex);
   main.scrollTop = startIndex * main.clientHeight;
-  const recorded = cards.find(c => c.clip);
-  if (recorded && !navigator.connection?.saveData) setTimeout(() => audio.warm(recorded),600);
+  const recorded = maths ? cards.flatMap(c => c.said || []).filter(item => item.clip) : cards.filter(c => c.clip).slice(0,1);
+  if (!navigator.connection?.saveData) setTimeout(() => recorded.forEach(audio.warm),600);
 })();

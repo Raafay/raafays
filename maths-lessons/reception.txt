@@ -1,0 +1,519 @@
+# Reception maths, ages 4 to 5.
+#
+# How these files work. make.js reads them, checks them and writes the pages.
+#   == Autumn 1, Week 1     starts a lesson
+#   card:      its name in the list of weeks
+#   tiles:     three small things to show on the "Start practice" button
+#   learn:     the teaching card: a drawing | a line of maths | what to say
+#   ask:       a question. "x2" on the end asks it twice, with different numbers
+#   facts:     quick facts. A number first, such as "5 bond to=10", makes a set of five
+#   stretch:   a harder question
+#   together:  something to try away from the screen
+#   covers:    lines from tools/maths-curriculum.txt
+# The numbers in a question are new each time. Look back questions are added by make.js.
+# A Review asks two questions from each of the five weeks before it.
+
+== Autumn 1, Week 1
+card: Counting to 3
+tiles: 1 2 3
+learn: things(3, {of:'apple', look:'line'}) | 1, 2, 3 | Touch each apple as you count. The last number you say tells you how many.
+ask: count n=1..3 from=3 of=apple,star,fish x2
+ask: which n=1..3 look=line
+ask: give n=1..3 cells=5
+ask: count n=1..3 look=scatter of=ball,boat,cup
+ask: moreset n=1..3 ask=more
+facts: flash n=1..3 x2
+stretch: count n=3..5 look=scatter
+stretch: next in=1..5 show=3 pick
+together: Count the stairs as you go up. Say one number for each step.
+covers: R1
+
+== Autumn 1, Week 2
+card: One, two and three
+tiles: 1 2 3
+learn: beside([things(1, {look:'dice'}), things(2, {look:'dice'}), things(3, {look:'dice'})], {high:104, gap:34}) | 1   2   3 | Some amounts are easy to see all at once. You do not need to count them.
+ask: which n=1..3
+ask: flash n=1..3
+ask: same n=1..3
+ask: count n=1..3 look=scatter
+ask: give n=2..4 cells=5
+ask: moreset n=1..4 ask=more
+facts: flash n=1..3 look=dice,frame x2
+stretch: flash n=2..4
+stretch: give n=3..5 cells=5 have
+together: Put out one, two or three spoons and cover them. Peek for a moment. How many?
+covers: R2
+
+== Autumn 1, Week 3
+card: Counting to 5
+tiles: 3 4 5
+learn: things(5, {of:'star', look:'line'}) | 1, 2, 3, 4, 5 | Line them up, then count along the line. Say one number for each star.
+ask: count n=3..5 look=line of=star,shell,egg x2
+ask: count n=3..5 look=scatter
+ask: give n=3..5 cells=5
+ask: next in=1..5 show=3 pick
+ask: which n=2..5
+facts: flash n=1..4 x2
+stretch: moreset n=3..5 ask=mix apart=1
+stretch: count n=5..7 look=scatter
+together: Ask for five toys at tidy-up time. Count them into the box together.
+covers: R1 R2
+
+== Autumn 1, Week 4
+card: Four and five
+tiles: 4 5
+learn: beside([things(4, {look:'dice'}), things(5, {look:'dice'})], {high:120, gap:50}) | 4   5 | Five is four and one more. Look for the one in the middle.
+ask: which n=3..5
+ask: flash n=3..5
+ask: more in=1..5 dir=more pick
+ask: same n=3..5
+ask: give n=4..5 cells=5
+ask: count n=3..5 look=scatter
+facts: flash n=2..5 look=dice,frame x2
+stretch: give n=5 cells=5 have
+stretch: bond to=5 show=frame pick
+together: Hold up four fingers, then five. Can your child show the same without counting?
+covers: R1 R2
+
+== Autumn 1, Week 5
+card: Circles, triangles and squares
+tiles: 3 4 1
+learn: beside([shape('circle'), shape('triangle'), shape('square')], {high:110}) | | A circle is round. A triangle has three straight sides. A square has four sides, all the same.
+ask: shape find of=circle,triangle,square x2
+ask: shape of=circle,triangle,square
+ask: sides of=triangle,square ask=corners pick
+ask: pattern unit=AB
+ask: count n=2..5 look=scatter
+facts: flash n=1..5 x2
+stretch: shape find of=circle,triangle,rectangle
+stretch: sides of=triangle,rectangle,pentagon ask=sides pick
+together: Hunt for circles in the kitchen. Plates, lids and jars all count.
+covers: R8
+
+== Autumn 1, Review
+card: Look back at Autumn 1
+tiles: 1 3 5
+facts: flash n=1..5 x2
+together: Let your child be the teacher. Ask them to show you how to count five things.
+
+== Autumn 2, Week 1
+card: One more
+tiles: 3 + 1
+learn: twoRows(3, 4, 'boat', 'boat') | 3, 4 | One more is the next number when you count. One more than three is four.
+ask: more in=1..5 dir=more pick x2
+ask: next in=1..6 show=3 pick
+ask: give n=3..5 cells=5 have
+ask: moreset n=2..5 ask=more apart=1
+ask: count n=4..6 look=scatter
+facts: flash n=2..5 look=dice,frame x2
+stretch: more in=5..8 dir=more pick
+stretch: add max=5 show=frame pick
+together: When you give out snacks, add one more. Ask how many there are now.
+covers: R1
+
+== Autumn 2, Week 2
+card: One less
+tiles: 5 − 1
+learn: things(5, {of:'bird', look:'line', cross:1}) | 5, 4 | One less is the number just before. When one bird flies away, five becomes four.
+ask: more in=0..5 dir=less pick x2
+ask: next in=0..5 show=3 back pick
+ask: take max=5 show=frame pick
+ask: moreset n=2..5 ask=fewer apart=1
+ask: count n=4..6
+facts: flash n=2..5 x2
+stretch: more in=4..8 dir=less pick
+stretch: take max=5 pick
+together: Sing a counting-back song together, such as one about ducks or frogs.
+covers: R1
+
+== Autumn 2, Week 3
+card: More, fewer or the same
+tiles: 4 3 4
+learn: twoRows(5, 3, 'star', 'apple') | | Match them up, one to one. The row with some left over has more. The other row has fewer.
+ask: moreset n=1..5 ask=more
+ask: moreset n=1..5 ask=fewer
+ask: same n=2..5
+ask: moreset n=2..6 ask=mix apart=2
+ask: biggest in=1..5 ask=biggest
+ask: more in=1..5 pick
+facts: flash n=2..5 look=dice,frame x2
+stretch: moreset n=5..8 ask=mix apart=1
+stretch: biggest in=1..9 ask=smallest
+together: Put out cups and lids. Are there enough lids for every cup?
+covers: R6
+
+== Autumn 2, Week 4
+card: Numbers that make 5
+tiles: 3 + 2
+learn: frame(3, 2, {cells:5}) | 3 + 2 = 5 | Five can be three and two. It can also be four and one.
+ask: bond to=5 show=frame pick x2
+ask: give n=5 cells=5 have
+ask: add max=5 show=frame pick
+ask: bond to=5 show=bar pick
+ask: count n=5..6 look=scatter
+facts: bond to=5 show=frame pick x2
+stretch: bond to=5 pick
+stretch: take max=5 show=frame pick
+together: Hide some of five buttons under your hand. How many are hiding?
+covers: R3
+
+== Autumn 2, Week 5
+card: What comes next?
+tiles: 1 2 1
+learn: pattern(['red circle', 'blue square', 'red circle', 'blue square'], true) | | A pattern does the same thing again and again. Say it out loud to hear what comes next.
+ask: pattern unit=AB x2
+ask: pattern unit=ABC
+ask: pattern unit=AAB
+ask: next in=1..6 show=3 pick
+ask: bond to=5 show=frame pick
+facts: flash n=3..5 look=dice,frame x2
+stretch: pattern unit=ABB,AAB
+stretch: pattern unit=ABBC,ABC
+together: Make a pattern on the table with spoons and forks. Take turns to add the next one.
+covers: R8
+
+== Autumn 2, Review
+card: Look back at Autumn 2
+tiles: 5 = 5
+facts: flash n=2..5 look=dice,frame x2
+together: Lay the table together. Count the plates, then ask for one more and one less.
+
+== Spring 1, Week 1
+card: Zero
+tiles: 0 1 2
+learn: beside([things(2, {of:'egg', look:'line'}), frame(0, 0, {cells:5})], {down:true}) | 2, 1, 0 | Zero means none at all. When you take everything away, zero is left.
+ask: take max=5 show=frame pick x2
+ask: next in=0..5 show=3 back pick
+ask: order in=0..5 from=3
+ask: more in=0..5 dir=less pick
+ask: bond to=5 show=frame zero pick
+facts: bond to=5 show=frame pick x2
+stretch: biggest in=0..9 ask=smallest
+stretch: order in=0..9 from=4
+together: Count down from five to zero, then all jump up like a rocket.
+covers: R1 R3
+
+== Spring 1, Week 2
+card: Six, seven and eight
+tiles: 6 7 8
+learn: frame(5, 2) | 7 | Seven is five and two more. Fill the top row first, then see how many are left over.
+ask: count n=6..8 x2
+ask: which n=6..8 look=frame
+ask: give n=6..8
+ask: next in=3..9 show=3 pick
+ask: moreset n=5..8 ask=mix apart=2
+ask: count n=6..8 look=scatter
+facts: bond to=5 show=frame pick
+facts: flash n=4..6 look=dice
+stretch: give n=6..9 have
+stretch: order in=4..9 from=4
+together: Count seven things into a bag for a day out. Check them again at home.
+covers: R1
+
+== Spring 1, Week 3
+card: Nine and ten
+tiles: 8 9 10
+learn: frame(10) | 10 | When every space is full, there are ten. Nine is one less than ten.
+ask: count n=8..10 x2
+ask: which n=7..10 look=frame
+ask: give n=8..10
+ask: next in=5..10 show=3 pick
+ask: more in=6..10 pick
+ask: count n=7..10 look=scatter
+facts: bond to=5 show=frame pick
+facts: flash n=5..8 look=frame
+stretch: next in=5..10 show=4 back pick
+stretch: bond to=10 show=frame pick
+together: Count ten fingers. Fold one down and ask how many are still up.
+covers: R1
+
+== Spring 1, Week 4
+card: Which is more?
+tiles: 7 9 8
+learn: numberLine({from:0, to:10, dots:[6, 9]}) | | On a number line, numbers get bigger as you go along. Nine is more than six.
+ask: moreset n=4..10 ask=more apart=3
+ask: biggest in=1..10 ask=biggest
+ask: moreset n=4..10 ask=fewer apart=3
+ask: biggest in=1..10 ask=smallest
+ask: order in=1..10 from=3
+ask: same n=5..8
+facts: bond to=5 pick x2
+stretch: order in=0..10 from=5
+stretch: moreset n=6..10 ask=mix apart=1
+together: Each take a handful of pasta. Guess who has more, then line it up to check.
+covers: R6
+
+== Spring 1, Week 5
+card: Longer and taller
+tiles: 2 5 3
+learn: compare('length', 8, 5, r) | | Start both strips at the same place. Then you can see which one is longer.
+ask: compare what=length x2
+ask: compare what=height x2
+ask: count n=6..10
+ask: order in=1..10 from=4
+facts: bond to=5 pick
+facts: flash n=5..9 look=frame
+stretch: compare what=length,height
+stretch: events
+together: Line up shoes from shortest to longest. Whose are in the middle?
+covers: R8
+
+== Spring 1, Review
+card: Look back at Spring 1
+tiles: 6 8 10
+facts: bond to=5 pick x2
+together: Fill a jar with up to ten things. Everyone guesses how many, then count them.
+
+== Spring 2, Week 1
+card: One more, one less, up to 10
+tiles: 8 − 1
+learn: numberLine({from:0, to:10, jumps:[[7, 8, '+ 1'], [7, 6, '− 1']]}) | | One more is one step on. One less is one step back.
+ask: more in=1..10 dir=more pick x2
+ask: more in=0..10 dir=less pick x2
+ask: next in=0..10 show=4 back pick
+ask: line in=0..10 pick
+facts: bond to=5 pick x2
+stretch: more in=8..12 pick
+stretch: next in=1..10 show=4 gap pick
+together: Play lifts. Start on floor five. Say up one or down one, and where are you now?
+covers: R1
+
+== Spring 2, Week 2
+card: Five and some more
+tiles: 5 + 3
+learn: frame(5, 3) | 5 + 3 = 8 | One full hand is five. Three more fingers makes eight.
+ask: add a=5 b=1..5 max=10 show=frame pick x2
+ask: give n=6..10 have
+ask: which n=6..10 look=frame
+ask: add a=5 b=1..5 max=10 pick
+ask: count n=6..10
+facts: bond to=5 pick
+facts: flash n=6..9 look=frame
+stretch: add a=5 b=1..5 max=10 gap=part pick
+stretch: bond to=10 show=frame pick
+together: Show eight on your fingers. Is there another way to do it?
+covers: R1 R4
+
+== Spring 2, Week 3
+card: Numbers that make 10
+tiles: 6 + 4
+learn: frame(6, 4) | 6 + 4 = 10 | Six and four fill the frame, so they make ten. Which other numbers go together?
+ask: bond to=10 show=frame pick x2
+ask: give n=10 have
+ask: bond to=10 show=bar pick
+ask: bond to=10 show=frame pick
+ask: moreset n=5..10 ask=mix apart=2
+facts: bond to=5 pick
+facts: bond to=10 show=frame pick
+stretch: bond to=10 pick
+stretch: two to=10 from=4
+together: Stand up ten empty bottles and roll a ball. How many fell? How many still stand?
+covers: R4
+
+== Spring 2, Week 4
+card: Flat shapes and solid shapes
+tiles: 3 4 6
+learn: beside([solid('sphere'), solid('cube'), solid('cylinder'), solid('cone')], {high:92, gap:10}) | | A ball is a sphere. A dice is a cube. A tin is a cylinder. A party hat is a cone.
+ask: solid find of=sphere,cube,cylinder,cone x2
+ask: shape find of=circle,triangle,square,rectangle
+ask: solid of=sphere,cube,cylinder,cone
+ask: sides of=triangle,square,pentagon ask=sides pick
+ask: pattern unit=AAB,ABB
+facts: bond to=10 show=frame pick
+facts: flash n=5..9 look=frame
+stretch: solid find of=sphere,cube,cuboid,cylinder,cone
+stretch: solidface
+together: Which things in the cupboard roll? Which ones stack? Try them and see.
+covers: R8
+
+== Spring 2, Week 5
+card: Heavy, light, full and empty
+tiles: 1 2 3
+learn: compare('weight', 4, 8, r) | | The heavier side goes down. The lighter side goes up.
+ask: compare what=weight x2
+ask: compare what=capacity x2
+ask: howfull
+ask: bond to=10 show=frame pick
+facts: bond to=5 pick
+facts: bond to=10 show=frame pick
+stretch: howfull five
+stretch: compare what=weight,capacity
+together: At bath time, find out how many cups fill a jug.
+covers: R8
+
+== Spring 2, Review
+card: Look back at Spring 2
+tiles: 6 + 4
+facts: bond to=5 pick
+facts: bond to=10 show=frame pick
+together: Hold two tins, one in each hand. Which is heavier? Look at the labels to check.
+
+== Summer 1, Week 1
+card: Ten and some more
+tiles: 10 + 3
+learn: frame(10, 3) | 10 + 3 = 13 | Thirteen is ten and three more. The numbers after ten all start with a full frame.
+ask: count n=11..15 x2
+ask: add a=10 b=1..9 max=19 show=frame pick
+ask: next in=8..15 show=3 pick
+ask: which n=11..15 look=frame
+ask: more in=8..15 pick
+facts: bond to=5 pick
+facts: bond to=10 show=frame pick
+stretch: next in=9..16 show=4 back pick
+stretch: add a=10 b=1..9 max=19 gap=part pick
+together: Count out ten crackers, then a few more. Say it as ten and three, then thirteen.
+covers: R5
+
+== Summer 1, Week 2
+card: Counting to 20
+tiles: 18 19 20
+learn: frame(10, 10) | 20 | Two full frames make twenty. After nineteen comes twenty.
+ask: next in=10..20 show=3 pick x2
+ask: count n=14..20 x2
+ask: more in=10..20 pick
+ask: order in=10..20 from=3
+facts: bond to=10 show=frame pick
+facts: bond to=5 pick
+stretch: next in=9..20 show=4 gap pick
+stretch: biggest in=10..20 ask=smallest
+together: Count to twenty as you brush your teeth, then count back down.
+covers: R5
+
+== Summer 1, Week 3
+card: Adding two groups
+tiles: 4 + 3
+learn: twoRows(4, 3, 'fish', 'fish') | 4 + 3 = 7 | Put the two groups together, then count them all. You can also start at four and count on three.
+ask: add max=7 show=rows pick x2
+ask: add max=10 show=frame pick
+ask: story type=add max=10 a=2..6 b=1..4 from=3 pick
+ask: add max=10 show=line pick
+ask: bond to=10 show=frame pick
+facts: bond to=5 pick x2
+stretch: add max=10 pick
+stretch: story type=add max=10 a=3..7 b=2..5 pick
+together: Roll two dice and say how many altogether.
+covers: R1 R3
+
+== Summer 1, Week 4
+card: Taking away
+tiles: 7 − 2
+learn: things(7, {of:'bird', cross:2}) | 7 − 2 = 5 | Seven birds, and two fly away. Count the ones that are left.
+ask: take max=7 show=frame pick x2
+ask: story type=take max=8 a=3..8 b=1..3 pick
+ask: take max=10 show=frame pick
+ask: take max=10 show=line pick
+ask: add max=10 show=frame pick
+facts: bond to=5 take pick x2
+stretch: take max=10 pick
+stretch: story type=take max=10 a=5..10 b=2..4 pick
+together: Start with ten raisins. Eat two at a time and say how many are left.
+covers: R1 R3
+
+== Summer 1, Week 5
+card: Doubles
+tiles: 3 + 3
+learn: twoRows(4, 4, 'shell', 'shell') | 4 + 4 = 8 | A double is the same number twice. Double four is eight.
+ask: double n=1..5 show pick x2
+ask: flash n=2..6 look=dice
+ask: add max=10 show=rows pick
+ask: story type=take max=8 a=3..8 b=1..3 pick
+ask: double n=1..5 pick
+facts: double n=1..5 show pick x2
+stretch: double n=3..8 show pick
+stretch: double n=1..5 half show pick
+together: Look for doubles on dominoes, on dice and on ladybirds.
+covers: R4 R7
+
+== Summer 1, Review
+card: Look back at Summer 1
+tiles: 5 + 5
+facts: double n=1..5 pick
+facts: bond to=10 show=frame pick
+together: Make up a story with five toys. Some leave, some come back. How many are there now?
+
+== Summer 2, Week 1
+card: Sharing fairly
+tiles: 6 2 3
+learn: groups(2, 3, 'apple') | | Share six apples between two plates. Give one to each until they are all gone. Each plate gets three.
+ask: share by=2 each=1..5 pick x2
+ask: groups groups=2..3 of=2,3 pick
+ask: share by=2,3 each=1..3 pick
+ask: double n=1..5 show pick
+ask: add max=10 show=frame pick
+facts: double n=1..5 pick
+facts: bond to=5 take pick
+stretch: share by=3 each=2..4 pick
+stretch: share group by=2 each=2..5 pick
+together: Let your child share out the strawberries. Has everyone got the same?
+covers: R7
+
+== Summer 2, Week 2
+card: Odd and even
+tiles: 2 3 4
+learn: beside([inPairs(8), inPairs(7)], {high:88, gap:50}) | | Eight can make pairs with none left over, so eight is even. If one is left without a partner, the number is odd.
+ask: odd in=1..10 show x3
+ask: share by=2 each=1..5 pick
+ask: which n=5..10 look=frame
+ask: take max=10 show=frame pick
+facts: double n=1..5 pick
+facts: bond to=10 show=frame pick
+stretch: odd in=1..10
+stretch: next in=0..10 step=2 show=4 pick
+together: Pair up socks from the wash. Is there an odd one out?
+covers: R7
+
+== Summer 2, Week 3
+card: Quick number bonds
+tiles: 7 + 3
+learn: frame(7, 3) | 7 + 3 = 10 | You know so many already. If you can see seven, you know three more makes ten.
+ask: bond to=10 pick x2
+ask: bond to=5 pick
+ask: bond to=5 take pick
+ask: two to=10 from=4
+ask: add max=10 pick
+facts: 4 bond to=5
+facts: 4 bond to=10
+stretch: bond to=10 take
+stretch: pyramid n=1..3 base=2
+together: Say a number from zero to ten. Your child says the one that makes ten.
+covers: R3 R4
+
+== Summer 2, Week 4
+card: Where is it?
+tiles: 1 2 3
+learn: svg(200, 176, ink(icon('boat', 100, 88, 1.3) + icon('star', 100, 24, 1) + icon('fish', 100, 152, 1) + icon('ball', 26, 88, 1) + icon('apple', 174, 88, 1), 2), 'Things round a boat') | | The star is above the boat, and the fish is below it. The ball is on the left. The apple is on the right.
+ask: where x3
+ask: events
+ask: compare what=length,height,weight
+ask: odd in=1..10 show
+facts: 4 bond to=5
+facts: double n=1..5 pick
+stretch: quicker
+stretch: patternfar
+together: Hide a toy and give clues. Is it under the chair, or behind the door?
+covers: R8
+
+== Summer 2, Week 5
+card: Counting past 20
+tiles: 21 22 23
+learn: numberLine({from:20, to:30, dots:[21, 22, 23]}) | 20, 21, 22, 23 | After twenty the pattern starts again: twenty-one, twenty-two, twenty-three.
+ask: next in=18..29 show=3 pick x2
+ask: next in=20..32 show=3 pick
+ask: more in=15..29 pick
+ask: order in=10..30 from=3
+ask: bond to=10 pick
+facts: 4 bond to=10
+facts: double n=1..5 pick
+stretch: next in=20..45 show=4 gap pick
+stretch: next in=0..60 step=10 show=4 pick
+together: Read the numbers on the doors as you walk down a street. What comes next?
+covers: R5
+
+== Summer 2, Review
+card: Ready for Year 1
+tiles: 10 20 30
+facts: 5 bond to=10
+facts: double n=1..5 pick
+stretch: story type=add max=10 a=3..7 b=2..5
+stretch: clues in=1..12
+together: Look how far you have come. Do the very first lesson again and see how easy it is now.

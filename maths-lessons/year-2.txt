@@ -1,0 +1,479 @@
+# Year 2 maths, ages 6 to 7. The top of reception.txt explains how these files work.
+
+== Autumn 1, Week 1
+card: Tens and ones
+tiles: 40 + 7
+learn: blocks(47) | 47 = 40 + 7 | Four sticks of ten and seven ones. The first digit tells you how many tens.
+ask: blocks n=21..99 x2
+ask: parts n=21..99 x2
+ask: worth n=21..99
+ask: more in=10..99 by=10
+facts: 5 bond to=10 / add max=10
+stretch: parts n=31..99 flex
+stretch: make digits=2 ask=biggest,smallest,odd,even
+together: Count out coppers in piles of ten. How many tens? How many left over?
+covers: 2N2 2N3
+
+== Autumn 1, Week 2
+card: Numbers in words and on a line
+tiles: 63 64 65
+learn: numberLine({from:0, to:100, step:10, every:50, arrow:70}) | 70 | The arrow points to seventy. Halfway along is fifty, so count on in tens from there.
+ask: words in=20..99 x2
+ask: words in=20..99 dir=write
+ask: line in=0..100 step=10 every=50
+ask: line in=0..100 step=5 every=50
+ask: line in=20..40 step=1 every=10
+facts: 5 bond to=10 take / take max=10
+stretch: line in=0..100 step=5 every=50 tap
+stretch: words in=60..120
+together: Take turns to say a number up to 100. The other person writes it in words.
+covers: 2N3 2N5
+
+== Autumn 1, Week 3
+card: Bigger, smaller, equal
+tiles: 45 < 54
+learn: beside([blocks(45), blocks(54)], {high:112, gap:56}) | 45 < 54 | The open side of the sign always faces the bigger number. Compare the tens first.
+ask: sign in=10..99 x2
+ask: biggest in=20..99 from=4
+ask: order in=10..99 dir=mix x2
+ask: sign in=1..10 sums
+facts: 5 add max=20 cross=no / bond to=10
+stretch: order in=10..99 from=5 dir=mix
+stretch: sign in=5..15 sums
+together: Write <, > and = on three bits of paper. Put them between numbers you find in a magazine.
+covers: 2N4
+
+== Autumn 1, Week 4
+card: Counting in 2s, 3s, 5s and 10s
+tiles: 3 6 9
+learn: numberLine({from:0, to:20, step:1, every:5, jumps:[[0, 3, ''], [3, 6, ''], [6, 9, ''], [9, 12, ''], [12, 15, '']]}) | 3, 6, 9, 12, 15 | Count in threes. Each jump is the same size. You can do it backwards too.
+ask: next step=3 in=0..36
+ask: next step=2,5 in=0..50 gap
+ask: next step=3 in=0..36 back
+ask: next step=10 in=3..97 any
+ask: next step=10 in=3..97 any back
+ask: odd in=10..60
+facts: 5 add max=20 cross=yes min=11 a=2..9 b=2..9
+stretch: next step=3,5,10 in=0..80 back=mix gap
+stretch: patternfar
+together: Clap in threes as you walk: quiet, quiet, loud. Which numbers are loud?
+covers: 2N1 2S5
+
+== Autumn 1, Week 5
+card: Facts to 20, facts to 100
+tiles: 30 + 40
+learn: | 3 + 4 = 7   30 + 40 = 70 | Three and four make seven. So three tens and four tens make seven tens.
+ask: related x2
+ask: add max=20 cross=yes min=11 a=2..9 b=2..9
+ask: take a=11..18 b=2..9 cross=yes
+ask: bond to=100 by=10
+ask: story type=add max=100 a=20..60 b=10..40 by=10 from=3
+facts: 5 bond to=20 / bond to=20 take
+stretch: bond to=100 by=5
+stretch: two n=1..9 from=6
+together: Say a sum with small numbers, such as 2 + 6. Your child says it with tens.
+covers: 2A2 2N6
+
+== Autumn 1, Review
+card: Look back at Autumn 1
+tiles: 27 72 77
+facts: 5 bond to=20 / add max=20 cross=yes min=11 a=2..9 b=2..9
+together: Write today’s date in numbers. What is each digit worth?
+
+== Autumn 2, Week 1
+card: Adding and taking away ones
+tiles: 38 + 5
+learn: numberLine({from:30, to:50, every:5, jumps:[[38, 40, '+ 2'], [40, 43, '+ 3']]}) | 38 + 5 = 43 | Go to the next ten first. Two more makes forty, then three more.
+ask: add a=21..89 ones max=99 cross=no
+ask: add a=21..89 ones max=99 cross=yes x2
+ask: take a=21..99 ones cross=no
+ask: take a=21..99 ones cross=yes x2
+facts: 5 add max=20 cross=yes min=11 a=2..9 b=2..9
+stretch: add a=21..89 b=2..9 max=99 gap=part
+stretch: true max=60
+together: Pick a door number. Add 7 to it in your head as you walk to the next one.
+covers: 2A3
+
+== Autumn 2, Week 2
+card: Adding and taking away tens
+tiles: 46 + 30
+learn: square([24, 34, 44, 54, 33, 35], 54) | 24 + 30 = 54 | Adding a ten moves you down a row. Only the tens digit changes.
+ask: add a=11..69 tens max=99 x2
+ask: take a=31..99 tens x2
+ask: next step=10 in=2..98 any back=mix
+ask: story type=take max=99 a=40..99 b=10..30 from=3
+facts: 5 take a=11..18 b=2..9 cross=yes
+stretch: add a=11..69 b=10..60 by=1 max=99 gap=part
+stretch: machine max=99 in=60 op=+,- back
+together: Roll two dice to make a two-digit number. Add 20, then take away 10. What have you got?
+covers: 2A3 2N1
+
+== Autumn 2, Week 3
+card: Adding two-digit numbers
+tiles: 34 + 28
+learn: beside([blocks(34), blocks(28)], {high:112, gap:56}) | 34 + 28 = 62 | Tens first: fifty. Then ones: twelve. Fifty and twelve make sixty-two.
+ask: add a=11..59 b=11..39 max=99 cross=no x2
+ask: add a=11..69 b=11..39 max=99 cross=yes x3
+ask: story type=add max=99 a=20..60 b=12..38 from=3
+facts: 5 bond to=20 / add max=20 cross=yes min=11 a=2..9 b=2..9
+stretch: pyramid n=4..20 max=99
+stretch: mistake about=carry
+together: Add the numbers on two buses or two car number plates.
+covers: 2A3 2A1
+
+== Autumn 2, Week 4
+card: Taking away two-digit numbers
+tiles: 62 − 28
+learn: numberLine({from:30, to:70, step:5, every:10, jumps:[[62, 42, '− 20'], [42, 34, '− 8']]}) | 62 − 28 = 34 | Take the tens first, then the ones. Sixty-two, forty-two, thirty-four.
+ask: take a=31..99 b=11..39 cross=no x2
+ask: take a=31..99 b=12..39 cross=yes x2
+ask: take a=30..99 b=21..88 left=9 min=2
+ask: story type=more max=99 a=40..99 b=15..60 from=3
+facts: 5 take a=11..18 b=2..9 cross=yes
+stretch: sumdiff n=5..20 apart=9
+stretch: mistake about=swap
+together: How old is the oldest person in the family? How much older are they than you?
+covers: 2A3 2A1
+
+== Autumn 2, Week 5
+card: Turn it round and check it
+tiles: 9 + 4 = 4 + 9
+learn: bar(47, [30, 17]) | 47 − 17 = 30   30 + 17 = 47 | Adding undoes taking away. Use it to check. You can add in any order, but you cannot swap a taking away.
+ask: inverse n=20..60 x2
+ask: family max=50
+ask: addthree n=1..9 x2
+ask: equal max=30
+facts: 5 bond to=20 take / take a=11..18 b=2..9 cross=yes
+stretch: add a=11..60 b=11..40 max=99 gap=part,start
+stretch: notfamily max=60
+together: Do a taking away sum on paper, then check it by adding. Were you right?
+covers: 2A4 2A5 2A3
+
+== Autumn 2, Review
+card: Look back at Autumn 2
+tiles: 56 + 27
+facts: 5 add max=20 cross=yes min=11 a=2..9 b=2..9 / take a=11..18 b=2..9 cross=yes
+together: Play shops. Give two things a price under 50p and add them up.
+
+== Spring 1, Week 1
+card: Equal groups and ×
+tiles: 4 × 5
+learn: groups(4, 5) | 5 + 5 + 5 + 5 = 4 × 5 | Four groups of five. The times sign means groups of.
+ask: groups groups=2..5 of=2,5 form=adds
+ask: groups groups=2..6 of=2,5,10 form=times x2
+ask: array rows=2..5 of=2,5,10 x2
+ask: story type=mul max=50 t=2,5,10 n=2..6 from=3
+facts: 5 add max=20 cross=yes min=11 a=2..9 b=2..9
+stretch: array rows=2..5 of=3,4 form=times
+stretch: true op=x t=2,5 from=3
+together: Look for equal groups in the shop: packs of eggs, boxes of yoghurts, trays of buns.
+covers: 2M2 2M4
+
+== Spring 1, Week 2
+card: The 2 times table
+tiles: 2 × 7
+learn: array(2, 7) | 2 × 7 = 14 | Two rows of seven. The 2 times table is the same as doubling. All its answers are even.
+ask: table t=2 x2
+ask: table t=2 form=div
+ask: double n=6..20 half=mix
+ask: odd in=10..99
+ask: share by=2 each=3..10 sign
+facts: 5 table t=2
+stretch: table t=2 form=gap
+stretch: double n=21..45 half=mix
+together: Double every number you see on the way to school. How big can you go?
+covers: 2M1
+
+== Spring 1, Week 3
+card: The 10 times table
+tiles: 10 × 6
+learn: coins([10, 10, 10, 10, 10, 10]) | 6 × 10 = 60 | Six lots of ten is sixty. Count in tens, or put the six in the tens place.
+ask: table t=10 x2
+ask: table t=10 form=div x2
+ask: swapcoin
+ask: story type=group max=100 t=10 n=2..10 from=3
+facts: 5 table t=2,10
+stretch: table t=2,10 form=gap
+stretch: true op=x,÷ t=2,10 from=4
+together: How many 10p coins make 80p? How many make £1? Try a few more.
+covers: 2M1 2M4
+
+== Spring 1, Week 4
+card: The 5 times table
+tiles: 5 × 8
+learn: clock(2, 40) | 8 × 5 = 40 | The long hand is on 8. Each number on a clock is five more minutes, so the 8 is eight fives.
+ask: table t=5 x2
+ask: table t=5 form=div
+ask: next step=5 in=0..60 gap
+ask: groups groups=3..8 of=5 form=times
+ask: story type=mul max=60 t=5 n=3..10 from=3
+facts: 5 table t=5,10
+stretch: table t=5 form=gap
+stretch: machine max=100 in=12 op=x,+ t=2,5,10 two
+together: Touch each number on a clock and count in fives all the way round.
+covers: 2M1 2N1
+
+== Spring 1, Week 5
+card: Sharing and grouping with ÷
+tiles: 20 ÷ 5
+learn: groups(4, 5) | 20 ÷ 5 = 4 | The divide sign asks: how many fives are in twenty? There are four.
+ask: share by=2,5 each=2..5 sign
+ask: share group by=2,5,10 each=2..5 sign
+ask: table t=2,5,10 form=div x2
+ask: story type=share max=60 t=2,5,10 n=2..10 from=3
+ask: story type=group max=60 t=2,5,10 n=2..10 from=3
+facts: 5 table t=2,5,10
+stretch: table t=2,5,10 form=other
+stretch: inverse times
+together: Share out twenty pasta shapes in 2s, then 5s, then 10s. How many groups each time?
+covers: 2M2 2M4 2M1
+
+== Spring 1, Review
+card: Look back at Spring 1
+tiles: 2 5 10
+facts: 5 table t=2,5,10 / table t=2,5,10 form=div
+together: Say the 5 times table while you bounce a ball. Can you get to 60 without dropping it?
+
+== Spring 2, Week 1
+card: Making amounts of money
+tiles: 50p + 20p
+learn: beside([coins([20, 10, 5]), coins([10, 10, 10, 5])], {high:76, gap:30, down:true}) | | Different coins can make the same amount. Both of these rows make 35p.
+ask: coins coins=1,2,5,10,20 n=3..4
+ask: coins coins=5,10,20,50 n=3..4 max=99
+ask: makemoney coins=1,2,5,10,20,50 in=20..95 x2
+ask: whichcoin ask=most
+ask: swapcoin
+facts: 5 table t=2,5,10
+stretch: fewest in=11..80
+stretch: coins coins=100,200,500,1000 n=3..4
+together: Find three ways to make 30p from the coins in a purse.
+covers: 2U3 2U4
+
+== Spring 2, Week 2
+card: Spending money and change
+tiles: 50p − 35p
+learn: numberLine({from:30, to:50, every:5, jumps:[[35, 40, '+ 5p'], [40, 50, '+ 10p']]}) | 50p − 35p = 15p | To find the change, count up from the price to what you paid.
+ask: buy in=11..45 max=99 x2
+ask: change from=20,50 x2
+ask: change from=100 by=5
+ask: buy in=20..80 more
+facts: 5 bond to=20 take / related
+stretch: change from=100
+stretch: change from=1000,2000 by=100
+together: Next time you pay with coins, work out the change before you get it.
+covers: 2U5 2U3 2A1
+
+== Spring 2, Week 3
+card: Flat shapes and symmetry
+tiles: 4 5 6
+learn: shape('heart', {mirror:0, turn:0}) | | If you can fold a shape so both halves match, the fold is a line of symmetry.
+ask: sides of=pentagon,hexagon,octagon,triangle,square
+ask: sides of=irregular_pentagon,irregular_hexagon,irregular_quadrilateral
+ask: symmetry x2
+ask: shape of=triangle,rectangle,pentagon,hexagon,octagon,square
+ask: howsides of=triangle,pentagon,hexagon,octagon
+facts: 5 table t=2,5
+stretch: mirrorline
+stretch: reflectsquares half=2 rows=3 n=2..3
+together: Fold paper in half and cut a shape along the fold. Open it up. What do you see?
+covers: 2S1 2S4
+
+== Spring 2, Week 4
+card: Solid shapes
+tiles: 6 12 8
+learn: solid('cube') | | A cube has 6 flat faces, 12 edges and 8 corners. A corner is also called a vertex.
+ask: solidparts of=cube,cuboid ask=faces,corners
+ask: solidparts of=square-based_pyramid,triangular_prism ask=faces,corners
+ask: solidface x2
+ask: solid of=cube,cuboid,sphere,cylinder,cone,square-based_pyramid,triangular_prism
+ask: solidparts of=cube,cuboid,triangular_prism ask=edges
+facts: 5 table t=5,10 form=mul,div
+stretch: solidparts ask=edges,corners
+stretch: patternfar
+together: Build a cube from cocktail sticks and soft sweets or clay. How many of each did you need?
+covers: 2S2 2S3 2S4
+
+== Spring 2, Week 5
+card: Times tables in any order
+tiles: 3 × 5 = 5 × 3
+learn: array(3, 5) | 3 × 5 = 5 × 3 | Three rows of five, or five columns of three. It is the same fifteen dots. Dividing does not swap like this.
+ask: array form=both rows=2..5 of=2,5,10
+ask: table t=2,5,10
+ask: table t=2,5,10 form=gap x2
+ask: story type=mul max=100 t=2,5,10 n=3..10 from=3
+ask: story type=share max=60 t=2,5,10 n=2..6 from=3
+facts: 5 table t=2,5,10 / table t=2,5,10 form=div
+stretch: equal max=20 take
+stretch: two op=x n=2..10 from=5
+together: Lay eggs or buttons in rows, then turn the tray round. What stays the same?
+covers: 2M3 2M4 2M1
+
+== Spring 2, Review
+card: Look back at Spring 2
+tiles: £1 50p 20p
+facts: 5 table t=2,5,10 / table t=2,5,10 form=div
+together: Draw a robot using only flat shapes. How many sides does it have altogether?
+
+== Summer 1, Week 1
+card: Halves, quarters and thirds
+tiles: 1 2 3
+learn: beside([pie(3, 1), pie(4, 3)], {high:120, gap:40}) | {1/3}   {3/4} | The bottom number says how many equal parts. The top number says how many of them are shaded.
+ask: shaded parts=2,3,4 one pick
+ask: shaded parts=3,4 pick
+ask: shade parts=3,4 x2
+ask: setpart parts=3,4 pick
+ask: fractionof parts=3 one show=things each=2..5
+facts: 5 table t=2,5,10
+stretch: shaded parts=3,4
+stretch: shade parts=2,3,4 equal
+together: Fold a strip of paper into three equal parts. It is harder than it looks!
+covers: 2F1 2F2
+
+== Summer 1, Week 2
+card: Fractions of amounts
+tiles: ½ ¼ ¾
+learn: equalBar(4, {whole:20, each:5, shaded:3}) | {3/4} of 20 = 15 | Split twenty into four equal parts of five. Three of them make fifteen.
+ask: fractionof parts=2,4 one show=bar each=2..6
+ask: fractionof parts=3 one show=bar each=2..6
+ask: fractionof parts=4 show=bar each=2..5 x2
+ask: equal2 parts=2 one times=2 show
+ask: fractionof parts=2,3,4 one each=2..10
+facts: 5 double n=5..20 half=mix
+stretch: wholefrom parts=2,3,4 one each=2..10 show
+stretch: fractionof parts=3,4 each=2..10 unit=cm,£
+together: Find a quarter of 12, then three quarters of 12, using raisins. Then eat the answer.
+covers: 2F1 2F2
+
+== Summer 1, Week 3
+card: Telling the time to 5 minutes
+tiles: 3 : 15
+learn: beside([clock(3, 15), clock(3, 45)], {high:150, gap:30}) | | On the 3 it is quarter past. On the 9 it is quarter to the next hour. Each number is five minutes.
+ask: clock to=15 x2
+ask: clock to=5 x2
+ask: setclock to=15
+ask: setclock to=5
+facts: 5 table t=5
+stretch: sametime to=5
+stretch: clock to=5 as=type
+together: Set a timer for 5 minutes, then 15. How far does the long hand move each time?
+covers: 2U7
+
+== Summer 1, Week 4
+card: How long does it take?
+tiles: 60 24 7
+learn: beside([clock(2, 0), clock(2, 30)], {high:150, gap:30}) | | From two o’clock to half past two is thirty minutes. There are sixty minutes in an hour, and twenty-four hours in a day.
+ask: timefact of=3
+ask: later by=30,60 to=30,60
+ask: later by=15,30 to=15
+ask: duration to=15 grain=15 d=1..3
+ask: timeunit
+ask: timeconvert pair=minutes:hours to=3 form=down
+facts: 5 table t=5,10 form=mul,div
+stretch: later by=30,60 to=15 back
+stretch: duration to=5 grain=5 d=3..10
+together: Guess how long it takes to walk to the shop. Check the clock when you leave and when you get there.
+covers: 2U6 2U8
+
+== Summer 1, Week 5
+card: Measuring length
+tiles: m cm kg
+learn: ruler(8) | 100 cm = 1 m | Measure small things in centimetres and big things in metres. Always start at zero.
+ask: ruler x2
+ask: units
+ask: sense
+ask: lengths pair=m:cm
+ask: story type=more max=99 a=30..99 b=11..60 from=5
+facts: 5 add a=11..60 ones max=99 / take a=21..99 ones
+stretch: ruler start
+stretch: convert pair=m:cm form=mixed
+together: Measure how far you can jump. Write it down in metres and centimetres.
+covers: 2U1 2U2
+
+== Summer 1, Review
+card: Look back at Summer 1
+tiles: ½ ¼ ¾
+facts: 5 table t=2,5,10 / table t=2,5,10 form=div
+together: Bake something. Halve or double the recipe, and let your child work out the amounts.
+
+== Summer 2, Week 1
+card: Weight, water and temperature
+tiles: kg g ml
+learn: beside([dial(600, 1000, 100, 'g', 200), jug(300, 500, 50, 'ml', 100)], {high:160, gap:26}) | | Find what each small mark is worth first. Then count along to the needle, or up to the water.
+ask: scales unit=kg
+ask: scales unit=g
+ask: jug unit=ml x2
+ask: thermometer in=0..30
+ask: lengths pair=kg:g,l:ml
+facts: 5 bond to=100 by=10 / related
+stretch: scales unit=g between
+stretch: units all
+together: Read the scales and the measuring jug the next time you cook. What is each small mark worth?
+covers: 2U1 2U2
+
+== Summer 2, Week 2
+card: Tally charts, tables and pictograms
+tiles: 5 + 3
+learn: tally([['Cars', 8], ['Vans', 5], ['Buses', 3]]) | | Each bundle is five. Cars has one bundle and three more, so there are eight cars.
+ask: tally ask=read x2
+ask: tabledata ask=read,most
+ask: pictogram ask=read,most
+ask: pictogram key=2 grain=1 max=12 ask=read
+ask: tally ask=more
+facts: 5 table t=5 / table t=2
+stretch: pictogram key=2 grain=1 max=12 ask=more,both
+stretch: pictogram key=10 grain=5 max=60 ask=read
+together: Stand by the window for ten minutes and tally what goes past. Then make a pictogram of it.
+covers: 2D1 2D2
+
+== Summer 2, Week 3
+card: Block diagrams and comparing
+tiles: 7 − 3
+learn: blockDiagram([['Red', 6], ['Blue', 4], ['Green', 2]]) | 6 − 4 = 2 | Read each column, then compare. Two more people chose red than blue.
+ask: blockchart ask=read
+ask: blockchart ask=more x2
+ask: blockchart ask=both,total
+ask: blockchart ask=most
+ask: tabledata ask=more,total
+facts: 5 take a=11..18 b=2..9 cross=yes / add max=20 cross=yes min=11 a=2..9 b=2..9
+stretch: tally ask=total
+stretch: twoway max=20
+together: Ask everyone you know for their favourite meal. Show it in blocks. Which is first, and by how many?
+covers: 2D1 2D2 2D3
+
+== Summer 2, Week 4
+card: Turns and right angles
+tiles: 1 2 4
+learn: beside([arrowTurn('up', 'clockwise'), angle(90)], {high:130, gap:40}) | | A quarter turn makes a right angle. Clockwise goes the way clock hands go. Anticlockwise goes back the other way.
+ask: turn by=quarter
+ask: turn by=quarter,half,three both x2
+ask: rightturn
+ask: where
+ask: pattern unit=ABBC,AABC
+facts: 5 table t=2,5,10 / table t=2,5,10 form=div
+stretch: compass x2
+together: Hide something and give directions: three steps forward, quarter turn clockwise, two steps.
+covers: 2S6 2S5
+
+== Summer 2, Week 5
+card: Two-step problems
+tiles: 1 2 =
+learn: bar(50, [20, 18, '?']) | 50 − 20 − 18 = 12 | Some problems need two steps. Read it twice, draw it, then do one step at a time.
+ask: story type=addtake max=60 a=20..45 b=5..15 c=3..12
+ask: story type=taketwo max=80 a=40..80 b=11..25 c=5..15
+ask: story type=start max=60
+ask: buy in=15..45 max=99
+ask: story type=mul max=60 t=2,5,10 n=3..10
+ask: equal max=40
+facts: 5 bond to=20 / table t=2,5,10
+stretch: story type=muladd max=60 t=2,5,10 n=2..5
+stretch: clues in=10..99
+together: Write a two-step story problem for someone at home. Can they solve it?
+covers: 2A1 2M4 2N6
+
+== Summer 2, Review
+card: Ready for Year 3
+tiles: 100 200 300
+facts: 5 table t=2,5,10 / table t=2,5,10 form=div / bond to=20
+stretch: clues in=20..99
+stretch: pyramid n=5..20 max=99 back
+together: Pick your three hardest lessons from this year and try them again. They will feel different now.

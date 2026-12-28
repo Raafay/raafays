@@ -1,0 +1,497 @@
+# Year 3 maths, ages 7 to 8. The top of reception.txt explains how these files work.
+
+== Autumn 1, Week 1
+card: Hundreds, tens and ones
+tiles: 300 40 6
+learn: blocks(346) | 346 = 300 + 40 + 6 | Each big square is a hundred, each stick is ten and each small cube is one.
+ask: blocks n=111..499 x2
+ask: parts n=101..999 x2
+ask: worth n=101..999
+ask: figures in=101..999
+facts: 5 table t=2,5,10
+stretch: parts n=201..999 flex
+stretch: make digits=3 ask=biggest,smallest,even,odd
+together: Look for three-digit numbers on buses and road signs. What is the middle digit worth?
+covers: 3N2 3N5 3N4
+
+== Autumn 1, Week 2
+card: 10 more, 100 more, 50s and 100s
+tiles: 50 100 150
+learn: chart(470, {light:0}) | 470 + 100 = 570 | Adding a hundred only changes the hundreds digit. Adding ten changes the tens.
+ask: more in=101..989 by=10
+ask: more in=101..989 by=100
+ask: chart n=101..989
+ask: next step=100 in=0..1000
+ask: next step=50 in=0..1000 back=mix
+ask: more in=101..989 by=10,100
+facts: 5 table t=2,5,10 form=mul,div
+stretch: more in=101..989 by=10 cross
+stretch: next step=50,100 in=0..1000 gap back=mix
+together: Count up in fifties to 1,000. Then try coming back down.
+covers: 3N1 3N2
+
+== Autumn 1, Week 3
+card: Comparing numbers to 1,000
+tiles: 409 < 490
+learn: numberLine({from:0, to:1000, step:100, every:500, dots:[400, 900]}) | 409 < 490 | Compare the hundreds first. If they match, compare the tens, and then the ones.
+ask: sign in=101..999 x2
+ask: order in=101..999 dir=mix
+ask: order in=101..999 close dir=mix
+ask: line in=0..1000 step=100 every=500
+ask: line in=0..500 step=50 every=250
+facts: 5 table t=5,10 / bond to=100 by=5
+stretch: biggest in=201..999 close from=4
+stretch: line in=400..600 step=10 every=100
+together: Each of you draws three digits and makes the biggest number you can. Closest to 1,000 wins.
+covers: 3N3 3N4 3N6
+
+== Autumn 1, Week 4
+card: Adding in your head
+tiles: 346 + 200
+learn: chart(346, {light:0}) | 346 + 200 = 546 | Which digit will change? Work out that one, and leave the others alone.
+ask: add a=101..989 ones max=999
+ask: add a=101..899 tens max=999
+ask: add a=101..799 b=100..200 by=1 max=999 cross=no
+ask: take a=201..999 ones
+ask: take a=201..999 tens
+ask: related by=100
+facts: 5 add a=11..60 b=11..39 max=99 cross=no
+stretch: add a=101..899 tens max=999 cross=yes
+stretch: equal max=100 min=40
+together: Think of a three-digit number. Add 100, take 10, add 1. Say it out loud each time.
+covers: 3A1 3N6
+
+== Autumn 1, Week 5
+card: Adding in columns
+tiles: 347 + 285
+learn: column('+', [347, 285], {carry:'11 ', answer:632}) | | Start with the ones. When a column makes ten or more, write the ones digit and carry the ten.
+ask: written op=+ digits=3 cross=0 max=999
+ask: written op=+ digits=3 cross=1 max=999 x2
+ask: written op=+ digits=3 cross=2 max=999
+ask: paper op=+ digits=3 max=999
+ask: story type=add max=999 a=120..480 b=115..460 from=3
+facts: 5 add max=20 cross=yes min=11 a=2..9 b=2..9 / related
+stretch: mistake about=carry digits=3
+stretch: paper op=+ digits=3 second=2 three max=999
+together: Write two three-digit numbers with a felt pen, lined up, and add them on paper together.
+covers: 3A2 3A4
+
+== Autumn 1, Review
+card: Look back at Autumn 1
+tiles: 100 500 999
+facts: 5 table t=2,5,10 form=mul,div
+together: Find the page numbers in a long book. Which page is halfway?
+
+== Autumn 2, Week 1
+card: Taking away in columns
+tiles: 652 − 238
+learn: column('−', [652, 238], {answer:414}) | | Two is less than eight, so swap one ten for ten ones. Then it is twelve take away eight.
+ask: written op=- digits=3 cross=0
+ask: written op=- digits=3 cross=1 x2
+ask: written op=- digits=3 cross=2
+ask: paper op=- digits=3
+ask: story type=take max=999 a=300..900 b=120..480 from=3
+facts: 5 take a=11..18 b=2..9 cross=yes
+stretch: written op=- digits=3 zeros cross=2
+stretch: mistake about=swap digits=3
+together: Take today’s date as a number, such as 712, away from 1,000 on paper.
+covers: 3A2 3A4
+
+== Autumn 2, Week 2
+card: Estimate, then check
+tiles: 398 + 203
+learn: numberLine({from:0, to:1000, step:100, every:500, dots:[400, 200]}) | 398 + 203 is about 600 | Round each number first and add those. If your answer is far from 600, look again.
+ask: about to=100 n=101..599
+ask: about to=100 n=201..899 op=-
+ask: inverse n=201..999 x2
+ask: add max=999 a=101..500 b=101..400 gap=part cross=no
+ask: story type=more max=999 a=300..900 b=120..700 from=3
+facts: 5 bond to=100
+stretch: true max=100 from=4
+stretch: sumdiff n=20..60 apart=20
+together: Guess the shopping total before you get to the till. Round each price to the nearest pound.
+covers: 3A3 3A4
+
+== Autumn 2, Week 3
+card: The 3 times table
+tiles: 3 × 7
+learn: array(3, 7) | 3 × 7 = 21 | Double seven is fourteen, and one more seven is twenty-one.
+ask: table t=3 x2
+ask: table t=3 form=div
+ask: table t=3 form=gap
+ask: next step=3 in=0..36 back=mix
+ask: story type=mul max=36 t=3 n=3..12 from=3
+facts: 5 table t=3
+stretch: table t=3 form=other
+stretch: share by=3 each=5..12 group
+together: Say the 3 times table on the stairs, one step for each answer.
+covers: 3M1
+
+== Autumn 2, Week 4
+card: The 4 times table
+tiles: 4 × 6
+learn: array(4, 6) | 4 × 6 = 24 | Double, then double again. Double six is twelve. Double twelve is twenty-four.
+ask: table t=4 x2
+ask: table t=4 form=div
+ask: table t=4 form=gap
+ask: next step=4 in=0..48 back=mix
+ask: story type=share max=48 t=4 n=3..12 from=3
+facts: 5 table t=3,4
+stretch: double n=13..45
+stretch: true op=x,÷ t=3,4 from=4
+together: How many wheels are on three cars? On seven? On all the cars in your street?
+covers: 3M1 3N1
+
+== Autumn 2, Week 5
+card: The 8 times table
+tiles: 8 × 7
+learn: array(8, 7) | 8 × 7 = 56 | Double, double, double. 2 × 7 = 14, 4 × 7 = 28 and 8 × 7 = 56.
+ask: table t=8 x2
+ask: table t=8 form=div
+ask: table t=8 form=gap
+ask: next step=8 in=0..96 back=mix
+ask: story type=group max=96 t=8 n=3..12 from=3
+facts: 5 table t=4,8
+stretch: derive form=given
+stretch: machine max=100 op=x,+,- t=3,4,8 two
+together: Draw spiders and count the legs. How many legs on six spiders?
+covers: 3M1 3N1
+
+== Autumn 2, Review
+card: Look back at Autumn 2
+tiles: 3 4 8
+facts: 5 table t=3,4,8 / table t=3,4,8 form=div
+together: Play snap with times tables. Call out the answer when two cards match.
+
+== Spring 1, Week 1
+card: Two digits times one digit
+tiles: 23 × 4
+learn: beside([blocks(23), blocks(23), blocks(23), blocks(23)], {high:84, gap:22}) | 23 × 4 = 80 + 12 = 92 | Four lots of twenty is eighty. Four lots of three is twelve. Then add them.
+ask: derive x2
+ask: split n=12..19
+ask: multiply a=12..34 b=2..4 max=100
+ask: multiply a=13..49 b=3..5
+ask: story type=mul max=200 a=2..9 t=12,13,14,15,21,22,23 n=3..5 from=3
+facts: 5 table t=3,4,8
+stretch: multiply a=23..69 b=4..8 max=400
+stretch: split n=21..49
+together: How many pages if you read 24 a day for four days? Work it out in your head.
+covers: 3M2 3M3
+
+== Spring 1, Week 2
+card: Short multiplication
+tiles: 36 × 4
+learn: column('×', [36, 4], {carry:'2 ', answer:144}) | | Start with the ones. 4 × 6 is 24, so write 4 and carry 2. Then 4 × 3 is 12, and the 2 makes 14.
+ask: written op=x digits=2 by=2,3,4,5 cross=no
+ask: written op=x digits=2 by=3,4,5 cross=yes x2
+ask: written op=x digits=2 by=3,4,5,8 cross=yes
+ask: paper op=x digits=2 by=3,4,5,8
+ask: multiply a=13..39 b=3..5
+facts: 5 table t=3,4,8 / table t=2,5,10
+stretch: mistake about=times
+stretch: written op=x digits=3 by=2,3,4 max=999
+together: Pick a number of days and multiply by 24 on paper. How many hours is that?
+covers: 3M2
+
+== Spring 1, Week 3
+card: Dividing two-digit numbers
+tiles: 84 ÷ 4
+learn: bar(null, ['80 ÷ 4 = 20', '4 ÷ 4 = 1'], [62, 38]) | 84 ÷ 4 = 21 | Split it into parts that divide easily. Eighty shared by four is twenty, and four shared by four is one.
+ask: table t=3,4,8 form=div x2
+ask: divide by=2,3,4 q=11..23 max=69
+ask: divide by=3,4,5 q=12..24
+ask: divide left by=3,4,5 q=4..12
+ask: story type=share max=96 t=3,4,8 n=4..12 from=3
+facts: 5 table t=3,4,8 form=div
+stretch: leftover ask=up by=3,4,8
+stretch: derive form=div
+together: Deal a pack of cards between three people. How many each? How many left?
+covers: 3M2 3M1
+
+== Spring 1, Week 4
+card: So many times as many
+tiles: 3 × 5
+learn: pairs(['red', 'blue', 'green'], ['yellow', 'purple']) | 3 × 2 = 6 | Three hats and two scarves. Each hat goes with both scarves, so there are six ways to dress.
+ask: scale by=2,3,4,5,8 n=3..12 x2
+ask: pairs x2
+ask: table t=3,4,8 form=gap
+ask: story type=multake max=100 t=3,4,8 n=3..9
+facts: 5 table t=3,4,8 / table t=3,4,8 form=div
+stretch: story type=bags max=30 t=3,4,8 n=3..9
+stretch: two op=x n=2..12 from=6
+together: How many different sandwiches can you make with two breads and three fillings?
+covers: 3M3 3A4
+
+== Spring 1, Week 5
+card: Length and perimeter
+tiles: mm cm m
+learn: figure([[0, 0, '8 cm'], [8, 0, '3 cm'], [8, 3, '8 cm'], [0, 3, '3 cm']]) | 8 + 3 + 8 + 3 = 22 cm | The perimeter is how far it is all the way round the edge.
+ask: ruler mm unit=mm
+ask: convert pair=cm:mm,m:cm form=down,up
+ask: convert pair=m:cm,cm:mm form=mixed
+ask: rectangle ask=perimeter x2
+ask: countarea ask=perimeter n=4..9
+facts: 5 add a=11..60 b=11..39 max=99 / bond to=100 by=10
+stretch: rectangle ask=side w=5..12 h=2..6
+stretch: story type=more max=200 a=60..200 b=20..150 from=5
+together: Measure the edge of a book, all the way round. Then try a table.
+covers: 3U1 3U2
+
+== Spring 1, Review
+card: Look back at Spring 1
+tiles: 48 ÷ 4
+facts: 5 table t=3,4,8 / table t=3,4,8 form=div
+together: Walk round the edge of a room, heel to toe. What is its perimeter in feet?
+
+== Spring 2, Week 1
+card: Tenths
+tiles: 0.1 0.2 0.3
+learn: strip(10, 3) | {3/10} = 0.3 | Cut something into ten equal parts and each part is a tenth. Three of them is three tenths.
+ask: shaded parts=10
+ask: countfrac parts=10 back
+ask: asdecimal parts=10 dir=decimal show
+ask: fracline parts=10
+ask: shift op=÷ by=10 n=1..9 deep=1
+ask: asdecimal parts=10
+facts: 5 table t=10 form=mul,div
+stretch: towhole parts=10
+stretch: next step=0.1 in=0..2 any back=mix
+together: A ruler has ten small gaps in each centimetre. Each gap is a tenth. Measure something to the nearest tenth.
+covers: 3F1 3F3
+
+== Spring 2, Week 2
+card: Fractions of a set
+tiles: ¼ of 12
+learn: equalBar(3, {whole:12, each:4, shaded:2}) | {2/3} of 12 = 8 | Divide by the bottom number to find one part. Then take as many parts as the top number says.
+ask: setpart parts=5,6,8
+ask: fractionof parts=3,4,5,8 one each=2..10
+ask: fractionof parts=3,4,5 show=bar each=2..8 x2
+ask: fractionof parts=3,4,5,8,10 each=2..8
+ask: fractionof parts=3,4,5 each=3..12 unit=cm,g,£
+facts: 5 table t=3,4,8 form=div
+stretch: wholefrom parts=3,4,5 each=2..8 show
+stretch: fractionof parts=3,4,8 each=11..25 one
+together: Count out 24 beans. Find a third, a quarter and an eighth. Then find three eighths.
+covers: 3F2 3F7
+
+== Spring 2, Week 3
+card: Equal fractions
+tiles: ½ = 0.5
+learn: wall([[2, 1], [4, 2], [8, 4]]) | {1/2} = {2/4} = {4/8} | The shaded parts are the same length, so the fractions are equal, even with different numbers.
+ask: equal2 parts=2,3,4 one times=2,3 show max=12
+ask: equal2 parts=2,3,4,5 one times=2,3,4 show blank max=12
+ask: equal2 parts=2,3,4,5 times=2,3 show max=12
+ask: same2 parts=2,3,4 max=12 from=3
+ask: shade parts=2,3,4 equal
+ask: equal2 parts=2,3,4,5 one max=20
+facts: 5 table t=2,5,10 / table t=3,4,8
+stretch: equal2 parts=2,3,4,5 back max=20
+stretch: same2 parts=2,3,4 max=24
+together: Fold a strip in half, then half again, then again. Find all the fractions equal to a half.
+covers: 3F4
+
+== Spring 2, Week 4
+card: Comparing fractions
+tiles: ¼ < ½
+learn: wall([[3, 1], [6, 1]]) | {1/3} > {1/6} | Cut a cake into more pieces and each piece gets smaller. So a sixth is less than a third.
+ask: fraccompare like=one show small
+ask: fraccompare like=one small
+ask: fraccompare like=bottom small
+ask: fraccompare like=one,bottom sign
+ask: fracorder like=bottom
+ask: fracorder like=one
+facts: 5 table t=3,4,8 / table t=3,4,8 form=div
+stretch: fracorder like=one from=4 down
+stretch: line in=0..1 step=0.1 every=1
+together: Would you rather have a fifth or an eighth of a pizza? Draw both to be sure.
+covers: 3F6 3F3
+
+== Spring 2, Week 5
+card: Adding and taking away fractions
+tiles: ¼ + ¾
+learn: strip(8, 5) | {3/8} + {2/8} = {5/8} | The parts are all eighths, so just add how many there are. The bottom number stays the same.
+ask: fracadd op=+ parts=5,6,7,8
+ask: fracadd op=- parts=5,6,7,8
+ask: fracadd parts=5,6,7,8,9,10 x2
+ask: towhole show
+ask: towhole
+facts: 5 table t=3,4,8 form=gap
+stretch: fracmistake
+stretch: fractionof parts=5,8 each=3..10
+together: Cut a sandwich into quarters. Eat one quarter, then another. What is left?
+covers: 3F5 3F7
+
+== Spring 2, Review
+card: Look back at Spring 2
+tiles: ¼ ½ 1
+facts: 5 table t=3,4,8 / table t=3,4,8 form=div
+together: Cut a pizza or a paper circle into eighths. Tell a story about who eats what.
+
+== Summer 1, Week 1
+card: Pounds, pence and change
+tiles: £3 45 p
+learn: beside([coins([200, 100, 20, 20, 5])], {high:96}) | £3 and 45p = £3.45 | The pounds go before the point and the pence go after it. There are always two digits for the pence.
+ask: coins coins=5,10,20,50,100,200 n=4..5
+ask: asmoney
+ask: buy in=105..450 by=5 max=999
+ask: change from=500 by=10
+ask: change from=100,200 by=5
+ask: buy in=105..450 by=5 max=999 more
+facts: 5 bond to=100 by=5 / table t=5,10
+stretch: change from=1000 by=5 hard
+stretch: fewest in=60..99
+together: Plan a snack for under £5. Write down each price, add them up and work out the change.
+covers: 3U3
+
+== Summer 1, Week 2
+card: Time to the minute
+tiles: 7 : 23
+learn: beside([clock(7, 23), clock(7, 23, {roman:true})], {high:150, gap:30}) | | Count in fives to the last big mark, then in ones. It is 23 minutes past 7. The clock on the right uses Roman numerals.
+ask: clock to=5 from=4
+ask: clock to=1 x2
+ask: clock to=5,15 roman from=4
+ask: clock to=1 as=type
+ask: setclock to=5
+facts: 5 table t=5 / table t=3,4,8
+stretch: clock to=1 as=type roman
+stretch: roman n=1..12 dir=write
+together: Read the time to the exact minute at breakfast, lunch and bedtime. Write it down.
+covers: 3U4 3U5
+
+== Summer 1, Week 3
+card: am, pm and the 24-hour clock
+tiles: 16 : 30
+learn: beside([clock(4, 30), digital('16:30')], {high:150, gap:30}) | 4:30 pm = 16:30 | After noon, keep counting: one o’clock is 13, two o’clock is 14. So half past four is 16:30.
+ask: sametime form=from24 to=15,5
+ask: sametime form=to24 to=15,5 x2
+ask: sametime to=5
+ask: sametime form=from24 to=5
+ask: clock to=5 as=type
+facts: 5 add a=1..11 b=12 max=24 / table t=3,4,8
+stretch: sametime form=to24 to=1
+stretch: setclock to=5 digital
+together: Set a phone to the 24-hour clock for a day. What time is bedtime now?
+covers: 3U4 3U5
+
+== Summer 1, Week 4
+card: How long is it?
+tiles: 60 365 366
+learn: numberLine({from:0, to:60, step:5, every:15, jumps:[[45, 60, '15'], [0, 20, '20']]}) | 2:45 to 3:20 is 35 minutes | Go to the next o’clock first. That is 15 minutes, then 20 more.
+ask: duration to=5 d=2..11
+ask: duration to=5 d=4..11 cross
+ask: later by=20,25,35,40 to=5
+ask: days ask=length
+ask: timefact of=7 later
+ask: timeconvert pair=seconds:minutes,minutes:hours to=5
+facts: 5 table t=3,4,8 / bond to=60 by=5
+stretch: duration to=5 d=13..25 cross
+stretch: timeconvert pair=seconds:minutes,days:weeks form=mixed to=4
+together: Which months have 30 days? Learn the rhyme, or count on your knuckles.
+covers: 3U6 3U7 3U5
+
+== Summer 1, Week 5
+card: Weight and capacity
+tiles: kg g ml
+learn: beside([dial(650, 1000, 50, 'g', 100), jug(350, 500, 50, 'ml', 100)], {high:160, gap:26}) | 1 kg = 1,000 g | A kilogram is a thousand grams, and a litre is a thousand millilitres. Read what each small mark is worth.
+ask: scales unit=g between
+ask: jug unit=ml between
+ask: convert pair=kg:g,l:ml form=down,up
+ask: convert pair=kg:g,l:ml form=mixed
+ask: lengths pair=kg:g,l:ml x2
+facts: 5 bond to=1000 by=100 / table t=3,4,8 form=div
+stretch: fractionof parts=2,4,5,10 each=100..200 unit=g,ml
+stretch: scales unit=kg point between
+together: Add up the weights on three packets from the cupboard. Is it more than a kilogram?
+covers: 3U1
+
+== Summer 1, Review
+card: Look back at Summer 1
+tiles: £1 1 h 1 kg
+facts: 5 table t=3,4,8 / table t=3,4,8 form=div
+together: Cook something with a timer and scales. Your child is in charge of both.
+
+== Summer 2, Week 1
+card: Angles and turns
+tiles: 90° × 4
+learn: beside([angle(50), angle(90), angle(130)], {high:112, gap:36}) | | In the middle is a right angle, like the corner of a page. The first is smaller and the last is bigger.
+ask: angletype simple x2
+ask: angleorder
+ask: rightturn
+ask: turn by=quarter,half,three both
+ask: compass
+facts: 5 table t=3,4,8
+stretch: compass
+stretch: angleorder
+together: Tear a corner off some scrap paper. Use it to hunt for right angles round the house.
+covers: 3S2 3S3
+
+== Summer 2, Week 2
+card: Lines and shapes
+tiles: 4 6 12
+learn: beside([linesPair('parallel', r), linesPair('perpendicular', r)], {high:120, gap:50}) | | Parallel lines stay the same distance apart for ever. Perpendicular lines meet at a right angle.
+ask: lines x2
+ask: flat
+ask: solidparts of=cube,cuboid,triangular_prism,square-based_pyramid
+ask: solid of=cube,cuboid,cylinder,cone,triangular_prism,square-based_pyramid,triangle-based_pyramid
+ask: net ask=name
+facts: 5 table t=3,4,8 form=gap
+stretch: net ask=cube
+stretch: quad
+together: Draw a shape with one pair of parallel sides, then one with two. Make a solid shape from straws and clay.
+covers: 3S4 3S1
+
+== Summer 2, Week 3
+card: Bar charts and tables
+tiles: 5 10 15
+learn: bars([['Cat', 15], ['Dog', 25], ['Fish', 10]], {step:5, every:5, max:25}) | 25 − 10 = 15 | Check what each step on the side is worth. Here it is five. So 15 more people have a dog than a fish.
+ask: barchart ask=read max=20 step=1 every=2
+ask: barchart ask=read grain=5 max=50 step=5 every=10
+ask: barchart ask=more grain=5 max=50 step=5 every=10
+ask: pictogram key=4 grain=2 max=24 ask=read
+ask: tabledata ask=more,total max=60
+ask: barchart ask=both,total grain=2 max=20 step=1 every=2
+facts: 5 table t=4,8 / table t=3
+stretch: pictogram key=10 grain=5 max=60 ask=more,both
+stretch: twoway max=60
+together: Make a bar chart of how many minutes everyone reads this week. Choose what each step is worth.
+covers: 3D1 3D2
+
+== Summer 2, Week 4
+card: Two-step problems
+tiles: × then −
+learn: bar(null, ['24', '24', '24', '− 5'], [24, 24, 24, 12]) | 3 × 24 − 5 = 67 | What do you need to find first? Work that out, then use it for the second step.
+ask: story type=multake max=200 t=3,4,8,12 n=3..9
+ask: story type=muladd max=200 t=3,4,8 n=4..12
+ask: story type=taketwo max=600 a=300..600 b=110..190 c=25..95
+ask: story type=addtake max=800 a=200..500 b=60..190 c=25..95
+ask: story type=bags max=40 t=3,4,8 n=4..11
+ask: equal max=100 min=30 take
+facts: 5 table t=3,4,8 / table t=3,4,8 form=div
+stretch: story type=twomul max=200
+stretch: leftover ask=up,down by=3,4,8
+together: Plan a party for twelve. How many packs of cups and plates do you need to buy?
+covers: 3A4 3M3 3N6
+
+== Summer 2, Week 5
+card: Number puzzles
+tiles: ? × 8
+learn: pyramid([['?'], [27, 34], [12, 15, 19]]) | 27 + 34 = 61 | Each brick is the two below it added together. Start with what you know.
+ask: pyramid n=5..25 max=150
+ask: machine max=100 op=x,+,- t=3,4,8 two
+ask: magic plus=0..12
+ask: clues in=20..99 t=3,4,5
+ask: two op=x n=2..12 from=6
+ask: true op=+,- max=200
+facts: 5 table t=3,4,8 form=gap
+stretch: pyramid n=8..30 back
+stretch: machine max=100 op=x,+,- t=3,4,8 two back
+together: Make a number pyramid for someone else. Give them the top, and leave out one from the bottom.
+covers: 3A4 3N6 3M3
+
+== Summer 2, Review
+card: Ready for Year 4
+tiles: 1,000
+facts: 5 table t=3,4,8 / table t=2,5,10 form=div
+stretch: clues in=20..99 t=3,4,5
+stretch: magic plus=3..15
+together: Which times table is your best? Which one still needs work? Make a plan for the summer.

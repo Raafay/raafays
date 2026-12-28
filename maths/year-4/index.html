@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// Only blend a transition from raafays.com. Leave direct visits and Back alone.
+(() => {
+  if (location.hash !== '#blend' || !/^\/(phonics|maths)\/(year-\d\/)?$/.test(location.pathname)) return;
+  try { history.replaceState(history.state, '', location.pathname + location.search); } catch {}
+  const motion = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
+  if (motion.matches || document.hidden || !Element.prototype.animate ||
+      performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
+
+  // Start at the exact colour of the outgoing frame. Only opacity changes.
+  const tint = document.createElement('div');
+  tint.setAttribute('aria-hidden', 'true');
+  Object.assign(tint.style, {
+    position:'fixed', inset:'0', zIndex:'2147483645', pointerEvents:'none',
+    background:'radial-gradient(ellipse at 34% 23%,#e2ebff,transparent 64%),linear-gradient(160deg,#fffaf0,#f6f8fd 70%)'
+  });
+  function clear() {
+    tint.remove();
+    clearTimeout(deadline);
+    removeEventListener('pagehide', clear);
+    removeEventListener('pointerdown', clear, true);
+    removeEventListener('keydown', clear, true);
+    motion.removeEventListener?.('change', clear);
+  }
+  let deadline, start;
+  addEventListener('pagehide', clear);
+  addEventListener('pointerdown', clear, true);
+  addEventListener('keydown', clear, true);
+  motion.addEventListener?.('change', clear);
+  document.documentElement.append(tint);
+
+  // Start with the first visible content, without waiting for a full page load.
+  function reveal(now) {
+    if (!tint.isConnected) return;
+    // Stylesheets can postpone the first render on a cold connection.
+    if (start === undefined) {
+      start = now;
+      deadline = setTimeout(clear, 1200);
+    }
+    const first = document.querySelector('.mast');
+    if (!first && now - start < 550) return requestAnimationFrame(reveal);
+    const fade = tint.animate([{opacity:1}, {opacity:0}],
+      {duration:360, easing:'cubic-bezier(.25,.1,.22,1)', fill:'forwards'});
+    fade.finished.then(clear, clear);
+  }
+  requestAnimationFrame(reveal);
+})();
+</script>
+<title>Year 4 maths practice | Raafays</title>
+<meta name="description" content="Free Year 4 maths practice: every times table to 12 × 12, a practice tables check, decimals, area and angles.">
+<link rel="canonical" href="https://raafays.com/maths/year-4/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Raafays">
+<meta property="og:title" content="Year 4 maths practice">
+<meta property="og:description" content="Free Year 4 maths practice: every times table to 12 × 12, a practice tables check, decimals, area and angles.">
+<meta property="og:url" content="https://raafays.com/maths/year-4/">
+<meta property="og:image" content="https://raafays.com/maths/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../style.css?v=b628b6e22f">
+<link rel="stylesheet" href="../../phonics/practice.css?v=fc86577b2d">
+<link rel="stylesheet" href="../../maths/maths.css?v=7c1d0c464b">
+<script defer src="../../phonics/practice.js?v=bd34f408f6"></script>
+<script defer src="/count.js"></script>
+</head>
+<body class="home" data-subject="maths" data-year="year-4" data-name="Year 4">
+<main>
+
+  <header class="mast">
+    <div><a class="brand" href="../../">raafays.com</a><span class="year">Year 4</span>
+      <h1>Maths practice</h1></div>
+    <button class="circle help" hidden aria-label="Parent guide"></button>
+  </header>
+  <nav class="years" aria-label="School year">
+    <a href="../#reception">Reception</a>
+    <a href="../year-1/" aria-label="Year 1">1</a>
+    <a href="../year-2/" aria-label="Year 2">2</a>
+    <a href="../year-3/" aria-label="Year 3">3</a>
+    <a href="../year-4/" aria-current="page" aria-label="Year 4">4</a>
+    <a href="../year-5/" aria-label="Year 5">5</a>
+    <a href="../year-6/" aria-label="Year 6">6</a>
+  </nav>
+  <noscript>Pick a week, read each card and swipe up for the next one. Turn on JavaScript for new questions each time, sound and saved progress.</noscript>
+  <div id="quick"></div>
+  <div id="terms"></div>
+  <div id="weeks">
+  <h2 id="autumn-1">Autumn 1</h2>
+  <ol class="lessons" role="list">
+    <li><a href="autumn-1/week-1/" data-slug="year-4/autumn-1/week-1" data-count="12" data-letters="3,000 400 7" data-title="Autumn 1 · Week 1">
+      <small>Week 1</small><span class="preview phrase">Thousands</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="autumn-1/week-2/" data-slug="year-4/autumn-1/week-2" data-count="12" data-letters="25 50 75" data-title="Autumn 1 · Week 2">
+      <small>Week 2</small><span class="preview phrase">1,000 more, and counting in 25s</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="autumn-1/week-3/" data-slug="year-4/autumn-1/week-3" data-count="12" data-letters="10 100 1,000" data-title="Autumn 1 · Week 3">
+      <small>Week 3</small><span class="preview phrase">Rounding</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="autumn-1/week-4/" data-slug="year-4/autumn-1/week-4" data-count="12" data-letters="−2 0 XL" data-title="Autumn 1 · Week 4">
+      <small>Week 4</small><span class="preview phrase">Below zero, and Roman numerals</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="autumn-1/week-5/" data-slug="year-4/autumn-1/week-5" data-count="12" data-letters="4,526 + 1,837" data-title="Autumn 1 · Week 5">
+      <small>Week 5</small><span class="preview phrase">Adding and taking away in columns</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="autumn-1/review/" data-slug="year-4/autumn-1/review" data-count="13" data-letters="9,999 + 1" data-title="Autumn 1 · Review">
+      <small>Review</small><span class="preview phrase">Look back at Autumn 1</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+  </ol>
+
+  <h2 id="autumn-2">Autumn 2</h2>
+  <ol class="lessons" role="list">
+    <li><a href="autumn-2/week-1/" data-slug="year-4/autumn-2/week-1" data-count="12" data-letters="4,000 − 1,200" data-title="Autumn 2 · Week 1">
+      <small>Week 1</small><span class="preview phrase">Estimate, and two-⁠step problems</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="autumn-2/week-2/" data-slug="year-4/autumn-2/week-2" data-count="12" data-letters="6 × 7" data-title="Autumn 2 · Week 2">
+      <small>Week 2</small><span class="preview phrase">The 6 times table</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="autumn-2/week-3/" data-slug="year-4/autumn-2/week-3" data-count="12" data-letters="9 × 8" data-title="Autumn 2 · Week 3">
+      <small>Week 3</small><span class="preview phrase">The 9 times table</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="autumn-2/week-4/" data-slug="year-4/autumn-2/week-4" data-count="12" data-letters="7 × 8" data-title="Autumn 2 · Week 4">
+      <small>Week 4</small><span class="preview phrase">The 7 times table</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="autumn-2/week-5/" data-slug="year-4/autumn-2/week-5" data-count="12" data-letters="12 × 7" data-title="Autumn 2 · Week 5">
+      <small>Week 5</small><span class="preview phrase">The 11 and 12 times tables</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="autumn-2/review/" data-slug="year-4/autumn-2/review" data-count="13" data-letters="6 7 9" data-title="Autumn 2 · Review">
+      <small>Review</small><span class="preview phrase">Look back at Autumn 2</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+  </ol>
+
+  <h2 id="spring-1">Spring 1</h2>
+  <ol class="lessons" role="list">
+    <li><a href="spring-1/week-1/" data-slug="year-4/spring-1/week-1" data-count="12" data-letters="2 × 6 × 5" data-title="Spring 1 · Week 1">
+      <small>Week 1</small><span class="preview phrase">Factor pairs and three numbers</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="spring-1/week-2/" data-slug="year-4/spring-1/week-2" data-count="12" data-letters="36 × 100" data-title="Spring 1 · Week 2">
+      <small>Week 2</small><span class="preview phrase">Multiplying and dividing by 10 and 100</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="spring-1/week-3/" data-slug="year-4/spring-1/week-3" data-count="12" data-letters="247 × 6" data-title="Spring 1 · Week 3">
+      <small>Week 3</small><span class="preview phrase">Short multiplication</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="spring-1/week-4/" data-slug="year-4/spring-1/week-4" data-count="12" data-letters="7 × 14" data-title="Spring 1 · Week 4">
+      <small>Week 4</small><span class="preview phrase">Split it, scale it, pair it</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="spring-1/week-5/" data-slug="year-4/spring-1/week-5" data-count="12" data-letters="6 × 4" data-title="Spring 1 · Week 5">
+      <small>Week 5</small><span class="preview phrase">Perimeter and area</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="spring-1/review/" data-slug="year-4/spring-1/review" data-count="13" data-letters="8 × 12" data-title="Spring 1 · Review">
+      <small>Review</small><span class="preview phrase">Look back at Spring 1</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+  </ol>
+
+  <h2 id="spring-2">Spring 2</h2>
+  <ol class="lessons" role="list">
+    <li><a href="spring-2/week-1/" data-slug="year-4/spring-2/week-1" data-count="12" data-letters="½ ¼ ¾" data-title="Spring 2 · Week 1">
+      <small>Week 1</small><span class="preview phrase">Families of equal fractions</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="spring-2/week-2/" data-slug="year-4/spring-2/week-2" data-count="12" data-letters="¾ + ¾" data-title="Spring 2 · Week 2">
+      <small>Week 2</small><span class="preview phrase">Adding and taking away fractions</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="spring-2/week-3/" data-slug="year-4/spring-2/week-3" data-count="12" data-letters="¾ of 32" data-title="Spring 2 · Week 3">
+      <small>Week 3</small><span class="preview phrase">Fractions of amounts</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="spring-2/week-4/" data-slug="year-4/spring-2/week-4" data-count="12" data-letters="0.1 0.01 0.37" data-title="Spring 2 · Week 4">
+      <small>Week 4</small><span class="preview phrase">Tenths and hundredths</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="spring-2/week-5/" data-slug="year-4/spring-2/week-5" data-count="12" data-letters="3.4 &lt; 3.7" data-title="Spring 2 · Week 5">
+      <small>Week 5</small><span class="preview phrase">Comparing and rounding decimals</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="spring-2/review/" data-slug="year-4/spring-2/review" data-count="13" data-letters="0.5 = ½" data-title="Spring 2 · Review">
+      <small>Review</small><span class="preview phrase">Look back at Spring 2</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+  </ol>
+
+  <h2 id="summer-1">Summer 1</h2>
+  <ol class="lessons" role="list">
+    <li><a href="summer-1/week-1/" data-slug="year-4/summer-1/week-1" data-count="12" data-letters="0.25 0.5 0.75" data-title="Summer 1 · Week 1">
+      <small>Week 1</small><span class="preview phrase">Quarters, halves and money</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="summer-1/week-2/" data-slug="year-4/summer-1/week-2" data-count="12" data-letters="17 : 45" data-title="Summer 1 · Week 2">
+      <small>Week 2</small><span class="preview phrase">Time</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="summer-1/week-3/" data-slug="year-4/summer-1/week-3" data-count="12" data-letters="km m cm" data-title="Summer 1 · Week 3">
+      <small>Week 3</small><span class="preview phrase">Changing units</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="summer-1/week-4/" data-slug="year-4/summer-1/week-4" data-count="12" data-letters="3 4 90°" data-title="Summer 1 · Week 4">
+      <small>Week 4</small><span class="preview phrase">Angles, triangles and four-⁠sided shapes</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="summer-1/week-5/" data-slug="year-4/summer-1/week-5" data-count="12" data-letters="25 × 6" data-title="Summer 1 · Week 5">
+      <small>Week 5</small><span class="preview phrase">Symmetry, and a tables check</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="summer-1/review/" data-slug="year-4/summer-1/review" data-count="13" data-letters="12 × 12" data-title="Summer 1 · Review">
+      <small>Review</small><span class="preview phrase">Look back at Summer 1</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+  </ol>
+
+  <h2 id="summer-2">Summer 2</h2>
+  <ol class="lessons" role="list">
+    <li><a href="summer-2/week-1/" data-slug="year-4/summer-2/week-1" data-count="13" data-letters="25 6 s" data-title="Summer 2 · Week 1">
+      <small>Week 1</small><span class="preview phrase">Ready for the tables check</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="summer-2/week-2/" data-slug="year-4/summer-2/week-2" data-count="12" data-letters="( 3 4 )" data-title="Summer 2 · Week 2">
+      <small>Week 2</small><span class="preview phrase">Coordinates</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="summer-2/week-3/" data-slug="year-4/summer-2/week-3" data-count="12" data-letters="6am 9am 12" data-title="Summer 2 · Week 3">
+      <small>Week 3</small><span class="preview phrase">Charts and time graphs</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="summer-2/week-4/" data-slug="year-4/summer-2/week-4" data-count="12" data-letters="£ × ÷" data-title="Summer 2 · Week 4">
+      <small>Week 4</small><span class="preview phrase">Problems with bigger numbers</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="summer-2/week-5/" data-slug="year-4/summer-2/week-5" data-count="12" data-letters="7 × ?" data-title="Summer 2 · Week 5">
+      <small>Week 5</small><span class="preview phrase">Puzzles</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+    <li><a href="summer-2/review/" data-slug="year-4/summer-2/review" data-count="13" data-letters="10,000 + 1" data-title="Summer 2 · Review">
+      <small>Review</small><span class="preview phrase">Ready for Year 5</span>
+      <span class="status" aria-hidden="true"></span>
+    </a></li>
+  </ol>
+  </div>
+  <footer><span id="storage"></span><span class="links"><a href="../../phonics/year-4/">Phonics and spelling</a><a href="../audio-credits.txt">Audio credits</a></span></footer>
+
+</main>
+</body>
+</html>

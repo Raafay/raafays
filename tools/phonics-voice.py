@@ -184,6 +184,12 @@ def cut_out(a, start, last, end, phonemes):
         stop = None if stop is None else stop + 4
     if stop is None or stop > end + 32:
         stop = end + 4 + int(np.argmin(whole[end + 4:end + 30])) if len(whole) > end + 5 else len(whole)
+    if phonemes[-1] not in "ptkbdɡsʃfθzvðʒʧʤ":
+        # Sometimes the voice lets out a breath at the end, and it sounds like an s. Stop before it.
+        after = np.where((voice[last:stop] < hum * quieter(16)) & (hiss[last:stop] > 1.4 * voice[last:stop]))[0]
+        runs = [i for i in after if all(j in after for j in range(i, i + 8))]
+        if runs and runs[0] > 4:
+            stop = last + int(runs[0]) + 2
     a = a[start * STEP:stop * STEP].copy()
     soft_in, soft_out = min(int(.008 * RATE), len(a) // 4), min(int(.02 * RATE), len(a) // 4)
     a[:soft_in] *= np.linspace(0, 1, soft_in); a[len(a) - soft_out:] *= np.linspace(1, 0, soft_out)

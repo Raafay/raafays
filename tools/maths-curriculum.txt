@@ -1,0 +1,257 @@
+# What the maths pages have to cover, in short words of our own. make.js checks that every
+# line is covered by at least one lesson in its year.
+#
+# Reception: the early learning goals for the end of the Early Years Foundation Stage in England.
+# Years 1 to 6: every statutory point in the national curriculum for maths in England (2014),
+# from gov.uk: "National curriculum in England: mathematics programmes of study".
+# A new curriculum is due in schools from September 2028. When it arrives, change this list
+# first. make.js will then say which lessons need to move.
+
+== reception
+R1 Know numbers to 10 well, and what each one is made of
+R2 See up to 5 without counting
+R3 Know number bonds to 5 by heart, with taking away
+R4 Know some number bonds to 10 by heart, and doubles
+R5 Count past 20 and hear the pattern
+R6 Compare amounts up to 10: more, fewer, the same
+R7 Find patterns in numbers to 10: odd and even, doubles, sharing equally
+R8 Shape, space and measures
+
+== year-1
+1N1 Count to 100 and past it, forwards and backwards, from any number
+1N2 Count, read and write numbers to 100, and count in 2s, 5s and 10s
+1N3 One more and one less
+1N4 Show numbers with objects, pictures and a number line, and say equal to, more than, less than, most, least
+1N5 Read and write numbers from 1 to 20 in digits and words
+1A1 Read and write sums with +, − and =
+1A2 Know number bonds and taking away facts within 20
+1A3 Add and take away one-digit and two-digit numbers to 20, with zero
+1A4 One-step problems with objects and pictures, and missing numbers
+1M1 One-step multiplying and dividing problems with objects, pictures and arrays
+1F1 A half as one of two equal parts of a thing, a shape or an amount
+1F2 A quarter as one of four equal parts of a thing, a shape or an amount
+1U1 Compare length, height, weight, how much a thing holds, and time
+1U2 Measure and write down length, height, weight, how much a thing holds, and time
+1U3 Know the value of coins and notes
+1U4 Put events in order, with words like before, after, next, today, yesterday and tomorrow
+1U5 Days of the week, weeks, months and years
+1U6 Tell the time to the hour and half past, and put the hands on a clock
+1S1 Name common flat and solid shapes
+1S2 Position, direction and turns: whole, half, quarter and three-quarter
+
+== year-2
+2N1 Count in steps of 2, 3 and 5 from 0, and in tens from any number, forwards and backwards
+2N2 Tens and ones in a two-digit number
+2N3 Show and estimate numbers in different ways, with a number line
+2N4 Compare and order numbers to 100 with <, > and =
+2N5 Read and write numbers to at least 100 in digits and words
+2N6 Use place value and number facts to solve problems
+2A1 Adding and taking away problems, with numbers, amounts and measures
+2A2 Know facts to 20, and use them for facts to 100
+2A3 Add and take away ones, tens and two-digit numbers, and add three one-digit numbers
+2A4 Adding works in any order. Taking away does not
+2A5 Use adding to check taking away, and to find missing numbers
+2M1 The 2, 5 and 10 times tables, with dividing, and odd and even numbers
+2M2 Write sums with ×, ÷ and =
+2M3 Multiplying works in any order. Dividing does not
+2M4 Multiplying and dividing problems
+2F1 A third, a quarter, two quarters and three quarters of a length, a shape, a set or an amount
+2F2 Write simple fractions, and know two quarters is the same as a half
+2U1 Choose units and measure length, weight, temperature and how much a thing holds
+2U2 Compare and order measures with >, < and =
+2U3 Use £ and p, and put amounts together
+2U4 Different coins that make the same amount
+2U5 Money problems with change
+2U6 Compare and order lengths of time
+2U7 Tell the time to five minutes, with quarter past and quarter to, and put the hands on a clock
+2U8 Minutes in an hour and hours in a day
+2S1 Flat shapes: sides, and a line of symmetry down the middle
+2S2 Solid shapes: faces, edges and corners
+2S3 Flat shapes on the faces of solid ones
+2S4 Compare and sort shapes and everyday things
+2S5 Patterns and sequences
+2S6 Position and movement, turns as right angles, clockwise and anticlockwise
+2D1 Read and make pictograms, tally charts, block diagrams and tables
+2D2 Count each group and put groups in order of size
+2D3 Totals and differences from a chart
+
+== year-3
+3N1 Count in 4s, 8s, 50s and 100s, and find 10 or 100 more or less
+3N2 Hundreds, tens and ones
+3N3 Compare and order numbers to 1,000
+3N4 Show and estimate numbers in different ways
+3N5 Read and write numbers to 1,000 in digits and words
+3N6 Number problems and real problems with these ideas
+3A1 Add and take away ones, tens and hundreds in your head
+3A2 Column adding and taking away, up to three digits
+3A3 Estimate, and check with the opposite sum
+3A4 Problems, with missing numbers and harder adding and taking away
+3M1 The 3, 4 and 8 times tables, with dividing
+3M2 A two-digit number times a one-digit number, in your head and then written down
+3M3 Missing numbers, scaling, and matching every one with every other
+3F1 Count in tenths, and get tenths by dividing by 10
+3F2 Fractions of a set of things
+3F3 Fractions as numbers
+3F4 Equal fractions, with drawings
+3F5 Add and take away fractions with the same bottom number
+3F6 Compare and order fractions
+3F7 Fraction problems
+3U1 Measure, compare, add and take away length, weight and how much a thing holds
+3U2 Perimeter of simple flat shapes
+3U3 Add and take away money, and give change
+3U4 Tell the time on a clock with hands, with Roman numerals, and on 12-hour and 24-hour clocks
+3U5 Time to the nearest minute, and words such as am, pm, noon and midnight
+3U6 Seconds in a minute, and days in each month, year and leap year
+3U7 Compare how long things take
+3S1 Draw flat shapes, make solid ones, and know solid shapes from any side
+3S2 Angles as part of a shape, or as a turn
+3S3 Right angles, turns made of right angles, and bigger or smaller than a right angle
+3S4 Horizontal and vertical lines, and perpendicular and parallel lines
+3D1 Read and make bar charts, pictograms and tables
+3D2 One-step and two-step questions from charts
+
+== year-4
+4N1 Count in 6s, 7s, 9s, 25s and 1,000s
+4N2 1,000 more or less
+4N3 Count back through zero to negative numbers
+4N4 Thousands, hundreds, tens and ones
+4N5 Order and compare numbers beyond 1,000
+4N6 Show and estimate numbers in different ways
+4N7 Round to the nearest 10, 100 or 1,000
+4N8 Problems with bigger numbers
+4N9 Roman numerals to 100
+4A1 Column adding and taking away, up to four digits
+4A2 Estimate, and check with the opposite sum
+4A3 Two-step problems
+4M1 Every times table to 12 × 12, with dividing
+4M2 Multiply and divide in your head, with 0 and 1, and with three numbers
+4M3 Factor pairs, and multiplying in any order
+4M4 Two-digit and three-digit numbers times one digit, written down
+4M5 Splitting a number to multiply, scaling, and matching every one with every other
+4F1 Families of equal fractions
+4F2 Count in hundredths
+4F3 Fractions of amounts
+4F4 Add and take away fractions with the same bottom number
+4F5 Tenths and hundredths as decimals
+4F6 A quarter, a half and three quarters as decimals
+4F7 Divide by 10 and 100
+4F8 Round a decimal to the nearest whole number
+4F9 Compare decimals with the same number of places
+4F10 Measure and money problems with fractions and decimals
+4U1 Change between units
+4U2 Perimeter of straight-sided shapes
+4U3 Area by counting squares
+4U4 Estimate, compare and work out measures, with money
+4U5 Change times between clocks with hands and 12-hour and 24-hour clocks
+4U6 Hours to minutes, minutes to seconds, years to months, weeks to days
+4S1 Compare and sort triangles and four-sided shapes
+4S2 Acute and obtuse angles, and angles in order of size
+4S3 Lines of symmetry
+4S4 Finish a symmetric picture
+4S5 Coordinates
+4S6 Moving a point left, right, up and down
+4S7 Plot points and finish a shape
+4D1 Bar charts and time graphs
+4D2 Comparing, adding and finding differences from charts
+
+== year-5
+5N1 Read, write, order and compare numbers to 1,000,000, and know what each digit is worth
+5N2 Count in powers of 10
+5N3 Negative numbers, and counting through zero
+5N4 Round to the nearest 10 up to 100,000
+5N5 Number problems
+5N6 Roman numerals to 1,000, and years
+5A1 Column adding and taking away with more than four digits
+5A2 Add and take away bigger numbers in your head
+5A3 Round to check an answer
+5A4 Problems with several steps
+5M1 Multiples, factors, factor pairs and common factors
+5M2 The words prime, prime factor and composite
+5M3 Primes to 100, and primes to 19 by heart
+5M4 Four digits times one or two digits, with long multiplication
+5M5 Multiply and divide in your head
+5M6 Short division, and what a remainder means
+5M7 Multiply and divide by 10, 100 and 1,000, with decimals
+5M8 Square and cube numbers
+5M9 Problems with factors, multiples, squares and cubes
+5M10 Problems with all four operations, and what the equals sign means
+5M11 Scaling by simple fractions, and simple rates
+5F1 Compare and order fractions
+5F2 Equal fractions, with tenths and hundredths
+5F3 Mixed numbers and top-heavy fractions
+5F4 Add and take away fractions
+5F5 Multiply fractions and mixed numbers by whole numbers
+5F6 Decimals as fractions
+5F7 Thousandths
+5F8 Round decimals with two places
+5F9 Read, write, order and compare decimals with up to three places
+5F10 Problems with decimals up to three places
+5F11 Per cent as parts of 100
+5F12 Problems with percentages, and the common ones as fractions and decimals
+5U1 Change between metric units
+5U2 Inches, pounds and pints
+5U3 Perimeter of joined rectangles
+5U4 Area of rectangles, and estimating the area of odd shapes
+5U5 Estimate volume and capacity
+5U6 Change between units of time
+5U7 Measure problems with all four operations and decimals
+5S1 Solid shapes from flat drawings
+5S2 Angles in degrees: acute, obtuse and reflex
+5S3 Draw and measure angles
+5S4 Angles at a point and on a straight line
+5S5 Missing lengths and angles in rectangles
+5S6 Regular and irregular shapes
+5S7 Reflections and translations
+5D1 Line graphs
+5D2 Tables and timetables
+
+== year-6
+6N1 Read, write, order and compare numbers to 10,000,000, and know what each digit is worth
+6N2 Round any whole number
+6N3 Negative numbers, and gaps across zero
+6N4 Number problems
+6C1 Long multiplication, four digits times two
+6C2 Long division, four digits by two, with remainders
+6C3 Short division by a two-digit number
+6C4 Work in your head with mixed operations and big numbers
+6C5 Common factors, common multiples and primes
+6C6 The order of operations
+6C7 Adding and taking away problems with several steps
+6C8 Problems with all four operations
+6C9 Estimate to check an answer
+6F1 Simplify fractions, and give them the same bottom number
+6F2 Compare and order fractions, with some greater than 1
+6F3 Add and take away fractions with different bottom numbers, and mixed numbers
+6F4 Multiply pairs of fractions
+6F5 Divide fractions by whole numbers
+6F6 A fraction as a division, and as a decimal
+6F7 Digits to three decimal places, and multiplying and dividing by 10, 100 and 1,000
+6F8 Multiply decimals by whole numbers
+6F9 Written division with a decimal answer
+6F10 Problems that need a rounded answer
+6F11 Match fractions, decimals and percentages
+6R1 How many times bigger, and missing amounts
+6R2 Percentages of amounts, and comparing with percentages
+6R3 Scale factors of similar shapes
+6R4 Unequal sharing
+6G1 Simple formulas
+6G2 Number sequences with a rule
+6G3 Missing numbers as letters
+6G4 Pairs of numbers that fit two letters
+6G5 List every pair that works
+6U1 Problems with units, to three decimal places
+6U2 Change between units of length, weight, volume and time
+6U3 Miles and kilometres
+6U4 Same area, different perimeter
+6U5 When to use a formula for area or volume
+6U6 Area of parallelograms and triangles
+6U7 Volume of cubes and cuboids
+6S1 Draw flat shapes from their sides and angles
+6S2 Solid shapes and their nets
+6S3 Sort shapes, and find missing angles in triangles, four-sided and regular shapes
+6S4 Parts of a circle
+6S5 Angles at a point, on a line and opposite each other
+6S6 Coordinates in all four quarters of the grid
+6S7 Move and reflect shapes on the grid
+6D1 Pie charts and line graphs
+6D2 The mean

@@ -1,0 +1,482 @@
+# Year 5 maths, ages 9 to 10. The top of reception.txt explains how these files work.
+
+== Autumn 1, Week 1
+card: Numbers to a million
+tiles: 1,000,000
+learn: chart(352417) | 352,417 | Read it in two halves: three hundred and fifty-two thousand, four hundred and seventeen.
+ask: figures in=10001..999999 x2
+ask: worth n=10001..999999 high x2
+ask: chart n=10001..989999
+ask: parts n=10001..99999
+facts: 6 table t=6,7,8,9
+stretch: figures in=100001..999999 zeros
+stretch: make digits=5 ask=biggest,smallest,even,odd
+together: Look up how many people live in your town or city. Read the number out loud.
+covers: 5N1
+
+== Autumn 1, Week 2
+card: Ordering, and steps of 10, 100 and 1,000
+tiles: 45,000 54,000
+learn: numberLine({from:0, to:100000, step:10000, every:50000, dots:[40000, 90000]}) | 409,300 < 490,300 | Compare the biggest places first. Only move along when they match.
+ask: sign in=10000..999999
+ask: order in=10000..999999 dir=mix close
+ask: order in=100000..999999 dir=mix
+ask: next step=1000,10000,100000 in=5000..900000 any back=mix x2
+ask: line in=0..100000 step=10000 every=50000
+facts: 6 table t=6,7,8,9 form=mul,div
+stretch: next step=10,100,1000,10000 in=9500..120000 any gap back=mix
+stretch: biggest in=100000..999999 close from=4
+together: Which cost more: five houses near you, or one footballer? Put some big prices in order.
+covers: 5N1 5N2
+
+== Autumn 1, Week 3
+card: Rounding big numbers
+tiles: 350,000
+learn: numberLine({from:340000, to:350000, step:1000, every:5000, dots:[347000]}) | 347,000 rounds to 350,000 | To round to the nearest ten thousand, look at the thousands digit. Seven rounds up.
+ask: round to=100 n=1000..99999
+ask: round to=1000 n=10000..999999 x2
+ask: round to=10000 n=100000..999999 x2
+ask: round to=100000 n=100000..950000
+facts: 6 table t=7,8,9,12
+stretch: about to=1000 n=12000..85000
+stretch: clues in=100..199 t=3,4,5
+together: Newspapers round numbers. Find a headline with a big number. What might the exact number be?
+covers: 5N4 5N5
+
+== Autumn 1, Week 4
+card: Below zero, and Roman numerals to 1,000
+tiles: −15 0 MD
+learn: numberLine({from:-10, to:10, step:1, every:5, jumps:[[-6, 0, '6'], [0, 4, '4']]}) | −6 to 4 is 10 | Go to zero first, then on from zero. Six and four make ten.
+ask: next step=1,2,5 in=-30..20 back=mix any
+ask: colder x2
+ask: colder ask=gap
+ask: roman n=40..1000
+ask: roman n=1066,1666,1914,1945,1966,1999,2012,2024,2026 year
+facts: 6 table t=6,7,8,9 form=gap
+stretch: across low=5..40 high=5..40
+stretch: roman n=400..1000 dir=write
+together: Watch the end of an old film for the year in Roman numerals. What does it say?
+covers: 5N3 5N6
+
+== Autumn 1, Week 5
+card: Adding and taking away big numbers
+tiles: 45,280 + 7,695
+learn: column('+', [45280, 7695], {carry:' 1 1  ', answer:52975}) | | Line up the ones. The longer number can go on top, but the columns must match.
+ask: paper op=+ digits=5 second=4
+ask: paper op=- digits=5 second=4
+ask: written op=- digits=5 second=5 cross=3
+ask: add a=12000..90000 b=1000..9000 by=1000 max=99000
+ask: take a=20000..90000 b=1000..9000 by=1000
+ask: paper op=+,- digits=6 second=5
+facts: 6 table t=6,7,8,9 / related by=1000
+stretch: written op=- digits=5 second=5 zeros cross=4
+stretch: paper op=+ digits=5 second=4 three
+together: Find the distance on a car’s dashboard. How far until the next ten thousand?
+covers: 5A1 5A2
+
+== Autumn 1, Review
+card: Look back at Autumn 1
+tiles: 999,999 + 1
+facts: 6 table t=6,7,8,9,11,12 form=mul,div
+together: Find three countries’ populations and put them in order. Round each to the nearest million.
+
+== Autumn 2, Week 1
+card: Problems with several steps
+tiles: 1 2 3
+learn: bar('12,500', ['4,300', '3,850', '?'], [4300, 3850, 4350]) | 12,500 − 4,300 − 3,850 = 4,350 | Round first to get a feel for the answer: about 12,000 take away 4,000 take away 4,000 is 4,000.
+ask: about to=1000 n=12000..85000 x2
+ask: story type=taketwo max=60000 a=20000..60000 b=2500..14000 c=1500..9000 from=3
+ask: story type=addtake max=60000 a=12000..40000 b=1500..15000 c=1200..9500 from=3
+ask: story type=twomul max=400
+ask: equal max=900 min=300 take
+facts: 6 table t=6,7,8,9,12 / table t=6,7,8,9 form=div
+stretch: sumdiff n=1000..5000 apart=900
+stretch: pyramid n=150..900
+together: Plan a holiday with £2,000. Look up real prices and see what is left.
+covers: 5A3 5A4 5N5
+
+== Autumn 2, Week 2
+card: Factors and multiples
+tiles: 1 2 3 4 6 12
+learn: array(4, 6) | 24: 1, 2, 3, 4, 6, 8, 12, 24 | Work in pairs from 1 upwards: 1 × 24, 2 × 12, 3 × 8, 4 × 6. The next pair would repeat, so stop.
+ask: factor ask=pick n=24..90
+ask: factor ask=pair n=24..120
+ask: factor ask=count n=12..60
+ask: multiple t=6,7,8,9,12
+ask: factor ask=common n=12..60
+ask: multiple common max=60
+facts: 6 table t=6,7,8,9 form=div
+stretch: factor ask=common n=36..96
+stretch: factor ask=count n=60..100
+together: Which number up to 50 has the most factors? Share the work and find out.
+covers: 5M1 5M9
+
+== Autumn 2, Week 3
+card: Primes, squares and cubes
+tiles: 7 7² 7³
+learn: beside([array(4, 4), cubes(3, 3, 3)], {high:120, gap:40}) | 4² = 16   3³ = 27 | A square number makes a square. A cube number makes a cube. A prime number only makes one thin row.
+ask: prime n=2..50 ask=prime
+ask: prime n=2..100 ask=not
+ask: power ask=square n=2..12
+ask: power ask=cube,root
+ask: power ask=pick
+ask: primefactors n=12..60
+facts: 6 power ask=square n=2..12
+stretch: power ask=sum
+stretch: prime n=50..100 ask=prime
+together: Write out the numbers to 100. Cross out the times tables, starting with the 2s. What is left are the primes.
+covers: 5M2 5M3 5M8 5M9
+
+== Autumn 2, Week 4
+card: Times and divide by 10, 100 and 1,000
+tiles: 3.47 × 100
+learn: beside([chart('3.47'), chart('347')], {high:74, gap:22, down:true}) | 3.47 × 100 = 347 | The digits move, not the point. Times 100 moves every digit two places to the left.
+ask: shift by=10,100,1000 op=x n=11..999
+ask: shift by=10,100,1000 op=÷ n=100..90000
+ask: shift by=10,100,1000 op=x n=11..999 places=2 least=1 x2
+ask: shift by=10,100 op=÷ n=11..999 places=1 deep=3 x2
+facts: 6 table t=7,8,9,12 / power ask=square n=2..12
+stretch: shift by=10,100,1000 op=x,÷ n=11..999 places=2 deep=3 gap
+stretch: derive form=both
+together: How thick is a pack of 500 sheets of paper? So how thick is one sheet?
+covers: 5M7 5M5
+
+== Autumn 2, Week 5
+card: Short multiplication
+tiles: 3,164 × 7
+learn: column('×', [3164, 7], {carry:'1 42 ', answer:22148}) | | The same method works for any length of number. Keep adding what you carried.
+ask: written op=x digits=3 by=6,7,8,9
+ask: written op=x digits=4 by=3,4,6 x2
+ask: written op=x digits=4 by=7,8,9
+ask: paper op=x digits=4 by=3,4,6,7,8,9
+ask: derive by=10,100,1000
+facts: 6 table t=6,7,8,9
+stretch: mistake about=times digits=3
+stretch: story type=mul max=30000 t=1250,1365,2140,2475,3150 n=3..9 from=3
+together: How many steps do you take in a day? Work out how many that makes in a week.
+covers: 5M4 5M5
+
+== Autumn 2, Review
+card: Look back at Autumn 2
+tiles: 2 3 5 7 11
+facts: 6 power ask=square n=2..12 / table t=6,7,8,9 form=div
+together: Learn the primes up to 19 by heart: 2, 3, 5, 7, 11, 13, 17, 19. Say them on the way to school.
+
+== Spring 1, Week 1
+card: Long multiplication
+tiles: 34 × 27
+learn: column('×', [34, 27], {}) | 34 × 27 = 238 + 680 = 918 | Multiply by the 7 ones first: 238. Then by the 2 tens: 680. Then add the two rows.
+ask: written op=x digits=2 two x2
+ask: written op=x digits=3 two x2
+ask: paper op=x digits=2 two
+ask: paper op=x digits=3 two
+facts: 6 table t=6,7,8,9,12
+stretch: written op=x digits=4 two
+stretch: mistake about=zero
+together: How many hours old are you? Multiply your age in days by 24.
+covers: 5M4
+
+== Spring 1, Week 2
+card: Short division
+tiles: 4,368 ÷ 7
+learn: shortDivision(6, 852, {answer:'142', small:['', '2', '1']}) | 852 ÷ 6 = 142 | Start on the left. Six goes into eight once with two left. Carry the two to make 25.
+ask: written op=÷ digits=3 by=3,4,5,6
+ask: written op=÷ digits=3 by=6,7,8,9
+ask: written op=÷ digits=4 by=3,4,6 x2
+ask: written op=÷ digits=4 by=7,8,9
+ask: paper op=÷ digits=4 by=3,4,6,7,8,9
+facts: 6 table t=6,7,8,9 form=div
+stretch: story type=share max=9000 t=125,136,248,315,424 n=3..9 from=3
+stretch: divide by=6,7,8,9 q=101..199 paper
+together: Divide the total of a real bill between the people who shared it.
+covers: 5M6
+
+== Spring 1, Week 3
+card: What does the remainder mean?
+tiles: 53 ÷ 8 = 6 r 5
+learn: groups(6, 8) | 53 ÷ 8 = 6 r 5 | Six full teams of eight, and five left over. Whether you round up or down depends on the question.
+ask: written op=÷ digits=3 by=4,5,6,7,8,9 left x2
+ask: leftover ask=up by=6,7,8,9,12 q=6..24
+ask: leftover ask=down by=6,7,8,9,12 q=6..24
+ask: divide left by=6,7,8,9 q=11..30
+ask: paper op=÷ digits=4 by=6,7,8,9 left
+facts: 6 table t=6,7,8,9 form=mul,div
+stretch: leftover ask=up,down by=7,8,9,12 q=20..60
+stretch: story type=bags max=90 t=6,7,8,9 n=11..40
+together: How many weeks and days until the summer holidays? The remainder is the days.
+covers: 5M6 5M10
+
+== Spring 1, Week 4
+card: Equal fractions and mixed numbers
+tiles: 7 ÷ 4
+learn: pies(2, 4, 3) | {11/4} = {2 3/4} | Eleven quarters fill two whole circles, with three quarters more.
+ask: improper parts=3,4,5,6,8 to=4 show dir=mixed
+ask: improper parts=3,4,5,6,8 to=6 x2
+ask: equal2 parts=2,3,4,5,6 times=2,3,4,5,10 max=60
+ask: equal2 parts=2,4,5 times=5,10,20,25 max=100
+ask: simplify parts=6 times=5 max=40
+facts: 6 table t=6,7,8,9 form=div
+stretch: fracline parts=3,4,5 to=3
+stretch: equal2 parts=3,4,5,6,8 times=3,4,5,6 back bottom max=60
+together: Write your age as a mixed number, using months as twelfths.
+covers: 5F2 5F3
+
+== Spring 1, Week 5
+card: Comparing fractions
+tiles: ¾ > ½
+learn: wall([[4, 3], [8, 5]]) | {3/4} = {6/8}, so {3/4} > {5/8} | Change them so the bottom numbers match. Then the top numbers tell you which is bigger.
+ask: fraccompare like=family show
+ask: fraccompare like=family sign x2
+ask: fracorder like=family x2
+ask: fraccompare like=family over
+facts: 6 table t=6,7,8,9,12
+stretch: fracorder like=family from=4 down
+stretch: same2 parts=3,4,5,6 max=60
+together: Find a fair way to share three pizzas between four people. How much does each one get?
+covers: 5F1
+
+== Spring 1, Review
+card: Look back at Spring 1
+tiles: 48 × 36
+facts: 6 table t=6,7,8,9,12 / power ask=square n=2..12
+together: Set each other one long multiplication and one division. Check with a calculator.
+
+== Spring 2, Week 1
+card: Adding and taking away fractions
+tiles: ½ + ¼
+learn: wall([[4, 3], [8, 1], [8, 7]]) | {3/4} + {1/8} = {6/8} + {1/8} = {7/8} | Quarters and eighths are different sizes, so change the quarters into eighths first.
+ask: fracadd like=family op=+
+ask: fracadd like=family op=-
+ask: fracadd like=family over
+ask: fracadd over parts=5,6,7,8,9,10
+ask: fracadd like=family mixed op=+
+ask: fracadd like=family
+facts: 6 table t=6,7,8,9 form=gap
+stretch: fracadd like=family mixed op=-
+stretch: fracmistake
+together: A recipe needs half a cup of milk and three eighths of a cup of oil. Will it all fit in one cup?
+covers: 5F4
+
+== Spring 2, Week 2
+card: Multiplying fractions by whole numbers
+tiles: ¾ × 3
+learn: pies(2, 4, 1) | {3/4} × 3 = {9/4} = {2 1/4} | Three lots of three quarters is nine quarters. The bottom number does not change.
+ask: fractimes form=whole parts=3,4,5,6,7,8,9,10
+ask: fractimes form=whole over parts=3,4,5,6,8 by=8 x2
+ask: fractimes form=mixed parts=2,3,4,5 x2
+ask: fractionof parts=3,4,5,6,8,10 each=6..25
+facts: 6 table t=6,7,8,9 form=div
+stretch: fractimes form=mixed parts=5,6,8
+stretch: fractionof parts=5,8,10,12 each=15..60 unit=cm,kg,£
+together: Make a recipe for three times as many people. What happens to the ¾ teaspoon?
+covers: 5F5 5M11
+
+== Spring 2, Week 3
+card: Thousandths and decimals
+tiles: 0.375
+learn: chart('2.375') | 2.375 = 2 + {3/10} + {7/100} + {5/1000} | After the point come tenths, then hundredths, then thousandths. Each is ten times smaller.
+ask: asdecimal parts=100,1000 x2
+ask: decworth places=3
+ask: decorder places=1,2,3 close
+ask: deccompare places=1,2,3 mixed sign close
+ask: decround to=1
+ask: decround to=0 places=2
+facts: 6 table t=6,7,8,9,12
+stretch: decmistake
+stretch: decorder places=2,3 from=5 close
+together: Swimmers and runners are timed to a hundredth of a second. Find a close race and work out the gap.
+covers: 5F6 5F7 5F8 5F9
+
+== Spring 2, Week 4
+card: Per cent
+tiles: 25% 50% 75%
+learn: hundred(35) | 35% = {35/100} = 0.35 | Per cent means out of a hundred. Thirty-five squares are shaded, so that is 35%.
+ask: percentgrid x2
+ask: known of=1/2,1/4,3/4,1/10,3/10,7/10 dir=percent
+ask: known of=37/100,45/100,9/100,83/100,12/100,71/100 dir=todecimal,topercent x2
+ask: known of=1/5,2/5,3/5,4/5 dir=percent
+facts: 6 table t=6,7,8,9 form=mul,div
+stretch: known of=1/4,3/4,1/5,2/5,3/5,4/5 dir=percentback
+stretch: decadd places=1,2,3 in=1..20
+together: Look at the battery on a phone or tablet. What fraction is left? What fraction has gone?
+covers: 5F11 5F10
+
+== Spring 2, Week 5
+card: Fractions, decimals and percentages
+tiles: ½ 0.5 50%
+learn: equalBar(5, {shaded:2, each:'20%', whole:'100%'}) | {2/5} = 0.4 = 40% | They are three ways to write one number. A fifth is 20%, so two fifths are 40%.
+ask: known of=1/2,1/4,1/5,2/5,4/5 dir=decimal
+ask: known of=1/2,1/4,1/5,2/5,3/5,4/5 dir=percent
+ask: known of=7/10,3/20,9/20,6/25,12/25,11/50 dir=percent
+ask: percentof p=50,25,10 by=20
+ask: percentof p=20,75 by=20
+ask: order3
+facts: 6 known of=1/2,1/4,3/4,1/5,2/5,3/5,4/5,1/10,7/10,9/10 dir=percent,decimal
+stretch: morepercent
+stretch: sale p=10,25,50
+together: Spot three offers in shops or adverts. Which is the best deal: a third off, 25% off or £5 off?
+covers: 5F12 5F11
+
+== Spring 2, Review
+card: Look back at Spring 2
+tiles: 0.6 = 60%
+facts: 6 known of=1/2,1/4,3/4,1/5,2/5,3/5,4/5,1/10,3/10 dir=percent,decimal
+together: Play fraction snap. Say a fraction, and the first to give the percentage wins.
+
+== Summer 1, Week 1
+card: Measuring angles
+tiles: 45° 90° 200°
+learn: protractor(65) | 65° | Put the middle of the protractor on the corner. Start from the zero on the line, then read round.
+ask: angletype reflex x2
+ask: angleguess reflex x2
+ask: protractor x2
+facts: 6 table t=6,7,8,9
+stretch: angleguess reflex
+stretch: angleorder
+together: Draw five angles with a ruler. Guess each one in degrees, then measure with a protractor.
+covers: 5S2 5S3
+
+== Summer 1, Week 2
+card: Missing angles
+tiles: 180° 360°
+learn: fan([50, 130], ['50°', '130°']) | 50 + 130 = 180 | Angles on a straight line add up to 180°. Angles all the way round a point add up to 360°.
+ask: missingangle on=line x2
+ask: missingangle on=point x2
+ask: missingangle on=line hard
+ask: rightturn
+facts: 6 bond to=180 by=10 / table t=9
+stretch: missingangle on=point,line hard
+stretch: missingangle on=cross
+together: Open a door. About what angle does it make with the wall? What is the angle on the other side?
+covers: 5S4 5S3
+
+== Summer 1, Week 3
+card: Regular shapes, rectangles and solids
+tiles: 5 6 8
+learn: beside([shape('hexagon'), shape('irregular hexagon')], {high:116, gap:40}) | | Both have six sides. Only the first is regular: all its sides are equal, and all its angles are too.
+ask: regular x2
+ask: rectangle ask=side,length w=6..20 h=3..12
+ask: volume count
+ask: net ask=name
+ask: solidparts ask=faces,edges,corners
+facts: 6 table t=6,7,8,9,12 form=div
+stretch: net ask=cube
+stretch: quad
+together: Draw a cube so it looks solid. Then draw a building made of cuboids.
+covers: 5S1 5S5 5S6
+
+== Summer 1, Week 4
+card: Reflections and translations
+tiles: ( 5 , 2 )
+learn: grid({x1:8, y1:6, points:[[2, 4, 'A'], [6, 4, 'B']], lines:[{x:4}]}) | A (2, 4) to B (6, 4) | A is two squares from the mirror line, so its reflection is two squares on the other side.
+ask: reflect x3
+ask: translate size=8 x2
+ask: translate size=8 say
+facts: 6 table t=6,7,8,9
+stretch: corner size=8 lean
+stretch: reflect size=10
+together: Write a word in capitals and hold it up to a mirror. Which letters look the same?
+covers: 5S7
+
+== Summer 1, Week 5
+card: Changing units
+tiles: 2.4 km 12 in
+learn: numberLine({from:0, to:3, step:0.1, every:1, dots:[2.4]}) | 2.4 km = 2,400 m | Times by 1,000 to go from kilometres to metres. Divide by 1,000 to go back.
+ask: convert pair=km:m,kg:g,l:ml places=1,2 x2
+ask: convert pair=m:cm,cm:mm places=1,2
+ask: imperial x2
+ask: lengths pair=km:m,kg:g,l:ml
+facts: 6 shift by=10,100,1000 op=x,÷ n=11..99 places=1 deep=2
+stretch: imperial
+stretch: story type=twomul max=400
+together: How tall are you in feet and inches? What is that in centimetres?
+covers: 5U1 5U2 5U7
+
+== Summer 1, Review
+card: Look back at Summer 1
+tiles: 90° + 90°
+facts: 6 table t=6,7,8,9,12 / known of=1/4,3/4,1/5,2/5,3/5 dir=percent
+together: Fold a paper aeroplane. How many right angles can you find once you unfold it?
+
+== Summer 2, Week 1
+card: Perimeter and area
+tiles: 8 × 5
+learn: figure([[0, 0, '8 cm'], [8, 0, '3 cm'], [8, 3, ''], [3, 3, ''], [3, 7, '3 cm'], [0, 7, '7 cm']]) | 8 × 3 + 3 × 4 = 36 cm² | Cut it into two rectangles. Work out each area, then add them.
+ask: rectangle ask=area unit=cm,m w=4..15 h=3..12 square
+ask: rectangle ask=perimeter,area unit=cm,m w=6..20 h=3..12
+ask: compound ask=perimeter unit=cm,m
+ask: compound ask=area unit=cm,m x2
+ask: countarea halves n=8..14
+facts: 6 table t=6,7,8,9,11,12
+stretch: rectangle ask=length,side w=8..20 h=3..12 unit=cm,m
+stretch: samearea
+together: Measure a room. How much carpet would it need, in square metres?
+covers: 5U3 5U4 5S5
+
+== Summer 2, Week 2
+card: Volume and capacity
+tiles: 4 × 3 × 2
+learn: cubes(4, 3, 2) | 4 × 3 × 2 = 24 cubes | One layer has four by three, which is twelve. There are two layers, so twenty-four cubes.
+ask: volume count x3
+ask: sense
+ask: jug unit=l,ml between point
+ask: decadd places=1,2 in=1..9
+facts: 6 power ask=cube,square n=2..10
+stretch: volume
+stretch: convert pair=l:ml places=2,3
+together: Which holds more: a tall thin glass or a short wide one? Pour water between them and see.
+covers: 5U5 5U7
+
+== Summer 2, Week 3
+card: Timetables and line graphs
+tiles: 09:45 10:20
+learn: table([['Mill Lane', '09:40', '10:10'], ['High Street', '09:55', '10:25'], ['Station', '10:10', '10:40']], {head:false}) | 09:40 to 10:10 is 30 minutes | Go down one column to follow a single bus. Go across a row to see when buses come.
+ask: timetable x2
+ask: timetable hard grain=5
+ask: linegraph ask=read,when
+ask: linegraph ask=change
+ask: timeconvert pair=minutes:hours,hours:days,seconds:minutes to=9 form=mixed,down
+facts: 6 bond to=60 by=5 / table t=6
+stretch: timetable hard
+stretch: duration to=1 d=70..190 grain=1 cross
+together: Plan a real trip using a bus or train timetable. When must you leave home?
+covers: 5D1 5D2 5U6
+
+== Summer 2, Week 4
+card: All four operations
+tiles: 6 × 5 = 30
+learn: bar(null, ['8', '8', '8', '+ 6'], [8, 8, 8, 6]) | 3 × 8 + 6 = 40 − 10 | The equals sign means both sides are worth the same. It does not mean the answer comes next.
+ask: equal max=500 min=100 take
+ask: rate x2
+ask: fractionof parts=3,4,5,8 each=12..60
+ask: story type=muladd max=400 t=12,15,24,25 n=4..12
+ask: story type=twomul max=600
+facts: 6 table t=6,7,8,9,12 form=gap
+stretch: machine max=300 op=x,+,-,÷ t=3,4,6,7 two back
+stretch: recipe
+together: Compare two sizes of the same thing in a shop. Which is better value for 100 g?
+covers: 5M10 5M11 5U7
+
+== Summer 2, Week 5
+card: Puzzles
+tiles: x + y
+learn: pyramid([['?'], [2.6, 3.1], [1.2, 1.4, 1.7]]) | 2.6 + 3.1 = 5.7 | Puzzles work with decimals too. Fill in what you can, and the rest will follow.
+ask: clues in=30..99 t=3,4,5
+ask: magic plus=3..30 by=2,3,5
+ask: two op=x n=4..15 from=6
+ask: sumdiff n=20..200 apart=60
+ask: pyramid n=50..400 back
+ask: decdivide by=2,4,5 q=11..99 places=1
+facts: 6 table t=6,7,8,9,11,12
+stretch: sequence step=3..9
+stretch: brackets
+together: Invent a rule machine. Someone gives you a number and you give one back. Can they guess the rule?
+covers: 5N5 5M9 5A4
+
+== Summer 2, Review
+card: Ready for Year 6
+tiles: 10,000,000
+facts: 6 table t=6,7,8,9,12 / known of=1/4,3/4,1/5,2/5,3/5,4/5 dir=percent,decimal
+stretch: clues in=30..99 t=3,4,5
+stretch: morepercent
+together: Look back at your first lesson this year. Write down three things you could not do then.

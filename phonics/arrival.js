@@ -1,6 +1,6 @@
 // Only blend a transition from raafays.com. Leave direct visits and Back alone.
 (() => {
-  if (location.hash !== '#blend' || !/^\/phonics\/(year-\d\/)?$/.test(location.pathname)) return;
+  if (location.hash !== '#blend' || !/^\/(phonics|maths)\/(year-\d\/)?$/.test(location.pathname)) return;
   try { history.replaceState(history.state, '', location.pathname + location.search); } catch {}
   const motion = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
   if (motion.matches || document.hidden || !Element.prototype.animate ||
