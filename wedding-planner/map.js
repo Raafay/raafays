@@ -112,7 +112,12 @@ globalThis.makeMap = async function (el, { data: D, onMove, onPick, pad, hold })
   const lights = new Lights(D, hold); let bubbles = new Map(), chosen = null, own = false, goal = null;
   /* while the map flies somewhere, everyone asks about the place it is going to, not about what passes by on the way */
   const fly = (to, mine, how) => { own = true; map.stop(); own = mine; goal = to; how ? map.flyTo({ ...to, ...how, ...(calm && { duration: 0 }) }) : map.jumpTo(to); };
-  const ready = new Promise(r => map.once('style.load', () => { map.addLayer(lights, 'places'); r(); }));
+  const NONE = { type: 'FeatureCollection', features: [] }; let ringed = '';
+  const ready = new Promise(r => map.once('style.load', () => {
+    map.addLayer(lights, 'places'); map.addSource('ring', { type: 'geojson', data: NONE, tolerance: 0 });              /* everything outside the chosen distance is dimmed */
+    map.addLayer({ id: 'beyond', type: 'fill', source: 'ring', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': NIGHT, 'fill-opacity': .5, 'fill-antialias': false } }, 'places');
+    map.addLayer({ id: 'ring', type: 'line', source: 'ring', filter: ['==', ['geometry-type'], 'LineString'], paint: { 'line-color': '#ffd9a0', 'line-opacity': .5, 'line-width': 1.3 } }, 'places'); r();
+  }));
   /* what can be seen between the search box and the list */
   const rect = () => {
     const p = pad(), w = el.clientWidth, h = el.clientHeight, sw = [p.left - 10, h - p.bottom + 14], ne = [w - p.right + 10, p.top - 10]; let at = q => map.unproject(q);
@@ -129,6 +134,13 @@ globalThis.makeMap = async function (el, { data: D, onMove, onPick, pad, hold })
   map.on('mousemove', e => { map.getCanvas().style.cursor = ''; });
   return {
     map, ready, rect, light: on => ready.then(() => lights.set(on)), grow() { lights.load(D); },
+    /* how close to look so that this many miles around a place fill the screen */
+    reach(p, far) { const q = pad(), w = el.clientWidth - q.left - q.right, h = el.clientHeight - q.top - q.bottom; return Math.min(13, Math.log2(40075016 * Math.cos(p.la * Math.PI / 180) * Math.max(120, Math.min(w, h * (innerWidth < 900 ? 1.5 : 1))) / (far * 3218.7 * 1.05) / 512)); },
+    ring(p, far) {
+      const key = p ? [p.la, p.lo, far].join() : ''; if (key === ringed) return; ringed = key;
+      const line = p && Array.from({ length: 121 }, (_, k) => { const a = k * Math.PI / 60; return [p.lo + far * 1.609 * Math.sin(a) / (111.32 * Math.cos(p.la * Math.PI / 180)), p.la + far * 1.609 * Math.cos(a) / 111.2]; });
+      ready.then(() => map.getSource('ring').setData(p ? { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[-40, 30], [40, 30], [40, 75], [-40, 75], [-40, 30]], line] } }, { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: line } }] } : NONE));
+    },
     go(p, zoom, now) { fly({ center: [p.lo, p.la], zoom, padding: pad() }, true, !now && { speed: 1.5, curve: 1.5 }); },
     level: () => goal ? goal.zoom : map.getZoom(), flying: () => !!goal, centre: () => goal ? { lng: goal.center[0], lat: goal.center[1] } : map.getCenter(),
     /* for the loading page: wait until the map is on screen, say where some of its lights are, then light it */
