@@ -7,7 +7,7 @@ const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const slug = s => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/['’]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('wedding.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('wedding.' + k, JSON.stringify(v)); } catch {} } };
-const num = n => n.toLocaleString('en-GB'), and = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1), wide = matchMedia('(min-width:900px)');
+const figure = new Intl.NumberFormat('en-GB'), num = n => figure.format(n), and = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1), wide = matchMedia('(min-width:900px)');
 const icon = (d, box = 20) => `<svg viewBox="0 0 ${box} ${box}" aria-hidden="true"><path d="${d}"/></svg>`;
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor"><path d="M12 20.5S3.500 15.600 3.500 9.400A4.600 4.600 0 0 1 12 7a4.600 4.600 0 0 1 8.500 2.400C20.500 15.600 12 20.500 12 20.500Z"/></svg>';
 const CROSS = `<button type="button" class="shut" aria-label="Close">${icon('m5 5 10 10m0-10L5 15')}</button>`, TICK = icon('m4 10.500 4 4 8-9');
@@ -55,8 +55,9 @@ function cutter() {                                              /* two big pict
   }
 }
 const fill = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { fill.unobserve(e.target); show(e.target); } }, { rootMargin: '500px' });
-const gone = im => (im.closest('.pic') || im).remove(), show = im => { im.onerror = () => gone(im); photo(+im.dataset.i).then(u => { if (u) im.src = u; else gone(im); }).catch(() => gone(im)); };
-const lazy = el => $$('img[data-i]:not([src])', el).forEach(im => fill.observe(im));
+const gone = im => (im.closest('.pic') || im).remove(), show = im => { im.onerror = () => gone(im); photo(+im.dataset.i).then(u => { if (u) { here.set(im.dataset.i, u); im.src = u; } else gone(im); }).catch(() => gone(im)); }, here = new Map();
+const lazy = el => $$('img[data-i]:not([src])', el).forEach(im => { const u = here.get(im.dataset.i); if (!u) return fill.observe(im); im.style.animation = 'none'; im.decoding = 'sync'; im.src = u; });
+const put = (box, h) => { if (box.now === h) return false; box.now = h; box.innerHTML = h; lazy(box); return true; };      /* a list that comes out the same is left alone, and photos already here do not fade in again */
 
 /* ---------- places ---------- */
 const asPlace = p => ({ n: p[0], a: p[1], la: p[2], lo: p[3], k: p[4], w: p[5], slug: p[6] });
@@ -100,7 +101,7 @@ function light() {
 }
 
 /* ---------- the list ---------- */
-const inside = (i, r) => off[i] ? r.all : la[i] > r.s && la[i] < r.n && lo[i] > r.w && lo[i] < r.e;      /* those with no town listed show up when the whole country is in view */
+const inside = (i, r) => r.all || !off[i] && la[i] > r.s && la[i] < r.n && lo[i] > r.w && lo[i] < r.e;      /* with the whole country in view everyone counts, also those hidden behind the title and those with no town listed */
 const rect = () => map ? { ...map.rect(), all: !S.place && !zoomed() } : S.place ? { s: S.place.la - .12, n: S.place.la + .12, w: S.place.lo - .2, e: S.place.lo + .2 } : { s: -90, n: 90, w: -180, e: 180, all: true };
 const people = () => S.cul && cult?.get(S.cul)?.n || '';
 function pool() {                                                /* three rings: names this culture, serves a near one, everyone else */
@@ -119,19 +120,25 @@ async function cards(ids) {
 }
 const chip = (t, on, data, c) => `<button type="button" class="chip" aria-pressed="${!!on}" ${data}>${t}${c ? ` <i>${num(c)}</i>` : ''}</button>`;
 const spot = () => S.place ? `around ${S.place.n}` : zoomed() ? 'on this part of the map' : `in ${LAND.name}`;
-const zoomed = () => map && map.map.getZoom() > 6.6;
+const zoomed = () => map && map.level() > 6.6;
+const view = v => {                                               /* start or near: on a phone the search box glides between its two places */
+  const b = document.body, f = $('#find'), at = () => { const { paddingLeft, paddingRight } = getComputedStyle(f); return [f.getBoundingClientRect().top, { paddingLeft, paddingRight }]; }; if (b.dataset.view === v) return;
+  const [y0, p0] = at(); b.dataset.view = v; if (wide.matches) return; bar(); const [y1, p1] = at(); if (Math.abs(y0 - y1) < 4 || b.classList.contains('loading') || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  f.animate([{ transform: `translateY(${y0 - y1}px)`, ...p0 }, { transform: 'none', ...p1 }], { duration: 380, easing: 'cubic-bezier(.3,.8,.3,1)' }); if (v === 'start') for (const e of [$('h1'), $('.lead')]) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420 });
+};
+const home = () => { view(S.cat || S.cul ? 'near' : 'start'); map?.all(); };                          /* back to the whole country. The view changes first, so that the map flies to where it will stay */
 let turn = 0;
 async function draw(keep) {
   const me = ++turn, box = $('#out'), { own, near, rest } = pool(), C = S.cul && cult?.get(S.cul); let h = '';
-  const view = S.place || S.cat || S.cul || zoomed() ? 'near' : 'start'; if (view !== document.body.dataset.view) { document.body.dataset.view = view; if (!S.place && !zoomed()) map?.all(); }
+  const at = S.place || S.cat || S.cul || zoomed() ? 'near' : 'start'; if (at !== document.body.dataset.view) { view(at); if (!S.place && !zoomed()) map?.all(); }
   if (!S.cat) {
     const only = C && !own.length && near.length, shown = own.reduce((k, i) => k + shows(i), 0), kin = C?.near ? and(C.near.filter(k => cult.get(k)?.i.length).slice(0, 3).map(k => cult.get(k).n)) : '';      /* nobody names this culture here: show who serves its neighbours */
     const count = {}, first = {}; for (const i of only ? near : own) for (const [k] of X.cats) if (X.m[i] >> CAT[k] & 1) { count[k] = (count[k] || 0) + 1; if (X.f[i] & 1 && X.kinds[X.k[i]][0] === CAT[k] && (first[k] === undefined || !(X.f[first[k]] & 16) && X.f[i] & 16)) first[k] = i; }
-    if (view === 'start' && X.hero) Object.assign(first, X.hero);
+    if (at === 'start' && X.hero) Object.assign(first, X.hero);
     h = `<h2>${C ? esc(/welcome/.test(C.n) ? C.n : C.n + ' weddings') : 'What do you need?'}</h2><p class="sub">${only ? `No supplier ${esc(spot())} names them yet. ${num(near.length)} serve${near.length === 1 ? 's' : ''} ${esc(kin)} weddings, so start there.` : `${own.length ? num(own.length) : 'No'} supplier${own.length === 1 ? '' : 's'} ${esc(spot())}${C ? own.length === 1 ? ' names them on its own website' : ' name them on their own websites' : shown ? `, ${num(shown)} with prices` : ''}.`}</p>${words(C)}<div class="trades">${X.cats.map(([k, t]) => `<button type="button" data-cat="${k}"${count[k] || near.length || !C ? '' : ' disabled'}>${first[k] !== undefined ? `<img alt="" data-i="${first[k]}">` : ''}<span>${esc(t)}<i>${num(count[k] || 0)}</i></span></button>`).join('')}</div>`;
     if (C && near.length && !only) h += `<p class="note">${near.length === 1 ? 'One more serves' : num(near.length) + ' more serve'} ${esc(kin)} weddings. Pick a trade to see them too.</p>`;
     if (!C && cult) { const F = new Map(); for (const c of cult.values()) F.set(c.f, [...(F.get(c.f) || []), c]); h += `<h2 class="part">Whose wedding is it?</h2><div class="group">${[...F.values()].flatMap(a => a.slice(0, a.length > 12 ? 3 : 2)).filter(c => c.i.length).map(c => chip(esc(c.n), false, `data-cul="${c.id}"`)).join('')}<button type="button" class="chip rest" data-all>All ${cult.size}</button></div>`; }
-    if (me !== turn) return; box.innerHTML = h; lazy(box); bubbles(only ? near : own, me); return;
+    if (me !== turn) return; put(box, h); bubbles(only ? near : own, me); return;
   }
   const t = X.cats[CAT[S.cat]][1], [one, many] = SAY[S.cat], kinds = {}; { const k = S.kind; S.kind = -1; const r = rect(); for (const i of byRank) if (X.kinds[X.k[i]][0] === CAT[S.cat] && trade(i) && (!strength || strength[i] || nearBy?.[i]) && inside(i, r)) kinds[X.k[i]] = (kinds[X.k[i]] || 0) + 1; S.kind = k; }
   const ks = Object.entries(kinds).sort((a, b) => b[1] - a[1]), asks = (ASK[S.cat] || []).filter(f => bit[f] !== undefined), steps = X.steps?.[S.cat] || [], used = S.facts.size + !!S.guests + S.priced + S.cheap + !!S.most;
@@ -148,21 +155,21 @@ async function draw(keep) {
     if (own.length + near.length < 12) body += await further(own, near, C, many);
     if (C && rest.length) body += `<h2 class="part">More ${esc(many)} ${esc(spot())}</h2><p class="sub">Their websites do not mention ${esc(C.n)} weddings, so ask first.</p>` + await cards(rest.slice(0, 12));
   }
-  if (me !== turn) return; const y = scrollY; box.innerHTML = h + body; lazy(box); if (keep) scrollTo(0, y); bubbles(own.concat(near), me); $('.row.sticky [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  if (me !== turn) return; const y = scrollY; bubbles(own.concat(near), me); if (!put(box, h + body)) return; if (keep) scrollTo(0, y); $('.row.sticky [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 const words = C => {                                              /* the culture's own words, counted among the suppliers on screen */
   if (!C?.w) return ''; const r = rect(), w = Object.entries(C.w).map(([t, a]) => [t, undo(a).filter(i => trade(i) && inside(i, r)).length]).filter(x => x[1] || x[0] === S.word).sort((a, b) => b[1] - a[1]).slice(0, 14);
   return w.length > 1 || S.word ? `<div class="row small words">${w.map(([t, c]) => chip(esc(t), t === S.word, `data-word="${esc(t)}"`, c)).join('')}</div>` : '';
 };
 async function further(own, near, C, many) {                     /* few or none in view: the nearest ones outside it */
-  if (!map) return ''; const c = map.map.getCenter(), have = new Set([...own, ...near]), a = [];
+  if (!map) return ''; const c = map.centre(), have = new Set([...own, ...near]), a = [];
   for (let i = 0; i < n; i++) if (!off[i] && !have.has(i) && trade(i) && (!strength || (wordSet ? wordSet[i] : strength[i]))) a.push([km(c.lat, c.lng, la[i], lo[i]), i]);
   if (!a.length) return own.length ? '' : `<p class="empty">Nobody ${C ? `naming ${esc(S.word || C.n + ' weddings')}` : 'like that'} is listed yet. Try another trade${S.facts.size || S.guests || S.priced || S.most ? ' or fewer filters' : ''}.</p>`;
   a.sort((x, y) => x[0] - y[0]); const ids = a.slice(0, 12).map(x => x[1]); further.ids = ids;
   return `<h2 class="part">${own.length ? 'A little further away' : `The nearest ${esc(many)}`}</h2><p class="sub">From ${miles(a[0][0])} to ${miles(a[Math.min(11, a.length - 1)][0])} away. <button type="button" id="far" style="text-decoration:underline;text-underline-offset:3px">Show them on the map</button></p>` + await cards(ids);
 }
 async function bubbles(ids, me) {
-  if (!map) return; const out = map.map.getZoom() < 7.4; if (out && !S.cul) return map.photos([]);
+  if (!map) return; const out = map.level() < 7.4; if (map.flying() || out && !S.cul) return map.photos([]);
   const pick = map.spread(ids.filter(i => X.f[i] & 1 && !(X.f[i] & 64) && !off[i]).slice(0, 260), out ? 92 : wide.matches ? 66 : 60, S.place).slice(0, out ? 7 : 26), got = (await Promise.all(pick.map(async i => { try { const [src, o] = await Promise.all([photo(i), detail(i)]); return src ? { i, src, name: o.n } : null; } catch { return null; } }))).filter(Boolean);
   if (me === turn) map.photos(got);
 }
@@ -172,19 +179,20 @@ const hashFor = () => { const a = [S.place?.slug || LAND.short, S.cat || 'all', 
 let expect = null;
 async function go(top) { S.shown = 24; if (S.cat === 'ceremony') await needWorship().catch(() => {}); const h = hashFor(); if (location.hash.slice(1) !== h) { if (h) { expect = h; location.hash = h; } else history.replaceState(null, '', location.pathname + location.search); from = h ? '#' + h : ''; } light(); draw(); if (top) raise(); }
 const raise = () => { const l = $('#list'); l.style.transition = 'none'; if (wide.matches) scrollTo({ top: 0 }); else if (scrollY > innerHeight * .5) scrollTo({ top: listTop(), behavior: 'instant' }); requestAnimationFrame(() => l.style.transition = ''); };      /* the list may be on its way to a new height: measure where it will end up */
-const listTop = () => $('#list').offsetTop - $('#top').offsetHeight + 8;
+const listTop = () => $('#list').offsetTop - (wide.matches ? $('#top').offsetHeight - 8 : strip() - 8);
+const strip = () => parseFloat(getComputedStyle($('#find')).top) + 54, rest = () => { const l = $('.lead'); return l.offsetTop + l.offsetHeight + 16; };      /* phones: the height of the strip the search box ends up in, and where the box sits before anything is scrolled */
 async function route() {
   const h = decodeURIComponent(location.hash.slice(1)); if (h === expect) { expect = null; if (!/^(s-|plan$)/.test(h)) { from = location.hash; shutAll(); } return; }
   if (h.startsWith('s-at-')) { await needWorship(); const i = worshipIds.id.indexOf(h.slice(5)); if (i >= 0) openSheet(worshipIds.at + i); return; }
   if (h.startsWith('s-')) { await needNames(); const i = names.findIndex((x, i) => needNames.id(i) === h.slice(2)); if (i >= 0) openSheet(i); return; }
   shutAll(); if (h === 'plan') return openPlan(); from = location.hash;
   const [p, c, k] = h.split('--'); if (k) await needCultures(); if (c === 'ceremony') await needWorship().catch(() => {}); S.cat = CAT[c] !== undefined ? c : ''; S.cul = k && cult.has(k) ? k : ''; plain(); S.word = ''; names_();
-  if (p && p !== LAND.short) { if (S.place?.slug !== p) { await needPlaces(); const f = lookup(p.replace(/-/g, ' ')), q = f.find(x => x.slug === p) || f[0]; if (q) { S.place = q; document.body.dataset.view = 'near'; map?.go(q, zoomFor(q)); } } } else { if (S.place) map?.all(); S.place = null; }
+  if (p && p !== LAND.short) { if (S.place?.slug !== p) { await needPlaces(); const f = lookup(p.replace(/-/g, ' ')), q = f.find(x => x.slug === p) || f[0]; if (q) { S.place = q; view('near'); map?.go(q, zoomFor(q)); } } } else if (S.place) { S.place = null; home(); }
   names_(); S.shown = 24; light(); draw();
 }
 function names_() { $('#where').value = S.place?.n || ''; $('#clear').hidden = !S.place; const w = $('#who'); $('span', w).textContent = people() || 'Any culture'; w.classList.toggle('on', !!S.cul); }
 function shutAll() { $$('dialog[open]').forEach(d => d.close()); }
-function choose(p) { S.place = p; names_(); document.body.dataset.view = 'near'; map?.go(p, zoomFor(p)); go(); if (!wide.matches) scrollTo({ top: 0, behavior: 'smooth' }); }
+function choose(p) { S.place = p; names_(); view('near'); map?.go(p, zoomFor(p)); go(); if (!wide.matches) scrollTo({ top: 0, behavior: 'smooth' }); }
 
 /* ---------- one supplier ---------- */
 let from = '';
@@ -262,9 +270,9 @@ document.addEventListener('click', e => {
   if (b.id === 'fold') { S.fold = !S.fold; return draw(true); }
   if (b.id === 'far') { map.fit(further.ids); if (!wide.matches) scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (b.id === 'who' || d.all !== undefined) return openPeople(); if (b.id === 'plan') { expect = 'plan'; location.hash = 'plan'; return openPlan(); }
-  if (b.id === 'clear') { S.place = null; names_(); map?.all(); go(); return $('#where').focus(); } if (b.id === 'tomap') return scrollTo({ top: 0, behavior: 'smooth' });
+  if (b.id === 'clear') { S.place = null; names_(); home(); go(); return $('#where').focus(); } if (b.id === 'tomap') return scrollTo({ top: 0, behavior: 'smooth' });
   if (b.classList.contains('more')) { S.shown += 24; return draw(true); }
-  if (b.classList.contains('back') && document.body.dataset.view === 'near') { e.preventDefault(); S.place = null; S.cat = S.cul = S.word = ''; plain(); names_(); map?.all(); go(); scrollTo(0, 0); }
+  if (b.classList.contains('back') && document.body.dataset.view === 'near') { e.preventDefault(); S.place = null; S.cat = S.cul = S.word = ''; plain(); names_(); scrollTo(0, 0); home(); go(); }
 });
 /* closing a sheet puts back the address you came from */
 function back() { shutAll(); }
@@ -292,11 +300,16 @@ for (const d of $$('dialog')) {
 }
 $$('#zoom button').forEach((b, k) => b.addEventListener('click', () => k === 2 ? map?.all() : map?.zoom(k ? -1 : 1)));
 document.addEventListener('mouseover', e => { const c = e.target.closest?.('.card'); if (map && wide.matches) map.choose(c ? +c.dataset.i : null); });
-const bar = () => { const up = !wide.matches && $('#list').getBoundingClientRect().top < $('#top').offsetHeight + 4; document.body.classList.toggle('up', up); $('#tomap').hidden = !(up || (!wide.matches && scrollY > innerHeight * .28)); };
+/* phones: as the page moves, make room for the heart beside the search box and fill the strip behind it once the list is there. Nothing here may change the height of anything, or the page would start chasing its own tail */
+let last = ''; const bar = () => {
+  if (wide.matches) { if (last) { last = ''; $('#top').removeAttribute('style'); document.body.classList.remove('up'); } return; }
+  const h = strip(), y = $('#list').getBoundingClientRect().top, s = Math.min(1, Math.max(0, (h + 62 - $('#find').getBoundingClientRect().top) / 70)).toFixed(3), to = Math.min(h, Math.max(0, y + 24)).toFixed(1); $('#tomap').hidden = scrollY < $('#map').clientHeight * .28;
+  if (last === (last = s + ' ' + to)) return; const t = $('#top').style; t.setProperty('--s', s); t.setProperty('--y', to + 'px'); document.body.classList.toggle('up', y < h - 30);
+};
 addEventListener('scroll', bar, { passive: true }); addEventListener('hashchange', route); wide.addEventListener('change', () => { bar(); map?.resize(); });
 
 /* ---------- start ---------- */
-const pad = () => { if (wide.matches) return { top: 26, bottom: 26, left: 26, right: 26 }; const t = $('#top').getBoundingClientRect(), near = document.body.dataset.view === 'near'; return { top: near ? 70 : Math.min(t.height, 268), bottom: near ? Math.max(330, innerHeight * .46) : 172, left: 14, right: 14 }; };
+const pad = () => { if (wide.matches) return { top: 26, bottom: 26, left: 26, right: 26 }; const near = document.body.dataset.view === 'near'; return { top: near ? 70 : Math.min(rest() + 62, 268), bottom: near ? Math.max(330, $('#map').clientHeight * .46) : 190, left: 14, right: 14 }; };
 (async () => {
   const load = window.loader, step = x => load?.step(x);
   badge(); best = pull('best.json').catch(() => ({})); needCultures().then(() => { step(.45); if (X && !S.cat && !S.cul) draw(true); }).catch(() => {});

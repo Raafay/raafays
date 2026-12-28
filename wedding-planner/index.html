@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="lib/maplibre-gl.css?v=ab1e70d59ec4">
-<link rel="stylesheet" href="style.css?v=40a958bc6f66">
+<link rel="stylesheet" href="style.css?v=92d490fc4e35">
 <noscript><style>#load{display:none}</style></noscript>
 <script defer src="/count.js"></script>
 </head>
@@ -66,7 +66,8 @@ window.loader = (() => {
     if (shown > .9 && f < .5) { const [x, y, d] = ring({ r: 1, u: -1.05, v: 0, o: 1.13 }, t), tw = .55 + .45 * Math.abs(Math.sin(t * 2.6)), q = R * .5 * tw * ease((shown - .9) / .08) * (1 - ease(f / .4)); g.globalAlpha = 1; for (const [w, h] of [[q, q * .055], [q * .055, q], [q * .3, q * .3]]) g.drawImage(dot, x - w, y - h, w * 2, h * 2); }
     if (!end || f < 2.3) raf = calm && !end ? 0 : requestAnimationFrame(draw); else el.remove();
   }
-  let j = Math.floor(rnd() * SAY.length); const turn = () => { if (end) return; word.textContent = SAY[j++ % SAY.length]; word.dir = 'auto'; word.getAnimations?.().forEach(a => a.cancel()); word.animate?.([{ opacity: 0, transform: 'translateY(9px)' }, { opacity: 1, transform: 'none', offset: .22 }, { opacity: 1, transform: 'none', offset: .84 }, { opacity: 0, transform: 'translateY(-7px)' }], { duration: 760, easing: 'ease-out', fill: 'forwards' }); };
+  let j = Math.floor(rnd() * SAY.length); const turn = () => { if (end) return; word.textContent = SAY[j++ % SAY.length]; word.dir = 'auto'; if (!word.animate) return; hush(); word.animate([{ opacity: 0, transform: 'translateY(9px)' }, { opacity: 1, transform: 'none', offset: .22 }, { opacity: 1, transform: 'none', offset: .84 }, { opacity: 0, transform: 'translateY(-7px)' }], { duration: 760, easing: 'ease-out' }); };
+  const hush = () => { word.getAnimations?.().forEach(a => a.cancel()); word.style.opacity = 0; };      /* the word is hidden unless something is showing it, so it can never pop back */
   let clock = calm ? 0 : setTimeout(() => { turn(); clock = setInterval(turn, 760); }, seen ? 500 : 900);
   size(); addEventListener('resize', size); document.body.classList.add('loading'); raf = requestAnimationFrame(draw);
   return {
@@ -74,7 +75,7 @@ window.loader = (() => {
     /* points: where each light should land, [x, y, when] in pixels and seconds. Resolves when the page may show itself */
     async done(points) {
       if (end) return; const least = calm ? 0 : seen ? 700 : 1900, wait = least - (now() - t0); step = 1; if (wait > 0) await new Promise(r => setTimeout(r, wait)); clearInterval(clock); clearTimeout(clock); to = typeof points === 'function' ? points(N) : points; end = now(); if (!raf) raf = requestAnimationFrame(draw);
-      word.animate?.([{ opacity: getComputedStyle(word).opacity }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); el.classList.add('out'); el.removeAttribute('role'); document.body.classList.remove('loading'); removeEventListener('resize', size); setTimeout(() => el.remove(), 2600);
+      const o = getComputedStyle(word).opacity; hush(); word.animate?.([{ opacity: o }, { opacity: 0 }], { duration: 200 }); el.classList.add('out'); el.removeAttribute('role'); document.body.classList.remove('loading'); removeEventListener('resize', size); setTimeout(() => el.remove(), 2600);
     }
   };
 })();
@@ -112,7 +113,7 @@ window.loader = (() => {
 <dialog id="mine" aria-labelledby="mineh"></dialog>
 
 <script src="lib/maplibre-gl.js?v=e9981d3455ab" defer></script>
-<script src="map.js?v=082542c86f50" defer></script>
-<script src="app.js?v=d862923541a6" defer></script>
+<script src="map.js?v=68e99589f31e" defer></script>
+<script src="app.js?v=b7bd4979bc26" defer></script>
 </body>
 </html>

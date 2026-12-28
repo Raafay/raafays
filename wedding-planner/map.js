@@ -99,16 +99,27 @@ class Lights {
 /* ---------- putting it together ---------- */
 globalThis.makeMap = async function (el, { data: D, onMove, onPick, pad, hold }) {
   await Promise.all([document.fonts.load('500 24px "Gabarito Medium"', 'Aé'), document.fonts.ready]).catch(() => {});
+  if (innerWidth < 900) STYLE.sources.relief.url = 'map/relief-s.webp';      /* the same picture at half the size, a quarter of the memory */
   STYLE.sources.v.maxzoom = (await list()).to; maplibregl.addProtocol('wp', async r => { const [z, x, y] = r.url.slice(5).split('/').map(Number); return { data: await tile(z, x, y) }; });
-  const UK = [-7.9, 49.9, 1.8, 58.75];
-  const aim = ([w, s, e, n], room = 0, most = 7) => { const p = pad(), W = el.clientWidth - p.left - p.right - room * 2, H = el.clientHeight - p.top - p.bottom - room * 2, x = [mx(w), mx(e)], y = [my(n), my(s)], z = Math.log2(Math.min(Math.max(60, W) / Math.max(1e-7, x[1] - x[0]), Math.max(60, H) / Math.max(1e-7, y[1] - y[0])) / 512), c = (y[0] + y[1]) / 2; return { center: [(w + e) / 2, Math.atan(Math.sinh(Math.PI * (1 - 2 * c))) * 180 / Math.PI], zoom: Math.min(most, z), padding: p }; };
+  const UK = [-7.9, 49.9, 1.8, 58.75], LEAST = 3.72;
+  const aim = ([w, s, e, n], room = 0, most = 7) => {
+    const p = pad(), W = el.clientWidth - p.left - p.right - room * 2, H = el.clientHeight - p.top - p.bottom - room * 2, x = [mx(w), mx(e)], y = [my(n), my(s)], c = (y[0] + y[1]) / 2; let z = Math.log2(Math.min(Math.max(60, W) / Math.max(1e-7, x[1] - x[0]), Math.max(60, H) / Math.max(1e-7, y[1] - y[0])) / 512);
+    if (z < LEAST) { z = LEAST; p.top = Math.max(0, el.clientHeight - p.bottom - (y[1] - y[0]) * 512 * 2 ** z); }      /* a short screen: the south rests just above the list and the far north goes behind the title */
+    return { center: [(w + e) / 2, Math.atan(Math.sinh(Math.PI * (1 - 2 * c))) * 180 / Math.PI], zoom: Math.min(most, z), padding: p };
+  };
   const map = new maplibregl.Map({ container: el, style: STYLE, ...aim(UK), minZoom: 3.6, maxZoom: 15, maxBounds: [[-34, 38], [26, 69]], attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, renderWorldCopies: false, fadeDuration: calm ? 0 : 200, maxPitch: 0 });
   map.jumpTo(aim(UK)); map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation(); map.getCanvas().setAttribute('aria-label', 'Map of suppliers. Use the arrow keys to move and plus or minus to zoom.');
-  const lights = new Lights(D, hold); let bubbles = new Map(), chosen = null, own = false;
+  const lights = new Lights(D, hold); let bubbles = new Map(), chosen = null, own = false, goal = null;
+  /* while the map flies somewhere, everyone asks about the place it is going to, not about what passes by on the way */
+  const fly = (to, mine, how) => { own = true; map.stop(); own = mine; goal = to; how ? map.flyTo({ ...to, ...how, ...(calm && { duration: 0 }) }) : map.jumpTo(to); };
   const ready = new Promise(r => map.once('style.load', () => { map.addLayer(lights, 'places'); r(); }));
   /* what can be seen between the search box and the list */
-  const rect = () => { const p = pad(), w = el.clientWidth, h = el.clientHeight, a = map.unproject([p.left - 10, h - p.bottom + 14]), b = map.unproject([w - p.right + 10, p.top - 10]); return { w: a.lng, s: a.lat, e: b.lng, n: b.lat }; };
-  map.on('moveend', () => { const mine = own; own = false; onMove(!mine); });
+  const rect = () => {
+    const p = pad(), w = el.clientWidth, h = el.clientHeight, sw = [p.left - 10, h - p.bottom + 14], ne = [w - p.right + 10, p.top - 10]; let at = q => map.unproject(q);
+    if (goal) { const S = 512 * 2 ** goal.zoom, q = goal.padding, x = mx(goal.center[0]), y = my(goal.center[1]); at = ([a, b]) => ({ lng: (x + (a - (q.left + w - q.right) / 2) / S) * 360 - 180, lat: Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + (b - (q.top + h - q.bottom) / 2) / S)))) * 180 / Math.PI }); }
+    const a = at(sw), b = at(ne); return { w: a.lng, s: a.lat, e: b.lng, n: b.lat };
+  };
+  map.on('moveend', () => { const mine = own; own = false; goal = null; onMove(!mine); });
   map.on('click', e => {
     const z = map.getZoom(), c = map.unproject([e.point.x + 1, e.point.y]), one = Math.abs(c.lng - e.lngLat.lng), reach = z < 9 ? 26 : 20; let best = -1, bd = reach * reach, close = 0;
     for (let i = 0; i < lights.n; i++) if (lights.now[i] > 40) { const dx = (D.lo[i] - e.lngLat.lng) / one, dy = (D.la[i] - e.lngLat.lat) / one / Math.cos(D.la[i] * Math.PI / 180); const d = dx * dx + dy * dy; if (d < reach * reach) close++; if (d < bd) { bd = d; best = i; } }
@@ -118,7 +129,8 @@ globalThis.makeMap = async function (el, { data: D, onMove, onPick, pad, hold })
   map.on('mousemove', e => { map.getCanvas().style.cursor = ''; });
   return {
     map, ready, rect, light: on => ready.then(() => lights.set(on)), grow() { lights.load(D); },
-    go(p, zoom, now) { own = true; const to = { center: [p.lo, p.la], zoom, padding: pad() }; now ? map.jumpTo(to) : map.flyTo({ ...to, speed: 1.5, curve: 1.5, ...(calm && { duration: 0 }) }); },
+    go(p, zoom, now) { fly({ center: [p.lo, p.la], zoom, padding: pad() }, true, !now && { speed: 1.5, curve: 1.5 }); },
+    level: () => goal ? goal.zoom : map.getZoom(), flying: () => !!goal, centre: () => goal ? { lng: goal.center[0], lat: goal.center[1] } : map.getCenter(),
     /* for the loading page: wait until the map is on screen, say where some of its lights are, then light it */
     drawn: () => new Promise(r => { const t = setTimeout(r, 2600); map.once('idle', () => { clearTimeout(t); r(); }); map.triggerRepaint(); }),
     landing(k) {
@@ -126,8 +138,8 @@ globalThis.makeMap = async function (el, { data: D, onMove, onPick, pad, hold })
       return seen.length > 20 ? Array.from({ length: k }, (_, i) => seen[i % seen.length]) : null;
     },
     begin() { lights.held = false; lights.t0 = performance.now() + (calm ? 0 : 720); lights.first = true; map.triggerRepaint(); },
-    all() { own = true; map.flyTo({ ...aim(UK), speed: 1.6, ...(calm && { duration: 0 }) }); },
-    fit(ids) { let w = 9, s = 99, e = -99, n = -99; for (const i of ids) if (!D.off[i]) { w = Math.min(w, D.lo[i]); e = Math.max(e, D.lo[i]); s = Math.min(s, D.la[i]); n = Math.max(n, D.la[i]); } if (e < -90) return; own = false; map.flyTo({ ...aim([w, s, e, n], 44, 12.5), speed: 1.4, ...(calm && { duration: 0 }) }); },
+    all() { fly(aim(UK), true, { speed: 1.6 }); },
+    fit(ids) { let w = 9, s = 99, e = -99, n = -99; for (const i of ids) if (!D.off[i]) { w = Math.min(w, D.lo[i]); e = Math.max(e, D.lo[i]); s = Math.min(s, D.la[i]); n = Math.max(n, D.la[i]); } if (e < -90) return; fly(aim([w, s, e, n], 44, 12.5), false, { speed: 1.4 }); },
     zoom(d) { map.zoomTo(map.getZoom() + d, { duration: calm ? 0 : 350 }); }, resize() { map.resize(); },
     spread(ids, room = 58, place) {                                      /* of these, the ones whose photos would not cover each other */
       const got = [], p = pad(), R = el.clientWidth - p.right - 22, B = el.clientHeight - p.bottom - 34, t = place && map.project([place.lo, place.la]), half = place ? 34 + place.n.length * 5 : 0; for (const i of ids) { const q = map.project([D.lo[i], D.la[i]]); if (t && Math.abs(t.x - q.x) < half && Math.abs(t.y - q.y) < 38) continue; if (q.x > p.left + 18 && q.x < R && q.y > p.top + 20 && q.y < B && got.every(g => Math.hypot(g.x - q.x, g.y - q.y) > room)) got.push({ i, x: q.x, y: q.y }); if (got.length >= 26) break; } return got.map(g => g.i);

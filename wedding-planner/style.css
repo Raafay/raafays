@@ -21,22 +21,21 @@ h1,h2{line-height:1;letter-spacing:-.04em;text-wrap:balance}
 #load canvas{position:absolute;inset:0;width:100%;height:100%}
 #load p{position:absolute;left:0;right:0;text-align:center;font-size:clamp(2.1rem,9.6vw,3.3rem);font-weight:750;letter-spacing:-.035em;line-height:1.25;padding:0 20px}
 #load p[dir=auto]{letter-spacing:-.01em}
-#top,#list,#credit,#zoom{transition:opacity .6s .35s,transform .75s .25s cubic-bezier(.2,.8,.2,1)}
-body.loading :is(#top,#credit,#zoom){opacity:0}
+#top>*,#list,#credit,#zoom{transition:opacity .6s .35s,transform .75s .25s cubic-bezier(.2,.8,.2,1)}
+body.loading :is(#top>*,#credit,#zoom){opacity:0}
 body.loading #list{transform:translateY(120px);opacity:0}
 
 /* the map fills the screen; on a phone the list slides up over it */
 #map{position:fixed!important;inset:0 0 auto;height:100svh;background:var(--night)}
 #map canvas{outline-offset:-4px}
 #map.still{background:var(--night) url(map/relief.webp) center/cover}
-#top{position:fixed;z-index:4;inset:0 0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px 12px;color:#fff;pointer-events:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 10px}
-#top>*{pointer-events:auto}
+#top{color:#fff}
 .back{display:inline-flex;align-items:center;gap:7px;height:40px;text-decoration:none;font-weight:500;color:#d8e0f5;justify-self:start}
 .back svg{width:17px;height:17px}
 h1{grid-column:1/-1;font-size:clamp(2.9rem,14.2vw,4.3rem);font-weight:800;letter-spacing:-.055em;line-height:.9;margin:6px 0 10px -2px;pointer-events:none!important;text-shadow:0 2px 24px #050b1acc}
 .lead{grid-column:1/-1;font-size:1.0625rem;line-height:1.28;max-width:19.5em;color:#d8e0f5;pointer-events:none!important;text-shadow:0 1px 12px #050b1a;margin-bottom:16px;text-wrap:pretty}
 #find{grid-column:1/-1;position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-.where,#who{height:50px;border-radius:99px;background:#fff;color:var(--ink);box-shadow:0 4px 24px #050b1a66}
+.where,#who{height:50px;border-radius:99px;background:#fff;color:var(--ink);box-shadow:0 3px 10px #050b1a4d}
 .where{display:flex;align-items:center;padding-left:16px;gap:9px}
 .where svg{width:20px;height:20px;color:var(--soft)}
 .where input{flex:1;min-width:0;height:100%;border:0;background:none;font-size:1.0625rem;font-weight:500;padding:0 14px 0 0;border-radius:0 99px 99px 0;outline-offset:-3px;text-overflow:ellipsis}
@@ -55,33 +54,46 @@ h1{grid-column:1/-1;font-size:clamp(2.9rem,14.2vw,4.3rem);font-weight:800;letter
 #hits b{font-weight:600}
 #hits span{color:var(--soft)}
 #hits .none{cursor:default;background:none;color:var(--soft)}
-#plan{grid-row:1;grid-column:3;position:relative;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#ffffff1f}
+#plan{grid-row:1;grid-column:3;position:relative;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#242a38}
 #plan svg{width:23px;height:23px}
 #plan.has svg{fill:currentColor}
 #plan b{position:absolute;top:-3px;right:-4px;min-width:20px;height:20px;border-radius:10px;padding:0 5px;background:var(--rose);color:#fff;font-size:.8125rem;line-height:20px;text-align:center;font-weight:700}
 #plan b:empty{display:none}
 
-/* once something is picked, or the list is pulled up, the top shrinks to one row */
-body:is([data-view=near],.up) #top{grid-template-columns:auto minmax(0,1fr) auto;padding-bottom:10px;transition:background .25s}
-body:is([data-view=near],.up) :is(h1,.lead){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;margin:0}
-body:is([data-view=near],.up) .back{width:40px;justify-content:center;margin-left:-6px}
-body:is([data-view=near],.up) .back span{position:absolute;clip-path:inset(50%);width:1px;overflow:hidden}
-body:is([data-view=near],.up) #find{grid-row:1;grid-column:2}
-body:is([data-view=near],.up) :is(.where,#who){height:44px}
-body:is([data-view=near],.up) #clear{height:44px;width:36px;margin-left:-6px}
-body:is([data-view=near],.up) .where{padding-left:15px;gap:7px}
-body:is([data-view=near],.up) .where>svg{display:none}
-body:is([data-view=near],.up) .where input{padding-right:6px}
-@media(max-width:899px){body:is([data-view=near],.up) .where input::placeholder{font-size:.93em;letter-spacing:-.015em}}
-body:is([data-view=near],.up) #who{padding:0 8px 0 13px;max-width:35vw;font-size:.9688rem;gap:2px}
-body:is([data-view=near],.up) #top{gap:0 7px;padding-inline:14px}
-body:is([data-view=near],.up) .back{width:34px;margin-left:-6px}
-body:is([data-view=near],.up) #find{gap:6px}
-body:is([data-view=near],.up) #hits{top:52px;left:-44px;right:-54px}
-body.up #top{background:var(--paper);color:var(--ink);box-shadow:0 1px 0 var(--line)}
-body.up :is(.where,#who:not(.on)){background:var(--wash);box-shadow:none}
-body.up :is(.back,#plan){color:var(--ink)}
-body.up #plan{background:var(--wash)}
+/* On a phone the title and the search box are part of the page, so they move exactly with your finger; the search box stops at the top by itself.
+   #top is as tall as the page to let it stay there. app.js only sets two numbers, and neither of them can move the page:
+   --s, 0 to 1: how far the search box has made room for the heart. --y: how high up the strip behind the search box is filled, which is as far as the list's own words have come. */
+@media(max-width:899px){
+ :root{--in:calc(env(safe-area-inset-top) + 14px)}
+ body{position:relative;display:flow-root}
+ #top{position:absolute;inset:0;padding:var(--in) 16px 0;pointer-events:none;--s:0;--p:var(--s);--y:calc(var(--in) + 54px)}
+ #top>*{z-index:4}
+ :is(h1,.lead){position:relative}
+ #top::before{content:"";position:fixed;z-index:3;inset:0 0 auto;height:calc(var(--in) + 54px);background:var(--paper);clip-path:inset(var(--y) 0 0)}
+ #top::after{content:"";position:fixed;z-index:3;inset:calc(var(--in) + 54px) 0 auto;height:1px;background:var(--line);opacity:0;transition:opacity .2s}
+ #top :is(a,button,.where,#hits){pointer-events:auto}
+ #top :is(a,button,.where){transition:background-color .2s,color .2s,box-shadow .2s,opacity .6s .35s}
+ .back{position:absolute;top:calc(var(--in) + 2px);left:16px}
+ #plan{position:fixed;top:var(--in);right:14px}
+ h1{margin-top:50px}
+ #find{position:sticky;top:var(--in);padding-right:calc(var(--p)*50px)}
+ .where,#who{height:calc(50px - var(--p)*6px)}
+ .where>svg{width:calc(20px*(1 - var(--p)));margin-right:calc(var(--p)*-9px);opacity:calc(1 - var(--p)*1.7)}
+ body[data-view=near] #top{--p:1}
+ body[data-view=near] :is(h1,.lead){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;margin:0}
+ body[data-view=near] #find{padding-left:28px;gap:6px}
+ body[data-view=near] .back{position:fixed;width:34px;left:8px;justify-content:center}
+ body[data-view=near] .back span{position:absolute;clip-path:inset(50%);width:1px;overflow:hidden}
+ body[data-view=near] #who{padding:0 8px 0 13px;max-width:35vw;font-size:.9688rem;gap:2px}
+ body[data-view=near] .where input::placeholder{font-size:.93em;letter-spacing:-.015em}
+ body[data-view=near] .where input{padding-right:6px}
+ body[data-view=near] #clear{width:36px;margin-left:-6px}
+ #clear{height:100%}
+ body.up #top::after{opacity:1}
+ body.up :is(.where,#who:not(.on)){background:var(--wash);box-shadow:none}
+ body.up :is(.back,#plan){color:var(--ink)}
+ body.up #plan{background:var(--wash)}
+}
 body[data-view=near]{--peek:max(330px,46svh)}
 
 #list{position:relative;z-index:2;margin-top:calc(100svh - var(--peek));min-height:100svh;background:var(--paper);border-radius:26px 26px 0 0;padding:20px 14px calc(96px + env(safe-area-inset-bottom));box-shadow:0 -10px 50px #050b1a73;transition:margin-top .45s cubic-bezier(.3,.8,.3,1)}
@@ -148,6 +160,8 @@ footer a{color:inherit}
 
 #tomap{position:fixed;z-index:5;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);height:48px;padding:0 21px 0 18px;border-radius:99px;background:var(--ink);color:#fff;font-weight:650;display:inline-flex;align-items:center;gap:8px;box-shadow:0 8px 30px #050b1a59}
 #tomap svg{width:20px;height:20px;stroke-width:1.6}
+#tomap{animation:lift .22s ease-out}
+@keyframes lift{from{opacity:0;transform:translate(-50%,14px)}}
 #zoom{display:none}
 #credit{position:fixed;z-index:1;left:14px;bottom:calc(var(--peek) + 7px);font-size:.75rem;color:#93a1c4;transition:bottom .45s cubic-bezier(.3,.8,.3,1)}
 #credit a{color:inherit;text-decoration:none}
@@ -228,17 +242,25 @@ blockquote{margin:12px 0 0;padding:0;font-size:1.0625rem;line-height:1.4;color:#
  :root{--side:clamp(480px,41vw,640px)}
  body,body[data-view=near]{--peek:0px}
  #map{left:var(--side);height:100vh}
- #top{position:sticky;top:0;width:var(--side);background:var(--paper);color:var(--ink);padding:22px 26px 14px}
+ #top{position:sticky;z-index:4;top:0;width:var(--side);background:var(--paper);color:var(--ink);padding:22px 26px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 10px}
  .back,.lead{color:var(--soft);text-shadow:none}
  h1{text-shadow:none;font-size:clamp(3.4rem,5.3vw,4.6rem);margin-top:2px}
  .lead{font-size:1.1875rem;max-width:22em}
  .where,#who:not(.on){background:var(--wash);box-shadow:none}
  #who{box-shadow:none;max-width:220px}
  #plan{background:var(--wash);color:var(--ink)}
- body:is([data-view=near],.up) #top{padding:16px 26px 12px;grid-template-columns:auto minmax(0,1fr) auto}
- body:is([data-view=near],.up) #who{max-width:200px}
- body:is([data-view=near],.up) #hits{left:0;right:0}
- body.up #top{box-shadow:none}
+ body[data-view=near] #top{padding:16px 26px 12px;gap:0 7px}
+ body[data-view=near] :is(h1,.lead){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;margin:0}
+ body[data-view=near] .back{width:34px;justify-content:center;margin-left:-6px}
+ body[data-view=near] .back span{position:absolute;clip-path:inset(50%);width:1px;overflow:hidden}
+ body[data-view=near] #find{grid-row:1;grid-column:2;gap:6px}
+ body[data-view=near] :is(.where,#who){height:44px}
+ body[data-view=near] #clear{height:44px;width:36px;margin-left:-6px}
+ body[data-view=near] .where{padding-left:15px;gap:7px}
+ body[data-view=near] .where>svg{display:none}
+ body[data-view=near] .where input{padding-right:6px}
+ body[data-view=near] #who{padding:0 8px 0 13px;max-width:200px;font-size:.9688rem;gap:2px}
+ body[data-view=near] #hits{top:52px}
  #list{width:var(--side);margin-top:0;border-radius:0;box-shadow:none;padding:10px 26px 60px;min-height:70vh}
  #list::before,#tomap{display:none!important}
  .row{margin:0 -26px;padding-inline:26px}
