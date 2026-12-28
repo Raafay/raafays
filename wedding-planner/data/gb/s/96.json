@@ -23,7 +23,7 @@
 {"id":"studio-11-newport","n":"Studio 11","t":"Newport","ph":"01633546646","fb":"776030869073686","w":"www.southwalesstudiohire.co.uk","ty":[450,1450,0,20],"x":1},
 {"id":"the-blush-room","n":"The Blush Room","t":"Newport","pc":"NP20","ph":"07768228422","fb":"1990659347816917","ty":[85,170,0,50],"x":1},
 {"id":"the-new-salad-dodger","n":"The New Salad Dodger","t":"Pillgwenlly, Newport","pc":"NP20","ph":"07753831050","fb":"246522555849931","ty":[9.95,32,1,50],"x":1},
-{"id":"toastmaster-bruno-cook","n":"Toastmaster Bruno Cook","t":"Dinas Powys, Cardiff","pc":"CF64","ph":"07931204461","ty":[110,360,0,45],"x":1},
+{"id":"toastmaster-bruno-cook","n":"Toastmaster Bruno Cook","t":"Dinas Powys, Cardiff","pc":"CF64","ph":"07931204461","ty":[275,450,0,0],"x":1},
 {"id":"wedding-photographers-newport","n":"Wedding Photographers Newport","t":"Newport","pc":"NP20","ph":"01633549452","ty":[450,1450,0,20],"x":1},
 {"id":"welsh-weddings","n":"Welsh Weddings","t":"Grangetown, Cardiff","pc":"CF11","ph":"02920238589","ty":[595,2600,0,0],"x":1,"cu":["welsh"]},
 {"id":"bt-data-centre","n":"BT Data Centre","t":"Cogan, Cardiff","ad":"Ty Cynnal, Penarth","pc":"CF11 0SW","fb":"113748012024419","ty":[500,6000,0,50]},

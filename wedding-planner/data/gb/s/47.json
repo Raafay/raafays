@@ -151,7 +151,7 @@
 {"id":"all-kinds-of-live-jazz","n":"All Kinds of Live Jazz","t":"Bridgwater","a":"Somerset","ad":"26b Durleigh Rd, Bridgwater","pc":"TA6 7HR","ph":"01278425479","w":"www.charliesax.co.uk","ty":[620,1500,0,50]},
 {"id":"amour-bridal","n":"Amour Bridal","t":"Norton Fitzwarren, Taunton","a":"Somerset","ad":"9 Station Rd, Norton Fitzwarren","pc":"TA2 6RF","ph":"01823352552","ty":[525,1350,0,50]},
 {"id":"andrea-mattia-concessions","n":"Andrea Mattia Concessions","t":"Bawdrip","a":"Somerset","pc":"TA7","ph":"01278686525","w":"www.andreamattiaconcessions.com/offline.html","ty":[10,32,1,50],"x":1},
-{"id":"ben-ford-carriages","n":"Ben Ford Carriages","t":"Stogursey","a":"Somerset","pc":"TA5","ph":"01278652498","w":"www.benfordcarriages.co.uk","ty":[160,350,0,50],"x":1},
+{"id":"ben-ford-carriages","n":"Ben Ford Carriages","t":"Stogursey","a":"Somerset","pc":"TA5","ph":"01278652498","w":"www.benfordcarriages.co.uk","x":1},
 {"id":"bloomnbelle","n":"Bloom'n'Belle","t":"Woolavington","a":"Somerset","ad":"22 Vicarage Road, Bridgwater","pc":"TA7 8DX","ph":"07753404078","ty":[35,310,0,30]},
 {"id":"bridgwater-railway-station","n":"Bridgwater Railway Station","t":"Bridgwater","a":"Somerset","ph":"01278421599","fb":"106154755321423","ty":[620,1500,0,50]},
 {"id":"buds-n-blooms-taunton","n":"Buds N Blooms","t":"Taunton","a":"Somerset","ad":"50 Bridge St, Taunton","pc":"TA1 1UD","ph":"01823283701","w":"www.floristsintaunton.co.uk","ty":[40,495,0,35]},
@@ -197,4 +197,4 @@
 {"id":"allegrezza-string-quartet","n":"Allegrezza String Quartet","t":"Cannington","a":"Somerset","pc":"TA5","ph":"07815613489","w":"www.allegrezza.co.uk","ty":[405,650,0,0],"x":1},
 {"id":"amber-rose-bridal-make-up-artist","n":"Amber Rose Bridal Make-up Artist","t":"Bishops Lydeard","a":"Somerset","pc":"TA4","ph":"07796378089","w":"www.amber-rose.co.uk","ty":[90,220,0,50],"x":1},
 {"id":"barry-paffey-wedding-photography","n":"Barry Paffey Wedding Photography","t":"Middlezoy","a":"Somerset","pc":"TA7","ph":"01823690486","w":"www.barrypaffeyphotography.co.uk","ty":[570,1300,0,30],"x":1},
-{"id":"david-parker-toastmaster","n":"David Parker Toastmaster","t":"Woolavington","a":"Somerset","pc":"TA7","ph":"01278686582","ty":[130,360,0,40],"x":1}]
+{"id":"david-parker-toastmaster","n":"David Parker Toastmaster","t":"Woolavington","a":"Somerset","pc":"TA7","ph":"01278686582","ty":[275,450,0,0],"x":1}]

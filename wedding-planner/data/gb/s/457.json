@@ -40,7 +40,7 @@
 {"id":"hex-sfx","n":"Hex SFX","w":"hexsfx.co.uk","ty":[76,500,0,0],"x":1,"cu":["south-asian","muslim"],"nr":1},
 {"id":"i-said-yes-events","n":"I Said Yes Events","ph":"07407890221","ig":"isaidyesevents","via":"ig","ty":[80,850,0,0],"x":1,"nr":1},
 {"id":"studio-1-media","n":"Studio 1 Media","ph":"07724519919","ig":"studio1media","via":"ig","ty":[500,1550,0,0],"x":1,"cu":["south-asian"],"nr":1},
-{"id":"islamic-nikah","n":"Islamic Nikah","w":"www.islamicnikah.co.uk","ty":[450,750,0,0],"x":1,"cu":["south-asian","muslim"],"nr":1,"wd":{"muslim":["Nikah","Walima"]}},
+{"id":"islamic-nikah","n":"Islamic Nikah","w":"www.islamicnikah.co.uk","x":1,"cu":["south-asian","muslim"],"nr":1,"wd":{"muslim":["Nikah","Walima"]}},
 {"id":"jenny-sparkles","n":"Jenny Sparkles","w":"jennysparkles.co.uk","ty":[150,850,0,0],"cu":["south-asian"],"nr":1},
 {"id":"baked-by-emma-lou","n":"@baked_by_emma_lou","ig":"baked_by_emma_lou","fb":"bakedbyemmalou","bio":"Family run buisness offering wedding cakes, cakes, cupcakes and more ❤️","via":"lt","ty":[65,375,0,0],"x":1,"nr":1},
 {"id":"ceelowmusic","n":"@ceelowmusic","ig":"ceelowmusic","fb":"ceelowmusic","tt":"ceelowmusic","bio":"Stay up to date with all my Music, Events and Content - Ceelow✓ (Contacts Below)","via":"lt","ty":[210,790,0,0],"x":1,"nr":1},

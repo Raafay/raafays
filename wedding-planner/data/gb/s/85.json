@@ -184,7 +184,7 @@
 {"id":"by-invitation-only","n":"By Invitation Only","t":"Bromham","a":"Wiltshire","ad":"42 Netherstreet, Chippenham","pc":"SN15 2DW","ph":"01380859255","w":"www.by-invitation-only.co.uk","ty":[3.65,40,0,50]},
 {"id":"cutteridge-wedding-venue","n":"Cutteridge wedding Venue","t":"Hawkeridge, Westbury","a":"Wiltshire","ad":"Brokerswood, Westbury","pc":"BA14 9PT","ph":"07714447363","fb":"242460282826560","w":"cutteridgeweddings.co.uk","ty":[500,1300,0,50]},
 {"id":"diane-vose-photography","n":"Diane Vose Photography","t":"Edington","a":"Wiltshire","pc":"BA13","ph":"07742911037","w":"www.dianevosephotography.co.uk","ty":[550,1500,0,20],"x":1},
-{"id":"eric-gill-wedding-toastmaster","n":"Eric Gill Wedding Toastmaster","t":"Semington, Melksham","a":"Wiltshire","pc":"BA14","ph":"01380871784","ty":[140,500,0,35],"x":1},
+{"id":"eric-gill-wedding-toastmaster","n":"Eric Gill Wedding Toastmaster","t":"Semington, Melksham","a":"Wiltshire","pc":"BA14","ph":"01380871784","ty":[275,450,0,0],"x":1},
 {"id":"fw-catering","n":"FW Catering","t":"Broughton Gifford, Melksham","a":"Wiltshire","pc":"BA14","ph":"07989475376","w":"www.fwcatering.co.uk","ty":[9.96,32,1,50],"x":1},
 {"id":"forked","n":"Forked","t":"Warminster","a":"Wiltshire","pc":"BA12","ph":"07446987726","fb":"949676111758758","w":"www.eatatforked.co.uk","ty":[9.59,30,1,50],"x":1},
 {"id":"from-the-blue","n":"From The Blue","t":"Dilton Marsh, Westbury","a":"Wiltshire","pc":"BA13","ph":"07973445242","ty":[550,1500,0,20],"x":1},

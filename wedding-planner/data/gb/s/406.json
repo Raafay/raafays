@@ -81,7 +81,7 @@
 {"id":"davenports-magic","n":"Davenports Magic","t":"City of Durham area","w":"davenportsmagic.co.uk","by":["Mr Windbags"],"via":"cw","ty":[295,500,0,0],"x":1,"nr":1},
 {"id":"abigail-grace-videography","n":"Abigail Grace Videography","t":"City of Durham area","ig":"abigailgracevideography","by":["Mubyleigh"],"via":"cr","ty":[600,1200,0,50],"x":1,"nr":1},
 {"id":"bridal-hair-by-kayleigh","n":"Bridal Hair by Kayleigh","t":"Seaham area","a":"Durham","ig":"bridal_hairby_kayleigh","by":["Olivehill Garden"],"via":"cr","ty":[46,98,0,50],"x":1,"nr":1},
-{"id":"creative-mehendi-designs-by-kajal","n":"Creative Mehendi Designs by Kajal","t":"Bishop Auckland area","a":"Durham","ig":"creativemehendidesignsbykajal","by":["John Alderson Photography"],"via":"cr","ty":[150,210,0,0],"x":1,"nr":1},
+{"id":"creative-mehendi-designs-by-kajal","n":"Creative Mehendi Designs by Kajal","t":"Bishop Auckland area","a":"Durham","ig":"creativemehendidesignsbykajal","by":["John Alderson Photography"],"via":"cr","ty":[150,210,0,0],"x":1,"cu":["south-asian"],"nr":1},
 {"id":"frenchie-loves-flowers","n":"Frenchie Loves Flowers","t":"City of Durham area","ig":"frenchielovesflowers","fb":"frenchielovesflowers","by":["Mubyleigh","Blue Lights Photography"],"via":"cr","ty":[34,235,0,35],"x":1,"nr":1},
 {"id":"hair-by-carol-ellis-thompson","n":"Hair by Carol Ellis Thompson","t":"Newton Aycliffe area","a":"Durham","fb":"hairbycarolellisthompson","by":["Er Event Photography"],"via":"cr","ty":[48,100,0,50],"x":1,"nr":1},
 {"id":"jodie-fitz","n":"Jodie Fitz","t":"Sedgefield area","a":"Durham","fb":"jodiefitzmusic","by":["Scott Carney Photography"],"via":"cr","ty":[210,790,0,0],"x":1,"nr":1},

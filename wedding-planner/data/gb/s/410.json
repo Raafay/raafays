@@ -109,7 +109,7 @@
 {"id":"wallsend-hall","n":"Wallsend Hall","t":"Wallsend, Newcastle upon Tyne","ad":"The Green, Wallsend","pc":"NE28 7PA","ph":"01912637022","ty":[840,5250,0,50]},
 {"id":"waltons-menswear-hire","n":"Waltons menswear hire","t":"Newcastle upon Tyne","ad":"62 Grainger Street, Newcastle upon Tyne","pc":"NE1 5JG","ph":"01912221847","fb":"334082628887","ty":[90,665,0,0]},
 {"id":"wasters-arts-bar-and-hotel","n":"Wasters Arts Bar & Hotel","t":"Wallsend, Newcastle upon Tyne","pc":"NE28","ph":"07973362873","fb":"376305892390029","ty":[9.22,31,1,0],"x":1},
-{"id":"wedding-doves-uk","n":"Wedding Doves Uk","t":"Fellgate, Hebburn","a":"South Tyneside","pc":"NE32","ph":"07758230834","ty":[150,325,0,45],"x":1},
+{"id":"wedding-doves-uk","n":"Wedding Doves Uk","t":"Fellgate, Hebburn","a":"South Tyneside","pc":"NE32","ph":"07758230834","x":1},
 {"id":"whitburn-caterers","n":"Whitburn Caterers","t":"Whitburn, Sunderland","pc":"SR6","ph":"01915292603","fb":"202392813128612","w":"www.whitburncaterers.co.uk","ty":[9.22,31,1,0],"x":1},
 {"id":"whitburn-golf-club","n":"Whitburn Golf Club","t":"Cleadon Park","a":"South Tyneside","ad":"Lizard Ln, South Tyneside","pc":"NE34 7AF","ph":"01915292177","fb":"167864626598977","w":"www.whitburngolfclub.co.uk","ty":[370,4000,0,0],"hy":["5","2025-03-12",1677952]},
 {"id":"wild-brides","n":"Wild Brides","t":"High Barnes, Sunderland","ad":"Unit 1 Silksworth Lane, Sunderland","pc":"SR3 1PD","ph":"01915202010","ty":[425,1000,0,40]},

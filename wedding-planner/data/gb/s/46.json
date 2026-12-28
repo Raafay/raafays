@@ -38,7 +38,7 @@
 {"id":"bicycle-repairman-music","n":"Bicycle Repairman Music","t":"Marwood area","a":"Devon","w":"bicyclerepairmanmusic.co.uk","by":["Westcott Barton Function Venue"],"via":"cw","ty":[210,790,0,0],"x":1,"nr":1},
 {"id":"charlotte-turnbull-photography","n":"Charlotte Turnbull Photography","t":"Barnstaple area","a":"Devon","w":"charlotteturnbullphotography.co.uk","by":["The Barnstaple Hotel"],"via":"cw","ty":[595,1600,0,45],"x":1,"nr":1},
 {"id":"devon-portrait-photographer","n":"Devon Portrait Photographer","t":"Ilfracombe area","a":"Devon","w":"devonportraitphotographer.co.uk","by":["The Rose Shed"],"via":"cw","ty":[595,1650,0,45],"x":1,"nr":1},
-{"id":"montys-caribbean-kitchen","n":"Monty's Caribbean Kitchen","t":"Marwood area","a":"Devon","w":"montyscaribbeankitchen.co.uk","by":["Westcott Barton Function Venue"],"via":"cw","ty":[11,37,1,50],"x":1,"nr":1},
+{"id":"montys-caribbean-kitchen","n":"Monty's Caribbean Kitchen","t":"Marwood area","a":"Devon","w":"montyscaribbeankitchen.co.uk","by":["Westcott Barton Function Venue"],"via":"cw","ty":[11,37,1,50],"x":1,"cu":["caribbean"],"nr":1},
 {"id":"mrs-smudgers-cakes","n":"Mrs Smudgers Cakes","t":"Wrafton area","a":"Devon","w":"mrssmudgerskitchen.co.uk","by":["H & A Catering"],"via":"cw","ty":[11,38,1,50],"x":1,"nr":1},
 {"id":"offbeat-entertainment","n":"Offbeat Entertainment","t":"Georgeham area","a":"Devon","w":"offbeatentertainment.co.uk","by":["Pickwell Manor"],"via":"cw","ty":[210,790,0,0],"x":1,"nr":1},
 {"id":"thomas-frost","n":"Thomas Frost","t":"Barnstaple area","a":"Devon","w":"thomasfrostphotography.pixieset.com","by":["Blue Fizz Events"],"via":"cw","ty":[560,1400,0,40],"x":1,"nr":1},

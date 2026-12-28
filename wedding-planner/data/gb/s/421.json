@@ -128,7 +128,7 @@
 {"id":"border-limos","n":"Border Limos","t":"The Whins area","a":"Scottish Borders, Scotland","fb":"borderlimos","by":["Sittingpretty Event Decor"],"via":"cr","ty":[190,395,0,0],"x":1,"nr":1},
 {"id":"raise-the-bar","n":"Raise the Bar","t":"The Whins area","a":"Scottish Borders, Scotland","fb":"raise-the-bar-388101418634893","by":["Sittingpretty Event Decor"],"via":"cr","ty":[9.22,31,1,0],"x":1,"nr":1},
 {"id":"raise-the-bar-hawick","n":"Raise the Bar Hawick","t":"Hawick","a":"Scottish Borders, Scotland","fb":"raise-the-bar-100063170564279","by":["Capercaillie Films Weddings"],"via":"cr","ty":[9.22,31,1,0],"x":1,"nr":1},
-{"id":"stewart-allan-humanist-celebrant","n":"Stewart Allan Humanist Celebrant","t":"Selkirk area","a":"Scottish Borders, Scotland","fb":"stewartallanhumanistcelebrant","by":["Mckenzie Photography"],"via":"cr","ty":[450,740,0,0],"x":1,"nr":1},
+{"id":"stewart-allan-humanist-celebrant","n":"Stewart Allan Humanist Celebrant","t":"Selkirk area","a":"Scottish Borders, Scotland","fb":"stewartallanhumanistcelebrant","by":["Mckenzie Photography"],"via":"cr","ty":[450,740,0,0],"x":1,"cu":["humanist"],"nr":1},
 {"id":"the-flower-pot-the-whins-area","n":"The Flower Pot","t":"The Whins area","a":"Scottish Borders, Scotland","fb":"the-flower-pot-242497349232031","by":["Sittingpretty Event Decor"],"via":"cr","ty":[35,300,0,50],"x":1,"nr":1},
 {"id":"barrys-bridal-classic-cars","n":"Barry's Bridal Classic Cars","t":"Darnick, Melrose","a":"Scottish Borders, Scotland","pc":"TD6","ph":"01896822000","w":"bbccars.net","ty":[275,395,0,0],"x":1},
 {"id":"freyja-beauty-by-emma","n":"Freyja Beauty By Emma","t":"Selkirk","a":"Scottish Borders, Scotland","pc":"TD7","ph":"01896506531","ty":[54,140,0,45],"x":1},

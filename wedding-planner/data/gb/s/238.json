@@ -152,7 +152,7 @@
 {"id":"newton-caterers","n":"Newton Caterers","t":"Rugby","a":"Warwickshire","pc":"CV21","ph":"01788543064","w":"www.visitrugby.org.uk/business/alpha.asp","ty":[8.99,25,1,50],"x":1},
 {"id":"orangefin-photography","n":"OrangeFin Photography","t":"Cawston","a":"Warwickshire","ph":"01788719220","ty":[640,1500,0,20],"x":1},
 {"id":"peter-james-photography","n":"Peter James Photography","t":"Norton, Daventry","a":"Northamptonshire","pc":"NN11","ph":"01327563240","fb":"211707355508568","ty":[500,1250,0,20],"x":1},
-{"id":"punjab-sweet-centre","n":"Punjab Sweet Centre","t":"Rugby","a":"Warwickshire","ad":"165 Murray Road, Rugby","pc":"CV21 3JR","ph":"01788318076","w":"punjabisweetcentre.co.uk","ty":[48,310,0,30],"hy":["5","2025-03-31",1727077],"cu":["south-asian"]},
+{"id":"punjab-sweet-centre","n":"Punjab Sweet Centre","t":"Rugby","a":"Warwickshire","ad":"165 Murray Road, Rugby","pc":"CV21 3JR","ph":"01788318076","w":"punjabisweetcentre.co.uk","hy":["5","2025-03-31",1727077],"cu":["south-asian"]},
 {"id":"rabiaa-rq","n":"Rabiaa Rq","t":"Flore","a":"Northamptonshire","ph":"07720531126","ty":[490,1200,0,20],"x":1,"cu":["south-asian"]},
 {"id":"rainsbrook-conference-centre","n":"Rainsbrook Conference Centre","t":"Houlton","a":"Warwickshire","ad":"Kilsby Lane, Rugby","pc":"CV21 4PN","ph":"01788568500","fb":"219818018175269","w":"www.kilsbylane.co.uk","ty":[435,3300,0,50]},
 {"id":"redding","n":"Redding","t":"Rugby","a":"Warwickshire","pc":"CV21","ph":"01788542556","w":"www.visitrugby.org.uk/business/alpha_change.asp","ty":[650,1500,0,20],"x":1},

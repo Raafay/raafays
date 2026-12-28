@@ -84,7 +84,7 @@
 {"id":"apple-blossom-bromborough","n":"Apple Blossom","t":"Eastham Village, Bromborough","a":"Wirral","ad":"1186a New Chester Rd Unit 3, Wirral","pc":"CH62 9AE","ph":"01513281106","ty":[35,125,0,20]},
 {"id":"appliance-rentals","n":"Appliance Rentals","t":"Liverpool","pc":"L1","ph":"01517073509","w":"www.zanussi.co.uk","ty":[5.98,15,1,50],"x":1},
 {"id":"auto-focus-photography","n":"Auto Focus Photography","t":"Overpool, Ellesmere Port","a":"Cheshire West and Chester","ad":"26 Ewloe Ct, Ellesmere Port","pc":"CH66 1RG","ph":"01513631720","w":"www.autofocus.me.uk","ty":[435,1100,0,20]},
-{"id":"banquet-house","n":"Banquet House","t":"Larchwood, Liverpool","ad":"6 Broadway, Wirral","pc":"CH63 5NH","ph":"01516091818","w":"www.banquethousewirral.co.uk","ty":[740,5000,0,25]},
+{"id":"banquet-house","n":"Banquet House","t":"Larchwood, Liverpool","ad":"6 Broadway, Wirral","pc":"CH63 5NH","ph":"01516091818","w":"www.banquethousewirral.co.uk","ty":[1750,5250,0,0]},
 {"id":"barwise","n":"Barwise","t":"Hoylake","a":"Wirral","pc":"CH47","ph":"01516321300","fb":"1450801638548347","w":"www.barwisecatering.co.uk","ty":[5.96,15,1,50],"x":1},
 {"id":"be-beau-photography","n":"Be Beau Photography","t":"Hoylake","a":"Wirral","pc":"CH47","ph":"01516323768","ty":[500,1100,0,25],"x":1},
 {"id":"beau-decor","n":"Beau Décor","t":"Eastham Village, Bromborough","a":"Wirral","ad":"1 St David Rd, Wirral","pc":"CH62 0BU","ph":"07818558000","ty":[16,180,0,45]},

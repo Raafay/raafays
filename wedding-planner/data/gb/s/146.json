@@ -195,6 +195,6 @@
 {"id":"wimbledon-common-golf-club","n":"Wimbledon Common Golf Club","t":"Wimbledon Almshouses, London","ad":"19 Camp Rd, London","pc":"SW19 4UW","ph":"02089467571","fb":"449429108493821","w":"wcgc.co.uk","ty":[670,4250,0,50],"hy":["5","2025-04-10",505273]},
 {"id":"wimbledon-park-hall","n":"Wimbledon Park Hall","t":"Wimbledon Park, London","ad":"170 Arthur Rd, London","pc":"SW19 8AQ","ph":"07952279017","fb":"532617716774810","ty":[655,4050,0,25]},
 {"id":"windmill-flowers","n":"Windmill Flowers","t":"Kennington, London","ad":"4A Windmill Row, Kennington, London","pc":"SE11 5DW","ph":"02078207796","w":"www.windmillflowers.co.uk/contact-us","ty":[40,295,0,5]},
-{"id":"windsor-hall-banqueting-and-conference-centre","n":"Windsor Hall Banqueting & Conference Centre","t":"Ealing, London","ad":"2 Windsor Road, London","pc":"W5 5PD","ph":"02085795208","ty":[390,3050,0,10],"cu":["south-asian"]},
+{"id":"windsor-hall-banqueting-and-conference-centre","n":"Windsor Hall Banqueting & Conference Centre","t":"Ealing, London","ad":"2 Windsor Road, London","pc":"W5 5PD","ph":"02085795208","ty":[1750,5250,0,0],"cu":["south-asian"]},
 {"id":"wolfs-cake","n":"Wolfs Cake","t":"Harrow, London","ad":"136 Blenheim Road, Harrow","pc":"HA2 7AA","ph":"07488330002","w":"wolfscake.co.uk","ty":[50,510,0,15]},
 {"id":"women-in-devops","n":"Women In Devops","t":"Farringdon, London","pc":"EC1M","ph":"02039498185","ty":[500,3100,0,30],"x":1}]

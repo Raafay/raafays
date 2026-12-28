@@ -21,7 +21,7 @@ const ASK = { venues: ['separate', 'halal', 'outside', 'prayer', 'dry', 'fire', 
 const FAR = [5, 10, 25, 50];                                      /* miles from the town */
 
 let X, la, lo, off, n = 0, D = {}, map, byRank, mercs, places, codes, names, cult, cultWait, strength = null, wordSet = null, lit, nearBy = null;
-const S = { place: null, far: 10, cat: '', kind: -1, soc: false, cul: '', word: '', want: new Set(), guests: 0, priced: false, sort: '', most: null, shown: 24, mask: [], size: 0 };
+const S = { place: null, far: 10, cat: '', kind: -1, soc: false, cul: '', word: '', want: new Set(), guests: 0, priced: false, sort: '', most: null, shown: 24, others: 12, mask: [], size: 0 };
 const plain = () => { S.kind = -1; S.soc = S.priced = false; S.most = null; };                  /* what belongs to one trade only. What matters to you, guests and distance stay as you move between trades */
 const wants = () => (ASK[S.cat] || []).filter(w => S.want.has(w) && yes(w)), yes = w => (WANT[w].is || [w]).reduce((m, f) => bit[f] === undefined ? m : m | 1 << bit[f], 0);
 let mine = store.get('plan', []);                                 /* [{id, i, c}] */
@@ -171,7 +171,7 @@ async function draw(keep) {
   h += `<div class="row small"><button type="button" class="chip" id="fold" aria-haspopup="dialog" aria-pressed="${!!used}">${icon('M3 6h14M6 10h8m-5 4h2')}Filters${used ? ` <i>${used}</i>` : ''}</button>${wants().map(w => chip(WANT[w].t, true, `data-want="${w}"`)).join('')}${S.soc ? chip('Social media only', true, 'data-soc', social) : ''}${ks.length > 1 ? ks.map(([k, c]) => chip(esc(X.kinds[k][1]), +k === S.kind, `data-kind="${k}"`, c)).join('') : ''}${social && !S.soc ? chip('Social media only', false, 'data-soc', social) : ''}</div>`;
   const kind = S.kind >= 0 ? X.kinds[S.kind][1] : '', what = c => c === 1 ? one : many;
   const kin = C?.near ? and(C.near.filter(k => cult.get(k)?.i.length).slice(0, 3).map(k => cult.get(k).n)) + ' weddings' : '', lead = c => kind ? `${esc(kind)}: ${num(c)}` : `${num(c)} ${esc(what(c))}`, whom = S.word || (C ? /welcome/.test(C.n) ? 'all cultures' : C.n + ' weddings' : '');
-  const only = !own.length && near.length && !S.word, first = soft() ? own.filter(sure).length : own.length, ask = own.length - first; h += words(C) + `<h2 class="count">${only ? `${lead(near.length)} for ${esc(kin)}` : own.length ? lead(own.length) + (whom ? ` for ${esc(whom)}` : '') : `No ${esc(kind ? kind.toLowerCase() : many)}${whom ? ` naming ${esc(whom)}` : ''}`} ${esc(spot())}${S.soc && own.length ? '<small>No website, just Instagram or Facebook.</small>' : ''}${only ? `<small>${near.length === 1 ? 'Its website does' : 'Their websites do'} not name ${esc(whom)}, so ask first.</small>` : ask ? `<small>${first ? `${num(first)} ${first === 1 ? 'says' : 'say'} yes on ${first === 1 ? 'its' : 'their'} own website. ${num(ask)} more to ask.` : `None of them say so on their own website, but that is not a no. ${doubt()}`}</small>` : ''}</h2>`;
+  const only = !own.length && near.length && !S.word, first = soft() ? own.filter(sure).length : own.length, ask = own.length - first; h += words(C) + `<h2 class="count">${only ? `${lead(near.length)} for ${esc(kin)}` : own.length ? lead(own.length) + (whom ? ` for ${esc(whom)}` : '') : `No ${esc(kind ? kind.toLowerCase() : many)}${whom ? ` naming ${esc(whom)}` : ''}`} ${esc(spot())}${S.soc && own.length ? '<small>No website, just Instagram or Facebook.</small>' : ''}${only ? `<small>${near.length === 1 ? 'Its website does' : 'Their websites do'} not name ${esc(whom)}, so ask first.</small>` : ask ? `<small>${first ? `${num(first)} ${first === 1 ? 'says' : 'say'} yes on ${first === 1 ? 'its' : 'their'} own website. ${num(ask)} more to ask.` : `None of them say so on their own website, but that is not a no. ${doubt()}`}</small>` : C && own.length && rest.length ? `<small>${own.length === 1 ? 'This one names it on its own website' : 'These name it on their own websites'}. ${num(rest.length)} more to ask further down.</small>` : ''}</h2>`;
   if (S.cat === 'venues' && wants().includes('separate')) { const r = rect(); let c = 0; for (let i = 0; i < n; i++) if (X.fa[i] >> bit.barrier & 1 && !(X.f[i] & 32) && inside(i, r)) c++; h += `<button type="button" class="tip" data-barrier><span><b>Need a barrier?</b>${c ? `${num(c)} supplier${c === 1 ? '' : 's'} ${esc(spot())} hire${c === 1 ? 's' : ''} screens, drapes or dividers.` : 'See who hires screens, drapes and dividers.'}</span>${icon('m8 4 6 6-6 6')}</button>`; }
   let body = ''; const cards_ = async (a, z) => { let t = ''; for (let k = a; k < z; k += 24) t += await cards(own.slice(k, Math.min(z, k + 24))); return t; }, end = Math.min(S.shown, own.length);
   body += await cards_(0, Math.min(end, first)); if (end > first) body += (first ? `<h2 class="part">${num(ask)} more to ask</h2><p class="sub">${doubt()}</p>` : '') + await cards_(first, end); if (me !== turn) return;
@@ -180,7 +180,7 @@ async function draw(keep) {
   else {
     if (near.length && !S.word) { const c = near.slice(0, Math.max(12, S.shown - own.length)); body += (only ? '' : `<h2 class="part">Also for ${esc(kin)}</h2>`) + await cards(c) + (near.length > c.length ? '<button type="button" class="more">Show more</button>' : ''); }
     if (own.length + near.length < 12) body += await further(own, near, C, many);
-    if (C && rest.length) body += `<h2 class="part">More ${esc(many)} ${esc(spot())}</h2><p class="sub">Their websites do not mention ${esc(C.n)} weddings, so ask first.</p>` + await cards(rest.slice(0, 12));
+    if (C && rest.length) body += `<h2 class="part">${num(rest.length)} more to ask</h2><p class="sub">The websites of these ${esc(many)} do not mention ${/welcome/.test(C.n) ? 'it' : esc(C.n) + ' weddings'}. That is not a no, so ask them.</p>` + await cards(rest.slice(0, S.others)) + (rest.length > S.others ? '<button type="button" class="more" data-rest>Show more</button>' : '');
   }
   if (me !== turn) return; const y = scrollY; bubbles(own.concat(near), me); if (!put(box, h + body)) return; if (keep) scrollTo(0, y); $('.row.sticky [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
@@ -209,7 +209,7 @@ async function bubbles(ids, me) {
 /* ---------- moving around: the address says what is on screen, so it can be shared ---------- */
 const hashFor = () => { const a = [S.place?.slug || LAND.short, S.cat || 'all', S.cul].filter(Boolean); return a.length === 2 && a[0] === LAND.short && a[1] === 'all' ? '' : a.join('--'); };
 let expect = null;
-async function go(top) { S.shown = 24; if (S.cat === 'ceremony') await needWorship().catch(() => {}); const h = hashFor(); if (location.hash.slice(1) !== h) { if (h) { expect = h; location.hash = h; } else history.replaceState(null, '', location.pathname + location.search); from = h ? '#' + h : ''; } light(); draw(); if (top) raise(); }
+async function go(top) { S.shown = 24; S.others = 12; if (S.cat === 'ceremony') await needWorship().catch(() => {}); const h = hashFor(); if (location.hash.slice(1) !== h) { if (h) { expect = h; location.hash = h; } else history.replaceState(null, '', location.pathname + location.search); from = h ? '#' + h : ''; } light(); draw(); if (top) raise(); }
 const raise = () => { const l = $('#list'); l.style.transition = 'none'; if (wide.matches) scrollTo({ top: 0 }); else if (scrollY > innerHeight * .5) scrollTo({ top: listTop(), behavior: 'instant' }); requestAnimationFrame(() => l.style.transition = ''); };      /* the list may be on its way to a new height: measure where it will end up */
 const listTop = () => $('#list').offsetTop - (wide.matches ? $('#top').offsetHeight - 8 : strip() - 8);
 const strip = () => parseFloat(getComputedStyle($('#find')).top) + 54, rest = () => { const l = $('.lead'); return l.offsetTop + l.offsetHeight + 16; };      /* phones: the height of the strip the search box ends up in, and where the box sits before anything is scrolled */
@@ -220,7 +220,7 @@ async function route() {
   shutAll(); if (h === 'plan') return openPlan(); from = location.hash;
   const [p, c, k] = h.split('--'); if (k) await needCultures(); if (c === 'ceremony') await needWorship().catch(() => {}); S.cat = CAT[c] !== undefined ? c : ''; S.cul = k && cult.has(k) ? k : ''; plain(); S.word = ''; names_();
   if (p && p !== LAND.short) { if (S.place?.slug !== p) { await needPlaces(); const f = lookup(p.replace(/-/g, ' ')), q = f.find(x => x.slug === p) || f[0]; if (q) { S.place = q; view('near'); map?.go(q, zoomFor(q)); } } } else if (S.place) { S.place = null; home(); }
-  names_(); S.shown = 24; light(); draw();
+  names_(); S.shown = 24; S.others = 12; light(); draw();
 }
 function names_() { $('#where').value = S.place?.n || ''; $('#clear').hidden = !S.place; const w = $('#who'); $('span', w).textContent = people() || 'Any culture'; w.classList.toggle('on', !!S.cul); }
 function shutAll() { $$('dialog[open]').forEach(d => d.close()); }
@@ -329,7 +329,7 @@ document.addEventListener('click', e => {
   if (b.id === 'far') { map.fit(further.ids); if (!wide.matches) scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (b.id === 'who' || d.all !== undefined) return openPeople(); if (b.id === 'plan') { expect = 'plan'; location.hash = 'plan'; return openPlan(); }
   if (b.id === 'clear') { S.place = null; names_(); home(); go(); return $('#where').focus(); } if (b.id === 'tomap') return scrollTo({ top: 0, behavior: 'smooth' });
-  if (b.classList.contains('more')) { S.shown += 24; return draw(true); }
+  if (b.classList.contains('more')) { if (d.rest !== undefined) S.others += 24; else S.shown += 24; return draw(true); }
   if (b.classList.contains('back') && document.body.dataset.view === 'near') { e.preventDefault(); S.place = null; S.cat = S.cul = S.word = S.sort = ''; S.far = 10; plain(); names_(); scrollTo(0, 0); home(); go(); }
 });
 /* closing a sheet puts back the address you came from */
@@ -382,7 +382,7 @@ const pad = () => { if (wide.matches) return { top: 26, bottom: 26, left: 26, ri
   await route(); if (location.hash.startsWith('#s-') || location.hash === '#plan') { light(); draw(); } step(.75);
   try {
     if (!globalThis.maplibregl) throw Error('no map'); const t = document.createElement('canvas'); if (!(t.getContext('webgl2') || t.getContext('webgl'))) throw Error('no webgl');
-    let wait; map = await makeMap($('#map'), { data: D, pad, hold: !!load?.on, onPick: openSheet, onMove(byHand) { if (byHand && S.place) { const r = map.rect(); if (S.place.la < r.s || S.place.la > r.n || S.place.lo < r.w || S.place.lo > r.e) { S.place = null; names_(); const h = hashFor(); from = h ? '#' + h : ''; if (!$('dialog[open]')) history.replaceState(null, '', from || location.pathname + location.search); } } clearTimeout(wait); wait = setTimeout(() => { S.shown = 24; draw(true); }, 90); } });
+    let wait; map = await makeMap($('#map'), { data: D, pad, hold: !!load?.on, onPick: openSheet, onMove(byHand) { if (byHand && S.place) { const r = map.rect(); if (S.place.la < r.s || S.place.la > r.n || S.place.lo < r.w || S.place.lo > r.e) { S.place = null; names_(); const h = hashFor(); from = h ? '#' + h : ''; if (!$('dialog[open]')) history.replaceState(null, '', from || location.pathname + location.search); } } clearTimeout(wait); wait = setTimeout(() => { S.shown = 24; S.others = 12; draw(true); }, 90); } });
     globalThis.weddingMap = map; await map.ready; if (S.place) map.go(S.place, zoomFor(S.place), true); light(); draw(true); step(.9);
     if (load?.on) { await map.drawn(); await load.done(k => map.landing(k)); map.begin(); }                  /* the lights of the two rings fly to their places on the map */
   } catch (e) { console.warn(e); $('#map').classList.add('still'); load?.done(); }

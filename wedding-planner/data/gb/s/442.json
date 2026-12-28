@@ -18,7 +18,7 @@
 {"id":"collumbine-limousines","n":"Collumbine Limousines","t":"Kinnaird Village, Stenhousemuir","a":"Falkirk, Scotland","pc":"FK2","ph":"01324831366","w":"www.collumbine.com","ty":[190,395,0,0],"x":1},
 {"id":"county-catering","n":"County Catering","t":"Alloa","a":"Clackmannanshire, Scotland","pc":"FK10","ph":"07754103527","ty":[7.75,43,1,50],"x":1},
 {"id":"creative-fizz","n":"Creative Fizz","t":"Dollar","a":"Clackmannanshire, Scotland","ad":"12 White Wisp Gardens, Dollar","pc":"FK14 7BH","ph":"01259742625","ty":[700,1500,0,50]},
-{"id":"doves","n":"Doves","t":"Bo'ness","a":"Falkirk, Scotland","ad":"25 Marchlands Ave Unit 5, Bo'ness","pc":"EH51 9ER","ph":"01506825671","ty":[140,345,0,50]},
+{"id":"doves","n":"Doves","t":"Bo'ness","a":"Falkirk, Scotland","ad":"25 Marchlands Ave Unit 5, Bo'ness","pc":"EH51 9ER","ph":"01506825671"},
 {"id":"eze-events","n":"Eze Events","t":"Alloa","a":"Clackmannanshire, Scotland","ad":"Millar Ct Unit 4, Sauchie","pc":"FK10 3SA","ph":"07860281239","w":"www.eze-events.co.uk","ty":[300,1300,0,0]},
 {"id":"flowers-by-arrangement-alloa","n":"Flowers by Arrangement","t":"Alloa","a":"Clackmannanshire, Scotland","ad":"13 Mill St, Alloa","pc":"FK10 1DT","ph":"01259723988","w":"www.flowerdeliveryscotland.co.uk","ty":[35,120,0,35]},
 {"id":"helens-florist","n":"Helen's Florist","t":"Tullibody","a":"Clackmannanshire, Scotland","ad":"9 Delph Rd, Alloa","pc":"FK10 2RH","ph":"01259727982","ty":[35,120,0,35]},
