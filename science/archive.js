@@ -1,7 +1,7 @@
 const archive = {
  "from": "2026-09-01",
- "until": "2026-12-26",
- "updated": "2026-12-27",
+ "until": "2026-12-27",
+ "updated": "2026-12-28",
  "items": [
   {
    "d": "2026-09-01",
@@ -4698,7 +4698,7 @@ const archive = {
    "m": 3,
    "rank": 2,
    "note": "All three groups saw resistance start to drop close to freezing. A wire that carried current without loss at that temperature could use far simpler cooling. The point at which resistance reached zero varied considerably between experiments.",
-   "watch": "2026-12-22"
+   "watch": "2026-12-28"
   },
   {
    "d": "2026-12-16",
@@ -4973,7 +4973,7 @@ const archive = {
    "next": "Mathematicians get a reliable way to tell which of these equations have endless answers, and other results that leaned on the guess stand on firmer ground.",
    "you": "The maths won’t change your day, and your bank app is still safe. The skill might: AI that cracks this can be pointed at medicine and energy next.",
    "when": "later",
-   "l": "The proof covers the rank part of the conjecture. The full formula remains open. On 23 December the Clay Mathematics Institute said that rigorous human understanding was still needed. It announced no prize decision.",
+   "l": "This proof covers the rank part. OpenAI has since claimed the full formula too, and outside checks of that were still running on 27 December. The Clay Mathematics Institute says rigorous human understanding is still needed. No prize has been awarded.",
    "u": "https://github.com/openai/math/tree/main/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026",
    "e": "Formal proof",
    "r": 5,
@@ -4999,13 +4999,17 @@ const archive = {
     [
      "Clay update, 23 December",
      "https://www.claymath.org/news/millennium-prize-problems-update-2/"
+    ],
+    [
+     "Checks of the full formula",
+     "https://math.mit.edu/~drew/full-bsd/"
     ]
    ],
    "p": 5,
    "m": 2,
    "rank": 3,
    "note": "One of the seven Millennium Prize problems, open since the 1960s, now has a proof that a computer has checked step by step. Until this autumn, only one of the seven had been solved.",
-   "watch": "2026-12-22"
+   "watch": "2026-12-28"
   },
   {
    "d": "2026-12-20",
@@ -6382,6 +6386,113 @@ const archive = {
     "chemical recycling",
     "plastic waste"
    ]
+  },
+  {
+   "d": "2026-12-27",
+   "s": "Maths",
+   "t": "AI now claims the full version of a million-dollar maths problem, and checks are under way",
+   "b": "On 19 December OpenAI said AI had proved the main part of the Birch and Swinnerton-Dyer conjecture, about which equations have endless answers. Now it claims the exact formula behind it too. An MIT mathematician began testing the computer-readable proof on 27 December. By that evening, 70 of 88 checks had passed and none had failed.",
+   "w": "The first part says whether an equation has endless answers. The full formula ties an exact number to each one, which is a much stronger statement.",
+   "next": "If it holds, mathematicians could use the formula as a solid fact, where before they had to write “if the conjecture is true”.",
+   "you": "Nothing in your day changes. It’s mostly a sign of how fast AI is getting at maths, with people still working to catch up.",
+   "when": "know",
+   "l": "The other 18 checks were still running, including two of the eight on the main formula. They test the logic, not whether the statement was translated correctly. No journal has reviewed the proof.",
+   "u": "https://github.com/openai/math/blob/main/preprints/The-strong-Birch-and-Swinnerton-Dyer-conjecture-for-elliptic-curves-over-Q-December-25-2026/paper.pdf",
+   "e": "Formal proof",
+   "r": 5,
+   "ai": true,
+   "aliases": [
+    "strong BSD",
+    "Birch Swinnerton Dyer",
+    "elliptic curves",
+    "Lean",
+    "Millennium Prize"
+   ],
+   "refs": [
+    [
+     "MIT checks",
+     "https://math.mit.edu/~drew/full-bsd/"
+    ],
+    [
+     "What the computer proof covers",
+     "https://github.com/openai/math/blob/main/lean/docs/387.md"
+    ]
+   ],
+   "p": 5,
+   "watch": "2026-12-28"
+  },
+  {
+   "d": "2026-12-27",
+   "s": "Earth & climate",
+   "t": "Cold still kills more people than heat in southern Europe, but heat deaths are rising",
+   "b": "Researchers matched daily deaths with temperatures across Greece, Italy, France, Spain and Portugal. Almost 10% of deaths were put down to days colder or hotter than ideal. Cold did most of the harm. Over time the toll from heat rose in France, Greece, Italy and Spain. The toll from cold fell in Italy, Portugal and Spain.",
+   "w": "Few studies have tracked heat and cold together over time. This one also maps the danger area by area.",
+   "next": "Health services could plan for both seasons, with help for cold homes in one region and cooling in another.",
+   "you": "Even in sunny countries, cold weather is a health risk. Older people are hit hardest, so check on them in January as well as July.",
+   "when": "now",
+   "l": "The deaths are estimated from patterns, not counted from death certificates. It covers five countries, so the balance may differ where you live. Other scientists have not yet reviewed it.",
+   "u": "https://www.medrxiv.org/content/10.64898/2026.12.24.26371428v1",
+   "e": "Preprint",
+   "r": 4,
+   "tags": [
+    "Medicine"
+   ],
+   "aliases": [
+    "temperature-attributable mortality",
+    "heatwave",
+    "excess deaths",
+    "life expectancy"
+   ],
+   "p": 4
+  },
+  {
+   "d": "2026-12-27",
+   "s": "Medicine",
+   "t": "AI spots blocked heart arteries in an ordinary heart ultrasound",
+   "b": "A resting heart ultrasound often misses blocked arteries. Researchers trained AI on scans from 12,231 patients, then tested it on 16,459 others at four sites. Shown one patient with a serious blockage and one without, it would rank them correctly about 85 to 88 times in 100. Usual risk factors and scan signs managed 72 to 77.",
+   "w": "It still worked when the heart looked normal by the usual measures, which is when these blockages are easy to miss.",
+   "next": "A scan done for another reason could flag people who need a closer look at their arteries.",
+   "you": "One day, a painless scan you were having anyway could also warn of a blocked artery. Your hospital isn’t likely to have this yet.",
+   "when": "soon",
+   "l": "Everyone tested had also been sent for an artery scan, so it may do less well in the wider public. The study didn’t test whether using it helps patients. Not yet reviewed by other scientists.",
+   "u": "https://www.medrxiv.org/content/10.64898/2026.12.24.26371435v1",
+   "e": "Preprint",
+   "r": 4,
+   "ai": true,
+   "tags": [
+    "Computer science"
+   ],
+   "aliases": [
+    "echocardiogram",
+    "echocardiography",
+    "coronary artery disease",
+    "Mayo Clinic"
+   ],
+   "p": 3
+  },
+  {
+   "d": "2026-12-27",
+   "s": "Medicine",
+   "t": "Showing vets how they compare with others cut antibiotic use in cats and dogs",
+   "b": "Fifty vet practices in Ireland got weekly feedback on how their antibiotic use compared with others, plus training and extra help for the highest users. Treatments fell from about 15 to 11 for every 100 pets seen, a drop of 28%. For dental problems the fall was 51%. All 50 practices cut back, and vets stayed free to decide.",
+   "w": "Every needless antibiotic gives bacteria a chance to become resistant, and resistant bacteria can pass between pets and people.",
+   "next": "Other vet groups, and perhaps doctors’ surgeries, could try the same simple nudge.",
+   "you": "If your vet doesn’t give your dog or cat antibiotics, it may be good care. Using fewer helps keep them working for you too.",
+   "when": "now",
+   "l": "There was no comparison group, so something else may have helped. It ran for seven months in one company’s practices. Whether the animals did just as well was not measured in numbers.",
+   "u": "https://doi.org/10.1002/vetr.71544",
+   "e": "Journal",
+   "r": 3,
+   "tags": [
+    "Biology"
+   ],
+   "aliases": [
+    "antimicrobial resistance",
+    "stewardship",
+    "veterinary",
+    "pets"
+   ],
+   "p": 2
   }
  ]
 };
