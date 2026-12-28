@@ -1,0 +1,21 @@
+/* The door to the sourcing tool. Everything past it comes from the private service. */
+@font-face { font-family: Archivo; src: url(archivo.woff2) format("woff2"); font-weight: 400 800; font-stretch: 84% 112%; font-display: swap; unicode-range: U+0020-00FF, U+0131, U+0152-0153, U+2013-2026, U+20AC, U+2122, U+2212; }
+@font-face { font-family: Archivo; src: url(archivo-ext.woff2) format("woff2"); font-weight: 400 800; font-stretch: 84% 112%; font-display: swap; unicode-range: U+0100-0130, U+0132-0151, U+0154-017F, U+0218-021B, U+1E9E, U+20B9-20BA; }
+html { background: #d8dfdc; }
+body { margin: 0; color: #1e2a6e; font: 450 17px/1.5 Archivo, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+#door { box-sizing: border-box; max-width: 460px; margin: clamp(24px, 13vh, 130px) auto 40px; padding: 26px 28px 30px; background: #ffe98f; box-shadow: 0 1px 0 #d9b93c; }
+#door .home { font-size: 15px; color: inherit; text-underline-offset: 3px; }
+#door h1 { margin: 16px 0 0; font-weight: 780; font-stretch: 112%; font-size: 44px; line-height: 1; letter-spacing: -.03em; }
+#door p { margin: 12px 0 0; }
+#door form { margin: 22px -28px -30px; padding: 24px 28px 28px; background: radial-gradient(circle at 6px 0, #d8dfdc 2.4px, transparent 2.9px) 0 0 / 12px 6px repeat-x; }
+#door label { display: block; font-weight: 620; font-size: 16px; margin-bottom: 6px; }
+#door .controls { display: flex; gap: 10px; }
+#door input { box-sizing: border-box; flex: 1; min-width: 0; height: 50px; padding: 0 13px; font: inherit; font-size: 18px; color: inherit; background: #fffdf3; border: 2px solid #1e2a6e; border-radius: 2px; }
+#door button { height: 50px; padding: 0 20px; font: inherit; font-weight: 640; color: #fff; background: #1e2a6e; border: 0; border-radius: 2px; cursor: pointer; white-space: nowrap; }
+#door button:hover { background: #131b4d; }
+#door button:disabled { opacity: .62; cursor: progress; }
+#door :focus-visible { outline: 3px solid #1e2a6e; outline-offset: 2px; }
+#oops { min-height: 25px; color: #ab0f2a; font-weight: 600; font-size: 16px; }
+.hide { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+[hidden] { display: none !important; }
+@media (max-width: 500px) { #door { margin-inline: 14px; } }

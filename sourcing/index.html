@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'self' blob:; font-src 'self'; img-src 'self' data:; connect-src https://raafays-tracker.hasamzcars.workers.dev https://raafays-sourcing.hasamzcars.workers.dev; form-action 'self'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#d8dfdc">
+<meta name="apple-mobile-web-app-title" content="Sourcing">
+<link rel="icon" href="icon.png" type="image/png">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Sourcing</title>
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="door.js" defer></script>
+</head>
+<body>
+<div id="app">
+ <section id="door">
+  <a class="home" href="/">raafays.com</a>
+  <h1>Sourcing</h1>
+  <p id="note" role="status">Opening</p>
+  <form id="form" method="post" hidden>
+   <input class="hide" type="text" name="username" autocomplete="username" value="raafay" tabindex="-1" aria-hidden="true" readonly>
+   <label for="password">Password</label>
+   <div class="controls">
+    <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200" spellcheck="false" autocapitalize="none" aria-describedby="oops">
+    <button type="submit">Sign in</button>
+   </div>
+   <p id="oops" role="alert"></p>
+  </form>
+  <noscript><p>Turn on JavaScript to sign in.</p></noscript>
+ </section>
+</div>
+</body>
+</html>
