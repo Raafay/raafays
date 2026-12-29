@@ -4,10 +4,12 @@ import { readFileSync } from 'node:fs'
 import * as E from '../engine.js'
 import { judge, EMPTY, BONUS } from '../../social-games/tiles-rules.js'
 import { CATEGORIES } from '../../social-games/quiz-list.js'
+import { FLOORS, HOUSE, lightsTake, roomsFor } from '../../social-games/alibi-rules.js'
 const packs = JSON.parse(readFileSync(new URL('../../social-games/packs.json', import.meta.url)))
 const quiz = JSON.parse(readFileSync(new URL('../../social-games/quiz.json', import.meta.url)))
+const alibi = JSON.parse(readFileSync(new URL('../../social-games/alibi.json', import.meta.url)))
 let now = 1e12
-const ctx = () => ({now, rand: Math.random, packs, quiz, isWord: w => ['CAT', 'CATS', 'SO', 'AT'].includes(w)})
+const ctx = () => ({now, rand: Math.random, packs, quiz, alibi, isWord: w => ['CAT', 'CATS', 'SO', 'AT'].includes(w)})
 const make = (game, names) => {
   const room = E.createRoom('TEST', game, now)
   const ps = names.map((name, i) => { const p = E.join(room, {token: String(i).padStart(32, '0'), name}, ctx()); p.on = true; return p })
@@ -144,4 +146,80 @@ for (const p of ps) go(p, 'answer', {v: right()}); assert.equal(room.phase, 'ask
 ;[room, ps, go] = make('quiz', ['A']); go(ps[0], 'start'); now = room.deadline - 9000; ps[0].on = false; ps[0].seen = now
 now += 500000; E.tick(room, ctx()); assert.equal(room.phase, 'ask'); assert.equal(room.deadline, null); ps[0].on = true; E.tick(room, ctx())
 assert.ok(room.deadline >= now + 9000); go(ps[0], 'answer', {v: right()}); assert.ok(ps[0].score >= 75 && ps[0].score <= 100)
+
+// Alibi: every line makes sense for every victim, and there are enough of them for the biggest game
+{
+  const used = new Set()
+  for (const t of [...alibi.stories.flat(), ...alibi.motives, ...alibi.rubbish, ...alibi.cases.flatMap(c => [c.who, c.how])]) {
+    assert.ok(t === t.trim() && t && !/['"—–]/.test(t) && !used.has(t.toLowerCase()), t); used.add(t.toLowerCase())
+  }
+  for (const t of alibi.motives) assert.ok(!t.replace(/\{(he|him|his)\}/g, '').match(/[{}]|\b(he|him|his|she|her|they|their|my)\b/i), t)
+  for (const c of alibi.cases) assert.ok(c.he && c.him && c.his && c.look)
+  assert.ok(alibi.stories.length >= 22 && alibi.motives.length >= 24 && alibi.rubbish.length >= 15)
+  assert.equal(new Set(Object.values(HOUSE).flat()).size, 18)
+}
+// Each innocent person has exactly one proof in the house, the killer has none, and the three blackouts are even
+for (let n = 3; n <= 11; n++) for (let i = 0; i < 60; i++) {
+  ;[room, ps, go] = make('alibi', Array.from({length: n}, (_, k) => 'P' + k)); go(ps[0], 'start')
+  const g = room.g, all = g.house.flatMap(h => h.rooms), proofs = all.filter(r => r.real.ok), size = roomsFor(n)
+  assert.ok(size <= n && all.length === size * 3 && all.every(r => r.real && r.real.t))
+  assert.deepEqual(proofs.map(r => r.real.who).sort(), ps.map(p => p.id).filter(id => id !== g.killer).sort())
+  for (const r of proofs) assert.equal(r.real.t, g.story[r.real.who][1])
+  const each = g.house.map(h => h.rooms.filter(r => r.real.ok).length); assert.ok(Math.max(...each) - Math.min(...each) <= 1, each.join())
+  assert.equal(new Set(all.map(r => r.real.t)).size, all.length); assert.ok(!all.some(r => /[{}]/.test(r.real.t)))
+  assert.ok(all.some(r => r.real.ok === false) && all.some(r => !('ok' in r.real))); assert.deepEqual(g.house.map(h => h.floor), FLOORS)
+}
+// A whole case with five people, worked out by hand
+;[room, ps, go] = make('alibi', ['A', 'B', 'C', 'D', 'E']); go(ps[0], 'start')
+let see = p => E.view(room, p, ctx()).g, dead = ps.find(p => p.id === room.g.killer), [w, x2, y2, z] = ps.filter(p => p !== dead)
+assert.equal(room.phase, 'brief'); assert.deepEqual(ps.map(p => see(p).iDidIt), ps.map(p => p === dead)); assert.equal(see(null).iDidIt, undefined)
+for (const p of ps) go(p, 'read'); assert.equal(room.phase, 'search'); assert.equal(see(null).rooms.length, 4)
+room.g.house[0].rooms[0].real = {ok: true, who: w.id, t: room.g.story[w.id][1]}; room.g.house[0].rooms[1].real = {t: 'Half a sandwich'}
+go(w, 'go', {v: 2}); go(w, 'go', {v: 0}); go(dead, 'go', {v: 0}); go(x2, 'go', {v: 0}); go(y2, 'go', {v: 1})   // you can change your mind until everyone's in
+assert.deepEqual(see(null).rooms.map(r => r.eyes), [3, 1, 0, 0]); assert.ok(!JSON.stringify(see(null).rooms).includes(w.id)); assert.equal(see(y2).at, 1); assert.equal(see(y2).found, undefined)
+assert.throws(() => go(z, 'go', {v: 4}), /one of the rooms/); assert.throws(() => go(z, 'go', {v: '1'}), /one of the rooms/)
+now += 25001; E.tick(room, ctx()); assert.equal(room.phase, 'find')                                               // z never chose, so they're in the hall
+assert.equal(see(z).found, undefined); assert.throws(() => go(z, 'keep'), /hall/); assert.equal(see(null).found, undefined)
+assert.deepEqual(see(x2).found, room.g.house[0].rooms[0].real); assert.deepEqual(see(x2).with.sort(), [w.id, dead.id].sort()); assert.deepEqual(see(null).done, [])
+assert.throws(() => go(dead, 'swap', {k: 'proof', id: w.id}), /what you found/); assert.throws(() => go(dead, 'swap', {k: 'proof'}), /person/); assert.throws(() => go(dead, 'swap', {k: 'x', id: w.id}), /leave instead/)
+assert.throws(() => go(y2, 'swap', {k: 'rubbish'}), /what you found/)
+go(dead, 'swap', {k: 'motive', id: w.id}); const planted = see(dead).chose.out; assert.equal(planted.ok, false); assert.equal(planted.who, w.id)
+assert.equal(see(w).chose, undefined); assert.ok(!JSON.stringify([see(w), see(x2), see(null)]).includes(planted.t))                                    // nobody sees it happen
+go(dead, 'keep'); assert.deepEqual(see(dead).chose.out, planted); go(w, 'keep'); go(y2, 'swap', {k: 'proof', id: y2.id}); go(x2, 'swap', {k: 'rubbish'})
+assert.equal(room.phase, 'talk'); let lit = see(null).log[0].rooms
+assert.equal(lit[0].out.t, room.g.house[0].rooms[0].swaps[1].out.t); assert.ok(!('ok' in lit[0].out))                                                 // the last one to touch it wins
+assert.deepEqual(lit[1].out, {ok: true, who: y2.id, t: room.g.story[y2.id][1]}); assert.deepEqual(lit[2], {id: lit[2].id, who: [], out: undefined}); assert.deepEqual(lit[1].who, [y2.id])
+assert.equal(room.deadline - now, (lightsTake(2) + 75) * 1000)
+assert.deepEqual(see(w).saw.map(s => [s.k, s.off, s.real.who, s.mine]), [[0, true, w.id, undefined]]); assert.deepEqual(see(dead).saw[0].mine, planted); assert.deepEqual(see(z).saw, [])
+assert.ok(!JSON.stringify(see(null)).includes('"real"') && !JSON.stringify(see(null)).includes('swaps'))
+assert.throws(() => go(ps[1], 'next'), /host/); go(ps[0], 'next'); assert.equal(room.phase, 'search'); assert.equal(room.g.k, 1); assert.equal(see(w).at, undefined)
+// Second blackout: nobody goes anywhere. Third: one room each
+now += 25001; E.tick(room, ctx()); assert.equal(room.phase, 'talk'); assert.equal(see(null).log.length, 2); assert.equal(room.deadline - now, 75000); go(ps[0], 'next')
+ps.forEach((p, i) => go(p, 'go', {v: i % 4})); assert.equal(room.phase, 'find'); for (const p of ps) go(p, 'keep'); assert.equal(room.phase, 'talk'); go(ps[0], 'next'); assert.equal(room.phase, 'vote')
+// Three of them get it right. x2 had a vote against them, so misses the extra point for looking innocent
+assert.throws(() => go(w, 'cast', {id: w.id}), /somebody else/); assert.throws(() => go(w, 'cast', {id: '__proto__'}), /somebody else/)
+go(w, 'cast', {id: dead.id}); go(x2, 'cast', {id: dead.id}); go(y2, 'cast', {id: dead.id}); go(z, 'cast', {id: x2.id}); assert.ok(!('votes' in see(null)) && !('killer' in see(w))); go(dead, 'cast', {id: x2.id})
+assert.equal(room.phase, 'result'); assert.equal(room.g.win, 'group'); assert.deepEqual([w, x2, y2, z, dead].map(p => p.score), [3, 2, 3, 2, 0])
+let end = see(null); assert.equal(end.killer, dead.id); assert.equal(end.accused, dead.id); assert.equal(end.lies.length, 3); assert.deepEqual(end.lies.map(l => l.by), [dead.id, x2.id, y2.id]); assert.deepEqual(end.lies[1].was, end.lies[0].was); assert.deepEqual(end.lies.map(l => l.then), [x2.id, undefined, undefined])
+assert.ok(end.missed.every(m => m.who !== dead.id) && end.missed.length === room.g.house[1].rooms.filter(r => r.real.ok).length + room.g.house[0].rooms.slice(2).filter(r => r.real.ok).length + room.g.house[2].rooms.filter(r => r.real.ok && !r.who.length).length)
+// A tie lets the killer go. They keep their three points, and one more because nobody voted for them
+const quick = votes => { go(ps[0], room.phase === 'result' ? 'next' : 'start'); while (room.phase !== 'vote') go(ps[0], 'skip'); dead = ps.find(p => p.id === room.g.killer); [w, x2, y2, z] = ps.filter(p => p !== dead); for (const p of ps) p.score = 0; votes() }
+quick(() => { go(w, 'cast', {id: x2.id}); go(x2, 'cast', {id: w.id}); go(y2, 'cast', {id: x2.id}); go(z, 'cast', {id: w.id}); go(dead, 'cast', {id: y2.id}) })
+assert.equal(room.g.n, 2); assert.equal(room.g.accused, null); assert.equal(room.g.win, 'killer'); assert.deepEqual([w, x2, y2, z, dead].map(p => p.score), [0, 0, 0, 1, 4])
+quick(() => { go(w, 'cast', {id: x2.id}); go(y2, 'cast', {id: x2.id}); go(x2, 'cast', {id: dead.id}); now += 76000; E.tick(room, ctx()) })    // two never vote
+assert.equal(room.g.accused, x2.id); assert.equal(room.g.win, 'killer'); assert.deepEqual([w, x2, y2, z, dead].map(p => p.score), [1, 0, 1, 1, 3])
+quick(() => { now += 76000; E.tick(room, ctx()) }); assert.deepEqual(room.g.gain, {[dead.id]: 3})                                                    // nobody votes at all
+// Leaving. The killer going ends it, anyone else doesn't until there are too few
+go(ps[0], 'next'); for (const p of ps) go(p, 'read'); dead = ps.find(p => p.id === room.g.killer); let rest = ps.filter(p => p !== dead)
+const lateOne = E.join(room, {token: 'e'.repeat(32), name: 'Late'}, ctx()); lateOne.on = true; assert.equal(see(lateOne).watching, true); assert.equal(see(lateOne).iDidIt, undefined); assert.throws(() => go(lateOne, 'go', {v: 0}), /next case/)
+rest.slice(1).forEach(p => go(p, 'go', {v: 0})); go(dead, 'go', {v: 0}); assert.equal(room.phase, 'search'); go(rest[0], 'leave'); assert.equal(room.phase, 'find')           // nobody waits for them
+room.g.house[0].rooms[0].real = {t: 'Half a sandwich'}; go(rest[1], 'swap', {k: 'proof', id: rest[1].id}); assert.throws(() => go(rest[2], 'swap', {k: 'proof', id: rest[0].id}), /person/)
+go(rest[1], 'leave'); assert.equal(room.phase, 'find'); go(rest[2], 'leave'); assert.equal(room.phase, 'lobby'); assert.match(room.note, /closed/)
+;[room, ps, go] = make('alibi', ['A', 'B', 'C', 'D', 'E']); go(ps[0], 'start'); dead = ps.find(p => p.id === room.g.killer); go(dead, 'leave'); assert.equal(room.phase, 'lobby'); assert.match(room.note, /they were the killer/)
+// The case fails to load: it says so, and the room is fine. A room from before this game existed can switch to it
+;[room, ps, go] = make('spy', ['A', 'B', 'C']); delete room.opts.alibi; go(ps[0], 'game', {v: 'alibi'}); assert.throws(() => E.act(room, {player: ps[0]}, {a: 'start', s: room.stage}, {...ctx(), alibi: null}), /didn’t load/); assert.equal(room.phase, 'lobby')
+go(ps[0], 'opt', {k: 'talk', v: 120}); assert.throws(() => go(ps[0], 'opt', {k: 'talk', v: 5}), /isn’t available/); go(ps[0], 'start'); assert.equal(room.phase, 'brief')
+// No victim twice in a row, and everyone gets a turn at being the killer
+{ const seen = [], did = {}; for (let i = 0; i < 300; i++) { room.phase = 'result'; go(ps[0], 'next'); seen.push(room.g.victim.who); did[room.g.killer] = (did[room.g.killer] || 0) + 1 }
+  assert.equal(new Set(seen.slice(0, 10)).size, 10); assert.ok(Object.keys(did).length === 3 && Object.values(did).every(n => n > 65), JSON.stringify(did)) }
 console.log('All the scores add up.')

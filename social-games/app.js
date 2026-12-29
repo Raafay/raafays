@@ -125,7 +125,7 @@ function RoomView({code, role, goTo, say}) {
   }, [])
   useEffect(() => { const t = setTimeout(() => setSlow(true), 6000); return () => clearTimeout(t) }, [])
 
-  const game = s?.game || 'home'
+  const game = s?.game || 'home', lightsOut = game === 'alibi' && ['search', 'find'].includes(s.phase)
   useEffect(() => {
     document.body.dataset.game = game
     document.documentElement.classList.toggle('on-tv', role === 'screen' && !!s)
@@ -133,7 +133,7 @@ function RoomView({code, role, goTo, say}) {
     const bg = getComputedStyle(document.body).getPropertyValue('--bg').trim()
     if (bg) document.querySelector('meta[name=theme-color]').content = bg
     return () => document.documentElement.classList.remove('on-tv')
-  }, [game, !!s])
+  }, [game, !!s, lightsOut])
 
   const send = async (a, more) => { say(''); return link.current.send(a, more) }
   const share = async () => {

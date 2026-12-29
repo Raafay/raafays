@@ -1,6 +1,6 @@
 {
   // The live rooms behind raafays.com/social-games. To update it after changing
-  // worker.js, engine.js or ../social-games/tiles-rules.js, run from this folder:
+  // worker.js, engine.js, ../social-games/tiles-rules.js or alibi-rules.js, run from this folder:
   //   npx wrangler deploy
   "name": "raafays-games",
   "main": "worker.js",

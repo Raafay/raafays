@@ -6,6 +6,7 @@ import { judge, bag, EMPTY, VALUE, BONUS, SIZE, CENTRE } from '../../social-game
 
 const root = new URL('../../social-games/', import.meta.url)
 const packs = JSON.parse(readFileSync(new URL('packs.json', root))), quiz = JSON.parse(readFileSync(new URL('quiz.json', root)))
+const alibi = JSON.parse(readFileSync(new URL('alibi.json', root)))
 const wordSet = new Set(readFileSync(new URL('words.txt', root), 'utf8').trim().split('\n'))
 const short = [...wordSet].filter(w => w.length <= 5)
 
@@ -21,7 +22,7 @@ for (let run = 0; run < RUNS; run++) {
   const chaos = run % 3 // 0 = polite, 1 = messy, 2 = awful
   const gameId = E.GAME_IDS[run % E.GAME_IDS.length]
   let now = 1e12
-  const ctx = () => ({now, rand, packs, quiz, isWord: w => wordSet.has(w.toLowerCase())})
+  const ctx = () => ({now, rand, packs, quiz, alibi, isWord: w => wordSet.has(w.toLowerCase())})
   const room = E.createRoom('TEST', gameId, now)
   let nextToken = 0
   const token = () => (++nextToken).toString(16).padStart(32, '0')
@@ -59,6 +60,21 @@ for (let run = 0; run < RUNS; run++) {
         assert(may ? g.word === room.g.word : g.word === undefined, 'sketch word leaked')
         assert(!JSON.stringify(g.feed).includes(room.g.word) || room.g.feed.some(f => f.text?.includes(room.g.word)), 'word in feed')
       }
+      if (room.game === 'alibi' && !['lobby', 'final'].includes(room.phase)) {
+        const G = room.g, text = JSON.stringify(g), inside = p && G.in.includes(p.id) && G.where[p.id] != null, over = room.phase === 'result'
+        assert(g.iDidIt === (p && G.in.includes(p.id) ? p.id === G.killer : undefined), 'told the wrong person they did it')
+        if (!over) assert(!/"(killer|votes|tally|lies|missed|swaps|house|spare|accused|win)"/.test(text), 'secrets leaked')
+        // Whatever is still hidden in the house stays hidden, unless you're standing in front of it.
+        G.house.forEach((h, k) => h.rooms.forEach((r, i) => {
+          const mine = room.phase === 'find' && k === G.k && inside && G.where[p.id] === i, shown = k <= G.lit
+          if (!shown && !mine) assert(!text.includes(JSON.stringify(r.real.t)) || shownElsewhere(G, p, r.real.t), 'a find leaked early')
+          if (shown && !over && r.swaps.length && r.out.t !== r.real.t && !(p && r.who.includes(p.id))) assert(!text.includes(JSON.stringify(r.real.t)) || shownElsewhere(G, p, r.real.t), 'the real find leaked')
+        }))
+        if (room.phase === 'find') assert(inside ? g.found && g.with.length + 1 === g.rooms[g.at].eyes : !('found' in g), 'found something from the hall')
+        if (g.rooms) assert(g.rooms.reduce((n, r) => n + r.eyes, 0) === G.in.filter(id => G.where[id] != null).length, 'the eyes don’t add up')
+        for (const h of g.log) for (const r of h.rooms) assert(r.who.length ? r.out && r.out.t : !r.out, 'an empty room has something in it')
+        assert(g.in.length >= 3 && g.in.every(id => g.says[id] && g.cast[id].name && (over || byId(id))), 'someone who left is still a suspect')
+      }
       if (room.game === 'tiles' && room.phase === 'turn') {
         assert(!JSON.stringify({...g, rack: 0}).includes('"rack":['), 'rack leaked')
       }
@@ -77,6 +93,9 @@ for (let run = 0; run < RUNS; run++) {
       }
     }
   }
+  // A fake proof says the same thing as the real one, so the same words can turn up honestly somewhere else.
+  const shownElsewhere = (G, p, t) => G.house.some((h, k) => h.rooms.some((r, i) => (k <= G.lit && r.out?.t === t) || (k <= G.lit && p && r.who.includes(p.id) && (r.real.t === t || r.swaps.some(x => x.id === p.id && x.out.t === t))) ||
+    (k === G.k && room.phase === 'find' && p && G.where[p.id] === i && r.real.t === t))) || (p && G.done[p.id]?.out?.t === t)
   const tryWord = p => {
     const g = room.g, s = g.seats[g.turn], rack = s.rack
     for (let t = 0; t < 60; t++) {
@@ -120,6 +139,13 @@ for (let run = 0; run < RUNS; run++) {
       else if (room.phase === 'vote') doIt({a: 'cast', id: one(room.players).id, s})
       else if (room.phase === 'last') send(byId(g.spy), {a: 'guess', v: one(g.places), s})
       else if (rand() < .2) { stats.spyRounds = (stats.spyRounds || 0) + 1; send(host, rand() < .8 ? {a: 'next', s} : {a: 'lobby', s}) }
+    } else if (room.game === 'alibi') {
+      if (room.phase === 'brief') doIt({a: 'read', s})
+      else if (room.phase === 'search') doIt({a: 'go', v: Math.floor(rand() * g.house[g.k].rooms.length), s})
+      else if (room.phase === 'find') { const lie = rand() < .5; doIt(lie ? {a: 'swap', k: one(['proof', 'motive', 'rubbish']), id: one(room.players).id, s} : {a: 'keep', s}); if (lie) stats.alibiLies = (stats.alibiLies || 0) + 1 }
+      else if (room.phase === 'vote') doIt({a: 'cast', id: one(room.players).id, s})
+      else if (room.phase === 'talk') { if (rand() < .3) { doIt({a: 'next', s}) } }
+      else if (rand() < .2) { stats.alibiCases = (stats.alibiCases || 0) + 1; send(host, rand() < .8 ? {a: 'next', s} : {a: 'lobby', s}) }
     } else if (room.game === 'bluff') {
       if (room.phase === 'write') doIt({a: 'lie', v: rand() < .1 ? g.list[g.n].truth : rand() < .2 ? 'same lie' : 'a lie by ' + p.name + Math.floor(rand() * 9), s})
       else if (room.phase === 'pick') doIt({a: 'choose', id: one(g.options).id, s})
@@ -148,6 +174,7 @@ for (let run = 0; run < RUNS; run++) {
     else if (r < .9 && p) send(rand() < .3 ? null : p, one([
       {}, {a: 'place'}, {a: 'place', v: [{}]}, {a: 'place', v: [{n: 1, i: 1e9}]}, {a: 'place', v: 'x'}, {a: 'swap', v: [null, 1e9]}, {a: 'swap'}, {a: 'guess'}, {a: 'guess', v: {}}, {a: 'guess', v: '    '},
       {a: 'lie', v: ''}, {a: 'lie', v: '\u202e<b>'}, {a: 'lie', v: 'x'.repeat(500)}, {a: 'lie', v: ['a']}, {a: 'choose', id: '__proto__'}, {a: 'cast', id: '__proto__'}, {a: 'cast'}, {a: 'game', v: 'constructor'}, {a: 'game', v: 'spy'},
+      {a: 'go', v: -1}, {a: 'go', v: '0'}, {a: 'go', v: 1e9}, {a: 'read'}, {a: 'keep'}, {a: 'swap', k: 'proof', id: '__proto__'}, {a: 'swap', k: 'constructor'}, {a: 'swap', k: ['proof'], id: {}},
       {a: 'answer'}, {a: 'answer', v: '1'}, {a: 'answer', v: 9}, {a: 'opt', k: 'cats', v: '__proto__', on: true}, {a: 'opt', k: 'cats', v: 'constructor', on: true}, {a: 'opt', k: 'cats', v: ['food'], on: true}, {a: 'opt', k: 'cats'},
       {a: 'opt', k: '__proto__', v: 1}, {a: 'opt', k: 'secs', v: 60}, {a: 'got', c: -1}, {a: 'got', c: 'x'}, {a: 'word', v: 'x'}, {a: 'vote'}, {a: 'next'}, {a: 'skip'}, {a: 'go'}, {a: 'constructor'}, {a: 'toString'}, {a: 'piece'}, {a: 'lobby'}, {a: 'start'}, {a: 5}, {a: 'kick', id: 5}
     ]))
@@ -171,10 +198,11 @@ for (let run = 0; run < RUNS; run++) {
       for (let i = 0; i < 400 && room.phase !== 'final' && room.phase !== 'lobby' && room.game !== 'spy'; i++) {
         now += 200000
         E.tick(room, ctx()); check()
+        if (room.game === 'alibi' && room.phase === 'result') break // cases carry on for as long as people want
         const host = byId(E.hostOf(room, now))
         if (['reveal', 'turn', 'shown', 'ready', 'result'].includes(room.phase)) send(host, {a: room.phase === 'ready' ? 'skip' : room.game === 'tiles' ? 'skip' : 'next', s: room.stage})
       }
-      assert(['final', 'lobby'].includes(room.phase) || room.game === 'spy', 'stuck in ' + room.game + ' ' + room.phase)
+      assert(['final', 'lobby'].includes(room.phase) || room.game === 'spy' || (room.game === 'alibi' && room.phase === 'result'), 'stuck in ' + room.game + ' ' + room.phase)
     }
   } catch (e) { console.error('run', run, gameId, 'chaos', chaos, 'step', steps, 'phase', room.phase, '\n', e); process.exit(1) }
   const k = gameId + (finals ? ' finished' : ' other')

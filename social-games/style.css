@@ -4,6 +4,7 @@
 /* Every game has a colour. The TV and every phone turn that colour together. */
 :root { --ink: #1c1242; --white: #fff; font: 400 17px/1.35 Gabarito, system-ui, sans-serif; -webkit-text-size-adjust: 100% }
 [data-game] { --bg: var(--ink); --fg: #fff; --btn: #fff; --btn-fg: var(--ink); --pop: #ffcf33; --veil: rgba(255,255,255,.16); --edge: rgba(255,255,255,.4) }
+[data-game=alibi] { --bg: #86285f; --pop: #ffcf33 }
 [data-game=quiz] { --bg: #8fdcff; --fg: var(--ink); --btn: var(--ink); --btn-fg: #fff; --pop: #ffcf33; --veil: rgba(28,18,66,.1); --edge: rgba(28,18,66,.45) }
 [data-game=spy] { --bg: #0c5f47; --pop: #ffcf33 }
 [data-game=bluff] { --bg: #ffc02e; --fg: var(--ink); --btn: var(--ink); --btn-fg: #fff; --pop: #fff; --veil: rgba(28,18,66,.1); --edge: rgba(28,18,66,.45) }
@@ -60,10 +61,10 @@ p { text-wrap: pretty }
 @media (min-width: 700px) {
   .games { display: grid; grid-template-columns: 1fr 1fr }
   .game { padding: 34px 38px 32px }
-  /* The quiz runs the full width, which leaves the other six in even rows. */
-  .game[data-game=quiz] { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) min(52%, 540px); column-gap: 40px; align-content: center }
-  .game[data-game=quiz] .scene { grid-area: 1 / 2 / 6 / 3; width: 100%; margin: 0; align-self: center }
-  .game[data-game=quiz] h2 { font-size: clamp(72px, 9vw, 128px); line-height: .84; grid-row: 2 } .game[data-game=quiz] p { font-size: 22px; margin: 16px 0 14px; max-width: 30ch } .game[data-game=quiz]::before, .game[data-game=quiz]::after { content: "" }
+  /* Alibi and the quiz run the full width, which leaves the other six in even rows. */
+  .game:is([data-game=alibi], [data-game=quiz]) { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) min(52%, 540px); column-gap: 40px; align-content: center }
+  .game:is([data-game=alibi], [data-game=quiz]) .scene { grid-area: 1 / 2 / 6 / 3; width: 100%; margin: 0; align-self: center }
+  .game:is([data-game=alibi], [data-game=quiz]) h2 { font-size: clamp(72px, 9vw, 128px); line-height: .84; grid-row: 2 } .game:is([data-game=alibi], [data-game=quiz]) p { font-size: 22px; margin: 16px 0 14px; max-width: 30ch } .game:is([data-game=alibi], [data-game=quiz])::before, .game:is([data-game=alibi], [data-game=quiz])::after { content: "" }
 }
 @media (min-width: 1100px) {
   .games { grid-template-columns: repeat(3, 1fr) }
@@ -134,6 +135,7 @@ dialog .dock { position: static; padding: 0; background: none }
 .me .piece { transition: transform .15s } .me:active .piece { transform: scale(.88) rotate(-6deg) }
 .picker { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px }
 .picker button { grid-column: span 2; min-height: 56px; border-radius: 12px; background: var(--bg); color: var(--fg); font-weight: 800; font-size: 18px; box-shadow: inset 0 0 0 2px var(--edge) }
+.picker button:nth-child(n+4) { grid-column: span 3 }
 .picker .on { box-shadow: inset 0 0 0 4px var(--fg) }
 .setting { border: 0 } .setting legend { font-weight: 600; margin-bottom: 7px }
 .pills { display: flex; flex-wrap: wrap; gap: 8px }
@@ -214,6 +216,35 @@ dialog .dock { position: static; padding: 0; background: none }
 .guess { display: flex; gap: 8px } .guess input { flex: 1; min-width: 0; height: 58px; font-size: 20px } .guess .btn { width: auto; min-height: 58px }
 .blanks { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center } .blanks span { display: flex; gap: 5px } .blanks i { width: 20px; height: 30px; border-bottom: 4px solid currentColor; font: 800 24px/26px Gabarito; text-align: center }
 .feed { display: grid; gap: 4px; font-size: 18px } .feed b { font-weight: 800 } .feed .ok { background: #37c871; color: var(--ink); border-radius: 8px; padding: 3px 10px; justify-self: start; font-weight: 600 }
+
+/* Alibi. When the lights go out, every phone and the TV go dark with them. */
+body:has(.is-alibi:is(.phase-search, .phase-find)) { --bg: #140d33; --veil: rgba(255,255,255,.13) }
+.dead { display: grid; grid-template-columns: 104px 1fr; gap: 18px; align-items: center } .dead h1 { font-size: 38px } .portrait { width: 100%; height: auto; overflow: visible; transform: rotate(-2deg) } .dead + p { font-size: 18px }
+.is-alibi .secret.open span { font-size: 18px; line-height: 1.25 } .is-alibi.phase-talk .secret { min-height: 92px; flex: none } .is-alibi.phase-talk .secret:not(.open) svg { width: 62px; margin: 0 } .is-alibi.phase-talk .secret:not(.open) b { font-size: 20px } .is-alibi.phase-talk .secret:not(.open) > span { display: none }
+.house { --gap: 8px; --cols: 2; display: flex; flex-wrap: wrap-reverse; justify-content: center; gap: var(--gap) } .house.n5, .house.n6 { --cols: 3 } .phone .house { --cols: 2 }
+.den { flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)); position: relative; overflow: hidden; border-radius: 12px; aspect-ratio: 1.58; background: #221851; color: #fff; text-align: left }
+.room-art { position: absolute; inset: 0; width: 100%; height: 100% } .room-art * { transition: fill .4s, stroke .4s }
+.dark .wall, .unlit .wall { fill: #231955 } .dark .floor, .unlit .floor { fill: #180f3f } :is(.dark, .unlit) .stuff :not([fill=none]) { fill: #3b2e7c } :is(.dark, .unlit) .stuff * { stroke: #180f3f } :is(.dark, .unlit) .stuff [fill=none] { stroke: #3b2e7c }
+.den > b { position: absolute; left: 0; top: 0; background: var(--ink); color: #fff; padding: 5px 11px 6px; border-radius: 0 0 10px; font-size: 16px; line-height: 1; font-weight: 700 }
+.floor-folk { position: absolute; left: 0; right: 0; bottom: 4%; display: flex; justify-content: center; align-items: flex-end; flex-wrap: wrap; gap: 2px 7px; padding: 0 6px } .floor-folk .piece { width: 42px; height: 43px }
+.den.here { box-shadow: inset 0 0 0 4px var(--pop) } .den.here > b { background: var(--pop); color: var(--ink) } .den.here .room-art { inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); border-radius: 8px }
+.eyes { width: 38px; height: 19px; margin-bottom: 9px; overflow: visible; animation: wake .3s backwards } .eyes > g { transform-origin: 50% 50%; animation: blink 4.700s infinite } .eyes .look { animation: peer 6.300s infinite steps(1) }
+.eyes.e1 > g { animation-delay: -1.300s } .eyes.e2 > g { animation-delay: -2.900s } .eyes.e3 > g { animation-delay: -3.700s } .eyes.e4 > g { animation-delay: -.700s } .eyes.e1 .look { animation-delay: -2.100s } .eyes.e2 .look { animation-delay: -4.400s } .eyes.e3 .look { animation-delay: -5.200s } .eyes.e4 .look { animation-delay: -3.100s }
+@keyframes blink { 0%, 94%, 100% { transform: none } 97% { transform: scaleY(.08) } } @keyframes peer { 0% { transform: translateX(4px) } 26% { transform: translateX(-4px) } 48% { transform: translate(0, -3px) } 63% { transform: translateX(4.500px) } 82% { transform: translate(-3px, 2px) } } @keyframes wake { from { transform: scaleY(0) } }
+.torch { position: relative; overflow: hidden; height: clamp(98px, 25svh - 34px, 168px); border-radius: 16px; flex: none } .torch > i { position: absolute; inset: 0; background: radial-gradient(circle at 50% 74%, transparent 0 clamp(74px, 19svh - 26px, 132px), rgba(20,13,51,.86) clamp(75px, 19svh - 25px, 133px)) } .torch .floor-folk .piece { width: 50px; height: 51px }
+.clue { display: flex; align-items: center; gap: 12px; background: #fff; color: var(--ink); border-radius: 14px; padding: 14px 16px 14px 12px; position: relative } .clue > div { flex: 1; min-width: 0 } .clue b { display: block; font-size: 22px; font-weight: 800; line-height: 1.08; text-wrap: balance } .clue p { font-size: 17px; line-height: 1.22; margin-top: 4px } .clue small { display: block; font-size: 15px; margin-top: 5px; font-weight: 600 }
+.clue > i, .mark { background: var(--mark); color: var(--ink) } .proof { --mark: #37c871 } .motive { --mark: #ff9070 } .rubbish { --mark: #d9d4e8 }
+.clue > i { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center } .clue > i .icon { width: 22px; height: 22px; stroke-width: 3.400 } .clue > .piece { width: 46px; height: 47px }
+.faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px } .faces button { border-radius: 14px; background: var(--veil); padding: 10px 4px 8px; display: grid; justify-items: center; gap: 5px; font-weight: 700; font-size: 16px; line-height: 1.1 } .faces span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .faces .on { background: var(--pop); color: var(--ink) }
+.middle .clue { text-align: left; width: 100%; margin-top: 6px } .middle .clue p { max-width: none; font-size: 17px }
+.alarm { background: var(--pop); color: var(--ink); border-radius: 16px; padding: 16px 18px; animation: alarm .5s } .alarm h2 { font-size: 27px } .alarm p { font-size: 18px; line-height: 1.25; margin-top: 7px } @keyframes alarm { 20%, 60% { transform: translateX(-7px) } 40%, 80% { transform: translateX(7px) } }
+.handed { display: grid; gap: 9px } .handed .clue b { font-size: 19px }
+.notes li { display: flex; gap: 14px; padding: 9px 0; border-top: 2px solid var(--veil); line-height: 1.2 } .notes h3 { margin-bottom: 8px } .notes li b { flex: 0 0 104px; font-weight: 700 } .notes em { display: block; font-style: normal; color: var(--pop); font-weight: 600 }
+.tales li { align-items: center } .tales .piece { width: 34px; height: 35px } .tales span { flex: 1 }
+.suspects { display: grid; grid-template-columns: minmax(0, 1fr) } .suspects li { display: flex; gap: 12px; padding: 10px 0; border-top: 2px solid var(--veil) } .suspects > li > .piece { width: 40px; height: 41px } .suspects li > div { flex: 1; min-width: 0 } .suspects b { font-weight: 800; font-size: 19px } .suspects em { display: block; font-style: normal; font-size: 17px; line-height: 1.2 }
+.mark { display: inline-flex; align-items: center; gap: 4px; border-radius: 8px; padding: 3px 7px } .mark .icon { width: 17px; height: 17px; stroke-width: 3.600 } .mark .piece { width: 20px; height: 21px }
+.phone .suspects .mark { display: flex; align-items: flex-start; background: none; color: inherit; padding: 0; gap: 9px; margin-top: 8px; line-height: 1.22 } .phone .suspects .mark > .icon { flex: none; width: 23px; height: 23px; padding: 3px; border-radius: 7px; background: var(--mark); color: var(--ink) } .phone .suspects small { display: block; font-size: 15px; opacity: .85 }
+.person span { flex: 1; min-width: 0 } .person small { display: block; font-size: 15px; font-weight: 500; line-height: 1.15; margin-top: 2px } .person .mark { font: 800 16px/1 Gabarito; flex: none }
 
 .roster li { display: flex; align-items: center; gap: 10px; min-height: 48px } .roster small { margin-left: auto; font-size: 15px }
 .roster + .stack { margin-top: 18px }
@@ -303,5 +334,25 @@ html.on-tv { font-size: min(1.0417vw, 1.852vh); overflow: hidden }
 @keyframes rise { from { transform: scaleY(0) } }
 .tv .split.end { align-items: center } .tv .split.end .scores { margin-top: 1.6rem }
 .scores { margin-top: 4px }
+
+/* Alibi */
+.shelf .piece { transition: transform .35s cubic-bezier(.3, 1.700, .5, 1), opacity .25s } .shelf .seat.off .piece { transform: translateY(3rem) scale(.5); opacity: 0 } .seat.off > b, .seat.off > span { opacity: .5 } .is-alibi .shelf { background: #1c1242 }
+.scene-of-crime { flex: 1; min-height: 0; display: grid; grid-template-columns: 38rem 1fr; gap: 5rem; align-items: center } .scene-of-crime > div { min-width: 0 } .scene-of-crime .portrait { width: 11.600rem } .headline { width: 100%; height: 9.600rem; margin-top: 1.300rem; display: grid; align-items: center } .scene-of-crime .line { font-size: 1.800rem; margin-top: .9rem }
+.scene-of-crime h2 { font-size: 2.700rem; margin-bottom: .9rem } .scene-of-crime + .nextup { margin-top: 1.500rem }
+.tv .suspects li { gap: 1.100rem; padding: .7rem 0; border-top-width: .15rem; align-items: center } .tv .suspects > li > .piece { width: 3.500rem; height: 3.600rem } .tv .suspects li > div { display: grid; grid-template-columns: auto 1fr; gap: .1rem .9rem; align-items: center } .tv .suspects b { font-size: 1.900rem; line-height: 1.15 } .tv .suspects em { font-size: 1.500rem; grid-area: 2 / 1 / 3 / 3 } .tv .marks { display: flex; flex-wrap: wrap; gap: .3rem .6rem }
+/* Seven or more: one line each, sized so they all fit. */
+.tv .suspects.many { --h: min(3.900rem, calc(28.400rem / var(--n))) } .tv .suspects.many li { height: var(--h); padding: 0 } .tv .suspects.many > li > .piece { width: calc(var(--h) * .82); height: calc(var(--h) * .84) } .tv .suspects.many li > div { display: flex; gap: 1.100rem } .tv .suspects.many b { flex: 0 0 11.800rem; font-size: min(1.800rem, calc(var(--h) * .58)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .tv .suspects.many em { flex: 1; min-width: 0; font-size: min(1.450rem, calc(var(--h) * .5)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .tv .suspects.many .marks { flex-wrap: nowrap; gap: .45rem }
+.tv .mark { gap: .2rem; border-radius: .7rem; padding: .25rem .55rem; animation: pop .35s backwards cubic-bezier(.3, 1.700, .5, 1) } .tv .mark .icon { width: 1.400rem; height: 1.400rem } .tv .mark .piece { width: 1.700rem; height: 1.800rem } .tv .many .mark { padding: .15rem .45rem } .tv .many .mark .icon { width: 1.200rem; height: 1.200rem } .tv .many .mark .piece { width: 1.550rem; height: 1.600rem } .tv .many .mark .piece + .piece { margin-left: -.5rem }
+.outside { flex: 1; min-height: 0; display: grid; align-items: center; justify-items: center } .outside .house { --gap: .8rem; width: 100% } .outside .house.n3, .outside .house.n4 { width: 56rem } .outside .den { aspect-ratio: auto; height: 15.600rem; border-radius: 1.200rem } .phase-talk .outside:not(.with-suspects) .den { height: 17.400rem }
+.tv .den > b { font-size: 1.600rem; padding: .5rem 1.200rem .6rem; border-radius: 0 0 1rem } .tv .eyes { width: 5.200rem; height: 2.600rem; margin-bottom: 1.300rem } .tv .floor-folk { gap: .3rem 1rem; bottom: .5rem } .tv .floor-folk .piece { width: 4.200rem; height: 4.300rem; margin: 0 -.3rem; animation: pop .35s backwards cubic-bezier(.3, 1.700, .5, 1) }
+.tv .clue { position: absolute; left: .8rem; right: .8rem; top: 3.400rem; max-width: 29rem; margin: 0 auto; padding: .9rem 1.200rem 1rem .9rem; display: grid; grid-template-columns: 2.800rem 1fr; gap: .5rem 1rem; border-radius: 1.200rem; animation: pin .4s cubic-bezier(.2, 1.300, .4, 1) } .tv .clue::after { content: ""; position: absolute; left: 50%; bottom: -1.100rem; margin-left: -1.200rem; border: 1.200rem solid transparent; border-top-color: #fff; border-bottom: 0 }
+.tv .clue > div { grid-area: 1 / 2 / 3 / 3; align-self: center } .tv .clue b { font-size: 1.700rem } .tv .clue p { font-size: 1.450rem; margin-top: .25rem; line-height: 1.14 } .tv .clue > i { width: 2.700rem; height: 2.700rem; border-radius: .8rem } .tv .clue > i .icon { width: 1.800rem; height: 1.800rem } .tv .clue > .piece { width: 2.800rem; height: 2.900rem }
+/* Three rooms to a row leaves less space each, once the suspects are up too. */
+.with-suspects :is(.n5, .n6) .clue { grid-template-columns: 2.300rem 1fr; gap: .4rem .8rem; padding: .7rem .9rem .8rem .8rem; left: .6rem; right: .6rem; top: 3rem } .with-suspects :is(.n5, .n6) .clue b { font-size: 1.450rem } .with-suspects :is(.n5, .n6) .clue p { font-size: 1.280rem } .with-suspects :is(.n5, .n6) .clue > i { width: 2.300rem; height: 2.300rem } .with-suspects :is(.n5, .n6) .clue > i .icon { width: 1.500rem; height: 1.500rem } .with-suspects :is(.n5, .n6) .clue > .piece { width: 2.400rem; height: 2.500rem } .with-suspects :is(.n5, .n6) .floor-folk .piece { width: 3.500rem; height: 3.600rem } .with-suspects :is(.n5, .n6) .den > b { font-size: 1.400rem }
+@keyframes pin { from { transform: translateY(-1.500rem) rotate(3deg); opacity: 0 } } .den.now { box-shadow: 0 0 0 .5rem var(--pop) } .nobody { position: absolute; left: 1.200rem; bottom: 1rem; font-size: 1.500rem; font-weight: 600 }
+.with-suspects { grid-template-columns: 57rem 1fr; gap: 3rem; justify-items: stretch } .with-suspects:has(.n5, .n6) { grid-template-columns: 61rem 1fr; gap: 2.600rem } .with-suspects .suspects.many { --h: min(3.900rem, calc(31.500rem / var(--n))) } .with-suspects .suspects.many em { display: none } .with-suspects .suspects.many b { flex: 0 1 auto; min-width: 5rem } .with-suspects .suspects.many .marks { flex: none }
+.ballot { display: flex; justify-content: center; align-items: flex-start; gap: 2.400rem; margin-top: 2.600rem; width: 100% } .ballot > div { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; flex: 0 1 14rem; min-width: 0; animation: arrive .5s backwards } .ballot .giant { width: min(9rem, 100%); height: auto; margin-bottom: .8rem } .ballot b { font-size: 2.200rem; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .ballot.n6 b { font-size: 1.700rem } .ballot p { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem; margin-top: .8rem } .ballot p .piece { width: 3.200rem; height: 3.300rem; animation: pop .4s 1s backwards cubic-bezier(.3, 1.700, .5, 1) }
+.cell-door { position: relative; padding: 1.600rem 2.400rem 0; margin-bottom: 2.400rem } .cell-door .giant { margin: 0; width: 15rem; height: 15.300rem } .cell-door i { position: absolute; inset: 0; border: .9rem solid var(--ink); border-radius: 1rem; background: repeating-linear-gradient(90deg, transparent 0 2.350rem, var(--ink) 2.350rem 3.050rem); animation: slam .5s cubic-bezier(.5, 0, .9, .6) backwards } @keyframes slam { from { transform: translateY(-46rem) } }
+.tv .truth { grid-template-columns: 38rem 1fr; gap: 4.500rem } .truth .giant { width: 10.500rem; height: 10.700rem; margin: 0 } .truth .headline { height: 11rem; margin-top: 1rem } .tv .truth .line { font-size: 1.900rem; margin-top: 1rem } .truth h2 { font-size: 2.700rem; margin-bottom: 1rem } .tv .truth .nextup { margin-top: 1.300rem } .tv .tales li { display: flex; align-items: center; gap: 1.200rem; font-size: 1.650rem; line-height: 1.16; padding: .6rem 0; border-top: .15rem solid var(--veil); animation: rise-in .35s } .tv .tales .piece { width: 3rem; height: 3.100rem } .tv .tales .bad { font-weight: 700 }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }

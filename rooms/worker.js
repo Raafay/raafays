@@ -17,9 +17,11 @@ const newCode = () => Array.from({length: 4}, () => 'BCDFGHJKLMNPQRSTVWXZ'[Math.
 
 // The cards and the word list are ordinary files on the website.
 const files = {}, fetched = {}
+// These two bring their own, so they never have to wait for the other games' cards.
+const OWN = {quiz: 'quiz.json', alibi: 'alibi.json'}
 async function load(env, name) {
-  // The quiz is checked again every ten minutes, so new questions turn up by themselves.
-  if (files[name] && !(name === 'quiz.json' && Date.now() - fetched[name] > 6e5)) return files[name]
+  // These are checked again every ten minutes, so new questions and cases turn up by themselves.
+  if (files[name] && !(Object.values(OWN).includes(name) && Date.now() - fetched[name] > 6e5)) return files[name]
   for (let i = 0; i < 3; i++) {
     try {
       // The second try asks for a brand new copy, in case an error page was remembered.
@@ -140,10 +142,9 @@ export class Room extends DurableObject {
   }
 
   async run(who, m) {
-    // The quiz has no use for the cards, so its answers never wait for them.
-    const extra = {}, quiz = this.room?.game === 'quiz'
-    if (!quiz && (['start', 'next', 'skip', 'go', 'got', 'pass', 'word'].includes(m.a) || !files['packs.json'])) extra.packs = await load(this.env, 'packs.json')
-    if (quiz && m.a === 'start') extra.quiz = await load(this.env, 'quiz.json')
+    const extra = {}, game = this.room?.game, own = OWN[game]
+    if (!own && (['start', 'next', 'skip', 'go', 'got', 'pass', 'word'].includes(m.a) || !files['packs.json'])) extra.packs = await load(this.env, 'packs.json')
+    if (own && (m.a === 'start' || (m.a === 'next' && this.room.phase === 'result'))) extra[game] = await load(this.env, own)
     if (m.a === 'place' || (m.a === 'start' && this.room?.game === 'tiles')) {
       const list = await load(this.env, 'words.txt')
       if (list) extra.isWord = finder(list)
@@ -253,7 +254,7 @@ export class Room extends DurableObject {
       await this.ctx.storage.deleteAll()
       return
     }
-    if (this.room.game !== 'quiz' && !files['packs.json']) await load(this.env, 'packs.json')
+    if (!OWN[this.room.game] && !files['packs.json']) await load(this.env, 'packs.json')
     this.presence()
     tick(this.room, this.context())
     await this.save()

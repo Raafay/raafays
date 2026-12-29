@@ -3,6 +3,13 @@
 import { html, useState, useEffect, useLayoutEffect, useRef } from './vendor/preact.js'
 
 export const GAMES = {
+  alibi: {
+    name: 'Alibi', players: '3 to 11', time: 'About 10 minutes a case',
+    line: 'There’s been a murder. Everyone has an alibi, and one of them’s a lie.',
+    how: ['Check your phone in secret. One of you did it. The others all have proof they didn’t, hidden in the house.',
+      'When the lights go out, pick a room and search it. Hand in what you find, or swap it for a fake.',
+      'After three blackouts, vote for who did it. Anyone can lie, so watch each other.']
+  },
   quiz: {
     name: 'Quiz', players: '1 to 11', min: 1, time: 'About 5 minutes',
     line: 'You pick the categories, from Harry Potter to quick maths. The fastest right answer scores the most.',
@@ -96,7 +103,8 @@ const ICONS = {
   bin: '<path d="M5 7h14M10 4h4M7 7l1 13h8l1-13"/>',
   mix: '<path d="M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3M18 4.500 20.500 7 18 9.500M18 14.500l2.500 2.500-2.500 2.500"/>',
   tick: '<path d="m5 13 4.500 4.500L19 7"/>',
-  back: '<path d="m14 6-6 6 6 6"/>'
+  back: '<path d="m14 6-6 6 6 6"/>',
+  bang: '<path d="M12 4.500v9.500M12 19.200v.01"/>'
 }
 export const Icon = ({n}) => html`<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" dangerouslySetInnerHTML=${{__html: ICONS[n]}}></svg>`
 
@@ -215,6 +223,7 @@ export const isQuiet = () => quiet
 export function hush(v) { quiet = v }
 export function allowSound() { try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume() } catch {} }
 const NOTES = {
+  dark: [[196, 0, .16], [131, .14, .34]], light: [[587, 0, .07], [880, .07, .14]],
   join: [[520, 0, .09], [780, .08, .12]], lock: [[660, 0, .07]], tick: [[900, 0, .03]], turn: [[392, 0, .1], [523, .1, .16]],
   good: [[523, 0, .1], [659, .09, .1], [784, .18, .22]], bad: [[300, 0, .12], [220, .11, .2]], win: [[523, 0, .12], [659, .12, .12], [784, .24, .12], [1047, .36, .35]]
 }

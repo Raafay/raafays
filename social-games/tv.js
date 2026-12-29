@@ -4,6 +4,7 @@
 import { html, useState, useEffect, useMemo, useRef } from './vendor/preact.js'
 import qr from './vendor/qr.js'
 import { GAMES, Piece, Icon, Clock, Fit, Canvas, useNow, names, ranking, revealSteps, play, hush, isQuiet, allowSound, secondsLeft } from './ui.js'
+import { AlibiTV, verdict } from './alibi.js'
 import { Question, spyStory, TileBoard, Blanks, Feed, lastMove, Categories, Tag, answersOpen } from './phone.js'
 
 const of = (s, id) => s.players.find(p => p.id === id)
@@ -28,14 +29,16 @@ function QR({url}) {
 function Shelf({s}) {
   const g = s.g, now = useNow(500)
   // Scores hold still until the reveal has finished, so they don't give it away.
-  const hold = s.game === 'bluff' && s.phase === 'reveal' && !revealSteps(s, now).done
+  const hold = (s.game === 'bluff' && s.phase === 'reveal' && !revealSteps(s, now).done) || (s.game === 'alibi' && s.phase === 'result' && verdict(s, now).step < 2)
   const active = s.phase === 'lobby' || s.phase === 'final' ? null : s.game === 'tiles' ? g.seats?.[g.turn]?.ids : g.who ? [g.who] : null
   const scores = s.phase !== 'lobby' && !(s.game === 'tiles' && g.teams)
   return html`<div class=${'shelf n' + Math.min(11, s.players.length)}>
     ${s.deadline && html`<div class="fuse"><i style=${{transform: `scaleX(${Math.max(0, Math.min(1, (s.deadline - now) / s.span))})`}}></i></div>`}
     ${s.players.map((p, i) => {
       const done = g.done?.includes(p.id), turn = active?.includes(p.id)
-      return html`<div key=${p.id} class=${'seat' + (done ? ' done' : '') + (turn ? ' turn' : '') + (p.on ? '' : ' gone')}>
+      // In a blackout, people leave the hall as they go off to search.
+      const off = g.inside?.includes(p.id)
+      return html`<div key=${p.id} class=${'seat' + (off ? ' off' : done ? ' done' : '') + (turn ? ' turn' : '') + (p.on ? '' : ' gone')}>
         <${Piece} i=${p.piece} off=${!p.on} look=${turn ? 0 : i % 2 ? -1 : 1} down=${done ? -1 : 0} />
         <b>${p.name}</b>${scores && html`<span>${p.score - (hold ? g.gain[p.id] || 0 : 0)}</span>`}</div>`
     })}
@@ -58,8 +61,8 @@ function Lobby({s, send, joinURL}) {
   </div>`
 }
 
-const Head = ({s, left, children}) => html`<header><h3>${left}</h3>${children}<${Clock} s=${s} max=${s.phase === 'guess' ? s.span / 1000 - 3 : 0} /></header>`
-const NextUp = ({s, text}) => html`<p class="nextup">${nameOf(s, s.host)}, tap ${text} on your phone</p>`
+export const Head = ({s, left, children}) => html`<header><h3>${left}</h3>${children}<${Clock} s=${s} max=${s.phase === 'guess' ? s.span / 1000 - 3 : 0} /></header>`
+export const NextUp = ({s, text}) => html`<p class="nextup">${nameOf(s, s.host)}, tap ${text} on your phone</p>`
 
 function Quiz({s}) {
   const g = s.g, now = useNow(100), open = answersOpen(s, now), over = s.phase === 'reveal'
@@ -146,7 +149,7 @@ function Final({s}) {
       <p class="nextup">${nameOf(s, s.host)} can play again or change game</p></div></div>`
 }
 
-const SCREENS = {quiz: Quiz, spy: Spy, bluff: Bluff, forehead: Forehead, tiles: Tiles, sketch: Sketch}
+const SCREENS = {alibi: AlibiTV, quiz: Quiz, spy: Spy, bluff: Bluff, forehead: Forehead, tiles: Tiles, sketch: Sketch}
 
 export function TV({s, send, picture, joinURL, leave, status}) {
   const [quiet, setQuiet] = useState(isQuiet()), [full, setFull] = useState(!!document.fullscreenElement), [idle, setIdle] = useState(false)
@@ -170,6 +173,7 @@ export function TV({s, send, picture, joinURL, leave, status}) {
     if (!b) return
     if (s.players.length > b.players.length) play('join')
     else if (s.stage !== b.stage && s.game === 'quiz' && s.phase === 'reveal') play(s.g.first ? 'good' : 'bad')
+    else if (s.stage !== b.stage && s.game === 'alibi') play({search: 'dark', find: 'tick', talk: 'light'}[s.phase] || 'turn')
     else if (s.stage !== b.stage) play(s.phase === 'final' ? 'win' : s.phase === 'result' || s.phase === 'shown' ? 'good' : s.phase === 'reveal' ? 'turn' : 'turn')
     else if ((s.g.done?.length || 0) > (b.g.done?.length || 0)) play(s.game === 'sketch' ? 'good' : 'lock')
     else if (s.game === 'forehead' && s.g.got > b.g.got) play('good')

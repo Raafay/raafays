@@ -9,7 +9,18 @@ const tile = (l, x, y) => `<g transform="translate(${x} ${y})"><rect width="50" 
 
 const paddle = (l, x, y, turn) => `<g transform="translate(${x} ${y}) rotate(${turn})"><path d="M0 28V104" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M0 28V104" stroke="#e3b485" stroke-width="5" stroke-linecap="round"/><rect x="-31" y="-34" width="62" height="62" rx="12" fill="#fff" ${line}/><text y="13" text-anchor="middle" font-family="Gabarito" font-weight="900" font-size="45" fill="${INK}">${l}</text></g>`
 
+// A dark window with somebody in it.
+const pane = (x, y, eyes = [], lit) => `<rect x="${x}" y="${y}" width="62" height="50" rx="5" fill="${lit ? '#ffcf33' : INK}" ${line}/>` + eyes.map(([a, b, look = 0]) => `<circle cx="${x + a}" cy="${y + b}" r="6.500" fill="#fff"/><circle cx="${x + a + 17}" cy="${y + b}" r="6.500" fill="#fff"/><circle cx="${x + a + look * 2.600}" cy="${y + b}" r="3.200" fill="${INK}"/><circle cx="${x + a + 17 + look * 2.600}" cy="${y + b}" r="3.200" fill="${INK}"/>`).join('')
+
 const SCENES = {
+  // Somebody has just been caught with the light on.
+  alibi: `<circle cx="352" cy="42" r="26" fill="#ffe57d"/><circle cx="363" cy="35" r="22" fill="#86285f"/>
+    <g ${line}><path d="M96 72V26h26v28" fill="#a784ff"/><path d="M50 92 200 22 350 92Z" fill="#5a3fa8"/><rect x="66" y="92" width="268" height="132" fill="#7f62cf"/></g>` +
+    `<circle cx="200" cy="65" r="13" fill="${INK}"/><circle cx="195" cy="65" r="4" fill="#fff"/><circle cx="206" cy="65" r="4" fill="#fff"/>` +
+    pane(84, 102, [[14, 29, 1]]) + pane(169, 102, [], true) + pane(254, 102, [[12, 22, -1], [30, 38, -1]]) + pane(84, 164, [[31, 32, 1]]) + pane(254, 164, [[16, 27, -1]]) +
+    `<svg x="171" y="104" width="58" height="46" viewBox="0 0 58 46">${put(0, 4, 5, 50, {look: 0, down: -.2})}</svg>` + `<rect x="169" y="102" width="62" height="50" rx="5" fill="none" ${line}/>` +
+    `<path d="M178 224v-46q0-14 22-14t22 14v46Z" fill="#ff6b4a" ${line}/><circle cx="213" cy="197" r="3" fill="${INK}"/>` +
+    `<g transform="translate(300 172) rotate(-42)"><rect x="-9" y="42" width="18" height="52" rx="8" fill="#ff9a2e" ${line}/><circle r="40" fill="#cfefff" ${line} stroke-width="7"/><circle cx="-15" cy="-2" r="13" fill="#fff" stroke="none"/><circle cx="17" cy="-2" r="13" fill="#fff" stroke="none"/><circle cx="-19" cy="0" r="6.500" fill="${INK}"/><circle cx="13" cy="0" r="6.500" fill="${INK}"/></g>`,
   // Three of them agree. The fourth is having second thoughts.
   quiz: paddle('B', 40, 72, -9) + put(7, 28, 134, 88, {look: -1, down: -.6}) + paddle('B', 136, 48, 3) + put(1, 124, 116, 106, {look: 1, down: -.2}) +
     paddle('B', 240, 74, -4) + put(5, 226, 130, 92, {look: 1}) + paddle('D', 344, 90, 11) + put(10, 316, 142, 80, {look: -1, down: .1}),

@@ -1,14 +1,16 @@
 // The referee for the social games. No network code in here: every function
 // takes the room and changes it, so whole games can be played in tests.
 //
-// ctx = {now, rand, packs, quiz, isWord}
+// ctx = {now, rand, packs, quiz, alibi, isWord}
 //   now     the time in milliseconds
 //   rand    returns a number from 0 up to 1
 //   packs   the contents of social-games/packs.json (needed to start a round)
 //   quiz    the contents of social-games/quiz.json (needed to start a quiz)
+//   alibi   the contents of social-games/alibi.json (needed to open a case)
 //   isWord  checks a word for Tiles (needed to play a word)
 
 import { EMPTY, RACK, VALUE, bag, judge } from '../social-games/tiles-rules.js'
+import { FLOORS, HOUSE, lightsTake, roomsFor } from '../social-games/alibi-rules.js'
 
 export class Oops extends Error {}
 export const MIN = 3, MAX = 11
@@ -31,6 +33,7 @@ export const norm = s => String(s).toLowerCase().normalize('NFKD').replace(/[\u0
 const tidy = (s, max) => (typeof s === 'string' ? s : '').replace(/[\x00-\x1f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max)
 
 export const OPTIONS = {
+  alibi: {talk: [45, 75, 120]},
   quiz: {rounds: [5, 10, 15, 20], secs: [10, 15, 25]},
   spy: {mins: [4, 6, 8, 10]},
   bluff: {rounds: [3, 5, 8], kind: ['mix', 'words', 'facts']},
@@ -39,6 +42,7 @@ export const OPTIONS = {
   sketch: {secs: [60, 80, 120], turns: [1, 2]}
 }
 const DEFAULTS = {
+  alibi: {talk: 75},
   quiz: {cats: [], rounds: 10, secs: 15},
   spy: {mins: 6}, bluff: {rounds: 5, kind: 'mix'}, forehead: {secs: 60, pack: 'Mixed'},
   tiles: {secs: 90, length: 'short', sides: 'auto'}, sketch: {secs: 80, turns: 1}
@@ -243,6 +247,176 @@ const allIn = (room, ids, done, ctx) => ids.every(id => {
   return !p || done(id) || away(p, ctx.now)
 })
 const others = (room, id) => room.players.filter(p => p.id !== id)
+
+// ---------- Alibi ----------
+
+// There are three kinds of thing to find in a room:
+//   {ok: true, who, t}   proof that clears somebody
+//   {ok: false, who, t}  a motive that makes somebody look bad
+//   {t}                  rubbish
+const alibi = {
+  floor: 3,
+  start(room, ctx) {
+    const A = ctx.alibi
+    need(A, 'The case didn’t load. Try again.')
+    const ids = present(room, ctx).map(p => p.id), killer = pick(ids, ctx), size = roomsFor(ids.length)
+    const deal = (key, count) => fresh(room, 'alibi ' + key, A[key].length, count, ctx).map(i => A[key][i])
+    const [victim] = deal('cases', 1), say = t => t.replace(/\{(\w+)\}/g, (_, k) => victim[k])
+    const story = Object.fromEntries(deal('stories', ids.length).map((s, i) => [ids[i], s]))
+    const house = FLOORS.map(floor => ({floor, rooms: shuffle(HOUSE[floor], ctx).slice(0, size).map(id => ({id}))}))
+    // Spreads things evenly over the three blackouts, in rooms picked at random.
+    let turn = Math.floor(ctx.rand() * 3)
+    const hide = thing => {
+      for (let i = 0; i < 3; i++) {
+        const free = house[turn++ % 3].rooms.filter(r => !r.real)
+        if (free.length) return void (pick(free, ctx).real = thing)
+      }
+    }
+    // Every innocent person has exactly one proof somewhere in the house. The killer has none.
+    const good = shuffle(ids.filter(id => id !== killer), ctx)
+    for (const id of good) hide({ok: true, who: id, t: story[id][1]})
+    const left = size * 3 - good.length, motives = Math.round(left * .72)
+    const about = Array.from({length: Math.ceil(motives / ids.length)}, () => shuffle(ids, ctx)).flat()
+    const reasons = deal('motives', motives), rubbish = deal('rubbish', left - motives)
+    reasons.forEach((t, i) => hide({ok: false, who: about[i], t: say(t)}))
+    for (const t of rubbish) hide({t})
+    room.g = {
+      n: (room.g.n || 0) + 1, in: ids, killer, victim: {who: victim.who, how: victim.how, look: victim.look}, story, house, k: -1, lit: -1,
+      cast: Object.fromEntries(ids.map(id => { const p = byId(room, id); return [id, {name: p.name, piece: p.piece}] })),
+      // What people leave behind when they swap something. None of it is already in the house.
+      spare: {motive: shuffle(A.motives.filter(t => !reasons.includes(t)), ctx).slice(0, 12).map(say), rubbish: shuffle(A.rubbish.filter(t => !rubbish.includes(t)), ctx).slice(0, 12)},
+      where: {}, done: {}, votes: {}
+    }
+    go(room, 'brief', 90, ctx)
+  },
+  dark(room, ctx) {
+    const g = room.g
+    g.k++
+    g.where = {}
+    g.done = {}
+    go(room, 'search', 25, ctx)
+  },
+  enter(room, ctx) {
+    room.g.done = {}
+    // If nobody went anywhere, there's nothing to look at.
+    if (!Object.keys(room.g.where).length) return alibi.lights(room, ctx)
+    go(room, 'find', 40, ctx)
+  },
+  lights(room, ctx) {
+    const g = room.g, {rooms} = g.house[g.k]
+    rooms.forEach((r, i) => {
+      r.who = g.in.filter(id => g.where[id] === i)
+      r.swaps = r.who.filter(id => g.done[id]?.out).sort((a, b) => g.done[a].n - g.done[b].n).map(id => ({id, out: g.done[id].out}))
+      // If two people swap the same thing, the last one to touch it wins.
+      if (r.who.length) r.out = r.swaps.length ? r.swaps.at(-1).out : r.real
+    })
+    g.lit = g.k
+    go(room, 'talk', lightsTake(rooms.filter(r => r.who.length).length) + room.opts.alibi.talk, ctx)
+  },
+  count(room, ctx) {
+    const g = room.g, tally = {}
+    for (const v of Object.values(g.votes)) tally[v] = (tally[v] || 0) + 1
+    const top = Math.max(0, ...Object.values(tally)), leaders = Object.keys(tally).filter(id => tally[id] === top)
+    g.tally = tally
+    g.accused = leaders.length === 1 ? leaders[0] : null
+    g.win = g.accused === g.killer ? 'group' : 'killer'
+    g.gain = {}
+    for (const id of g.in) {
+      const points = (id === g.killer ? g.win === 'killer' ? 3 : 0 : g.win === 'killer' ? 0 : g.votes[id] === g.killer ? 2 : 1) +
+        (top && !tally[id] ? 1 : 0) // and one more if nobody suspected you
+      const p = byId(room, id)
+      if (p && points) { p.score += points; g.gain[id] = points }
+    }
+    go(room, 'result', 0, ctx)
+  },
+  act(room, me, m, ctx) {
+    const g = room.g, phase = room.phase
+    if (m.a === 'skip' || (m.a === 'next' && phase === 'talk')) return alibi.timeout(room, ctx)
+    if (m.a === 'next' && phase === 'result') {
+      need(present(room, ctx).length >= MIN, 'You need at least 3 phones connected.')
+      return alibi.start(room, ctx)
+    }
+    if (!['read', 'go', 'keep', 'swap', 'cast'].includes(m.a)) return false
+    need(me && g.in.includes(me.id), 'You’re in from the next case.')
+    if (m.a === 'read' && phase === 'brief') return void (g.done[me.id] = true)
+    if (m.a === 'go' && phase === 'search') {
+      need(Number.isInteger(m.v) && g.house[g.k].rooms[m.v], 'Pick one of the rooms.')
+      g.where[me.id] = m.v
+      return
+    }
+    if ((m.a === 'keep' || m.a === 'swap') && phase === 'find') {
+      const {real} = g.house[g.k].rooms[g.where[me.id]] || {}, n = Object.keys(g.done).length
+      need(real, 'You stayed in the hall, so there’s nothing to hand in.')
+      if (g.done[me.id]) return // there's no changing your mind
+      if (m.a === 'keep') return void (g.done[me.id] = {n})
+      need(['proof', 'motive', 'rubbish'].includes(m.k), 'Pick what to leave instead.')
+      need(m.k === 'rubbish' || g.in.includes(m.id), 'Pick a person.')
+      const out = m.k === 'rubbish' ? {t: ''} : {ok: m.k === 'proof', who: m.id, t: g.story[m.id][1]}
+      need(out.ok !== real.ok || out.who !== real.who, 'That’s what you found. Hand it in, or leave something else.')
+      if (m.k !== 'proof') { out.t = g.spare[m.k].shift(); g.spare[m.k].push(out.t) }
+      g.done[me.id] = {n, out}
+      return
+    }
+    if (m.a === 'cast' && phase === 'vote') {
+      need(g.in.includes(m.id) && byId(room, m.id) && m.id !== me.id, 'Pick somebody else.')
+      g.votes[me.id] = m.id
+      return
+    }
+    return false
+  },
+  timeout(room, ctx) {
+    const g = room.g
+    if (room.phase === 'brief') alibi.dark(room, ctx)
+    else if (room.phase === 'search') alibi.enter(room, ctx)
+    else if (room.phase === 'find') alibi.lights(room, ctx)
+    else if (room.phase === 'talk') g.k < FLOORS.length - 1 ? alibi.dark(room, ctx) : go(room, 'vote', 75, ctx)
+    else if (room.phase === 'vote') alibi.count(room, ctx)
+  },
+  check(room, ctx) {
+    const g = room.g, inside = g.in.filter(id => g.where[id] != null)
+    const ready = {
+      brief: () => allIn(room, g.in, id => g.done[id], ctx), search: () => allIn(room, g.in, id => g.where[id] != null, ctx),
+      find: () => allIn(room, inside, id => g.done[id], ctx), vote: () => allIn(room, g.in, id => g.votes[id], ctx)
+    }[room.phase]?.()
+    if (ready) alibi.timeout(room, ctx)
+    return !!ready
+  },
+  left(room, p, ctx) {
+    const g = room.g
+    if (room.phase === 'result') return
+    if (p.id === g.killer) return toLobby(room, ctx, `${p.name} left, and they were the killer. Start another case.`)
+    g.in = g.in.filter(id => id !== p.id)
+    if (g.in.length < 3) return toLobby(room, ctx, `${p.name} left, so that case is closed.`)
+    for (const list of [g.done, g.where, g.votes]) delete list[p.id]
+    for (const id in g.votes) if (g.votes[id] === p.id) delete g.votes[id]
+  },
+  view(room, me) {
+    const g = room.g, phase = room.phase, mine = me && g.in.includes(me.id), now = g.house[g.k]
+    const dark = phase === 'search' || phase === 'find', at = mine && dark ? g.where[me.id] : undefined
+    const past = g.house.slice(0, g.lit + 1)
+    return {
+      n: g.n, victim: g.victim, in: g.in, cast: g.cast, says: Object.fromEntries(Object.entries(g.story).map(([id, s]) => [id, s[0]])),
+      k: g.k, of: FLOORS.length, floor: now?.floor, secs: room.opts.alibi.talk,
+      watching: me ? !mine : undefined, iDidIt: mine ? me.id === g.killer : undefined,
+      // In the dark you can see how many people are in a room, but not who they are.
+      rooms: dark ? now.rooms.map((r, i) => ({id: r.id, eyes: g.in.filter(id => g.where[id] === i).length})) : undefined, at, inside: dark ? Object.keys(g.where) : undefined,
+      ...(phase === 'find' && at != null && {
+        with: g.in.filter(id => id !== me.id && g.where[id] === at), found: now.rooms[at].real, chose: g.done[me.id] && {out: g.done[me.id].out}
+      }),
+      // Nobody is told who's taking a long time over what they found.
+      done: phase === 'find' ? [] : Object.keys(phase === 'brief' ? g.done : phase === 'search' ? g.where : phase === 'vote' ? g.votes : {}),
+      log: past.map(h => ({floor: h.floor, rooms: h.rooms.map(({id, who, out}) => ({id, who, out}))})),
+      saw: mine ? past.flatMap((h, k) => h.rooms.filter(r => r.who.includes(me.id)).map(r => ({k, id: r.id, real: r.real, off: r.swaps.length > 0, mine: r.swaps.find(x => x.id === me.id)?.out}))) : undefined,
+      mine: me ? g.votes[me.id] : undefined,
+      ...(phase === 'result' && {
+        killer: g.killer, win: g.win, accused: g.accused, tally: g.tally, votes: g.votes, gain: g.gain,
+        // If somebody else swapped it again afterwards, "then" says who.
+        lies: past.flatMap((h, k) => h.rooms.flatMap(r => r.swaps.map((x, i) => ({k, id: r.id, by: x.id, was: r.real, out: x.out, then: r.swaps[i + 1]?.id})))),
+        missed: past.flatMap((h, k) => h.rooms.filter(r => !r.who.length && r.real.ok).map(r => ({k, id: r.id, who: r.real.who})))
+      })
+    }
+  }
+}
 
 // ---------- Quiz ----------
 
@@ -891,5 +1065,5 @@ export function ink(room, me, m) {
 }
 export const allInk = room => ({t: 'ink', k: 'all', id: room.g.inkId, v: room.g.ink || []})
 
-const GAMES = {quiz, spy, bluff, forehead, tiles, sketch}
+const GAMES = {alibi, quiz, spy, bluff, forehead, tiles, sketch}
 export const GAME_IDS = Object.keys(GAMES)
