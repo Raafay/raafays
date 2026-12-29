@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs'
 import * as E from '../engine.js'
 import { judge, bag, EMPTY, VALUE, BONUS, SIZE, CENTRE } from '../../social-games/tiles-rules.js'
+import * as C from '../../social-games/chess-rules.js'
 
 const root = new URL('../../social-games/', import.meta.url)
 const packs = JSON.parse(readFileSync(new URL('packs.json', root))), quiz = JSON.parse(readFileSync(new URL('quiz.json', root)))
@@ -70,6 +71,15 @@ for (let run = 0; run < RUNS; run++) {
         for (const h of g.log) for (const r of h.rooms) assert(r.who.length ? r.out && r.out.t : !r.out, 'an empty room has something in it')
         assert(g.in.length >= 3 && g.in.every(id => g.says[id] && g.cast[id].name && (over || byId(id))), 'someone who left is still a suspect')
       }
+      if (room.game === 'chess' && room.phase !== 'lobby') {
+        const G = room.g, all = [...G.w, ...G.b]
+        assert(new Set(all).size === all.length, 'in two seats at once')
+        assert(room.phase === 'result' || all.every(id => byId(id)), 'someone who left still has a seat')
+        assert(G.pos.b.length === 64 && [...G.pos.b].filter(x => x === 'K').length === 1 && [...G.pos.b].filter(x => x === 'k').length === 1, 'a king went missing')
+        assert(!C.inCheck(G.pos, C.other(G.pos.t)), 'someone moved into check')
+        if (room.phase === 'turn') assert(G.w.length && G.b.length && g.who === G[G.pos.t][0] && (!g.left || (g.left.w > 0 && g.left.b > 0 && (room.deadline || room.frozen != null))), 'nobody can move, or a clock has stopped')
+        if (room.phase === 'result') assert(G.over && (G.over.win || G.over.why !== 'mate'), 'over without an ending')
+      }
       if (room.game === 'tiles' && room.phase === 'turn') {
         assert(!JSON.stringify({...g, rack: 0}).includes('"rack":['), 'rack leaked')
       }
@@ -120,6 +130,7 @@ for (let run = 0; run < RUNS; run++) {
     const before = room.stage
     const doIt = m => { send(p, m); if (chaos && rand() < .3) { const st = room.stage; send(p, m); if (['next', 'skip', 'start', 'go'].includes(m.a) && before !== st) assert(room.stage === st, 'double tap moved twice') } }
     if (room.phase === 'lobby') {
+      if (room.game === 'chess' && rand() < .6) return void send(host, one([{a: 'opt', k: 'sides', v: one(['one', 'teams'])}, {a: 'opt', k: 'mins', v: one([0, 3, 5, 10])}]))
       if (room.game === 'quiz' && rand() < .6) return void send(host, one([{a: 'opt', k: 'cats', v: one(Object.keys(quiz)), on: rand() < .7}, {a: 'opt', k: 'rounds', v: one([5, 10, 15, 20])}, {a: 'opt', k: 'secs', v: one([10, 15, 25])}, {a: 'opt', k: 'cats', v: 'all'}]))
       if (rand() < .3) send(host, {a: 'start', s})
       return
@@ -144,6 +155,11 @@ for (let run = 0; run < RUNS; run++) {
       if (room.phase === 'ready') doIt({a: 'go', s})
       else if (room.phase === 'guess') { const c = g.cards.length - 1; doIt({a: rand() < .7 ? 'got' : 'pass', c, s}); assert(g.cards.length - 1 <= c + 1, 'a double tap skipped a card') }
       else if (rand() < .3) send(host, {a: 'next', s})
+    } else if (room.game === 'chess') {
+      if (room.phase === 'sit') rand() < .2 ? send(host, {a: 'go', s}) : doIt({a: 'sit', v: one(['w', 'b', 'w', 'b', null]), s})
+      else if (room.phase === 'result') { const k = 'chess ' + g.over.why; stats[k] = (stats[k] || 0) + 1; if (rand() < .5) doIt({a: rand() < .9 ? 'next' : 'lobby', s}) }
+      else if (rand() < .9) { const all = C.moves(g.pos), caps = all.filter(m => g.pos.b[m.t] !== '.'), before = g.moves.length; send(byId(g[g.pos.t][0]), {a: 'move', ...one(caps.length && rand() < .5 ? caps : all), s}); assert(room.g !== g || g.moves.length <= before + 1, 'moved twice') }
+      else doIt(one([{a: 'draw', s}, {a: 'nodraw', s}, {a: 'claim', s}, {a: 'move', f: Math.floor(rand() * 70) - 3, t: Math.floor(rand() * 64), s}, ...(rand() < .1 ? [{a: 'resign', s}] : [])]))
     } else if (room.game === 'tiles') tryWord(byId(g.seats[g.turn].ids[0]) || p)
     else if (room.phase === 'choose') send(byId(g.who), {a: 'word', v: one(g.choices), s})
     else if (room.phase === 'draw') {
@@ -164,7 +180,7 @@ for (let run = 0; run < RUNS; run++) {
     else if (r < .9 && p) send(rand() < .3 ? null : p, one([
       {}, {a: 'place'}, {a: 'place', v: [{}]}, {a: 'place', v: [{n: 1, i: 1e9}]}, {a: 'place', v: 'x'}, {a: 'swap', v: [null, 1e9]}, {a: 'swap'}, {a: 'guess'}, {a: 'guess', v: {}}, {a: 'guess', v: '    '},
       {a: 'lie', v: ''}, {a: 'lie', v: '\u202e<b>'}, {a: 'lie', v: 'x'.repeat(500)}, {a: 'lie', v: ['a']}, {a: 'choose', id: '__proto__'}, {a: 'cast', id: '__proto__'}, {a: 'cast'}, {a: 'game', v: 'constructor'}, {a: 'game', v: 'spy'}, {a: 'game', v: 'bluff'},
-      {a: 'go', v: -1}, {a: 'go', v: '0'}, {a: 'go', v: 1e9}, {a: 'read'}, {a: 'keep'}, {a: 'swap', k: 'proof', id: '__proto__'}, {a: 'swap', k: 'constructor'}, {a: 'swap', k: ['proof'], id: {}},
+      {a: 'go', v: -1}, {a: 'move'}, {a: 'move', f: 'x', t: {}}, {a: 'move', f: -9, t: 1e9, p: '__proto__'}, {a: 'sit'}, {a: 'sit', v: '__proto__'}, {a: 'sit', v: 'cast'}, {a: 'draw'}, {a: 'claim'}, {a: 'resign'}, {a: 'go', v: '0'}, {a: 'go', v: 1e9}, {a: 'read'}, {a: 'keep'}, {a: 'swap', k: 'proof', id: '__proto__'}, {a: 'swap', k: 'constructor'}, {a: 'swap', k: ['proof'], id: {}},
       {a: 'answer'}, {a: 'answer', v: '1'}, {a: 'answer', v: 9}, {a: 'opt', k: 'cats', v: '__proto__', on: true}, {a: 'opt', k: 'cats', v: 'constructor', on: true}, {a: 'opt', k: 'cats', v: ['food'], on: true}, {a: 'opt', k: 'cats'},
       {a: 'opt', k: '__proto__', v: 1}, {a: 'opt', k: 'secs', v: 60}, {a: 'got', c: -1}, {a: 'got', c: 'x'}, {a: 'word', v: 'x'}, {a: 'vote'}, {a: 'next'}, {a: 'skip'}, {a: 'go'}, {a: 'constructor'}, {a: 'toString'}, {a: 'piece'}, {a: 'lobby'}, {a: 'start'}, {a: 5}, {a: 'kick', id: 5}
     ]))
@@ -188,11 +204,13 @@ for (let run = 0; run < RUNS; run++) {
       for (let i = 0; i < 400 && room.phase !== 'final' && room.phase !== 'lobby'; i++) {
         now += 200000
         E.tick(room, ctx()); check()
-        if (room.game === 'alibi' && room.phase === 'result') break // cases carry on for as long as people want
+        if (['alibi', 'chess'].includes(room.game) && room.phase === 'result') break // these carry on for as long as people want
+        if (room.game === 'chess' && room.phase === 'sit') { send(room.players[0], {a: 'sit', v: 'w', s: room.stage}); send(room.players[1], {a: 'sit', v: 'b', s: room.stage}); send(byId(E.hostOf(room, now)), {a: 'go', s: room.stage}); continue }
+        if (room.game === 'chess' && !room.deadline) { send(byId(room.g.w[0]), {a: 'resign', s: room.stage}); continue }
         const host = byId(E.hostOf(room, now))
         if (['reveal', 'turn', 'shown', 'ready', 'result'].includes(room.phase)) send(host, {a: room.phase === 'ready' ? 'skip' : room.game === 'tiles' ? 'skip' : 'next', s: room.stage})
       }
-      assert(['final', 'lobby'].includes(room.phase) || (room.game === 'alibi' && room.phase === 'result'), 'stuck in ' + room.game + ' ' + room.phase)
+      assert(['final', 'lobby'].includes(room.phase) || (['alibi', 'chess'].includes(room.game) && room.phase === 'result'), 'stuck in ' + room.game + ' ' + room.phase)
     }
   } catch (e) { console.error('run', run, gameId, 'chaos', chaos, 'step', steps, 'phase', room.phase, '\n', e); process.exit(1) }
   const k = gameId + (finals ? ' finished' : ' other')

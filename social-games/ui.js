@@ -44,6 +44,13 @@ export const GAMES = {
     how: ['When it’s your turn, pick a word and draw it on your phone. No letters or numbers.',
       'Everyone else types their guess. Don’t shout it out.',
       'The faster you guess, the more you score. The artist scores when people get it.']
+  },
+  chess: {
+    name: 'Chess', players: '2 to 11', min: 2, time: 'Up to 20 minutes',
+    line: 'Play from your phones with the board on the TV. The winner stays on.',
+    how: ['Two of you sit down to play, and everyone else watches. With just two of you, it starts straight away.',
+      'Tap a piece and dots show where it can go. Tap one, or drag the piece there.',
+      'The winner stays on and somebody else takes the empty seat. Or play in teams, taking turns to move.']
   }
 }
 
@@ -216,6 +223,7 @@ export const isQuiet = () => quiet
 export function hush(v) { quiet = v }
 export function allowSound() { try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume() } catch {} }
 const NOTES = {
+  move: [[250, 0, .05], [170, .03, .06]], check: [[440, 0, .08], [440, .13, .12]],
   dark: [[196, 0, .16], [131, .14, .34]], light: [[587, 0, .07], [880, .07, .14]],
   join: [[520, 0, .09], [780, .08, .12]], lock: [[660, 0, .07]], tick: [[900, 0, .03]], turn: [[392, 0, .1], [523, .1, .16]],
   good: [[523, 0, .1], [659, .09, .1], [784, .18, .22]], bad: [[300, 0, .12], [220, .11, .2]], win: [[523, 0, .12], [659, .12, .12], [784, .24, .12], [1047, .36, .35]]

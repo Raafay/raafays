@@ -10,6 +10,7 @@
 [data-game=forehead] { --bg: #d3341f; --pop: #ffcf33 }
 [data-game=tiles] { --bg: #2443bd; --pop: #ffcf33 }
 [data-game=sketch] { --bg: #ffabcf; --fg: var(--ink); --btn: var(--ink); --btn-fg: #fff; --pop: #fff; --veil: rgba(28,18,66,.1); --edge: rgba(28,18,66,.45) }
+[data-game=chess] { --bg: #0c6654; --pop: #ffcf33 }
 [data-game=imposter] { --bg: #f8f5ec; --fg: #161612 }
 [data-game=home] { --bg: var(--ink) }
 
@@ -60,13 +61,16 @@ p { text-wrap: pretty }
 @media (min-width: 700px) {
   .games { display: grid; grid-template-columns: 1fr 1fr }
   .game { padding: 34px 38px 32px }
-  /* The favourite goes first and runs the full width, which leaves the other six in even rows. */
-  .game:first-child { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) min(52%, 540px); column-gap: 40px; align-content: center }
-  .game:first-child .scene { grid-area: 1 / 2 / 6 / 3; width: 100%; margin: 0; align-self: center }
-  .game:first-child h2 { font-size: clamp(62px, 9vw, 128px); line-height: .84; grid-row: 2 } .game:first-child p { font-size: 22px; margin: 16px 0 14px; max-width: 30ch } .game:first-child::before, .game:first-child::after { content: "" }
+  /* The favourite goes first and runs the full width. So does the last one, if it would be on its own. */
+  .game:first-child, .game:last-child:nth-child(even) { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) min(52%, 540px); column-gap: 40px; align-content: center }
+  :is(.game:first-child, .game:last-child:nth-child(even)) .scene { grid-area: 1 / 2 / 6 / 3; width: 100%; margin: 0; align-self: center }
+  :is(.game:first-child, .game:last-child:nth-child(even)) h2 { font-size: clamp(62px, 9vw, 128px); line-height: .84; grid-row: 2 } :is(.game:first-child, .game:last-child:nth-child(even)) p { font-size: 22px; margin: 16px 0 14px; max-width: 30ch } .game:first-child::before, .game:first-child::after, .game:last-child:nth-child(even)::before, .game:last-child:nth-child(even)::after { content: "" }
 }
 @media (min-width: 1100px) {
+  /* Three to a row: the favourite takes two places, so all eight fill three even rows. */
   .games { grid-template-columns: repeat(3, 1fr) }
+  .game:first-child { grid-column: span 2; grid-template-columns: minmax(0, 1fr) 50% } .games .game:first-child h2 { font-size: clamp(62px, 6.4vw, 118px) }
+  .games .game:last-child:nth-child(even) { grid-column: auto; display: flex; align-content: normal } .games .game:last-child:nth-child(even) .scene { width: min(100%, 400px); margin: 0 auto 18px 0; align-self: auto } .games .game:last-child:nth-child(even) h2 { font-size: 52px; line-height: 1 } .games .game:last-child:nth-child(even) p { font-size: 20px; margin: 6px 0 10px; max-width: 26ch } .games .game:last-child:nth-child(even)::before, .games .game:last-child:nth-child(even)::after { content: none }
   .masthead { display: grid; grid-template-columns: 1fr auto; column-gap: 60px; align-items: end; padding: 20px 38px 40px }
   .masthead > a { grid-column: 1 / -1 }
   .masthead h1 { grid-row: 2 / 5; margin: 40px 0 0 -6px }
@@ -132,8 +136,8 @@ dialog .dock { position: static; padding: 0; background: none }
 .lobby-top { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center }
 .lobby-top h1 { font-size: 54px; margin-bottom: 6px } .lobby-top p { line-height: 1.25 }
 .me .piece { transition: transform .15s } .me:active .piece { transform: scale(.88) rotate(-6deg) }
-.picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px }
-.picker button { min-height: 56px; border-radius: 12px; background: var(--bg); color: var(--fg); font-weight: 800; font-size: 18px; box-shadow: inset 0 0 0 2px var(--edge) }
+.picker { display: flex; flex-wrap: wrap; gap: 8px }
+.picker button { flex: 1 0 auto; min-width: 70px; padding: 0 9px; min-height: 56px; border-radius: 12px; background: var(--bg); color: var(--fg); font-weight: 800; font-size: 18px; box-shadow: inset 0 0 0 2px var(--edge) }
 .picker .on { box-shadow: inset 0 0 0 4px var(--fg) }
 .setting { border: 0 } .setting legend { font-weight: 600; margin-bottom: 7px }
 .pills { display: flex; flex-wrap: wrap; gap: 8px }
@@ -151,7 +155,7 @@ dialog .dock { position: static; padding: 0; background: none }
 @keyframes rise-in { from { opacity: 0; transform: translateY(8px) } }
 .four .answer:disabled { background: none; color: var(--fg); box-shadow: inset 0 0 0 2px var(--edge) } .four .answer:disabled i { background: var(--veil) } .four .answer.wait:disabled { background: rgba(255,255,255,.5); box-shadow: none }
 .four .answer.on:disabled { background: var(--ink); color: #fff; box-shadow: none } .four .answer.on i { background: var(--pop) }
-.verdict { padding-top: 6px } .verdict.yes { background: var(--pop); border-radius: 18px; padding: 18px 18px 16px } .verdict h1 { font-size: 58px; letter-spacing: -.03em } .verdict p { font-size: 23px; font-weight: 700; line-height: 1.15; margin-top: 6px } .asked { font-size: 18px; line-height: 1.25 }
+.verdict { padding-top: 6px } .verdict.yes { background: var(--pop); color: var(--ink); border-radius: 18px; padding: 18px 18px 16px } .verdict h1 { font-size: 58px; letter-spacing: -.03em } .verdict p { font-size: 23px; font-weight: 700; line-height: 1.15; margin-top: 6px } .asked { font-size: 18px; line-height: 1.25 }
 .marked { display: grid; gap: 7px } .marked li { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 14px; border-radius: 12px; box-shadow: inset 0 0 0 2px var(--edge); font-size: 18px; line-height: 1.12 } .marked b { flex: 1; font-weight: 600 } .marked .right { background: var(--pop); color: var(--ink); box-shadow: none } .marked .right b { font-weight: 800 } .marked .wrong { background: var(--ink); color: #fff; box-shadow: none }
 .marked span { display: flex; flex-wrap: wrap; justify-content: flex-end } .marked .piece { width: 28px; height: 29px; margin-left: -5px }
 .picked p { font-size: 18px; margin-top: 4px }
@@ -241,6 +245,23 @@ body:has(.is-alibi:is(.phase-search, .phase-find)) { --bg: #140d33; --veil: rgba
 .phone .suspects .mark { display: flex; align-items: flex-start; background: none; color: inherit; padding: 0; gap: 9px; margin-top: 8px; line-height: 1.22 } .phone .suspects .mark > .icon { flex: none; width: 23px; height: 23px; padding: 3px; border-radius: 7px; background: var(--mark); color: var(--ink) } .phone .suspects small { display: block; font-size: 15px; opacity: .85 }
 .person span { flex: 1; min-width: 0 } .person small { display: block; font-size: 15px; font-weight: 500; line-height: 1.15; margin-top: 2px } .person .mark { font: 800 16px/1 Gabarito; flex: none }
 
+/* Chess */
+.chess-board { display: grid; grid-template-columns: repeat(8, 1fr); border-radius: 6px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; box-shadow: 0 0 0 3px var(--ink); container-type: inline-size } .chess-board.live { touch-action: none; cursor: pointer }
+.sq { aspect-ratio: 1; min-width: 0; position: relative; color: var(--ink); display: block } .sq.light { background: #fff3d6 } .sq.dark { background: #4fb397 } .sq.last { background: #ffe07a } .sq.dark.last { background: #ecbf3c } .sq.picked { background: #ffcf33; box-shadow: inset 0 0 0 .7cqw var(--ink) } .sq.check { background: #ff7a5c } .sq:focus-visible { outline-color: var(--ink); outline-offset: -4px; z-index: 3 }
+.sq:first-child { border-radius: 6px 0 0 } .sq:nth-child(8) { border-radius: 0 6px 0 0 } .sq:nth-child(57) { border-radius: 0 0 0 6px } .sq:last-child { border-radius: 0 0 6px }
+.sq small { position: absolute; font-size: max(9px, 2.300cqw); font-weight: 700; line-height: 1; opacity: .75; pointer-events: none } .sq .rank { left: .6cqw; top: .6cqw } .sq .file { right: .7cqw; bottom: .5cqw }
+.man { width: 100%; height: auto; overflow: visible } .sq .man { position: absolute; inset: 4%; width: 92%; height: 92%; z-index: 1; pointer-events: none } .sq .man.slide { z-index: 2; animation: slide .24s ease-out } @keyframes slide { from { transform: translate(var(--dx), var(--dy)) } } .man.lifted { opacity: .3 }
+.sq.spot::after { content: ""; position: absolute; z-index: 2; inset: 34%; border-radius: 50%; background: var(--ink); opacity: .55; pointer-events: none } .sq.spot.take::after { inset: 3%; background: none; border: 1.100cqw solid var(--ink); opacity: .7 } .sq.aim { box-shadow: inset 0 0 0 1.200cqw var(--ink) }
+.man-ghost { width: var(--size); height: var(--size); margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2); filter: drop-shadow(0 5px 0 rgba(28,18,66,.35)) }
+.match { display: grid; gap: 7px; justify-items: center } .phone .match { margin: 0 -10px } .phone .match > * { width: min(100%, 100svh - 292px - env(safe-area-inset-bottom)); min-width: min(100%, 250px) }
+.phone.is-chess.phase-turn .match { margin-top: auto } .phone.phase-result .match { margin: 0 } .phone.phase-result .match > * { width: min(100%, 100svh - 430px - env(safe-area-inset-bottom)); min-width: min(100%, 230px) }
+.side-line { display: flex; align-items: center; gap: 9px; min-height: 46px; border-radius: 12px; padding: 3px 5px 3px 7px } .side-line > div { flex: 1; min-width: 0 } .side-line b { display: block; font-size: 19px; font-weight: 700; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .side-line .piece { width: 34px; height: 35px } .side-line .pair { display: flex } .side-line .pair .piece + .piece { margin-left: -14px } .side-line .pair:has(:nth-child(4)) .piece { width: 28px; height: 29px } .side-line .piece.up { z-index: 1; transform: translateY(-3px) scale(1.12) }
+.side-line time { font-weight: 900; font-size: 27px; line-height: 1; font-variant-numeric: tabular-nums; padding: 7px 10px; border-radius: 9px; background: var(--veil) } .side-line.going time { background: #fff; color: var(--ink) } .side-line.going time.hurry { background: #ff7a5c; color: var(--ink) } .side-line.going b { font-weight: 900 } .side-line.won { background: var(--pop); color: var(--ink) }
+.taken { display: flex; height: 17px } .taken .man { width: 17px; height: 17px; margin-right: -6px; flex: none } .taken:empty { height: 0 }
+.is-chess .lastmove { font-size: 18px; min-height: 24px } .is-chess .lastmove b { font-weight: 900 } .is-chess .dock .hint { min-height: 0 } .offer .dock { position: static; padding: 0; margin: 0 } .is-chess .dock.offer .hint { padding: 0 } .is-chess .btn .man { width: 38px; height: 38px }
+.middle .man.big { width: 124px } .benches { display: grid; grid-template-columns: 1fr 1fr; gap: 10px } .benches button { border-radius: 18px; background: var(--veil); padding: 16px 12px; display: grid; align-content: start; justify-items: center; gap: 8px; min-height: 250px } .benches .man { width: 84px } .benches b { font-size: 25px; font-weight: 800 } .benches .on { background: var(--pop); color: var(--ink) } .benches ul { width: 100%; display: grid; gap: 5px } .benches li { display: flex; align-items: center; gap: 8px; font-weight: 600; text-align: left; min-width: 0 } .benches li .piece { width: 30px; height: 31px }
+.crowning { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 18px 0 } .crowning button { background: #4fb397; color: var(--ink); border-radius: 14px; padding: 10px 6px 9px; font-size: 17px } .crowning b::first-letter { text-transform: uppercase } .crowning b { display: block }
+
 .roster li { display: flex; align-items: center; gap: 10px; min-height: 48px } .roster small { margin-left: auto; font-size: 15px }
 .roster + .stack { margin-top: 18px }
 
@@ -254,6 +275,7 @@ body:has(.is-alibi:is(.phase-search, .phase-find)) { --bg: #140d33; --veil: rgba
   .is-tiles .board { width: min(100% + 20px, 100svh - 238px - env(safe-area-inset-bottom)); margin: 0; align-self: center }
   .is-tiles.phase-turn .lastmove { font-size: 15px; min-height: 18px } .is-tiles.phase-turn .rack { width: min(100%, 340px); align-self: center }
   .is-tiles.phase-turn .dock { padding: 4px 0 calc(10px + env(safe-area-inset-bottom)) } .is-tiles.phase-turn .dock .btn { min-height: 50px; font-size: 19px }
+  .phone.is-chess.phase-turn .bar { padding-top: env(safe-area-inset-top); padding-bottom: 0 } .phone.is-chess.phase-turn .bar button { height: 42px } .phone.is-chess.phase-turn main { gap: 5px; padding-top: 0 } .phone.is-chess.phase-turn .match { gap: 4px } .phone.is-chess.phase-turn .match > * { width: min(100%, 100svh - 232px - env(safe-area-inset-bottom)) } .phone.is-chess.phase-turn .side-line { min-height: 42px } .phone.is-chess.phase-turn .lastmove { font-size: 16px; min-height: 20px } .phone.is-chess.phase-turn .dock { padding: 3px 0 calc(8px + env(safe-area-inset-bottom)) } .phone.is-chess.phase-turn .dock .dock { padding: 0 } .phone.is-chess.phase-turn .dock .btn { min-height: 48px; font-size: 18px }
   .easel { width: min(100% + 12px, 100svh - 252px); align-self: center } .pens button { height: 32px } .pens, .nibs { gap: 6px } .nibs button { height: 42px }
 }
 /* A phone on its side: answers go two by two. */
@@ -286,7 +308,7 @@ html.on-tv { font-size: min(1.0417vw, 1.852vh); overflow: hidden }
 .seat.done .piece { transform: translateY(-1.7rem) } .seat.turn .piece { transform: translateY(-2.1rem) scale(1.24) } .seat.gone { opacity: .6 }
 .fuse { position: absolute; left: 0; right: 0; top: 0; height: .7rem; background: rgba(255,255,255,.18) } .fuse i { display: block; height: 100%; background: #ffcf33; transform-origin: 0 50%; transition: transform 1s linear }
 .join-tag { position: fixed; left: 50%; top: 2.6rem; transform: translateX(-50%); font-size: 1.4rem; white-space: nowrap } .join-tag b:last-child { letter-spacing: .1em }
-.is-tiles.phase-turn .join-tag, .phase-draw .join-tag, .phase-shown .join-tag { left: auto; right: 3.4rem; top: auto; bottom: 11.4rem; transform: none }
+.is-chess:not(.phase-lobby) .join-tag, .is-tiles.phase-turn .join-tag, .phase-draw .join-tag, .phase-shown .join-tag { left: auto; right: 3.4rem; top: auto; bottom: 11.4rem; transform: none }
 .controls { position: fixed; right: 1.2rem; bottom: 1.2rem; display: flex; gap: .6rem; transition: opacity .4s; z-index: 5 } .controls.idle { opacity: 0 } .controls:focus-within { opacity: 1 }
 .controls button { min-width: 3.6rem; height: 3.6rem; padding: 0 1rem; border-radius: 1rem; background: #3a2d6e; color: #fff; display: flex; align-items: center; justify-content: center; gap: .7rem; font-weight: 700; font-size: 1.4rem } .controls .icon { width: 1.8rem; height: 1.8rem }
 .tv .lost { position: fixed; top: 0; left: 0; right: 0; font-size: 1.6rem }
@@ -348,5 +370,13 @@ html.on-tv { font-size: min(1.0417vw, 1.852vh); overflow: hidden }
 .ballot { display: flex; justify-content: center; align-items: flex-start; gap: 2.400rem; margin-top: 2.600rem; width: 100% } .ballot > div { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; flex: 0 1 14rem; min-width: 0; animation: arrive .5s backwards } .ballot .giant { width: min(9rem, 100%); height: auto; margin-bottom: .8rem } .ballot b { font-size: 2.200rem; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .ballot.n6 b { font-size: 1.700rem } .ballot p { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem; margin-top: .8rem } .ballot p .piece { width: 3.200rem; height: 3.300rem; animation: pop .4s 1s backwards cubic-bezier(.3, 1.700, .5, 1) }
 .cell-door { position: relative; padding: 1.600rem 2.400rem 0; margin-bottom: 2.400rem } .cell-door .giant { margin: 0; width: 15rem; height: 15.300rem } .cell-door i { position: absolute; inset: 0; border: .9rem solid var(--ink); border-radius: 1rem; background: repeating-linear-gradient(90deg, transparent 0 2.350rem, var(--ink) 2.350rem 3.050rem); animation: slam .5s cubic-bezier(.5, 0, .9, .6) backwards } @keyframes slam { from { transform: translateY(-46rem) } }
 .tv .truth { grid-template-columns: 38rem 1fr; gap: 4.500rem } .truth .giant { width: 10.500rem; height: 10.700rem; margin: 0 } .truth .headline { height: 11rem; margin-top: 1rem } .tv .truth .line { font-size: 1.900rem; margin-top: 1rem } .truth h2 { font-size: 2.700rem; margin-bottom: 1rem } .tv .truth .nextup { margin-top: 1.300rem } .tv .tales li { display: flex; align-items: center; gap: 1.200rem; font-size: 1.650rem; line-height: 1.16; padding: .6rem 0; border-top: .15rem solid var(--veil); animation: rise-in .35s } .tv .tales .piece { width: 3rem; height: 3.100rem } .tv .tales .bad { font-weight: 700 }
+
+/* Chess */
+.table .chess-board { height: calc(100vh - 13.6rem); width: calc(100vh - 13.6rem); max-width: 58vw; max-height: 58vw; align-self: center; border-radius: 1rem; overflow: hidden; box-shadow: 0 0 0 .4rem var(--ink) } .table .sq { border-radius: 0 }
+.tv .side.match { display: flex; justify-content: space-between; gap: 1.200rem; padding: 0 0 4rem } .tv .side-line { gap: 1.200rem; padding: .7rem 1rem .7rem 1.200rem; border-radius: 1.400rem; min-height: 7rem } .tv .side-line.going { background: var(--veil) } .tv .side-line.won { background: var(--pop) } .tv .side-line b { font-size: 2.500rem } .tv .side-line .piece { width: 4.600rem; height: 4.700rem } .tv .side-line .pair .piece + .piece { margin-left: -2rem } .tv .side-line .pair:has(:nth-child(3)) .piece { width: 3.400rem; height: 3.500rem } .tv .side-line time { font-size: 4.200rem; padding: .7rem 1.200rem; border-radius: 1rem } .tv .taken { height: 2.200rem; margin-top: .3rem } .tv .taken:empty { height: 0 } .tv .taken .man { width: 2.200rem; height: 2.200rem; margin-right: -.8rem }
+.is-chess .table { grid-template-rows: minmax(0, 1fr) } .moves { flex: 1 1 0; min-height: 0; overflow: hidden } .tv .moves .line { margin: 0 0 .8rem; min-height: 2.600rem } .moves .line b { font-weight: 900 } .moves li { display: grid; grid-template-columns: 4rem 1fr 1fr; font-size: 1.800rem; line-height: 1.350; border-top: .15rem solid var(--veil); max-width: 32rem } .moves i { font-style: normal; font-weight: 500 } .moves b { font-weight: 700 }
+.outcome { flex: 1 1 0; min-height: 0; display: grid; align-content: center } .tv .outcome h1 { font-size: 5rem } .tv .outcome .line { margin: .9rem 0 0; min-height: 0 } .outcome .nextup { margin-top: 1rem }
+.is-chess .seat.turn .piece { transform: translateY(-.2rem) scale(1.12) }
+.chairs { display: grid; gap: 1rem; margin-top: .6rem } .chairs > div { display: grid; grid-template-columns: 7rem 1fr; gap: 1.800rem; align-items: center; background: var(--veil); border-radius: 1.600rem; padding: .9rem 1.800rem } .chairs b { font-size: 2.700rem; font-weight: 800; line-height: 1.15 } .chairs .empty b { font-weight: 500 }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }

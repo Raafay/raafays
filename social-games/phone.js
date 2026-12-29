@@ -5,6 +5,7 @@ import { GAMES, Piece, Who, Icon, Clock, Fit, Canvas, PENS, useNow, secondsLeft,
 import { SIZE, BONUS, VALUE, judge } from './tiles-rules.js'
 import { CATEGORIES } from './quiz-list.js'
 import { AlibiPhone } from './alibi.js'
+import { ChessPhone } from './chess.js'
 
 const of = (s, id) => s.players.find(p => p.id === id)
 const nameOf = (s, id) => of(s, id)?.name || 'Someone'
@@ -52,7 +53,8 @@ const SETTINGS = {
   bluff: [['rounds', 'Questions', {3: '3', 5: '5', 8: '8'}], ['kind', 'Type', {mix: 'Mixed', words: 'Weird words', facts: 'Odd facts'}]],
   forehead: [['secs', 'Time each', {45: '45 sec', 60: '60 sec', 90: '90 sec'}], ['pack', 'Cards', Object.fromEntries(['Mixed', 'Animals', 'Food', 'Places', 'Jobs', 'Around the house', 'Act it out'].map(x => [x, x]))]],
   tiles: [['secs', 'Time each turn', {60: '1 min', 90: '1½ min', 150: '2½ min'}], ['length', 'Game', {short: 'Short, 6 turns each', long: 'Until the letters run out'}], ['sides', 'Sides', {auto: 'Automatic', solo: 'On your own', teams: 'Teams'}]],
-  sketch: [['secs', 'Time to draw', {60: '60 sec', 80: '80 sec', 120: '2 min'}], ['turns', 'Turns each', {1: '1', 2: '2'}]]
+  sketch: [['secs', 'Time to draw', {60: '60 sec', 80: '80 sec', 120: '2 min'}], ['turns', 'Turns each', {1: '1', 2: '2'}]],
+  chess: [['mins', 'Time for each side', {0: 'No clock', 3: '3 min', 5: '5 min', 10: '10 min'}], ['sides', 'Sides', {one: 'One against one', teams: 'Teams'}]]
 }
 
 export function Lobby({s, send, share}) {
@@ -186,7 +188,7 @@ function Forehead({s, send}) {
 
 // ---------- Tiles ----------
 
-const Upright = () => html`<div class="upright"><h2>Turn your phone upright</h2><p>There’s more room that way round.</p></div>`
+export const Upright = () => html`<div class="upright"><h2>Turn your phone upright</h2><p>There’s more room that way round.</p></div>`
 const Tile = ({l, blank, cls = '', ...rest}) => html`<span class=${'tile ' + cls} ...${rest}>${l === '?' ? '' : l}<small>${blank ? '' : VALUE[l] || ''}</small></span>`
 export function lastMove(s) {
   const {last, seats} = s.g
@@ -371,13 +373,13 @@ function Final({s, send}) {
     <div class="dock row"><${HostOnly} s=${s} waiting=${`${nameOf(s, s.host)} picks what’s next.`}><${Btn} cls="quiet" go=${() => send('lobby')}>${s.game === 'quiz' ? 'Change categories' : 'Change game'}<//><${Btn} go=${() => send('start')}>Play again<//><//></div>`
 }
 
-const SCREENS = {alibi: AlibiPhone, quiz: Quiz, bluff: Bluff, forehead: Forehead, tiles: Tiles, sketch: Sketch}
+const SCREENS = {alibi: AlibiPhone, quiz: Quiz, bluff: Bluff, forehead: Forehead, tiles: Tiles, sketch: Sketch, chess: ChessPhone}
 export function PhoneGame(props) {
   const {s} = props
   if (s.phase === 'lobby') return html`<${Lobby} ...${props} />`
   if (s.phase === 'final') return html`<${Final} ...${props} />`
   const Screen = SCREENS[s.game]
-  // Tiles stays put between turns so letters you've laid out aren't lost.
-  const key = s.game === 'tiles' ? 'tiles' : s.game === 'bluff' ? s.g.n + s.phase : s.stage
+  // Tiles stays put between turns so letters you've laid out aren't lost, and Chess so the pieces can slide.
+  const key = s.game === 'tiles' ? 'tiles' : s.game === 'chess' ? s.g.n + (s.phase === 'sit' ? 'sit' : '') : s.game === 'bluff' ? s.g.n + s.phase : s.stage
   return html`<${Screen} key=${s.game + key} ...${props} />`
 }

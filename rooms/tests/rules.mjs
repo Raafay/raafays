@@ -5,6 +5,7 @@ import * as E from '../engine.js'
 import { judge, EMPTY, BONUS } from '../../social-games/tiles-rules.js'
 import { CATEGORIES } from '../../social-games/quiz-list.js'
 import { FLOORS, HOUSE, lightsTake, roomsFor } from '../../social-games/alibi-rules.js'
+import * as C from '../../social-games/chess-rules.js'
 const packs = JSON.parse(readFileSync(new URL('../../social-games/packs.json', import.meta.url)))
 const quiz = JSON.parse(readFileSync(new URL('../../social-games/quiz.json', import.meta.url)))
 const alibi = JSON.parse(readFileSync(new URL('../../social-games/alibi.json', import.meta.url)))
@@ -212,7 +213,7 @@ go(ps[0], 'opt', {k: 'talk', v: 120}); assert.throws(() => go(ps[0], 'opt', {k: 
 { const seen = [], did = {}; for (let i = 0; i < 300; i++) { room.phase = 'result'; go(ps[0], 'next'); seen.push(room.g.victim.who); did[room.g.killer] = (did[room.g.killer] || 0) + 1 }
   assert.equal(new Set(seen.slice(0, 10)).size, 10); assert.ok(Object.keys(did).length === 3 && Object.values(did).every(n => n > 65), JSON.stringify(did)) }
 // Spy was taken off. A room caught in the middle of it goes back to choosing a game, with everyone still in it
-assert.deepEqual(E.GAME_IDS, ['alibi', 'quiz', 'bluff', 'forehead', 'tiles', 'sketch']); assert.deepEqual(Object.keys(E.OPTIONS), E.GAME_IDS)
+assert.deepEqual(E.GAME_IDS, ['alibi', 'quiz', 'bluff', 'forehead', 'tiles', 'sketch', 'chess']); assert.deepEqual(Object.keys(E.OPTIONS), E.GAME_IDS)
 ;[room, ps, go] = make('spy', ['A', 'B', 'C']); assert.equal(room.game, 'quiz')                                       // an old page asking for it gets a room anyway
 for (const phase of ['lobby', 'talk', 'vote', 'last', 'result']) {
   Object.assign(room, {game: 'spy', phase, deadline: now - 1, span: 60000, g: {round: 1, in: ps.map(p => p.id), spy: ps[1].id, place: 'Airport', votes: {}}}); room.opts.spy = {mins: 6}
@@ -222,4 +223,57 @@ for (const phase of ['lobby', 'talk', 'vote', 'last', 'result']) {
 }
 // Every other room is left exactly as it was
 for (const id of E.GAME_IDS) { [room, ps, go] = make(id, ['A', 'B', 'C']); go(ps[0], 'start'); const was = JSON.stringify(room); E.mend(room, now); assert.equal(JSON.stringify(room), was, id) }
+
+// ---------- Chess ----------
+// How many positions can be reached in so many moves, against the published answers
+const read = fen => { const [b, t, c, e] = fen.split(' '); return {b: b.replace(/\//g, '').replace(/\d/g, n => '.'.repeat(n)), t, c: c.replace('-', ''), e: e === '-' ? null : 'abcdefgh'.indexOf(e[0]) + (8 - e[1]) * 8, h: 0} }
+const count = (pos, d) => { const all = C.moves(pos); return d === 1 ? all.length : all.reduce((n, m) => n + count(C.play(pos, m), d - 1), 0) }
+assert.equal(count(C.START, 3), 8902)
+assert.equal(count(read('r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq -'), 2), 2039)
+assert.equal(count(read('8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - -'), 4), 43238)
+assert.equal(count(read('r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq -'), 3), 9467)
+assert.equal(count(read('rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ -'), 2), 1486)
+const at = name => 'abcdefgh'.indexOf(name[0]) + (8 - name[1]) * 8
+const seat = v => ps.find(p => room.g[v][0] === p.id), moveTo = text => { for (const x of text.split(' ')) { const mover = ps.find(p => p.id === room.g[room.g.pos.t][0]); go(mover, 'move', {f: at(x), t: at(x.slice(2)), p: x[4]}) } }
+// Two of you: it starts straight away. Fool's mate
+;[room, ps, go] = make('chess', ['A', 'B']); assert.throws(() => { const [r1, p1, g1] = make('chess', ['A']); g1(p1[0], 'start') }, /at least 2/)
+go(ps[0], 'start'); assert.equal(room.phase, 'turn'); assert.equal(room.deadline - now, 600000); let [w1, b1] = [seat('w'), seat('b')]
+assert.throws(() => go(b1, 'move', {f: at('e7'), t: at('e5')}), /not your turn/); assert.throws(() => go(w1, 'move', {f: at('e2'), t: at('e5')}), /can’t go there/); assert.throws(() => go(w1, 'move', {f: at('e7'), t: at('e5')}), /can’t go there/); assert.throws(() => go(w1, 'move', {}), /can’t go there/)
+now += 10000; moveTo('f2f3'); assert.equal(room.g.left.w, 590000); assert.equal(room.deadline - now, 600000); now += 4000; moveTo('e7e5'); assert.equal(room.deadline - now, 590000); assert.equal(E.view(room, w1, ctx()).g.left.b, 596000)
+moveTo('g2g4 d8h4'); assert.equal(room.phase, 'result'); assert.deepEqual(room.g.over, {win: 'b', why: 'mate'}); assert.deepEqual([w1.score, b1.score], [0, 1]); assert.equal(room.g.moves.join(' '), 'f3 e5 g4 Qh4#'); assert.equal(room.deadline, null)
+// Next game: you swap colours
+go(ps[0], 'next'); assert.equal(room.phase, 'turn'); assert.equal(seat('w'), b1); assert.equal(seat('b'), w1); assert.equal(room.g.n, 2); assert.equal(room.g.pos.b, C.START.b)
+// Draw offers: one per move, moving on turns it down, both agreeing ends it
+go(b1, 'draw'); assert.throws(() => go(b1, 'draw'), /already asked/); assert.equal(room.g.offer, 'w'); go(w1, 'nodraw'); assert.equal(room.g.offer, null)
+moveTo('e2e4'); go(b1, 'draw'); moveTo('e7e5'); assert.equal(room.g.offer, null); go(w1, 'draw'); moveTo('g1f3'); assert.equal(room.g.offer, null)
+go(b1, 'draw'); go(w1, 'draw'); assert.deepEqual(room.g.over, {win: null, why: 'agreed'}); assert.deepEqual([w1.score, b1.score], [0, 1])
+go(ps[0], 'next'); assert.equal(seat('w'), w1); go(w1, 'resign'); assert.deepEqual(room.g.over, {win: 'b', why: 'resign'}); assert.equal(b1.score, 2)
+// Repeating yourself three times
+go(ps[0], 'next'); moveTo('g1f3 g8f6 f3g1 f6g8 g1f3 g8f6 f3g1'); assert.equal(room.phase, 'turn'); moveTo('f6g8'); assert.deepEqual(room.g.over, {win: null, why: 'repeat'})
+// The clock. Running out loses, unless the other side only has a king
+go(ps[0], 'next'); moveTo('e2e4'); now += 600001; E.tick(room, ctx()); assert.deepEqual(room.g.over, {win: 'w', why: 'time'}); assert.equal(E.view(room, w1, ctx()).g.left.b, 0)
+go(ps[0], 'next'); room.g.pos = read('k7/8/8/8/8/8/8/KQ6 w - -'); now += 600001; E.tick(room, ctx()); assert.deepEqual(room.g.over, {win: null, why: 'time'})
+// Turning into something: you have to say what, and only what's allowed
+go(ps[0], 'next'); room.g.pos = read('7k/P7/8/8/8/8/8/K7 w - -'); let q1 = seat('w'); assert.throws(() => go(q1, 'move', {f: at('a7'), t: at('a8')}), /can’t/); assert.throws(() => go(q1, 'move', {f: at('a7'), t: at('a8'), p: 'k'}), /can’t/)
+go(q1, 'move', {f: at('a7'), t: at('a8'), p: 'n'}); assert.equal(room.g.pos.b[0], 'N'); assert.deepEqual(room.g.over, {win: null, why: 'bare'})
+// En passant and castling are told apart from ordinary moves
+go(ps[0], 'next'); moveTo('e2e4 a7a6 e4e5 d7d5 e5d6'); assert.equal(room.g.last.took, 'p'); assert.equal(room.g.moves.at(-1), 'exd6'); assert.equal(room.g.pos.b[at('d5')], '.'); moveTo('a6a5 g1f3 a5a4 f1e2 a4a3 e1g1'); assert.equal(room.g.last.castled, true); assert.equal(room.g.pos.b.slice(60), '.RK.')
+// Everybody's phone drops: the clock stands still, and comes back where it was
+{ const was = room.deadline - now; for (const p of ps) { p.on = false; p.seen = now } now += 16000; E.tick(room, ctx()); assert.equal(room.deadline, null); const held = room.frozen; assert.equal(held, was - 16000); now += 3e6; E.tick(room, ctx()); for (const p of ps) p.on = true; E.tick(room, ctx()); assert.equal(room.deadline - now, held) }
+// One phone gone a whole minute: the other can take the win, not before
+{ const mover = seat(room.g.pos.t), waiting = ps.find(p => p !== mover); mover.on = false; mover.seen = now; now += 30000; assert.throws(() => go(waiting, 'claim'), /still here/); assert.throws(() => go(waiting, 'claim'), /still here/); assert.ok(E.wake(room, ctx()) <= mover.seen + 60050); now += 30051
+  assert.equal(E.view(room, waiting, ctx()).g.gone, room.g.pos.t); go(waiting, 'claim'); assert.equal(room.g.over.why, 'gone'); mover.on = true }
+// Three or more: you find your own seat, the winner stays on with the other colour, and scores carry over
+;[room, ps, go] = make('chess', ['A', 'B', 'C', 'D']); go(ps[0], 'opt', {k: 'mins', v: 0}); go(ps[0], 'start'); assert.equal(room.phase, 'sit'); go(ps[2], 'sit', {v: 'w'}); assert.throws(() => go(ps[1], 'sit', {v: 'w'}), /just sat/); go(ps[2], 'sit', {v: null}); go(ps[1], 'sit', {v: 'w'}); assert.throws(() => go(ps[1], 'sit', {v: 'x'}), /white or black/)
+assert.throws(() => go(ps[0], 'go'), /Only the host/); go(ps[3], 'sit', {v: 'b'}); assert.equal(room.phase, 'turn'); assert.equal(room.deadline, null); assert.equal(E.view(room, ps[0], ctx()).g.left, null); assert.throws(() => go(ps[0], 'resign'), /watching/)
+go(ps[1], 'resign'); go(ps[0], 'next'); assert.equal(room.phase, 'sit'); assert.deepEqual([room.g.w, room.g.b], [[ps[3].id], []]); ps[3].on = false; ps[3].seen = now; now += 15100; E.tick(room, ctx()); assert.deepEqual(room.g.w, []); ps[3].on = true
+go(ps[3], 'sit', {v: 'w'}); go(ps[0], 'sit', {v: 'b'}); go(ps[0], 'leave'); assert.deepEqual(room.g.over, {win: 'w', why: 'left'}); assert.equal(ps[3].score, 2); assert.equal(E.view(room, ps[1], ctx()).g.cast[ps[0].id].name, 'A')
+// Teams take turns to move, somebody late joins the smaller side, and a phone that's dropped off is passed over
+;[room, ps, go] = make('chess', ['A', 'B', 'C', 'D', 'E']); go(ps[0], 'opt', {k: 'sides', v: 'teams'}); go(ps[0], 'start'); assert.equal(room.phase, 'sit'); assert.deepEqual([room.g.w.length, room.g.b.length], [3, 2])
+{ const f = E.join(room, {token: 'f'.repeat(32), name: 'F'}, ctx()); f.on = true; ps.push(f); assert.equal(room.g.b.length, 3); assert.throws(() => go(ps[1], 'go'), /host/); go(ps[0], 'go'); assert.equal(room.phase, 'turn')
+  const [a, b, c] = room.g.w.map(id => ps.find(p => p.id === id)); assert.throws(() => go(b, 'move', {f: at('e2'), t: at('e4')}), /on your team/); moveTo('e2e4 e7e5'); assert.equal(room.g.w[0], b.id); moveTo('g1f3 b8c6'); assert.equal(room.g.w[0], c.id)
+  c.on = false; c.seen = now; now += 15100; E.tick(room, ctx()); assert.equal(room.g.w[0], a.id); moveTo('f1c4 f8c5'); assert.equal(room.g.w[0], b.id); go(b, 'leave'); assert.equal(room.g.w[0], a.id, 'the next one here'); const blacks = room.g.b.map(id => ps.find(p => p.id === id))
+  c.on = true; go(a, 'resign'); assert.deepEqual(blacks.map(p => p.score), [1, 1, 1]); go(E.hostOf(room, now) === a.id ? a : ps.find(p => p.id === E.hostOf(room, now)), 'next'); assert.equal(room.phase, 'sit'); assert.deepEqual([...room.g.w].sort(), blacks.map(p => p.id).sort()) }
+// Down to one person: back to the lobby
+;[room, ps, go] = make('chess', ['A', 'B']); go(ps[0], 'start'); go(ps[1], 'leave'); assert.equal(room.phase, 'lobby'); assert.match(room.note, /B left/)
 console.log('All the scores add up.')

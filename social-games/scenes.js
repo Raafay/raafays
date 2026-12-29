@@ -2,6 +2,7 @@
 
 import { html } from './vendor/preact.js'
 import { pieceSVG, INK } from './ui.js'
+import { manSVG } from './chessmen.js'
 
 const put = (i, x, y, size, opts, turn = 0) => `<g transform="translate(${x} ${y}) rotate(${turn} ${size / 2} ${size * .98}) scale(${size / 100})">${pieceSVG(i, opts)}</g>`
 const line = `stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`
@@ -12,7 +13,16 @@ const paddle = (l, x, y, turn) => `<g transform="translate(${x} ${y}) rotate(${t
 // A dark window with somebody in it.
 const pane = (x, y, eyes = [], lit) => `<rect x="${x}" y="${y}" width="62" height="50" rx="5" fill="${lit ? '#ffcf33' : INK}" ${line}/>` + eyes.map(([a, b, look = 0]) => `<circle cx="${x + a}" cy="${y + b}" r="6.500" fill="#fff"/><circle cx="${x + a + 17}" cy="${y + b}" r="6.500" fill="#fff"/><circle cx="${x + a + look * 2.600}" cy="${y + b}" r="3.200" fill="${INK}"/><circle cx="${x + a + 17 + look * 2.600}" cy="${y + b}" r="3.200" fill="${INK}"/>`).join('')
 
+const man = (p, x, y, size, opts, turn = 0) => `<g transform="translate(${x} ${y}) rotate(${turn} ${size / 2} ${size}) scale(${size / 100})">${manSVG(p, opts)}</g>`
+
 const SCENES = {
+  // The king has just noticed the knight.
+  chess: `<g ${line}><path d="M52 150H358L400 224H10Z" fill="#fff3d6"/><g fill="#3fa98d" stroke="none">` +
+    [0, 1, 2].flatMap(r => [0, 1, 2, 3, 4, 5].filter(c => (c + r) % 2).map(c => {
+      const at = (c, r) => `${(52 - 14 * r + c * (306 + 28 * r) / 6).toFixed(1)} ${(150 + 24.7 * r).toFixed(1)}`
+      return `<path d="M${at(c, r)}L${at(c + 1, r)}L${at(c + 1, r + 1)}L${at(c, r + 1)}Z"/>`
+    })).join('') + `</g><path d="M52 150H358L400 224H10Z" fill="none"/></g>` +
+    man('p', 34, 92, 82, {eyes: true, look: 1, down: -.4}) + man('N', 252, 26, 166, {eyes: true, look: -1, down: .2}) + man('k', 104, 8, 182, {eyes: true, look: 1, down: .1}, -4),
   // Somebody has just been caught with the light on.
   alibi: `<circle cx="352" cy="42" r="26" fill="#ffe57d"/><circle cx="363" cy="35" r="22" fill="#86285f"/>
     <g ${line}><path d="M96 72V26h26v28" fill="#a784ff"/><path d="M50 92 200 22 350 92Z" fill="#5a3fa8"/><rect x="66" y="92" width="268" height="132" fill="#7f62cf"/></g>` +

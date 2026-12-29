@@ -19,6 +19,7 @@ const newCode = () => Array.from({length: 4}, () => 'BCDFGHJKLMNPQRSTVWXZ'[Math.
 const files = {}, fetched = {}
 // These two bring their own, so they never have to wait for the other games' cards.
 const OWN = {quiz: 'quiz.json', alibi: 'alibi.json'}
+const usesCards = game => !OWN[game] && game !== 'chess'
 async function load(env, name) {
   // These are checked again every ten minutes, so new questions and cases turn up by themselves.
   if (files[name] && !(Object.values(OWN).includes(name) && Date.now() - fetched[name] > 6e5)) return files[name]
@@ -144,7 +145,7 @@ export class Room extends DurableObject {
 
   async run(who, m) {
     const extra = {}, game = this.room?.game, own = OWN[game]
-    if (!own && (['start', 'next', 'skip', 'go', 'got', 'pass', 'word'].includes(m.a) || !files['packs.json'])) extra.packs = await load(this.env, 'packs.json')
+    if (usesCards(game) && (['start', 'next', 'skip', 'go', 'got', 'pass', 'word'].includes(m.a) || !files['packs.json'])) extra.packs = await load(this.env, 'packs.json')
     if (own && (m.a === 'start' || (m.a === 'next' && this.room.phase === 'result'))) extra[game] = await load(this.env, own)
     if (m.a === 'place' || (m.a === 'start' && this.room?.game === 'tiles')) {
       const list = await load(this.env, 'words.txt')
@@ -255,7 +256,7 @@ export class Room extends DurableObject {
       await this.ctx.storage.deleteAll()
       return
     }
-    if (!OWN[this.room.game] && !files['packs.json']) await load(this.env, 'packs.json')
+    if (usesCards(this.room.game) && !files['packs.json']) await load(this.env, 'packs.json')
     this.presence()
     tick(this.room, this.context())
     await this.save()

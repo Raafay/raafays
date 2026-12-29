@@ -11,6 +11,7 @@
 
 import { EMPTY, RACK, VALUE, bag, judge } from '../social-games/tiles-rules.js'
 import { FLOORS, HOUSE, lightsTake, roomsFor } from '../social-games/alibi-rules.js'
+import * as chessRules from '../social-games/chess-rules.js'
 
 export class Oops extends Error {}
 export const MIN = 3, MAX = 11
@@ -38,13 +39,15 @@ export const OPTIONS = {
   bluff: {rounds: [3, 5, 8], kind: ['mix', 'words', 'facts']},
   forehead: {secs: [45, 60, 90], pack: ['Mixed', 'Animals', 'Food', 'Places', 'Jobs', 'Around the house', 'Act it out']},
   tiles: {secs: [60, 90, 150], length: ['short', 'long'], sides: ['auto', 'solo', 'teams']},
-  sketch: {secs: [60, 80, 120], turns: [1, 2]}
+  sketch: {secs: [60, 80, 120], turns: [1, 2]},
+  chess: {mins: [0, 3, 5, 10], sides: ['one', 'teams']}
 }
 const DEFAULTS = {
   alibi: {talk: 75},
   quiz: {cats: [], rounds: 10, secs: 15},
   bluff: {rounds: 5, kind: 'mix'}, forehead: {secs: 60, pack: 'Mixed'},
-  tiles: {secs: 90, length: 'short', sides: 'auto'}, sketch: {secs: 80, turns: 1}
+  tiles: {secs: 90, length: 'short', sides: 'auto'}, sketch: {secs: 80, turns: 1},
+  chess: {mins: 10, sides: 'one'}
 }
 
 // ---------- The room ----------
@@ -151,7 +154,7 @@ export function tick(room, ctx) {
 // The next moment the room needs looking at, even if nobody touches a phone.
 export function wake(room, ctx) {
   const times = [room.deadline, ...(room.phase === 'draw' ? room.g.hints || [] : [])]
-  for (const p of room.players) if (!p.on) times.push(p.seen + FRESH + 50, p.seen + AWAY + 50)
+  for (const p of room.players) if (!p.on) times.push(p.seen + FRESH + 50, p.seen + AWAY + 50, ...(room.game === 'chess' ? [p.seen + LONG_GONE + 50] : []))
   const next = times.filter(t => t && t > ctx.now)
   return next.length ? Math.min(...next) : null
 }
@@ -834,6 +837,171 @@ const tiles = {
   }
 }
 
+// ---------- Chess ----------
+
+// Two sides, each a list of people. Whoever is first in the list makes the next
+// move, then goes to the back of it, so a team takes turns. Most games it's one each.
+const LONG_GONE = 60000               // after this, the other side can take the win
+const chess = {
+  min: 2, floor: 2,
+  start(room, ctx) {
+    const ids = shuffle(present(room, ctx).map(p => p.id), ctx), all = room.opts.chess.sides === 'teams' || ids.length === 2
+    room.g = {n: 0, w: all ? ids.filter((_, i) => i % 2 === 0) : [], b: all ? ids.filter((_, i) => i % 2) : []}
+    chess.sit(room, ctx)
+  },
+  // Everyone finds a seat. With only two of you there's nothing to choose, so it starts.
+  sit(room, ctx) {
+    const g = room.g
+    Object.assign(g, {pos: chessRules.START, moves: [], last: null, offer: null, asked: {}, over: null})
+    if (present(room, ctx).length === 2 && g.w.length === 1 && g.b.length === 1) return chess.begin(room, ctx)
+    go(room, 'sit', 0, ctx)
+  },
+  begin(room, ctx) {
+    const g = room.g, ms = room.opts.chess.mins * 60000
+    Object.assign(g, {
+      n: g.n + 1, seen: [chessRules.key(g.pos)], left: ms ? {w: ms, b: ms} : null,
+      cast: Object.fromEntries([...g.w, ...g.b].map(id => { const p = byId(room, id); return [id, {name: p.name, piece: p.piece}] }))
+    })
+    chess.turn(room, ctx)
+  },
+  // How long the side to move has left. If everyone's phone dropped, their clock is standing still.
+  ticking: (room, ctx) => Math.max(1, room.deadline ? room.deadline - ctx.now : room.frozen ?? room.g.left[room.g.pos.t]),
+  turn(room, ctx) {
+    const {left, pos} = room.g
+    go(room, 'turn', left ? left[pos.t] / 1000 : 0, ctx)
+    if (left) room.span = room.opts.chess.mins * 60000
+  },
+  end(room, win, why, ctx) {
+    const g = room.g
+    if (g.left && why !== 'time') g.left[g.pos.t] = chess.ticking(room, ctx)
+    g.over = {win, why}
+    g.offer = null
+    for (const id of g[win] || []) { const p = byId(room, id); if (p) p.score++ }
+    go(room, 'result', 0, ctx)
+  },
+  next(room, ctx) {
+    const g = room.g, ids = present(room, ctx).map(p => p.id), here = side => g[side].filter(id => ids.includes(id))
+    need(ids.length >= 2, 'You need 2 phones connected.')
+    let w = here('b'), b = here('w') // everybody swaps colours
+    if (room.opts.chess.sides === 'teams') {
+      for (const id of ids) if (!w.includes(id) && !b.includes(id)) (w.length <= b.length ? w : b).push(id)
+    } else if (ids.length === 2) {
+      const spare = ids.filter(id => !w.includes(id) && !b.includes(id))
+      w = w.slice(0, 1)
+      b = b.slice(0, 1)
+      if (!w.length) w = spare.splice(0, 1)
+      if (!b.length) b = spare.splice(0, 1)
+    } else {
+      // The winner stays on. After a draw both of them get up.
+      if (g.over.win !== 'b') w = []
+      if (g.over.win !== 'w') b = []
+    }
+    g.w = w
+    g.b = b
+    chess.sit(room, ctx)
+  },
+  sideOf: (g, me) => me && (g.w.includes(me.id) ? 'w' : g.b.includes(me.id) ? 'b' : null),
+  gone(room, ctx) {
+    // A side that has left the other one waiting, with nobody connected for a whole minute.
+    return ['w', 'b'].find(side => room.g[side].every(id => { const p = byId(room, id); return !p || (!p.on && ctx.now - p.seen > LONG_GONE) }))
+  },
+  act(room, me, m, ctx) {
+    const g = room.g, teams = room.opts.chess.sides === 'teams', side = chess.sideOf(g, me)
+    if (m.a === 'next' && room.phase === 'result') return chess.next(room, ctx)
+    if (room.phase === 'sit') {
+      if (m.a === 'go') {
+        need(teams && me && me.id === hostOf(room, ctx.now), 'Only the host can do that.')
+        need(g.w.length && g.b.length, 'Each side needs at least one of you.')
+        return chess.begin(room, ctx)
+      }
+      if (m.a !== 'sit') return false
+      need(me, 'Sit down from your own phone.')
+      need([null, 'w', 'b'].includes(m.v), 'Pick white or black.')
+      if (m.v === side) return
+      need(!m.v || teams || !g[m.v].length, 'Somebody’s just sat there.')
+      for (const s of ['w', 'b']) g[s] = g[s].filter(id => id !== me.id)
+      if (m.v) g[m.v].push(me.id)
+      if (!teams && g.w.length && g.b.length) chess.begin(room, ctx)
+      return
+    }
+    if (room.phase !== 'turn' || !['move', 'draw', 'nodraw', 'resign', 'claim'].includes(m.a)) return false
+    need(side, 'You’re watching this one.')
+    const them = chessRules.other(side)
+    if (m.a === 'resign') return chess.end(room, them, 'resign', ctx)
+    if (m.a === 'claim') {
+      need(chess.gone(room, ctx) === them, 'They’re still here.')
+      return chess.end(room, side, 'gone', ctx)
+    }
+    if (m.a === 'nodraw') { if (g.offer === them) g.offer = null; return }
+    if (m.a === 'draw') {
+      if (g.offer === them) return chess.end(room, null, 'agreed', ctx)
+      // One offer for each move, so nobody can pester.
+      need(g.asked[side] !== g.moves.length, 'You’ve already asked. Ask again after the next move.')
+      g.asked[side] = g.moves.length
+      g.offer = side
+      return
+    }
+    need(g.pos.t === side && g[side][0] === me.id, g.pos.t === side ? `It’s ${byId(room, g[side][0])?.name}’s turn on your team.` : 'It’s not your turn yet.')
+    const p = m.p || undefined, move = chessRules.moves(g.pos).find(x => x.f === m.f && x.t === m.t && x.p === p)
+    need(move, 'That piece can’t go there.')
+    const {b} = g.pos, kind = b[move.f].toLowerCase(), castled = kind === 'k' && Math.abs(move.t - move.f) === 2
+    const took = b[move.t] !== '.' ? b[move.t].toLowerCase() : kind === 'p' && (move.t - move.f) % 8 ? 'p' : undefined
+    if (g.left) g.left[side] = chess.ticking(room, ctx)
+    g.moves.push(chessRules.write(g.pos, move))
+    g.last = {...move, kind, took, castled: castled || undefined, by: me.id}
+    g.pos = chessRules.play(g.pos, move)
+    if (g.offer === them) g.offer = null // playing on turns it down
+    g[side].push(g[side].shift())
+    // Once a pawn has moved or something's been taken, no earlier position can come back.
+    const k = chessRules.key(g.pos)
+    g.seen = g.pos.h ? [...g.seen, k] : [k]
+    const why = chessRules.ending(g.pos, g.seen.filter(x => x === k).length)
+    if (why) return chess.end(room, why === 'mate' ? side : null, why, ctx)
+    chess.turn(room, ctx)
+  },
+  timeout(room, ctx) {
+    if (room.phase !== 'turn') return
+    const g = room.g, them = chessRules.other(g.pos.t)
+    g.left[g.pos.t] = 0
+    // Running out of time only loses if the other side has something left to win with.
+    const lone = [...g.pos.b].every(p => chessRules.sideOf(p) !== them || p.toLowerCase() === 'k')
+    chess.end(room, lone ? null : them, 'time', ctx)
+  },
+  check(room, ctx) {
+    const g = room.g, out = id => { const p = byId(room, id); return !p || away(p, ctx.now) }
+    if (room.phase === 'sit') {
+      if (![...g.w, ...g.b].some(out)) return false
+      for (const s of ['w', 'b']) g[s] = g[s].filter(id => !out(id))
+      return true
+    }
+    // In a team, if it's your move and you've gone, somebody else takes it.
+    const team = room.phase === 'turn' ? g[g.pos.t] : []
+    if (!team.length || !out(team[0]) || team.every(out)) return false
+    while (out(team[0])) team.push(team.shift())
+    return true
+  },
+  joined(room, p) {
+    const g = room.g
+    if (room.phase === 'sit' && room.opts.chess.sides === 'teams') (g.w.length <= g.b.length ? g.w : g.b).push(p.id)
+  },
+  left(room, p, ctx) {
+    const g = room.g, side = chess.sideOf(g, p)
+    if (!side || room.phase === 'result') return
+    g[side] = g[side].filter(id => id !== p.id)
+    if (room.phase === 'turn' && !g[side].length) chess.end(room, chessRules.other(side), 'left', ctx)
+  },
+  view(room, me, ctx) {
+    const g = room.g, live = room.phase === 'turn', left = g.left && {...g.left}
+    if (live && left) left[g.pos.t] = chess.ticking(room, ctx)
+    return {
+      n: g.n, teams: room.opts.chess.sides === 'teams', w: g.w, b: g.b, cast: g.cast, mine: me ? chess.sideOf(g, me) : undefined,
+      pos: g.pos, ply: g.moves.length, moves: g.moves.slice(-24), last: g.last, left, mins: room.opts.chess.mins,
+      who: live ? g[g.pos.t][0] : undefined, offer: g.offer, asked: me ? g.asked[chess.sideOf(g, me)] === g.moves.length : undefined,
+      gone: live ? chess.gone(room, ctx) : undefined, over: g.over, done: []
+    }
+  }
+}
+
 // ---------- Sketch ----------
 
 const INK_LIMIT = 40000
@@ -976,5 +1144,5 @@ export function ink(room, me, m) {
 }
 export const allInk = room => ({t: 'ink', k: 'all', id: room.g.inkId, v: room.g.ink || []})
 
-const GAMES = {alibi, quiz, bluff, forehead, tiles, sketch}
+const GAMES = {alibi, quiz, bluff, forehead, tiles, sketch, chess}
 export const GAME_IDS = Object.keys(GAMES)
