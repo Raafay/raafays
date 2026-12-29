@@ -35,19 +35,8 @@ assert.equal(judge(EMPTY, put('ABCDEFG', 82, 1)).all, true)
 assert.ok(judge(board, [{l: 'S', i: 90}, {l: 'S', i: 91}]).err)                            // not touching anything
 assert.ok(judge(EMPTY, [...put('CAT', 88, 1)]).err)                                        // words don't wrap round the edge
 
-// Spy: voters who were right get 2, everyone else in the group 1
-let [room, ps, go] = make('spy', ['A', 'B', 'C', 'D']); go(ps[0], 'start')
-let spy = ps.find(p => p.id === room.g.spy), crew = ps.filter(p => p !== spy)
-go(crew[0], 'vote'); go(crew[0], 'cast', {id: spy.id}); go(crew[1], 'cast', {id: spy.id}); go(crew[2], 'cast', {id: crew[0].id}); go(spy, 'cast', {id: crew[1].id})
-assert.equal(room.phase, 'last'); now += 31000; E.tick(room, ctx()); assert.equal(room.g.win, 'group')
-assert.deepEqual([spy, ...crew].map(p => p.score), [0, 2, 2, 1])
-// A tie lets the spy off
-go(ps[0], 'next'); spy = ps.find(p => p.id === room.g.spy); crew = ps.filter(p => p !== spy)
-go(crew[0], 'vote'); go(crew[0], 'cast', {id: spy.id}); go(crew[1], 'cast', {id: spy.id}); go(crew[2], 'cast', {id: crew[0].id}); go(spy, 'cast', {id: crew[0].id})
-assert.equal(room.g.how, 'split'); assert.equal(room.g.win, 'spy')
-
 // Bluff: two people write the same lie, one person falls for it, one finds the truth
-;[room, ps, go] = make('bluff', ['A', 'B', 'C', 'D']); go(ps[0], 'start')
+let [room, ps, go] = make('bluff', ['A', 'B', 'C', 'D']); go(ps[0], 'start')
 go(ps[0], 'lie', {v: 'A  Tiny Hat!'}); go(ps[1], 'lie', {v: 'a tiny hat'}); go(ps[2], 'lie', {v: 'SHOUTING ANSWER'}); go(ps[3], 'lie', {v: 'mud'})
 const o = t => room.g.options.find(x => t === true ? x.truth : x.text.toLowerCase().includes(t))
 assert.equal(o('tiny').by.length, 2); assert.equal(o('shouting').text, 'Shouting answer')
@@ -95,7 +84,7 @@ for (const [cat, levels] of Object.entries(quiz)) {
 }
 // One person can play alone, but the other games still need three
 ;[room, ps, go] = make('quiz', ['A']); go(ps[0], 'opt', {k: 'rounds', v: 5}); go(ps[0], 'start'); assert.equal(room.phase, 'ask')
-{ const [r2, p2, go2] = make('spy', ['A', 'B']); assert.throws(() => go2(p2[0], 'start'), /at least 3/) }
+{ const [r2, p2, go2] = make('bluff', ['A', 'B']); assert.throws(() => go2(p2[0], 'start'), /at least 3/) }
 // A right answer is worth 100 at the first moment, 50 at the last and nothing if it's wrong
 ;[room, ps, go] = make('quiz', ['A', 'B', 'C', 'D'])
 go(ps[0], 'opt', {k: 'rounds', v: 5}); go(ps[0], 'opt', {k: 'secs', v: 10})
@@ -136,7 +125,7 @@ room.phase = 'final'; room.opts.quiz.cats = ['gone']; go(ps[0], 'start'); assert
 // The right answer turns up in every position about equally often
 { const spots = [0, 0, 0, 0]; for (let i = 0; i < 400; i++) { room.phase = 'final'; room.opts.quiz.cats = []; go(ps[0], 'start'); for (const q of room.g.list) spots[q.right]++ }; assert.ok(spots.every(n => n > 850 && n < 1150), spots.join()) }
 // A room opened before the quiz existed can still switch to it
-;[room, ps, go] = make('spy', ['A', 'B', 'C']); delete room.opts.quiz; go(ps[0], 'game', {v: 'quiz'}); assert.deepEqual(E.view(room, ps[0], ctx()).opts.cats, []); go(ps[0], 'start'); assert.equal(room.phase, 'ask')
+;[room, ps, go] = make('bluff', ['A', 'B', 'C']); delete room.opts.quiz; go(ps[0], 'game', {v: 'quiz'}); assert.deepEqual(E.view(room, ps[0], ctx()).opts.cats, []); go(ps[0], 'start'); assert.equal(room.phase, 'ask')
 // Coming late: you can answer straight away. Leaving: nobody waits for you
 const late = E.join(room, {token: 'f'.repeat(32), name: 'Late'}, ctx()); late.on = true; now = room.deadline - 9000
 for (const p of ps) go(p, 'answer', {v: right()}); assert.equal(room.phase, 'ask'); E.act(room, {player: late}, {a: 'leave'}, ctx()); assert.equal(room.phase, 'reveal')
@@ -217,9 +206,20 @@ room.g.house[0].rooms[0].real = {t: 'Half a sandwich'}; go(rest[1], 'swap', {k: 
 go(rest[1], 'leave'); assert.equal(room.phase, 'find'); go(rest[2], 'leave'); assert.equal(room.phase, 'lobby'); assert.match(room.note, /closed/)
 ;[room, ps, go] = make('alibi', ['A', 'B', 'C', 'D', 'E']); go(ps[0], 'start'); dead = ps.find(p => p.id === room.g.killer); go(dead, 'leave'); assert.equal(room.phase, 'lobby'); assert.match(room.note, /they were the killer/)
 // The case fails to load: it says so, and the room is fine. A room from before this game existed can switch to it
-;[room, ps, go] = make('spy', ['A', 'B', 'C']); delete room.opts.alibi; go(ps[0], 'game', {v: 'alibi'}); assert.throws(() => E.act(room, {player: ps[0]}, {a: 'start', s: room.stage}, {...ctx(), alibi: null}), /didn’t load/); assert.equal(room.phase, 'lobby')
+;[room, ps, go] = make('bluff', ['A', 'B', 'C']); delete room.opts.alibi; go(ps[0], 'game', {v: 'alibi'}); assert.throws(() => E.act(room, {player: ps[0]}, {a: 'start', s: room.stage}, {...ctx(), alibi: null}), /didn’t load/); assert.equal(room.phase, 'lobby')
 go(ps[0], 'opt', {k: 'talk', v: 120}); assert.throws(() => go(ps[0], 'opt', {k: 'talk', v: 5}), /isn’t available/); go(ps[0], 'start'); assert.equal(room.phase, 'brief')
 // No victim twice in a row, and everyone gets a turn at being the killer
 { const seen = [], did = {}; for (let i = 0; i < 300; i++) { room.phase = 'result'; go(ps[0], 'next'); seen.push(room.g.victim.who); did[room.g.killer] = (did[room.g.killer] || 0) + 1 }
   assert.equal(new Set(seen.slice(0, 10)).size, 10); assert.ok(Object.keys(did).length === 3 && Object.values(did).every(n => n > 65), JSON.stringify(did)) }
+// Spy was taken off. A room caught in the middle of it goes back to choosing a game, with everyone still in it
+assert.deepEqual(E.GAME_IDS, ['alibi', 'quiz', 'bluff', 'forehead', 'tiles', 'sketch']); assert.deepEqual(Object.keys(E.OPTIONS), E.GAME_IDS)
+;[room, ps, go] = make('spy', ['A', 'B', 'C']); assert.equal(room.game, 'quiz')                                       // an old page asking for it gets a room anyway
+for (const phase of ['lobby', 'talk', 'vote', 'last', 'result']) {
+  Object.assign(room, {game: 'spy', phase, deadline: now - 1, span: 60000, g: {round: 1, in: ps.map(p => p.id), spy: ps[1].id, place: 'Airport', votes: {}}}); room.opts.spy = {mins: 6}
+  const was = room.stage; E.mend(room, now); assert.equal(room.phase, 'lobby'); assert.ok(room.stage > was); assert.match(room.note, /taken off/); assert.equal(room.players.length, 3)
+  E.tick(room, ctx()); for (const p of [null, ...ps]) { const s = E.view(room, p, ctx()); assert.equal(s.game, 'quiz'); assert.deepEqual(s.g, {}); assert.ok(s.opts) }
+  assert.throws(() => go(ps[0], 'game', {v: 'spy'}), /isn’t here/); go(ps[0], 'game', {v: 'alibi'}); assert.equal(room.note, ''); go(ps[0], 'start'); assert.equal(room.phase, 'brief')
+}
+// Every other room is left exactly as it was
+for (const id of E.GAME_IDS) { [room, ps, go] = make(id, ['A', 'B', 'C']); go(ps[0], 'start'); const was = JSON.stringify(room); E.mend(room, now); assert.equal(JSON.stringify(room), was, id) }
 console.log('All the scores add up.')

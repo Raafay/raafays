@@ -27,13 +27,28 @@ export const Waiting = ({s, ids}) => {
   const slow = ids.filter(id => of(s, id) && !s.g.done.includes(id))
   return html`<p class="hint">${slow.length > 3 ? `Waiting for ${slow.length} people` : slow.length ? 'Waiting for ' + names(s, slow) : 'That’s everyone'}</p>`
 }
+export const Scores = ({s}) => html`<ol class="scores">${ranking(s).map(r => html`<li key=${r.key}><${Piece} i=${of(s, r.ids[0])?.piece ?? 0} /><b>${r.name}</b><span>${r.score}</span></li>`)}</ol>`
+
+// A card that only shows while you're looking at it.
+export function Secret({children, secs = 7, peeked}) {
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    if (!open) return
+    peeked?.()
+    const shut = () => setOpen(false), t = setTimeout(shut, secs * 1000)
+    document.addEventListener('visibilitychange', shut)
+    return () => { clearTimeout(t); document.removeEventListener('visibilitychange', shut) }
+  }, [open])
+  return html`<button class=${'secret' + (open ? ' open' : '')} onClick=${() => setOpen(!open)} aria-expanded=${open}>
+    ${open ? children : html`<svg viewBox="0 0 120 44" aria-hidden="true"><path d="M4 22Q60 -14 116 22Q60 58 4 22Z" fill="#fff"/><circle cx="60" cy="22" r="13" fill="currentColor"/></svg><b>Tap to see your card</b><span>Keep it hidden from everyone else</span>`}
+  </button>`
+}
 
 // ---------- Lobby ----------
 
 const SETTINGS = {
   alibi: [['talk', 'Time to talk after each blackout', {45: '45 sec', 75: '75 sec', 120: '2 min'}]],
   quiz: [['rounds', 'Questions', {5: '5', 10: '10', 15: '15', 20: '20'}], ['secs', 'Time to answer', {10: '10 sec', 15: '15 sec', 25: '25 sec'}]],
-  spy: [['mins', 'Time to talk', {4: '4 min', 6: '6 min', 8: '8 min', 10: '10 min'}]],
   bluff: [['rounds', 'Questions', {3: '3', 5: '5', 8: '8'}], ['kind', 'Type', {mix: 'Mixed', words: 'Weird words', facts: 'Odd facts'}]],
   forehead: [['secs', 'Time each', {45: '45 sec', 60: '60 sec', 90: '90 sec'}], ['pack', 'Cards', Object.fromEntries(['Mixed', 'Animals', 'Food', 'Places', 'Jobs', 'Around the house', 'Act it out'].map(x => [x, x]))]],
   tiles: [['secs', 'Time each turn', {60: '1 min', 90: '1½ min', 150: '2½ min'}], ['length', 'Game', {short: 'Short, 6 turns each', long: 'Until the letters run out'}], ['sides', 'Sides', {auto: 'Automatic', solo: 'On your own', teams: 'Teams'}]],
@@ -101,76 +116,6 @@ function Quiz({s, send}) {
     <${Scores} s=${s} />
     <div class="dock"><${HostOnly} s=${s}><${Btn} go=${() => send('next')}>${g.n < g.of ? 'Next question' : 'See who won'}<//><//></div>`
 }
-
-// ---------- Spy ----------
-
-// A card that only shows while you're looking at it.
-export function Secret({children, secs = 7, peeked}) {
-  const [open, setOpen] = useState(false)
-  useEffect(() => {
-    if (!open) return
-    peeked?.()
-    const shut = () => setOpen(false), t = setTimeout(shut, secs * 1000)
-    document.addEventListener('visibilitychange', shut)
-    return () => { clearTimeout(t); document.removeEventListener('visibilitychange', shut) }
-  }, [open])
-  return html`<button class=${'secret' + (open ? ' open' : '')} onClick=${() => setOpen(!open)} aria-expanded=${open}>
-    ${open ? children : html`<svg viewBox="0 0 120 44" aria-hidden="true"><path d="M4 22Q60 -14 116 22Q60 58 4 22Z" fill="#fff"/><circle cx="60" cy="22" r="13" fill="currentColor"/></svg><b>Tap to see your card</b><span>Keep it hidden from everyone else</span>`}
-  </button>`
-}
-const SecretCard = ({s: {g}}) => html`<${Secret}>${g.iAmSpy ? html`<b>You’re the spy</b><span>Work out where everyone is. Don’t get caught.</span>`
-  : html`<span>This is where you all are</span><b>${g.place}</b><span>One of you doesn’t know that.</span>`}<//>`
-function Places({s, pick, chosen}) {
-  const [out, setOut] = useState([])
-  return html`<div class="places">${s.g.places.map(p => html`<button key=${p} type="button" class=${pick ? chosen === p ? 'on' : '' : out.includes(p) ? 'crossed' : ''}
-    aria-pressed=${pick ? chosen === p : out.includes(p)} onClick=${() => pick ? pick(p) : setOut(out.includes(p) ? out.filter(x => x !== p) : [...out, p])}>${p}</button>`)}</div>`
-}
-function Spy({s, send, ask}) {
-  const g = s.g, [guessing, setGuessing] = useState(false), [chosen, choose] = useState(null)
-  if (g.watching && s.phase !== 'result') return html`<${Watching} text="They’re in the middle of a round. You’ll be dealt a card in the next one." />`
-  if (s.phase === 'talk') return guessing ? html`
-      <h2>Where are they?</h2><p>You get one guess. Get it right and you win. Get it wrong and you’re caught.</p>
-      <${Places} s=${s} pick=${choose} chosen=${chosen} />
-      <div class="dock row"><button class="btn quiet" onClick=${() => { setGuessing(false); choose(null) }}>Back</button>
-        <${Btn} disabled=${!chosen} go=${() => send('guess', {v: chosen})}>${chosen ? `Guess ${chosen}` : 'Pick a place'}<//></div>`
-    : html`
-      <div class="topline"><h2>${g.first === s.me ? 'You ask first' : `${nameOf(s, g.first)} asks first`}</h2><${Clock} s=${s} /></div>
-      <${SecretCard} s=${s} />
-      <p class="hint left">Ask someone a question about the place. They answer, then they ask someone else.</p>
-      <h3>It could be any of these. Tap one to cross it off.</h3>
-      <${Places} s=${s} />
-      <div class="dock row">
-        ${g.iAmSpy && html`<button class="btn quiet" onClick=${() => setGuessing(true)}>Guess the place</button>`}
-        <${Btn} go=${() => ask({title: 'Stop talking and vote?', text: 'Everyone goes straight to the vote.', yes: 'Vote now', run: () => send('vote')})}>Call a vote<//></div>`
-  if (s.phase === 'vote') return html`
-      <div class="topline"><h2>Who’s the spy?</h2><${Clock} s=${s} /></div>
-      <div class="choices">${g.in.filter(id => id !== s.me && of(s, id)).map(id => html`<button key=${id} type="button" class=${'person' + ((chosen || g.mine) === id ? ' on' : '')} aria-pressed=${(chosen || g.mine) === id} onClick=${() => choose(id)}><${Piece} i=${of(s, id).piece} />${nameOf(s, id)}</button>`)}</div>
-      <div class="dock">${g.mine && (!chosen || chosen === g.mine) ? html`<p class="hint strong">You voted for ${nameOf(s, g.mine)}</p><${Waiting} s=${s} ids=${g.in} />`
-        : html`<${Btn} disabled=${!chosen} go=${() => send('cast', {id: chosen})}>${chosen ? `Vote for ${nameOf(s, chosen)}` : 'Pick someone'}<//>`}</div>`
-  if (s.phase === 'last') return g.iAmSpy ? html`
-      <div class="topline"><h2>You’re caught</h2><${Clock} s=${s} /></div><p>One last chance. Name the place and you still win.</p>
-      <${Places} s=${s} pick=${choose} chosen=${chosen} />
-      <div class="dock"><${Btn} disabled=${!chosen} go=${() => send('guess', {v: chosen})}>${chosen ? `Guess ${chosen}` : 'Pick a place'}<//></div>`
-    : html`<${Seated} s=${s} left=${`It was ${nameOf(s, g.spy)}`} note="They get one last guess at the place. If they’re right, they win." />`
-  const won = g.win === 'spy' ? g.spy === s.me : g.spy !== s.me && !g.watching
-  return html`<div class="middle">
-      <${Piece} i=${of(s, g.spy)?.piece ?? 0} cls="big" /><h1>${g.spy === s.me ? g.win === 'spy' ? 'You win' : 'You got caught' : g.win === 'spy' ? 'The spy wins' : 'You caught the spy'}</h1>
-      <p>${spyStory(s)}</p>${!g.watching && html`<p class="gain">${g.gain[s.me] ? `+${g.gain[s.me]} ${g.gain[s.me] === 1 ? 'point' : 'points'}` : won ? '' : 'No points this time'}</p>`}
-    </div><${Scores} s=${s} />
-    <div class="dock row"><${HostOnly} s=${s}><${Btn} cls="quiet" go=${() => send('lobby')}>Change game<//><${Btn} go=${() => send('next')}>Next round<//><//></div>`
-}
-export function spyStory(s) {
-  const g = s.g, spy = nameOf(s, g.spy)
-  return {
-    caught: `${spy} was the spy. The place was ${g.place}.`,
-    misguessed: `${spy} was the spy and guessed ${g.guess}. The place was ${g.place}.`,
-    guessed: `${spy} was the spy, and worked out the place was ${g.place}.`,
-    wrong: `You voted out ${nameOf(s, g.accused)}, but ${spy} was the spy. The place was ${g.place}.`,
-    split: `The vote was split, so ${spy} slipped away. The place was ${g.place}.`
-  }[g.how]
-}
-
-export const Scores = ({s}) => html`<ol class="scores">${ranking(s).map(r => html`<li key=${r.key}><${Piece} i=${of(s, r.ids[0])?.piece ?? 0} /><b>${r.name}</b><span>${r.score}</span></li>`)}</ol>`
 
 // ---------- Bluff ----------
 
@@ -426,7 +371,7 @@ function Final({s, send}) {
     <div class="dock row"><${HostOnly} s=${s} waiting=${`${nameOf(s, s.host)} picks what’s next.`}><${Btn} cls="quiet" go=${() => send('lobby')}>${s.game === 'quiz' ? 'Change categories' : 'Change game'}<//><${Btn} go=${() => send('start')}>Play again<//><//></div>`
 }
 
-const SCREENS = {alibi: AlibiPhone, quiz: Quiz, spy: Spy, bluff: Bluff, forehead: Forehead, tiles: Tiles, sketch: Sketch}
+const SCREENS = {alibi: AlibiPhone, quiz: Quiz, bluff: Bluff, forehead: Forehead, tiles: Tiles, sketch: Sketch}
 export function PhoneGame(props) {
   const {s} = props
   if (s.phase === 'lobby') return html`<${Lobby} ...${props} />`

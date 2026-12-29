@@ -35,7 +35,6 @@ const tidy = (s, max) => (typeof s === 'string' ? s : '').replace(/[\x00-\x1f\u2
 export const OPTIONS = {
   alibi: {talk: [45, 75, 120]},
   quiz: {rounds: [5, 10, 15, 20], secs: [10, 15, 25]},
-  spy: {mins: [4, 6, 8, 10]},
   bluff: {rounds: [3, 5, 8], kind: ['mix', 'words', 'facts']},
   forehead: {secs: [45, 60, 90], pack: ['Mixed', 'Animals', 'Food', 'Places', 'Jobs', 'Around the house', 'Act it out']},
   tiles: {secs: [60, 90, 150], length: ['short', 'long'], sides: ['auto', 'solo', 'teams']},
@@ -44,7 +43,7 @@ export const OPTIONS = {
 const DEFAULTS = {
   alibi: {talk: 75},
   quiz: {cats: [], rounds: 10, secs: 15},
-  spy: {mins: 6}, bluff: {rounds: 5, kind: 'mix'}, forehead: {secs: 60, pack: 'Mixed'},
+  bluff: {rounds: 5, kind: 'mix'}, forehead: {secs: 60, pack: 'Mixed'},
   tiles: {secs: 90, length: 'short', sides: 'auto'}, sketch: {secs: 80, turns: 1}
 }
 
@@ -52,7 +51,7 @@ const DEFAULTS = {
 
 export function createRoom(code, game, now) {
   return {
-    code, game: Object.hasOwn(GAMES, game) ? game : 'spy', phase: 'lobby', stage: 1, deadline: null, span: 0, since: now,
+    code, game: Object.hasOwn(GAMES, game) ? game : 'quiz', phase: 'lobby', stage: 1, deadline: null, span: 0, since: now,
     players: [], removed: [], opts: structuredClone(DEFAULTS), used: {}, g: {}, note: '', touched: now
   }
 }
@@ -101,6 +100,13 @@ function toLobby(room, ctx, note = '') {
   go(room, 'lobby', 0, ctx)
   room.g = {}
   room.note = note
+}
+
+// A room still open on a game that has since been taken off goes back to choosing one.
+export function mend(room, now) {
+  if (Object.hasOwn(GAMES, room.game)) return
+  room.game = 'quiz'
+  toLobby(room, {now}, 'That game’s been taken off. Pick another one.')
 }
 
 function drop(room, p, ctx) {
@@ -506,101 +512,6 @@ const quiz = {
         right: q.right, gain: g.gain, picked: q.a.map((_, i) => Object.keys(g.picks).filter(id => g.picks[id].v === i)),
         first: first && {id: first, secs: secs * (1 - g.picks[first].left)}
       })
-    }
-  }
-}
-
-// ---------- Spy ----------
-
-const spy = {
-  floor: 3,
-  start(room, ctx) {
-    const all = packs(ctx).places
-    const ids = present(room, ctx).map(p => p.id)
-    const [place] = fresh(room, 'places', all.length, 1, ctx)
-    const rest = shuffle(all.map((_, i) => i).filter(i => i !== place), ctx).slice(0, 19)
-    room.g = {
-      round: (room.g.round || 0) + 1, in: ids, spy: pick(ids, ctx), first: pick(ids, ctx),
-      place: all[place], places: [place, ...rest].map(i => all[i]).sort((a, b) => a.localeCompare(b)), votes: {}
-    }
-    go(room, 'talk', room.opts.spy.mins * 60, ctx)
-  },
-  end(room, win, how, ctx) {
-    const g = room.g
-    g.win = win
-    g.how = how
-    g.gain = {}
-    for (const id of g.in) {
-      const points = win === 'spy' ? (id === g.spy ? 3 : 0) : id === g.spy ? 0 : g.votes[id] === g.spy ? 2 : 1
-      const p = byId(room, id)
-      if (p && points) { p.score += points; g.gain[id] = points }
-    }
-    go(room, 'result', 0, ctx)
-  },
-  count(room, ctx) {
-    const g = room.g, tally = {}
-    for (const v of Object.values(g.votes)) tally[v] = (tally[v] || 0) + 1
-    const top = Math.max(0, ...Object.values(tally))
-    const leaders = Object.keys(tally).filter(id => tally[id] === top)
-    g.tally = tally
-    if (leaders.length === 1 && leaders[0] === g.spy) return go(room, 'last', 30, ctx)
-    g.accused = leaders.length === 1 ? leaders[0] : null
-    spy.end(room, 'spy', leaders.length === 1 ? 'wrong' : 'split', ctx)
-  },
-  act(room, me, m, ctx) {
-    const g = room.g
-    if (m.a === 'vote' && room.phase === 'talk') {
-      need(!me || g.in.includes(me.id), 'You’re in from the next round.')
-      return go(room, 'vote', 60, ctx)
-    }
-    if (m.a === 'skip') return spy.timeout(room, ctx)
-    if (m.a === 'cast' && room.phase === 'vote') {
-      need(me && g.in.includes(me.id), 'You’re in from the next round.')
-      need(g.in.includes(m.id) && byId(room, m.id) && m.id !== me.id, 'Pick somebody else.')
-      g.votes[me.id] = m.id
-      return
-    }
-    if (m.a === 'guess' && ['talk', 'last'].includes(room.phase)) {
-      need(me?.id === g.spy, 'Only the spy can guess the place.')
-      need(g.places.includes(m.v), 'Pick a place from the list.')
-      g.guess = m.v
-      return spy.end(room, m.v === g.place ? 'spy' : 'group', m.v === g.place ? 'guessed' : 'misguessed', ctx)
-    }
-    if (m.a === 'next' && room.phase === 'result') {
-      need(present(room, ctx).length >= MIN, 'You need at least 3 phones connected.')
-      return spy.start(room, ctx)
-    }
-    return false
-  },
-  timeout(room, ctx) {
-    if (room.phase === 'talk') go(room, 'vote', 60, ctx)
-    else if (room.phase === 'vote') spy.count(room, ctx)
-    else if (room.phase === 'last') spy.end(room, 'group', 'caught', ctx)
-  },
-  check(room, ctx) {
-    if (room.phase !== 'vote' || !allIn(room, room.g.in, id => room.g.votes[id], ctx)) return false
-    spy.count(room, ctx)
-    return true
-  },
-  left(room, p, ctx) {
-    const g = room.g
-    if (room.phase === 'result') return
-    if (p.id === g.spy) return toLobby(room, ctx, `${p.name} left, and they were the spy. Start another round.`)
-    g.in = g.in.filter(id => id !== p.id)
-    if (g.in.length < 3) return toLobby(room, ctx, `${p.name} left, so that round is off.`)
-    delete g.votes[p.id]
-    for (const id in g.votes) if (g.votes[id] === p.id) delete g.votes[id]
-    if (g.first === p.id) g.first = pick(g.in, ctx)
-  },
-  view(room, me, ctx) {
-    const g = room.g, over = room.phase === 'result', playing = me && g.in.includes(me.id)
-    return {
-      round: g.round, in: g.in, first: g.first, places: g.places, watching: me ? !playing : undefined,
-      spy: over || room.phase === 'last' ? g.spy : undefined,
-      iAmSpy: playing ? me.id === g.spy : undefined,
-      place: over || (playing && me.id !== g.spy) ? g.place : undefined,
-      done: room.phase === 'vote' ? Object.keys(g.votes) : [], mine: me ? g.votes[me.id] : undefined,
-      ...(over && {win: g.win, how: g.how, guess: g.guess, accused: g.accused, tally: g.tally || {}, gain: g.gain})
     }
   }
 }
@@ -1065,5 +976,5 @@ export function ink(room, me, m) {
 }
 export const allInk = room => ({t: 'ink', k: 'all', id: room.g.inkId, v: room.g.ink || []})
 
-const GAMES = {alibi, quiz, spy, bluff, forehead, tiles, sketch}
+const GAMES = {alibi, quiz, bluff, forehead, tiles, sketch}
 export const GAME_IDS = Object.keys(GAMES)

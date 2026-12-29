@@ -24,11 +24,6 @@ const SCENES = {
   // Three of them agree. The fourth is having second thoughts.
   quiz: paddle('B', 40, 72, -9) + put(7, 28, 134, 88, {look: -1, down: -.6}) + paddle('B', 136, 48, 3) + put(1, 124, 116, 106, {look: 1, down: -.2}) +
     paddle('B', 240, 74, -4) + put(5, 226, 130, 92, {look: 1}) + paddle('D', 344, 90, 11) + put(10, 316, 142, 80, {look: -1, down: .1}),
-  // Everybody eyes the one in the hat.
-  spy: put(1, 14, 128, 92, {look: 1}) + put(4, 108, 118, 98, {look: 1, down: .2}) +
-    put(3, 210, 96, 122, {look: 1, down: -.2}) +
-    `<g ${line} fill="${INK}"><path d="M206 128q66 -22 130 0q-4 13 -65 12t-65 -12Z"/><path d="M231 122q2 -44 18 -46q10 8 22 8t22 -8q16 2 18 46q-40 -10 -80 0Z" /></g><path d="M233 110q38 -9 76 0" fill="none" stroke="#ffcf33" stroke-width="8"/>` +
-    put(0, 324, 138, 84, {look: -1}),
   // A straight face and a growing nose.
   bluff: put(0, 52, 62, 168, {look: 1, down: -.3}) +
     `<g ${line}><path d="M132 176 L292 154 a11 11 0 0 1 3 22 L136 200Z" fill="#ff6b4a"/><path d="M262 157q4 -30 32 -34q2 26 -18 32" fill="#37c871"/></g>` +
@@ -43,7 +38,7 @@ const SCENES = {
       <g fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M152 146c30 4 96 6 128 0c14 -4 14 -30 4 -44m-4 2l-8 -18m14 16l8 -18" stroke="#2f55e0"/><path d="M248 142c10 -44 -20 -76 -54 -70c-32 6 -38 46 -16 60c20 12 46 0 44 -20c-2 -16 -26 -18 -28 -4" stroke="#e5352b"/></g></g>` +
     put(9, 30, 108, 118, {look: 1, down: .1}) +
     `<g transform="translate(112 204) rotate(-34)" ${line}><path d="M0 -9h64l20 9l-20 9H0Z" fill="#ffcf33"/><path d="M64 -9l20 9l-20 9Z" fill="#fff"/><path d="M0 -9h-12v18H0Z" fill="#ff9ccb"/></g>` + put(6, 318, 152, 74, {look: -1, down: -.3}),
-  imposter: `<g transform="translate(62 54) scale(.86) rotate(-3)"><path fill="#ff502e" d="M18 20L71 6 70 12 129 4 176 13 247 4 243 10 295 8 310 33 302 36 319 61 308 72 311 92 240 106 238 101 194 114 136 104 89 115 25 98 29 92 5 86 12 68 1 49 19 38Z"/>
+  imposter: `<g transform="translate(16 59) scale(1.16) rotate(-3)"><path fill="#ff502e" d="M18 20L71 6 70 12 129 4 176 13 247 4 243 10 295 8 310 33 302 36 319 61 308 72 311 92 240 106 238 101 194 114 136 104 89 115 25 98 29 92 5 86 12 68 1 49 19 38Z"/>
       <path fill="#161612" d="M10 34L76 21 115 26 167 20 207 25 288 17 300 36 296 37 313 67 293 86 217 96 158 86 77 100 18 81 25 74 7 51 15 50Z"/>
       <g fill="#fffdf7"><path d="M51 36Q85 48 144 50C138 97 52 99 51 36Z"/><path d="M171 50Q232 47 267 34C269 96 179 98 171 50Z"/></g><path fill="#161612" d="M75 42a18 20 0 1 0 33 5Z M195 47a18 20 0 1 0 34-5Z"/></g>`
 }

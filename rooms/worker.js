@@ -5,7 +5,7 @@
 // Phones use a WebSocket, and fall back to ordinary requests if that is blocked.
 
 import { DurableObject } from 'cloudflare:workers'
-import { FRESH, Oops, MIN, act, allInk, createRoom, ink, join, tick, view, wake } from './engine.js'
+import { FRESH, Oops, MIN, act, allInk, createRoom, ink, join, mend, tick, view, wake } from './engine.js'
 
 const KEEP = 4 * 60 * 60 * 1000          // a room nobody touches is deleted after four hours
 const CODE = /^[BCDFGHJKLMNPQRSTVWXZ]{4}$/ // no vowels, so a code never spells anything
@@ -60,6 +60,7 @@ export class Room extends DurableObject {
     ctx.blockConcurrencyWhile(async () => {
       this.room = await ctx.storage.get('room') || null
       if (this.room) {
+        mend(this.room, Date.now())
         // Only bring back a picture if it belongs to the drawing in progress.
         const kept = await ctx.storage.get('ink')
         if (this.room.g.inkId) this.room.g.ink = kept?.id === this.room.g.inkId ? kept.v : []

@@ -17,13 +17,6 @@ export const GAMES = {
       'Read the question, then tap your answer before time runs out. Your first tap counts.',
       'The faster you are, the more you score. The last question is worth double.']
   },
-  spy: {
-    name: 'Spy', players: '3 to 11', time: 'About 8 minutes a round',
-    line: 'Everyone knows where you are, except one of you.',
-    how: ['Check your phone in secret. Everyone sees the same place. The spy just sees that they’re the spy.',
-      'Take turns asking each other questions about it. Don’t give the place away.',
-      'Vote for who you think is lying. If the spy works out the place first, they win.']
-  },
   bluff: {
     name: 'Bluff', players: '3 to 11', time: 'About 15 minutes',
     line: 'Make up an answer good enough to fool the room.',

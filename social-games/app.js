@@ -56,9 +56,9 @@ function Library({goTo, say}) {
       ${last && html`<p class="last">You were in room ${last}. <button class="link" onClick=${() => goTo({room: last})}>Go back in</button></p>`}
     </header>
     <div class="games">
+      <a class="game" data-game="imposter" href="imposter/"><${Scene} game="imposter" /><h2>Imposter</h2><p>You all get the same word. One of you only gets a hint.</p><small>3 to 10 players. Phones only.</small></a>
       ${Object.entries(GAMES).map(([id, g]) => html`<button key=${id} class="game" data-game=${id} onClick=${() => { allowSound(); setOpen(id) }}>
         <${Scene} game=${id} /><h2>${g.name}</h2><p>${g.line}</p><small>${g.players} players. ${g.time}.</small></button>`)}
-      <a class="game" data-game="imposter" href="imposter/"><${Scene} game="imposter" /><h2>Imposter</h2><p>You all get the same word. One of you only gets a hint.</p><small>3 to 10 players. Phones only.</small></a>
     </div>
     ${open && html`<dialog class="start" data-game=${open} ref=${sheet} onClose=${() => setOpen(null)} onClick=${e => { if (e.target === sheet.current) sheet.current.close() }}>
       <${StartSheet} id=${open} goTo=${goTo} close=${() => sheet.current.close()} /></dialog>`}

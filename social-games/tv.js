@@ -5,7 +5,7 @@ import { html, useState, useEffect, useMemo, useRef } from './vendor/preact.js'
 import qr from './vendor/qr.js'
 import { GAMES, Piece, Icon, Clock, Fit, Canvas, useNow, names, ranking, revealSteps, play, hush, isQuiet, allowSound, secondsLeft } from './ui.js'
 import { AlibiTV, verdict } from './alibi.js'
-import { Question, spyStory, TileBoard, Blanks, Feed, lastMove, Categories, Tag, answersOpen } from './phone.js'
+import { Question, TileBoard, Blanks, Feed, lastMove, Categories, Tag, answersOpen } from './phone.js'
 
 const of = (s, id) => s.players.find(p => p.id === id)
 const nameOf = (s, id) => of(s, id)?.name || 'Someone'
@@ -76,16 +76,6 @@ function Quiz({s}) {
     <p class="nextup">${over ? `${story} ${nameOf(s, s.host)}, tap ${g.n < g.of ? 'Next question' : 'See who won'} on your phone` : !open ? 'Get ready' : g.done.length ? '' : 'Answer on your phone'}</p>`
 }
 
-function Spy({s}) {
-  const g = s.g
-  if (s.phase === 'talk') return html`<${Head} s=${s} left="Spy" />
-    <div class="split"><div><h1>${nameOf(s, g.first)} asks first</h1><p class="line">Ask someone about the place you’re all at. Be clear enough that friends trust you, and vague enough that the spy learns nothing.</p></div>
-    <div class="where"><h3>You’re at one of these</h3><ul>${g.places.map(p => html`<li>${p}</li>`)}</ul></div></div>`
-  if (s.phase === 'vote') return html`<${Head} s=${s} left="Spy" /><div class="centre"><h1 class="huge">Who’s the spy?</h1><p class="line">Vote on your phone. If it’s a tie, the spy gets away.</p></div>`
-  if (s.phase === 'last') return html`<${Head} s=${s} left="Spy" /><div class="centre"><${Piece} i=${of(s, g.spy)?.piece ?? 0} cls="giant" /><h1>It was ${nameOf(s, g.spy)}</h1><p class="line">One last guess. If they can name the place, they still win.</p></div>`
-  return html`<${Head} s=${s} left="Spy" /><div class="centre"><${Piece} i=${of(s, g.spy)?.piece ?? 0} cls="giant" /><h1 class="huge">${g.win === 'spy' ? 'The spy wins' : 'Spy caught'}</h1><p class="line">${spyStory(s)}</p><${NextUp} s=${s} text="Next round" /></div>`
-}
-
 function Bluff({s}) {
   const g = s.g, now = useNow(200), steps = s.phase === 'reveal' ? revealSteps(s, now) : null
   const seen = useRef('')
@@ -149,7 +139,7 @@ function Final({s}) {
       <p class="nextup">${nameOf(s, s.host)} can play again or change game</p></div></div>`
 }
 
-const SCREENS = {alibi: AlibiTV, quiz: Quiz, spy: Spy, bluff: Bluff, forehead: Forehead, tiles: Tiles, sketch: Sketch}
+const SCREENS = {alibi: AlibiTV, quiz: Quiz, bluff: Bluff, forehead: Forehead, tiles: Tiles, sketch: Sketch}
 
 export function TV({s, send, picture, joinURL, leave, status}) {
   const [quiet, setQuiet] = useState(isQuiet()), [full, setFull] = useState(!!document.fullscreenElement), [idle, setIdle] = useState(false)
