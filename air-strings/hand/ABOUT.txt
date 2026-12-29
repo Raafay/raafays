@@ -1,0 +1,10 @@
+The hand tracker used by Air Strings. All of it is from Google's MediaPipe, unchanged, under the Apache License 2.0 (LICENSE.txt).
+
+vision_bundle.js, vision_wasm_internal.js, vision_wasm_internal.wasm.gz
+  MediaPipe Tasks Vision 0.10.35, from https://www.npmjs.com/package/@mediapipe/tasks-vision
+hand_landmarker.task.gz
+  Hand landmarker model (float16, version 1), from https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+
+The .gz files are the originals squeezed with gzip so the page loads faster; the page unpacks them itself.
+Stay on 0.10.35: versions from 1.0 send usage reports to Google, and this one does not.
+It runs on the player's own device. The camera picture is never sent anywhere.

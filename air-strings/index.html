@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Air Strings</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e090e">
+<meta name="description" content="Pull strings out of the air with your hands and play them. All you need is a camera.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="raafays.com">
+<meta property="og:title" content="Air Strings">
+<meta property="og:description" content="Pull strings out of the air with your hands and play them. All you need is a camera.">
+<meta property="og:url" content="https://raafays.com/air-strings/">
+<meta property="og:image" content="https://raafays.com/air-strings/preview.jpg?v=bc79974f7b27">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Air Strings: glowing strings hanging in the dark, one of them ringing">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%2333101a'/%3E%3Cg stroke-width='3.4' stroke-linecap='round'%3E%3Cpath stroke='%23ffa3cf' d='M7 13 33 8'/%3E%3Cpath stroke='%23ffe27d' d='M7 21 33 19'/%3E%3Cpath stroke='%2385e4ff' d='M7 29 33 31'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<script defer src="/count.js"></script>
+<style>
+@font-face { font-family: Gabarito; src: url("../fonts/gabarito.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+:root { --ground: #1e090e; --ink: #fff5f0; --soft: #e6c8c1; --veil: rgba(30, 9, 14, .8);
+  --l: max(16px, env(safe-area-inset-left, 0px)); --r: max(16px, env(safe-area-inset-right, 0px));
+  --t: max(14px, env(safe-area-inset-top, 0px)); --b: max(16px, env(safe-area-inset-bottom, 0px)); }
+* { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body { background: var(--ground); color: var(--ink); color-scheme: dark; font: 500 17px/1.4 Gabarito, "Helvetica Neue", Arial, sans-serif; -webkit-user-select: none; user-select: none; }
+button, .go { font: inherit; font-weight: 600; min-height: 46px; padding: 0 20px; border: 0; border-radius: 23px; background: var(--veil); color: var(--ink); cursor: pointer; }
+.go { display: inline-flex; align-items: center; min-height: 54px; padding: 0 26px; border-radius: 27px; font-size: 19px; background: var(--ink); color: #2b0d14; text-decoration: none; }
+a { color: inherit; }
+:is(button, a):focus-visible { outline: 3px solid #ffe07a; outline-offset: 3px; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<style>
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#cam { position: fixed; left: 0; top: 0; width: 64px; height: 36px; z-index: -1; pointer-events: none; }  /* under the stage, not hidden: phones stop feeding a hidden video */
+</style>
+<canvas id="stage" role="img" aria-label="The strings, over the camera picture"></canvas>
+<video id="cam" playsinline muted aria-hidden="true"></video>
+
+<style>
+#start { position: fixed; left: 0; right: 0; bottom: 0; padding: 120px var(--r) calc(var(--b) + 14px) var(--l); pointer-events: none;
+  background: linear-gradient(to top, var(--ground) 45%, rgba(30, 9, 14, 0)); }
+#start > * { max-width: 560px; margin: 0 clamp(4px, 4vw, 56px); }
+#start :is(button, a) { pointer-events: auto; }
+h1 { font-size: clamp(50px, 10vw, 84px); line-height: .98; font-weight: 800; letter-spacing: -.05em; }
+#say { padding: 14px 0 20px; font-size: clamp(18px, 2.3vw, 21px); line-height: 1.35; text-wrap: pretty; }
+#small { padding-top: 16px; font-size: 16px; color: var(--soft); min-height: 4.6em; text-wrap: pretty; }
+#home { position: fixed; margin: 0; top: var(--t); left: calc(var(--l) + clamp(4px, 4vw, 56px)); line-height: 44px; font-weight: 600; text-decoration: none; }
+</style>
+<noscript><p style="padding:80px 24px">Turn on JavaScript to play.</p></noscript>
+<section id="start">
+  <a id="home" href="../">raafays.com</a>
+  
+  <h1>Air Strings</h1>
+  <p id="say">Pinch with both hands and pull a string out of the air. Let go and it stays there. Flick it and it plays.</p>
+  <div><button id="useCam" class="go">Use my camera</button></div>
+  <p id="small" role="status">Prop your phone or laptop up so both hands are free, and turn the sound up. The camera picture never leaves your device.</p>
+</section>
+
+<style>
+#hint { position: fixed; top: var(--t); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(560px, calc(100vw - 32px)); margin: 0; padding: 9px 18px; border-radius: 22px; background: var(--veil); text-align: center; text-wrap: balance; pointer-events: none; transition: opacity .35s; }
+#hint:empty, #hint.off { opacity: 0; }
+#bar { position: fixed; left: var(--l); right: var(--r); bottom: var(--b); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; pointer-events: none; }
+#bar button { pointer-events: auto; }
+</style>
+<p id="hint" role="status"></p>
+<nav id="bar" aria-label="Controls" hidden>
+  <button id="undo">Undo</button>
+  <button id="clear">Clear</button>
+  <button id="stop">Stop camera</button>
+  <button id="full">Full screen</button>
+</nav>
+
+<style>
+#read { position: fixed; right: var(--r); bottom: calc(var(--b) + 58px); width: 312px; padding: 10px 14px 12px; border-radius: 14px; background: var(--veil); font: 13px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; pointer-events: none; }
+#counts { display: flex; justify-content: space-between; padding-bottom: 6px; color: var(--soft); white-space: nowrap; }
+#lines { height: 10.5em; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+#lines div { display: flex; justify-content: space-between; gap: 12px; white-space: nowrap; }
+@media (max-width: 759px), (max-height: 519px) { #read { display: none; } }
+</style>
+<aside id="read" aria-hidden="true" hidden><div id="counts"></div><div id="lines"></div></aside>
+
+<script type="module">
+// 24 notes: C, D, E flat, G, A flat, from C2 up to G6
+const NAMES = ["C", "D", "E♭", "G", "A♭"], STEPS = [0, 2, 3, 7, 8];
+const NOTES = Array.from({ length: 24 }, (_, i) => {
+  const oct = 2 + Math.floor(i / 5), k = i % 5, midi = 12 * (oct + 1) + STEPS[k];
+  return { i, k, name: NAMES[k] + oct, f: 440 * 2 ** ((midi - 69) / 12) };
+});
+
+// One plucked string: a burst of noise going round a delay line as long as one wave,
+// losing a little on every trip (Karplus and Strong, 1983). vel 0 to 1 is how hard it was flicked.
+function renderPluck(f, vel, sr) {
+  const w = 2 * Math.PI * f / sr;
+  const ring = Math.min(7, 5.8 * (208 / f) ** 0.42);        // seconds until silent, at the note itself
+  const ringHi = 1.5 * (208 / f) ** 0.28;                   // the same for the bright overtones, which die first
+  const wHi = 2 * Math.PI * Math.min(0.42 * sr, Math.max(3500, 3.2 * f)) / sr;
+  const G0 = 10 ** (-3 / (f * ring)), GH = 10 ** (-3 / (f * ringHi));
+  const mag = (a, x) => (1 - a) / Math.sqrt(1 - 2 * a * Math.cos(x) + a * a);
+  let lo = 0, hi = 0.9;                                     // find the loop filter that gives both ring times
+  for (let n = 0; n < 24; n++) { const a = (lo + hi) / 2; mag(a, wHi) / mag(a, w) > GH / G0 ? lo = a : hi = a; }
+  const a = (lo + hi) / 2, g = Math.min(0.99995, G0 / mag(a, w));
+
+  // tune it: whole samples in the delay line, the rest in an all-pass filter
+  const lag = Math.atan2(a * Math.sin(w), 1 - a * Math.cos(w)) / w, P = sr / f - lag;
+  const N = Math.floor(P - 0.1), d = P - N;
+  const C = Math.sin((1 - d) * w / 2) / Math.sin((1 + d) * w / 2);
+
+  // the burst: overtones in random phase, plucked a seventh of the way along; harder means brighter
+  const line = new Float32Array(N), tilt = 2.4 - 1.2 * vel, K = Math.min(80, Math.floor(0.42 * sr / f), N >> 1);
+  for (let k = 1; k <= K; k++) {
+    const amp = Math.abs(Math.sin(Math.PI * k * 0.143)) / k ** tilt * (0.8 + 0.4 * Math.random());
+    let ph = Math.random() * 2 * Math.PI, s = Math.sin(ph) * amp, c = Math.cos(ph) * amp;
+    const ds = Math.sin(2 * Math.PI * k / N), dc = Math.cos(2 * Math.PI * k / N);
+    for (let n = 0; n < N; n++) { line[n] += s; const t = s * dc + c * ds; c = c * dc - s * ds; s = t; }
+  }
+
+  const len = Math.floor(sr * Math.min(5, ring * 0.8)), out = new Float32Array(len);
+  let p = 0, lp = 0, x1 = 0, y1 = 0;
+  for (let n = 0; n < len; n++) {
+    const x = line[p]; out[n] = x;
+    lp = (1 - a) * x + a * lp;
+    const y = C * lp + x1 - C * y1; x1 = lp; y1 = y;
+    line[p] = g * y; if (++p === N) p = 0;
+  }
+
+  // even out loudness across the range, soften the first instant, fade the tail
+  let e = 0; const m = Math.min(len, Math.floor(sr * 0.12)); for (let n = 0; n < m; n++) e += out[n] * out[n];
+  const level = 0.2 / Math.sqrt(e / m) * (f < 262 ? (262 / f) ** 0.22 : (262 / f) ** 0.3);
+  const fin = Math.floor(sr * 0.0008), fout = Math.floor(sr * 0.25);
+  for (let n = 0; n < len; n++) out[n] *= level * (n < fin ? n / fin : 1) * (n > len - fout ? (len - n) / fout : 1);
+  return out;
+}
+
+// ---------- small helpers ----------
+const $ = id => document.getElementById(id);
+const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const HUES = ["#c6a8ff", "#8bf5ae", "#85e4ff", "#ffe27d", "#ffa3cf"];     // C, D, E flat, G, A flat
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const stage = $("stage"), g = stage.getContext("2d"), video = $("cam");
+const pic = document.createElement("canvas"), pg = pic.getContext("2d");  // the camera frame the hands were found in
+
+let mode = "start", W = 1, H = 1, dpr = 1, unit = 1, ground;
+let box = { x: 0, y: 0, w: 1, h: 1 };            // where the picture sits on screen; strings are stored as fractions of it
+const strings = [], hands = [], sparks = [];
+const done = { pulled: 0, plucked: 0, stretched: 0 };                     // what the player has managed so far, for the hints
+
+const px = p => [box.x + p.x * box.w, box.y + p.y * box.h];
+const frac = (x, y) => ({ x: (x - box.x) / box.w, y: (y - box.y) / box.h });
+
+// ---------- sound ----------
+let ac, dry, wet;
+function wake() {
+  if (!ac) {
+    try { navigator.audioSession.type = "playback"; } catch {}            // iPhone: play even with the ringer switched off
+    ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" });
+    const sr = ac.sampleRate, limit = ac.createDynamicsCompressor(), out = ac.createGain();
+    limit.threshold.value = -12; limit.ratio.value = 6; limit.attack.value = 0.002; limit.release.value = 0.18;
+    out.gain.value = 0.9; limit.connect(out).connect(ac.destination);
+    // a wooden body: a little warmth low down, a little less fizz on top
+    dry = ac.createGain(); let last = dry;
+    for (const [type, f, gain, q] of [["highpass", 45, 0, 0.7], ["peaking", 190, 3, 1], ["peaking", 430, 2, 1.2], ["highshelf", 5600, -2.5, 0.7]]) {
+      const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.gain.value = gain; b.Q.value = q; last.connect(b); last = b;
+    }
+    last.connect(limit);
+    // a room: two seconds of fading noise that gets duller as it fades
+    const n = Math.floor(sr * 2.1), room = ac.createBuffer(2, n, sr), rev = ac.createConvolver();
+    for (let c = 0; c < 2; c++) {
+      const d = room.getChannelData(c); let y = 0;
+      for (let i = Math.floor(sr * (0.011 + 0.004 * c)); i < n; i++) {
+        const t = i / n; y += (Math.random() * 2 - 1 - y) * (0.55 * (1 - t) ** 1.6 + 0.05); d[i] = y * (1 - t) ** 2 * Math.exp(-3.2 * t);
+      }
+    }
+    rev.buffer = room; wet = ac.createGain(); wet.gain.value = 0.3; last.connect(wet).connect(rev).connect(limit);
+  }
+  if (ac.state !== "running") ac.resume();
+}
+function play(s, vel, delay, x) {
+  if (ac?.state !== "running") return;
+  const t = ac.currentTime + delay, data = renderPluck(NOTES[s.note].f, vel, ac.sampleRate);
+  const buf = ac.createBuffer(1, data.length, ac.sampleRate), src = ac.createBufferSource(), amp = ac.createGain();
+  buf.copyToChannel(data, 0); src.buffer = buf; amp.gain.value = 0.18 + 0.82 * vel ** 1.3;
+  hush(s.voice, t, 0.012);
+  src.connect(amp);
+  if (ac.createStereoPanner) { const pan = ac.createStereoPanner(); pan.pan.value = clamp((x / W - 0.5) * 1.2, -0.6, 0.6); amp.connect(pan).connect(dry); }
+  else amp.connect(dry);
+  src.start(t);
+  s.voice = { src, amp, note: s.note, until: t + buf.duration };
+}
+function hush(v, t, soft) {
+  if (!v || t > v.until) return;
+  v.amp.gain.setTargetAtTime(0, t, soft); try { v.src.stop(t + soft * 8); } catch {}
+}
+function bend(s) {                                                        // the note still ringing follows the string as it stretches
+  const v = s.voice; if (!v || ac.currentTime > v.until) return;
+  v.src.playbackRate.setTargetAtTime(NOTES[s.note].f / NOTES[v.note].f, ac.currentTime, 0.02);
+}
+
+// ---------- strings ----------
+const span = s => Math.hypot((s.a.x - s.b.x) * box.w, (s.a.y - s.b.y) * box.h) / box.w;   // length, in picture widths
+const spanFor = note => 0.115 + (23 - note) * 0.0302;
+const TOO_SHORT = 0.045;
+
+function addString(a, b, note) {
+  const s = { a: { ...a }, b: { ...b }, note: note ?? 0, grips: 0, waves: [], side: new Map(), heat: 0.6, tag: 0, voice: null, last: null };
+  if (note === undefined) tune(s, true);
+  strings.push(s);
+  if (strings.length > 14) dropString(strings.find(o => !o.grips));
+  return s;
+}
+function tune(s, now) {                                                   // longer is lower; a little stickiness stops it flickering between two notes
+  const want = 23 - (span(s) - 0.115) / 0.0302;
+  if (!now && Math.abs(want - s.note) < 0.62) return;
+  const n = clamp(Math.round(want), 0, 23);
+  if (n !== s.note) { s.note = n; bend(s); }
+}
+function dropString(s) {
+  const i = strings.indexOf(s); if (i < 0) return;
+  if (ac) hush(s.voice, ac.currentTime, 0.05);
+  const [ax, ay] = px(s.a), [bx, by] = px(s.b);
+  for (let k = 0; k < 14; k++) { const u = Math.random(); spark(ax + (bx - ax) * u, ay + (by - ay) * u, 0, 0, HUES[NOTES[s.note].k]); }
+  strings.splice(i, 1);
+}
+function settle(s) {                                                      // the last hand has let go
+  if (span(s) < TOO_SHORT) { dropString(s); return log("let go, too short", "gone"); }
+  if (!s.kept) { s.kept = true; done.pulled++; const [ax] = px(s.a), [bx] = px(s.b); play(s, 0.22, 0, (ax + bx) / 2); wave(s, 0.5, 5, performance.now()); }
+  else done.stretched++;
+  log(`let go, ${Math.round(span(s) * 100)}% wide`, `string ${strings.indexOf(s) + 1} is ${NOTES[s.note].name}`, s);
+}
+
+// a plucked string starts as a corner and rings in six overtones at once
+const MODES = 6, POINTS = 30, SIN = Array.from({ length: MODES }, (_, m) => Array.from({ length: POINTS + 1 }, (_, i) => Math.sin((m + 1) * Math.PI * i / POINTS)));
+function wave(s, at, size, t) {
+  const p = clamp(at, 0.08, 0.92), c = SIN.map((_, m) => 2 * Math.sin((m + 1) * Math.PI * p) / ((m + 1) ** 2 * Math.PI ** 2 * p * (1 - p)));
+  s.waves.push({ t, c: c.map(v => v * size) }); if (s.waves.length > 3) s.waves.shift();
+}
+function shape(s, t) {                                                    // how far each overtone is pushed aside at time t
+  const f = 4.4 + s.note * 0.26, m = new Array(MODES).fill(0);
+  for (const v of s.waves) {
+    const age = Math.max(0, (t - v.t) / 1000); if (t < v.t - 60) continue;
+    for (let k = 0; k < MODES; k++) m[k] += v.c[k] * Math.cos(2 * Math.PI * f * (k + 1) * age) * Math.exp(-(0.85 + 0.55 * k) * age);
+  }
+  return m;
+}
+
+// Returns the strings a fingertip passed through between two points, in the order it met them.
+function sweep(key, from, to) {                                           // key says which finger of which hand
+  const hits = [], edge = Math.max(3, box.w * 0.0035);
+  for (const s of strings) {
+    const [ax, ay] = px(s.a), [bx, by] = px(s.b), dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1;
+    const far = p => ((p[1] - ay) * dx - (p[0] - ax) * dy) / L;           // which side of the string, and how far off it
+    const d1 = far(to), was = s.side.get(key) || 0, is = d1 > edge ? 1 : d1 < -edge ? -1 : was;
+    s.side.set(key, is);
+    if (!was || is === was) continue;
+    const d0 = far(from), u = d0 * d1 < 0 ? d0 / (d0 - d1) : 1;
+    const x = from[0] + (to[0] - from[0]) * u, y = from[1] + (to[1] - from[1]) * u, at = ((x - ax) * dx + (y - ay) * dy) / (L * L);
+    if (at > 0.02 && at < 0.98) hits.push({ s, u, at, x, y, dir: is, nx: -dy / L, ny: dx / L });
+  }
+  return hits.sort((p, q) => p.u - q.u);
+}
+function pluck(h, speed, delay, who) {                                    // speed is in picture widths a second
+  const s = h.s, t = performance.now() + delay * 1000, vel = clamp((Math.max(0, speed - 0.05) / 3.4) ** 0.6, 0.12, 1);
+  s.last = { t, who, dir: h.dir };
+  play(s, vel, delay, h.x);
+  wave(s, h.at, h.dir * Math.min(span(s) * box.w * 0.07, 34 * unit) * (0.25 + 0.75 * vel), t);
+  s.heat = Math.max(s.heat, 0.4 + 0.6 * vel); s.tag = 1;
+  for (let k = 0; k < 6 + 20 * vel; k++) spark(h.x, h.y, h.nx * h.dir * speed * 60, h.ny * h.dir * speed * 60, HUES[NOTES[s.note].k]);
+  done.plucked++;
+}
+function spark(x, y, vx, vy, hue) {
+  if (calm) return;
+  if (sparks.length > 240) sparks.shift();
+  const a = rnd(0, 6.283), v = rnd(10, 150) * unit;
+  sparks.push({ x, y, vx: vx * rnd(0.2, 1) + Math.cos(a) * v, vy: vy * rnd(0.2, 1) + Math.sin(a) * v - 30 * unit, age: 0, life: rnd(0.45, 1.25), hue });
+}
+function nearestEnd(x, y, reach) {
+  let best = null, far = reach;
+  for (const s of strings) for (const e of ["a", "b"]) {
+    if (s[e].by) continue;
+    const [ex, ey] = px(s[e]), d = Math.hypot(ex - x, ey - y);
+    if (d < far) { far = d; best = { s, e }; }
+  }
+  return best;
+}
+const take = (grip, by) => { grip.s[grip.e].by = by; grip.s.grips++; return grip; };
+const move = (grip, p) => { const end = grip.s[grip.e]; end.x = p.x; end.y = p.y; tune(grip.s); grip.s.heat = Math.max(grip.s.heat, 0.55); };
+const leave = grip => { grip.s[grip.e].by = null; if (--grip.s.grips === 0 && strings.includes(grip.s)) settle(grip.s); };
+
+// ---------- hands ----------
+const TIPS = [4, 8, 12, 16, 20], PALM = [0, 5, 9, 13, 17];
+const BONES = [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [0, 17, 18, 19, 20], [5, 9, 13, 17]];
+let handCount = 0, lastTip = 0;
+const apart = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+const centre = pts => { let x = 0, y = 0; for (const k of PALM) { const p = px(pts[k]); x += p[0] / 5; y += p[1] / 5; } return [x, y]; };
+
+// steadies a jittery point without making it lag when it moves fast (the One Euro filter)
+function steady(f, x, dt, min, beta) {
+  if (f.v === undefined) { f.v = x; f.d = 0; return x; }
+  const k = hz => 1 / (1 + 1 / (2 * Math.PI * hz * dt));
+  f.d += k(1) * ((x - f.v) / dt - f.d);
+  return f.v += k(min + beta * Math.abs(f.d)) * (x - f.v);
+}
+
+function readHands(found, now) {
+  const seen = found.landmarks.map((pts, i) => {
+    const p = pts.map(q => ({ x: 1 - q.x, y: q.y }));                     // mirrored, so your right hand is on the right
+    return { pts: p, c: centre(p), side: found.handedness?.[i]?.[0]?.categoryName };
+  });
+  const size = p => Math.max(apart(px(p[0]), px(p[9])), 1.25 * apart(px(p[5]), px(p[17])));
+  if (seen.length > 1 && apart(seen[0].c, seen[1].c) < 0.35 * size(seen[0].pts)) seen.pop();   // one hand reported twice
+  const pairs = [];
+  for (const d of seen) for (const h of hands) pairs.push([apart(d.c, h.c) / box.w + (d.side === h.side ? 0 : 0.08), h, d]);
+  pairs.sort((p, q) => p[0] - q[0]);
+  const old = new Set(hands), fresh = new Set(seen);
+  for (const [far, h, d] of pairs) if (far < 0.45 && old.has(h) && fresh.has(d)) { old.delete(h); fresh.delete(d); follow(h, d, size(d.pts), now); }
+  for (const h of old) if (now - h.seen > Math.max(260, 2200 / Math.max(fps, 1))) loseHand(h);
+  for (const d of fresh) {
+    const h = { id: "h" + ++handCount, ...d, seen: now, view: d.pts.map(p => ({ ...p })), filters: Array.from({ length: 44 }, () => ({})), ahead: {}, near: 0, wide: 0, gap: 1, pinch: false, grip: null, size: size(d.pts) };
+    for (const k of TIPS) { const p = px(h.pts[k]); h.ahead[k] = { p, lead: 0 }; sweep(h.id + k, p, p); }
+    hands.push(h); log("new hand, 21 points", "follow it");
+  }
+}
+function loseHand(h) {
+  hands.splice(hands.indexOf(h), 1); log("hand left the picture", h.grip ? "let go" : "");
+  if (h.grip) leave(h.grip);
+  for (const s of strings) for (const k of TIPS) s.side.delete(h.id + k);
+}
+function follow(h, d, size, now) {
+  const dt = clamp((now - h.seen) / 1000, 0.008, 0.2), was = h.pts;
+  Object.assign(h, d, { seen: now, size });
+  d.pts.forEach((p, i) => { h.view[i].x = steady(h.filters[2 * i], p.x, dt, 2, 14); h.view[i].y = steady(h.filters[2 * i + 1], p.y, dt, 2, 14); });
+
+  // pinching: thumb tip to fingertip, measured against the size of the hand
+  const thumb = px(d.pts[4]), finger = px(d.pts[8]), mid = [(thumb[0] + finger[0]) / 2, (thumb[1] + finger[1]) / 2];
+  const pace = apart(mid, h.mid || mid) / dt / box.w; h.mid = mid;
+  h.gap = apart(thumb, finger) / size;
+  const at = frac(mid[0], mid[1]), hold = { x: steady(h.filters[42], at.x, dt, 1.6, 12), y: steady(h.filters[43], at.y, dt, 1.6, 12) };
+  if (!h.pinch) {
+    h.near = h.gap < 0.27 ? h.near + dt : 0;
+    if (h.near > 0.045 && pace < 1.3) { h.pinch = true; h.wide = 0; h.since = now; if (!busy(h, now)) log(`fingers touch, gap ${h.gap.toFixed(2)}`, "pinch"); }
+  } else {
+    if (h.grip && h.gap < 0.34) move(h.grip, hold);                       // as the fingers open, the end stays where it was
+    h.wide = h.gap > 0.42 ? h.wide + dt : 0;
+    if (h.wide > 0.04 || h.gap > 0.6) {
+      h.pinch = false; h.near = 0;
+      if (h.grip) { h.quiet = { s: h.grip.s, until: now + 260 }; const grip = h.grip; h.grip = null; leave(grip); }
+    }
+  }
+  if (h.pinch && !h.grip && !busy(h, now) && now - h.since < 600 && pace < 0.9) grab(h, hold, now);
+
+  // flicking: follow each fingertip, looking a fraction of a frame ahead when it is quick, so the note is not late
+  const hits = [];
+  for (const k of TIPS) {
+    const p0 = px(was[k]), p1 = px(d.pts[k]), v = [(p1[0] - p0[0]) / dt, (p1[1] - p0[1]) / dt], speed = Math.hypot(...v) / box.w;
+    const lead = 0.7 * clamp((speed - 0.6) / 1.2), step = Math.min(dt, 0.04), from = h.ahead[k];
+    const to = [p1[0] + v[0] * step * lead, p1[1] + v[1] * step * lead];
+    for (const hit of sweep(h.id + k, from.p, to)) hits.push({ ...hit, speed, delay: Math.max(0, (hit.u * (1 + lead - from.lead) + from.lead - 1) * step) });
+    h.ahead[k] = { p: to, lead };
+  }
+  if (h.grip) return;
+  hits.sort((p, q) => p.delay - q.delay);
+  for (const hit of hits) {
+    const { s } = hit, t = now + hit.delay * 1000, last = s.last;
+    if (hit.speed < 0.15 || h.quiet?.s === s && now < h.quiet.until) continue;
+    if (last && t - last.t < (last.who !== h.id ? 60 : last.dir === hit.dir ? 210 : 85)) continue;   // one pass of a hand plays a string once
+    pluck(hit, hit.speed, hit.delay, h.id); h.played = t;
+    log(`flick, speed ${hit.speed.toFixed(1)}`, `play ${NOTES[s.note].name}`, s);
+  }
+  if (now - lastTip > 1300) { lastTip = now; log(`index tip ${d.pts[8].x.toFixed(2)}, ${d.pts[8].y.toFixed(2)}`, `gap ${h.gap.toFixed(2)}`); }
+}
+// Flicking brings the fingertip down onto the thumb, which looks just like a pinch. So a hand that is busy playing never takes hold.
+const busy = (h, now) => now - (h.played || 0) < 380;
+function grab(h, p, now) {
+  const end = nearestEnd(...px(p), clamp(0.55 * h.size, 0.04 * box.w, 0.1 * box.w));
+  if (end) { h.grip = take(end, h.id); move(h.grip, p); return; }
+  const other = hands.find(o => o !== h && o.pinch && !o.grip && !busy(o, now));
+  if (!other) return;
+  const s = addString(frac(...other.mid), p);
+  other.grip = take({ s, e: "a" }, other.id); h.grip = take({ s, e: "b" }, h.id);
+  log("both hands pinch", "pull a string", s);
+}
+
+// ---------- the camera and the hand tracker ----------
+const PARTS = { lib: "./hand/vision_bundle.js", loader: "hand/vision_wasm_internal.js", wasm: ["hand/vision_wasm_internal.wasm.gz", 3279600], model: ["hand/hand_landmarker.task.gz", 5823840] };
+let tracker, lib, files, model, backend, loading = "", trackStart = 0, lastRun = 0, cost = 12, fps = 0, lastFrame = 0, everSaw = false, screenLock, nudged = 0;
+
+async function useCamera() {
+  wake();
+  if (!navigator.mediaDevices?.getUserMedia) return refused({ name: "NotAllowedError" });
+  $("small").textContent = "Say yes when your browser asks for the camera.";
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } } }); }
+  catch (err) { return refused(err); }
+  video.srcObject = stream; await video.play();
+  stream.getVideoTracks()[0].addEventListener("ended", stopCamera);
+  sweepAway(); Object.assign(done, { pulled: 0, plucked: 0, stretched: 0 });
+  mode = "camera"; everSaw = false; lines.length = 0; fitPicture(); screen(); nextFrame(); stayAwake();
+  try { await loadTracker(); trackStart = performance.now(); }
+  catch (err) { console.error(err); loading = "Hand tracking did not load. Check your connection, then stop and start the camera."; }
+}
+function refused(err) {
+  const words = {
+    NotFoundError: "No camera found. Plug one in, or open this page on your phone.",
+    NotReadableError: "Another app is using the camera. Close it and try again.",
+    NotAllowedError: "The camera is blocked. If you are inside another app, open raafays.com/air-strings in Safari or Chrome. If you said no by mistake, allow the camera for this site in your browser settings and reload."
+  }[err.name] || "The camera did not start. Reload the page and try again.";
+  $("small").textContent = words;
+}
+function stopCamera() {
+  video.srcObject?.getTracks().forEach(t => t.stop()); video.srcObject = null; screenLock?.release().catch(() => {}); screenLock = null;
+  for (const h of [...hands]) loseHand(h);
+  mode = "start"; $("hint").classList.add("off"); hintWas = ""; screen(); harp();
+}
+async function stayAwake() {                                              // nobody touches the screen while playing, so stop the phone locking itself
+  try { screenLock = await navigator.wakeLock.request("screen"); } catch {}
+}
+function fitPicture() {
+  const k = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight, 1));
+  pic.width = Math.max(2, Math.round(video.videoWidth * k)); pic.height = Math.max(2, Math.round(video.videoHeight * k)); layout();
+}
+video.addEventListener("resize", () => mode === "camera" && fitPicture());
+
+async function loadTracker() {
+  if (tracker) return;
+  const got = [0, 0], total = PARTS.wasm[1] + PARTS.model[1];
+  const show = () => loading = `Loading hand tracking, ${Math.min(99, Math.round(100 * (got[0] + got[1]) / total))}%`;
+  const bring = async ([url], i) => {
+    const res = await fetch(url); if (!res.ok) throw new Error(url + " " + res.status);
+    const parts = [], reader = res.body.getReader();
+    for (let r; !(r = await reader.read()).done;) { parts.push(r.value); got[i] += r.value.length; show(); }
+    const blob = new Blob(parts);
+    const [a, b] = new Uint8Array(await blob.slice(0, 2).arrayBuffer());   // the files are squeezed to halve the wait on a phone
+    if (a === 0x1f && b === 0x8b) return new Response(blob.stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    return blob.arrayBuffer();
+  };
+  show();
+  const [mod, wasm, data] = await Promise.all([import(PARTS.lib), bring(PARTS.wasm, 0), bring(PARTS.model, 1)]);
+  loading = "Getting ready…"; lib = mod;
+  model = new Uint8Array(data);
+  files = { wasmLoaderPath: new URL(PARTS.loader, document.baseURI).href, wasmBinaryPath: URL.createObjectURL(new Blob([wasm], { type: "application/wasm" })) };
+  try { await makeTracker("GPU"); } catch (err) { console.warn(err); await makeTracker("CPU"); }
+  loading = "";
+}
+const newTracker = delegate => lib.HandLandmarker.createFromOptions(files, { baseOptions: { modelAssetBuffer: model, delegate }, runningMode: "VIDEO", numHands: 2 });
+async function makeTracker(delegate) {
+  const next = await newTracker(delegate);
+  next.detectForVideo(pic, performance.now());                            // the first look is slow, so get it over with
+  tracker?.close(); tracker = next; backend = delegate; cost = 12;
+}
+
+// The browser says when a new camera frame is ready. Where it can't, or goes quiet, draw() below checks for one itself.
+const nextFrame = () => video.requestVideoFrameCallback?.(() => { if (mode === "camera") { nextFrame(); look(performance.now()); } });
+let shown = -1;
+const overdue = now => (!video.requestVideoFrameCallback || now - lastFrame > 200) && video.currentTime !== shown;
+function look(now) {
+  if (!video.videoWidth) return;
+  if (tracker && now - lastRun < cost * 1.7) return;                      // on a slow phone, skip frames rather than fall behind
+  shown = video.currentTime; lastRun = now;
+  if (ac.state !== "running" && now - nudged > 1000) { nudged = now; ac.resume(); }   // phones sometimes pause the sound when the camera starts
+  pg.drawImage(video, 0, 0, pic.width, pic.height);
+  fps += (1000 / Math.max(8, now - lastFrame) - fps) * 0.08; lastFrame = now;
+  if (!tracker) return;
+  try {
+    const found = tracker.detectForVideo(pic, now);
+    cost += (performance.now() - now - cost) * 0.1;
+    if (found.landmarks.length) everSaw = true;
+    readHands(found, now);
+  } catch (err) { console.warn(err); if (backend === "GPU") slowWay(); }
+  if (!everSaw && backend === "GPU" && now - trackStart > 9000 * (opinions + 1) ** 2 && opinions < 3) secondOpinion(now);
+}
+function slowWay() { backend = "CPU"; makeTracker("CPU").catch(console.error); }
+// If the graphics chip has found nothing for a while, let the processor look at the same frame, and switch over only if it does better.
+let opinions = 0;
+async function secondOpinion(now) {
+  opinions++;
+  try {
+    const other = await newTracker("CPU");
+    if (!everSaw && other.detectForVideo(pic, performance.now()).landmarks.length) { tracker.close(); tracker = other; backend = "CPU"; } else other.close();
+  } catch (err) { console.warn(err); }
+}
+
+// ---------- what the player reads ----------
+const lines = [];
+function log(left, right, s) { lines.push({ left, right, hue: s && HUES[NOTES[s.note].k] }); if (lines.length > 8) lines.shift(); lines.dirty = true; }
+let hintAt = 0, hintWas = "";
+function hint(now) {
+  let t = "";
+  const { pulled, plucked, stretched } = done, held = strings.some(s => s.grips);
+  if (mode === "camera") {
+    if (loading) t = loading;
+    else if (!hands.length) t = strings.length ? "" : "Hold both hands up where the camera can see them";
+    else if (held && !pulled) t = "Pull apart. Longer is lower. Open your fingers to leave it there";
+    else if (!pulled) t = hands.length < 2 ? "Now the other hand as well" : hands.some(h => h.pinch && !busy(h, now)) ? "Touch thumb to finger on the other hand too" : "Touch thumb to finger on both hands, as if holding a thread";
+    else if (plucked < 2) t = "Now flick it with a fingertip";
+    else if (!stretched && plucked > 5 && plucked < 40) t = "Pinch one end and move it while it rings";
+  }
+  if (t === hintWas) return;
+  if (now - hintAt < 700 && !loading) return;                             // don't flicker between hints
+  hintAt = now; hintWas = t; const el = $("hint"); el.classList.toggle("off", !t); if (t) el.textContent = t;
+}
+function readout() {
+  if ($("read").hidden) return;
+  $("counts").replaceChildren(...[`hands ${hands.length}`, `points ${hands.length * 21}`, `strings ${strings.length}`, `${Math.round(fps)} fps`].map(t => Object.assign(document.createElement("span"), { textContent: t })));
+  if (!lines.dirty) return; lines.dirty = false;
+  $("lines").replaceChildren(...lines.map((l, i) => {
+    const row = document.createElement("div"); row.style.opacity = 0.3 + 0.7 * (i + 1) / lines.length; if (l.hue) row.style.color = l.hue;
+    for (const t of [l.left, l.right]) row.append(Object.assign(document.createElement("span"), { textContent: t })); return row;
+  }));
+}
+
+// ---------- drawing ----------
+function layout() {
+  W = stage.clientWidth || innerWidth; H = stage.clientHeight || innerHeight;
+  dpr = Math.min(devicePixelRatio || 1, 2, 2300 / Math.max(W, H)); stage.width = Math.round(W * dpr); stage.height = Math.round(H * dpr);
+  if (mode === "camera") {                                                // fill the screen, but never hide more than a quarter of the picture
+    const fit = Math.min(W / pic.width, H / pic.height), k = Math.min(Math.max(W / pic.width, H / pic.height), fit * 1.33);
+    box = { w: pic.width * k, h: pic.height * k, x: (W - pic.width * k) / 2, y: (H - pic.height * k) / 2 };
+  } else box = { x: 0, y: 0, w: W, h: H };
+  unit = clamp(Math.min(box.w, box.h * 1.6) / 900, 0.62, 1.5);
+  ground = g.createRadialGradient(W * 0.6, H * 0.3, 0, W * 0.6, H * 0.3, Math.hypot(W, H) * 0.75);
+  ground.addColorStop(0, "#5a1d28"); ground.addColorStop(0.55, "#33101a"); ground.addColorStop(1, "#1e090e");
+}
+function trace(s, m) {
+  const [ax, ay] = px(s.a), [bx, by] = px(s.b), dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+  g.beginPath();
+  for (let i = 0; i <= POINTS; i++) {
+    let o = 0; for (let k = 0; k < MODES; k++) o += m[k] * SIN[k][i];
+    const u = i / POINTS, x = ax + dx * u + nx * o, y = ay + dy * u + ny * o; i ? g.lineTo(x, y) : g.moveTo(x, y);
+  }
+}
+const GLOW = [[26, 0.035], [20, 0.05], [15, 0.07], [11, 0.1], [7.6, 0.16], [5, 0.3], [3.4, 0.62]];     // width and strength of each layer of light
+function drawString(s, now) {
+  const hue = HUES[NOTES[s.note].k], hot = s.heat, moving = s.waves.length && now - s.waves.at(-1).t < 2600;
+  g.globalCompositeOperation = "lighter"; g.lineCap = "round"; g.lineJoin = "round";
+  if (moving) for (let k = 1; k <= 4; k++) {                              // the blur: where the string was a moment ago
+    trace(s, shape(s, now - k * 17)); g.strokeStyle = hue; g.globalAlpha = 0.34 - 0.06 * k; g.lineWidth = 1.1 * unit; g.stroke();
+  }
+  trace(s, moving ? shape(s, now) : new Array(MODES).fill(0));
+  g.strokeStyle = hue;
+  for (const [w, a] of GLOW) { g.globalAlpha = a * (0.55 + 0.6 * hot); g.lineWidth = w * unit; g.stroke(); }
+  g.globalAlpha = 1; g.strokeStyle = "#fff"; g.lineWidth = (1.5 + 0.7 * hot) * unit; g.stroke();
+  for (const e of ["a", "b"]) {                                           // the ends, which open up when something is close enough to take hold
+    const [x, y] = px(s[e]), open = s[e].glow || 0;
+    g.globalAlpha = 1; g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, 3.4 * unit, 0, 7); g.fill();
+    g.globalAlpha = 0.35 + 0.65 * open; g.strokeStyle = hue; g.lineWidth = 1.6 * unit; g.beginPath(); g.arc(x, y, (6.5 + 9 * open) * unit, 0, 7); g.stroke();
+  }
+  g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
+}
+function drawName(s) {
+  const a = s.grips ? 1 : clamp(s.tag * 1.6); if (a < 0.03) return;
+  const [ax, ay] = px(s.a), [bx, by] = px(s.b), up = Math.abs(bx - ax) > Math.abs(by - ay);
+  const size = (s.grips ? 25 : 18) * Math.max(unit, 0.8), x = (ax + bx) / 2 + (up ? 0 : 26 * unit), y = (ay + by) / 2 - (up ? 20 * unit : 0);
+  g.font = `700 ${size}px Gabarito, "Helvetica Neue", Arial, sans-serif`; g.textAlign = "center"; g.globalAlpha = a;
+  g.lineWidth = 4; g.lineJoin = "round"; g.strokeStyle = "rgba(30,9,14,.75)"; g.strokeText(NOTES[s.note].name, x, y); g.fillStyle = "#fff"; g.fillText(NOTES[s.note].name, x, y); g.globalAlpha = 1;
+}
+function drawHand(h, now) {
+  const fade = clamp(1 - (now - h.seen - 80) / 180), q = h.view.map(px); if (!fade) return;
+  g.lineCap = "round"; g.lineJoin = "round";
+  for (const [w, c] of [[4.6 * unit, "rgba(30,9,14,.4)"], [2 * unit, "#ff7d6b"]]) {
+    g.globalAlpha = fade; g.strokeStyle = c; g.lineWidth = w; g.beginPath();
+    for (const b of BONES) b.forEach((k, i) => i ? g.lineTo(...q[k]) : g.moveTo(...q[k])); g.stroke();
+  }
+  q.forEach((p, k) => { const tip = TIPS.includes(k); g.fillStyle = tip ? "#fff" : "#ffd9c9"; g.beginPath(); g.arc(p[0], p[1], (tip ? 4.6 : 2.8) * unit, 0, 7); g.fill(); });
+  if (h.pinch && !h.grip && !busy(h, now)) {                              // ready, waiting for the other hand
+    const [x, y] = [(q[4][0] + q[8][0]) / 2, (q[4][1] + q[8][1]) / 2], r = (12 + 3 * Math.sin(now / 130)) * unit;
+    g.strokeStyle = "#fff"; g.lineWidth = 2.4 * unit; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+let before = 0, slow = 0, nextDemo = 900;
+function draw(now) {
+  requestAnimationFrame(draw);
+  const dt = Math.min(0.05, (now - before) / 1000); before = now;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = ground; g.fillRect(0, 0, W, H);
+  if (mode === "camera") {
+    if (overdue(now)) look(performance.now());
+    g.save(); g.translate(box.x + box.w, box.y); g.scale(-1, 1); g.drawImage(pic, 0, 0, box.w, box.h); g.restore();
+    g.fillStyle = "rgba(30,9,14,.2)"; g.fillRect(box.x, box.y, box.w, box.h);
+  }
+  if (mode === "start" && !calm && now > nextDemo && strings.length) {    // the strings stir by themselves on the opening screen
+    nextDemo = now + rnd(700, 1500); const s = strings[Math.floor(rnd(0, strings.length))]; wave(s, rnd(0.2, 0.6), rnd(7, 15) * unit, now); s.heat = 0.75;
+  }
+  const reach = hands.filter(h => !h.grip && h.gap < 0.75 && h.mid);
+  for (const s of strings) {
+    s.heat *= Math.exp(-dt * 1.9); s.tag *= Math.exp(-dt * 2.2);
+    for (const e of ["a", "b"]) {
+      const p = px(s[e]), close = s[e].by || reach.some(h => apart(h.mid, p) < clamp(0.55 * h.size, 0.04 * box.w, 0.1 * box.w));
+      s[e].glow = (s[e].glow || 0) + ((close ? 1 : 0) - (s[e].glow || 0)) * Math.min(1, dt * 14);
+    }
+    drawString(s, now);
+  }
+  g.globalCompositeOperation = "lighter"; g.lineCap = "round";
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const p = sparks[i]; p.age += dt; if (p.age > p.life) { sparks.splice(i, 1); continue; }
+    p.vx *= Math.exp(-dt * 1.7); p.vy = p.vy * Math.exp(-dt * 1.7) + 190 * unit * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    g.globalAlpha = (1 - p.age / p.life) ** 1.3; g.strokeStyle = i % 3 ? "#fff" : p.hue; g.lineWidth = 1.7 * unit;
+    g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * 0.028, p.y - p.vy * 0.028 - 1); g.stroke();
+  }
+  g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
+  if (mode === "camera") for (const h of hands) drawHand(h, now);
+  if (mode !== "start") for (const s of strings) drawName(s);
+  if (now - slow > 100) { slow = now; hint(now); readout(); }
+}
+
+// ---------- screens and buttons ----------
+function sweepAway() { if (ac) for (const s of strings) hush(s.voice, ac.currentTime, 0.05); strings.length = 0; }
+function harp() {                                                         // the strings on the opening screen
+  sweepAway();
+  const tall = H > W, stretch = tall ? 1.25 : 0.82, top = tall ? 0.13 : 0.12, low = tall ? 0.5 : 0.6, tilt = Math.min(0.3, 0.42 * H / W);
+  [9, 10, 11, 12, 13, 14, 15].forEach((note, i, all) => {
+    const u = i / (all.length - 1), L = spanFor(note) * stretch * W, a = tilt * (1.35 * u - 0.95), x = W * ((tall ? 0.5 : 0.56) + 0.02 * Math.sin(i * 2.1)), y = H * (top + (low - top) * u);
+    addString(frac(x - Math.cos(a) * L / 2, y - Math.sin(a) * L / 2), frac(x + Math.cos(a) * L / 2, y + Math.sin(a) * L / 2), note);
+  });
+}
+function screen() {
+  const on = mode === "camera"; $("start").hidden = on; $("bar").hidden = $("read").hidden = !on;
+  $("full").hidden = !document.fullscreenEnabled || Math.min(innerWidth, innerHeight) < 480;
+  layout();
+}
+$("useCam").onclick = useCamera;
+$("stop").onclick = stopCamera;
+$("undo").onclick = () => { wake(); const s = strings.findLast(o => !o.grips); if (s) dropString(s); };
+$("clear").onclick = () => { wake(); for (const s of strings.filter(o => !o.grips)) dropString(s); };
+$("full").onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
+document.addEventListener("fullscreenchange", () => $("full").textContent = document.fullscreenElement ? "Exit full screen" : "Full screen");
+document.addEventListener("visibilitychange", () => { if (!document.hidden && mode === "camera") { wake(); stayAwake(); } });
+addEventListener("pagehide", () => { if (mode === "camera") stopCamera(); });
+new ResizeObserver(() => { layout(); if (mode === "start") harp(); }).observe(stage);
+layout(); harp(); screen(); requestAnimationFrame(draw);
+</script>
+</body>
+</html>
