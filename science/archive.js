@@ -1,7 +1,7 @@
 const archive = {
  "from": "2026-09-01",
- "until": "2026-12-27",
- "updated": "2026-12-28",
+ "until": "2026-12-28",
+ "updated": "2026-12-29",
  "items": [
   {
    "d": "2026-09-01",
@@ -1550,7 +1550,7 @@ const archive = {
     ]
    ],
    "p": 4,
-   "watch": "2026-12-23"
+   "watch": "2026-12-29"
   },
   {
    "d": "2026-10-07",
@@ -2361,7 +2361,7 @@ const archive = {
     "Enormous theorem"
    ],
    "p": 4,
-   "watch": "2026-12-23"
+   "watch": "2026-12-29"
   },
   {
    "d": "2026-10-26",
@@ -6493,6 +6493,145 @@ const archive = {
     "pets"
    ],
    "p": 2
+  },
+  {
+   "d": "2026-12-28",
+   "s": "Neuroscience",
+   "t": "One-off tips did little to help people keep their New Year’s resolutions",
+   "b": "Adults in Sweden who planned a resolution got one of three short prompts, such as setting a specific goal or finding support, or no extra advice. Over 12 months none clearly beat no advice. Of those who answered at the end, 58% in the no-advice group said they were mostly keeping theirs.",
+   "w": "Popular goal-setting advice is rarely followed up for a whole year. This trial placed people in groups at random and checked in every month.",
+   "next": "Researchers can test whether support that carries on through the year works better than a tip in January.",
+   "you": "If your resolution slips, one clever tip probably won’t rescue it. But plenty of people here said they were still going a year later.",
+   "when": "now",
+   "l": "People scored themselves, and some dropped out. Every group got monthly check-ins, which may have helped by themselves. The specific-goal group did best, at 70%, but that could be chance.",
+   "u": "https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0356164",
+   "e": "Journal",
+   "r": 3,
+   "aliases": [
+    "SMART goals",
+    "habits",
+    "willpower",
+    "psychology",
+    "behaviour change"
+   ]
+  },
+  {
+   "d": "2026-12-28",
+   "s": "Medicine",
+   "t": "A blood test for Alzheimer’s signs holds up in almost 3,000 people with memory problems",
+   "b": "The test looks for signs of amyloid, a protein that builds up in the brain in Alzheimer’s disease. Researchers compared it with brain scans or spinal fluid tests in 2,950 people. When it said yes it was right 94% of the time, and when it said no, 92%. About one in five got a less certain “likely” result.",
+   "w": "Doctors’ judgement alone was right in 65% of the Alzheimer’s cases it identified. With a clear blood result, that rose to 93%.",
+   "next": "It’s already cleared for use in the US. More people could get a firm answer without a brain scan or a needle in the back.",
+   "you": "If someone you love is getting forgetful, a blood sample could help show whether Alzheimer’s is the likely cause.",
+   "when": "soon",
+   "l": "The company that makes the test employs some of the authors. It was studied in people who already had symptoms, so it isn’t a check for healthy people. Most were from richer countries.",
+   "u": "https://jamanetwork.com/journals/jamaneurology/fullarticle/2858438",
+   "e": "Journal",
+   "r": 4,
+   "tags": [
+    "Neuroscience"
+   ],
+   "aliases": [
+    "PrecivityAD2",
+    "amyloid",
+    "dementia",
+    "p-tau217",
+    "C2N Diagnostics"
+   ],
+   "refs": [
+    [
+     "Summary on PubMed",
+     "https://pubmed.ncbi.nlm.nih.gov/43245225"
+    ],
+    [
+     "Company statement on US clearance",
+     "https://www.biospace.com/press-releases/international-study-published-in-jama-neurology-demonstrates-consistent-performance-of-c2n-diagnostics-precivityad2-blood-test-across-primary-and-specialty-care"
+    ]
+   ],
+   "p": 1
+  },
+  {
+   "d": "2026-12-28",
+   "s": "Medicine",
+   "t": "Damp, smoke and fumes at home are linked to asthma in children",
+   "b": "Researchers pooled 287 studies covering almost 4.4 million children. Those in homes with damp or mould had 38% higher odds of asthma. For other people’s tobacco smoke it was 29%, and for fumes given off by things such as paints and cleaning products, 36%. Cockroaches were linked to it too.",
+   "w": "Single studies had disagreed. Pooling them also pointed to pregnancy as a time when damp and smoke may matter most.",
+   "next": "Housing rules and home repairs could focus on families who are expecting a baby or have young children.",
+   "you": "Mould on a child’s bedroom wall is more than an eyesore. It’s a good reason to press for the damp to be fixed.",
+   "when": "now",
+   "l": "These are links, not proof that one causes the other. Families in damp homes often face other problems that affect health.",
+   "u": "https://jamanetwork.com/journals/jamapediatrics/article-abstract/2858228",
+   "e": "Journal",
+   "r": 4,
+   "aliases": [
+    "mold",
+    "secondhand smoke",
+    "volatile organic compounds",
+    "VOCs",
+    "wheeze",
+    "indoor air"
+   ],
+   "refs": [
+    [
+     "Summary on PubMed",
+     "https://pubmed.ncbi.nlm.nih.gov/43245239"
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-28",
+   "s": "Medicine",
+   "t": "Switching the dye halves repeat reactions during CT scans",
+   "b": "Some people react to the dye injected to make a CT scan clearer. A trial in Seoul gave 1,106 of them either a dye with a different chemical side branch from the one that caused trouble, or one with the same branch. Reactions came back in 7.4% of the first group and 15.2% of the second.",
+   "w": "Doctors were already told to switch dyes, but had little firm evidence on which to pick. This gives them a simple chemical rule.",
+   "next": "Hospitals could note which dye caused a reaction and choose the next one by its chemical shape.",
+   "you": "If a scan dye ever gave you a rash or worse, find out its name. It could help staff choose a safer one next time.",
+   "when": "now",
+   "l": "It ran at one hospital, and most earlier reactions had been mild. Serious repeat reactions were too rare to show a clear difference. Everyone also got medicine beforehand to prevent a reaction.",
+   "u": "https://jamanetwork.com/journals/jamainternalmedicine/article-abstract/2858108",
+   "e": "Journal",
+   "r": 4,
+   "aliases": [
+    "CT-SIDECARE",
+    "iodinated contrast medium",
+    "contrast allergy",
+    "side chain"
+   ],
+   "refs": [
+    [
+     "Summary on PubMed",
+     "https://pubmed.ncbi.nlm.nih.gov/43245226"
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-28",
+   "s": "Earth & climate",
+   "t": "African forests with more elephants hold more carbon",
+   "b": "A laser instrument in space measured the height and shape of protected forests in Central Africa. Those with many forest elephants were taller and held about 27% more carbon above ground than those with few or none. Elephants spread the seeds of big trees and eat the fast-growing plants below.",
+   "w": "The idea had been hard to test across whole landscapes. A computer model also found that forests lose carbon over about 250 years once elephants are gone.",
+   "next": "Protecting elephants from hunting could be counted as part of protecting the climate.",
+   "you": "Nothing changes at home, but elephants you may never meet seem to help keep carbon out of the air we all share.",
+   "when": "know",
+   "l": "The 27% is very uncertain, give or take about 23 points. The forests were compared after the fact, so other differences could play a part, though the team tried to allow for them.",
+   "u": "https://doi.org/10.1073/pnas.2625344123",
+   "e": "Journal",
+   "r": 4,
+   "tags": [
+    "Biology"
+   ],
+   "aliases": [
+    "GEDI",
+    "lidar",
+    "Loxodonta cyclotis",
+    "Afrotropics"
+   ],
+   "refs": [
+    [
+     "Summary on PubMed",
+     "https://pubmed.ncbi.nlm.nih.gov/43250216"
+    ]
+   ]
   }
  ]
 };
