@@ -11,6 +11,8 @@ body { margin: 0; color: #1e2a6e; font: 450 17px/1.5 Archivo, "Helvetica Neue", 
 #door label { display: block; font-weight: 620; font-size: 16px; margin-bottom: 6px; }
 #door .controls { display: flex; gap: 10px; }
 #door input { box-sizing: border-box; flex: 1; min-width: 0; height: 50px; padding: 0 13px; font: inherit; font-size: 18px; color: inherit; background: #fffdf3; border: 2px solid #1e2a6e; border-radius: 2px; }
+#door .show { display: flex; align-items: center; gap: 9px; width: fit-content; min-height: 44px; margin: 6px 0 0; font-weight: 450; cursor: pointer; }
+#door .show input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #1e2a6e; }
 #door button { height: 50px; padding: 0 20px; font: inherit; font-weight: 640; color: #fff; background: #1e2a6e; border: 0; border-radius: 2px; cursor: pointer; white-space: nowrap; }
 #door button:hover { background: #131b4d; }
 #door button:disabled { opacity: .62; cursor: progress; }

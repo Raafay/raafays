@@ -74,7 +74,7 @@ function showDoor() {
 const problems = {
   password: 'That password isn’t right. Try again.',
   wait: 'Too many wrong tries. Wait ten minutes, then try again.',
-  link: 'This set-up link has been used or has run out. Ask Claude for a new one.',
+  link: 'This set-up link has been used or has run out. Sign in with the password you chose, or ask Claude for a new link.',
   broken: 'Couldn’t reach the tracker. Check your connection and try again.'
 };
 reveal.addEventListener('click', () => {
@@ -95,11 +95,13 @@ form.addEventListener('submit', async (e) => {
       keep((await call('setup', { code: setupCode, salt, key: await stretch(pw.value, salt) })).pass);
       state.salt = salt; state.ready = true; setupCode = null;
     } else {
+      state.salt = (await call('state')).salt; // the password may have changed since this page was opened
       keep((await call('login', { key: await stretch(pw.value, state.salt) })).pass);
     }
     pw.value = ''; state.in = true;
     await open();
   } catch (err) {
+    if (err.code === 'link') { setupCode = null; showDoor(); }
     oops.textContent = problems[err.code] || problems.broken;
     pw.select();
   }
@@ -332,7 +334,10 @@ function route(move) {
   if (at === 'connect') showConnect(); else if (s) showSite(s); else showList();
   if (move) { scrollTo(0, 0); view.querySelector('h1')?.focus({ preventScroll: true }); }
 }
-addEventListener('hashchange', () => { if (state.in) route(true); });
+addEventListener('hashchange', () => {
+  // A set-up link pasted into a tab that already has this page open only changes the end of the address, so start again.
+  if (location.hash.startsWith('#setup=')) location.reload(); else if (state.in) route(true);
+});
 
 async function signOut() {
   try { await call('logout', {}); } catch { /* the door shows either way */ }

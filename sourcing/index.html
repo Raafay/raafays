@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="icon.png">
 <title>Sourcing</title>
 <link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
-<script src="door.js" defer></script>
+<link rel="stylesheet" href="style.css?2">
+<script src="door.js?2" defer></script>
 </head>
 <body>
 <div id="app">
@@ -28,6 +28,7 @@
     <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200" spellcheck="false" autocapitalize="none" aria-describedby="oops">
     <button type="submit">Sign in</button>
    </div>
+   <label class="show"><input id="show" type="checkbox"> Show password</label>
    <p id="oops" role="alert"></p>
   </form>
   <noscript><p>Turn on JavaScript to sign in.</p></noscript>
