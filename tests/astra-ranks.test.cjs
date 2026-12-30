@@ -54,6 +54,9 @@ test('CORS, JSON and method guards', async () => {
 
 test('no leaderboard entry before opt-in, no token or free text displayed, best only', async () => {
   const { call, db, advance } = fixture();
+  const guest = (await call('start')).body;
+  assert.equal((await call('finish', { run: guest.run, metres: 75 })).code, 403);
+  await call('claim', { plate: 'WY24 BGP' });
   const { run, alias } = (await call('start')).body;
   const initial = (await call('board')).body;
   assert.deepEqual(initial, { day: '2026-06-01', top: [], me: { rank: null, alias, metres: 0 }, count: 0 });
@@ -76,6 +79,7 @@ test('no leaderboard entry before opt-in, no token or free text displayed, best 
 
 test('reject swapped runs, expired sessions, malformed or implausible distances', async () => {
   const { call, advance } = fixture();
+  await call('claim', { plate: 'WY24 BGP' });
   const { run } = (await call('start')).body;
   for (const metres of [0, -1, 7.5, '7', null, 1e20]) {
     assert.equal((await call('finish', { run, metres })).code, 400);
@@ -94,6 +98,7 @@ test('reject swapped runs, expired sessions, malformed or implausible distances'
 test('concurrent runs, tied ranks and own position beyond top ten', async () => {
   const { call, advance } = fixture();
   const tokens = Array.from({ length: 25 }, (_, i) => i.toString(16).padStart(32, '0'));
+  await Promise.all(tokens.map((token, i) => call('claim', { token, plate: 'YK' + (51 + i) + ' AAA' })));
   const runs = await Promise.all(tokens.map(token => call('start', { token })));
   advance(20);
   const results = await Promise.all(runs.map(({ body }, i) => call('finish', {
@@ -108,6 +113,7 @@ test('concurrent runs, tied ranks and own position beyond top ten', async () => 
 
 test('London midnight resets even during BST, without accepting an old receipt', async () => {
   const { call, advance } = fixture();
+  await call('claim', { plate: 'WY24 BGP' });
   const { run } = (await call('start')).body;
   const score = { run, metres: 125 };
   assert.equal((await call('finish', score)).body.count, 1);

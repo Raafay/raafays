@@ -130,7 +130,7 @@ async function respond(db, data, now, tag) {
   await db.change([sessionKey, key], [600, 26 * 3600], ([ride, old]) => {
     check(ride && ride.run === run, 409, 'Ride expired. Start another run.');
     check((ride.route || 'endless') === route && (ride.vehicle ?? null) === vehicle, 409, 'Route or vehicle changed.');
-    check(rider.plate || (!timed && !vehicle), 403, 'Claim a plate to post this ride.');
+    check(rider.plate, 403, 'Claim a plate to post this ride.');
     check(!ride.day || (ride.day === day && ride.metres === metres &&
       (!timed || (ride.ms === ms && ride.crashes === crashes))), 409, 'Ride already posted.');
     const elapsed = now - ride.since;
