@@ -1,0 +1,42 @@
+EASTBOUND
+raafays.com/single-player/eastbound
+
+The motorway, signs, bike, lorries, vans, coach, roadside, sounds and program were made for this game.
+The junctions and place names on the M62 are real. The distances between them are shortened.
+Every firm on a lorry or coach is invented, and no number plate in the game can be a real one.
+
+THE CARS
+This work is based on "Generic passenger car pack"
+(https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5)
+by Comrade1280 (https://sketchfab.com/comrade1280)
+licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
+Changes: repainted, lights and UK number plates added, lighting baked in, simpler versions made for the distance.
+
+SKY, ROAD AND GRASS PICTURES
+Poly Haven (https://polyhaven.com) and ambientCG (https://ambientcg.com), both CC0.
+
+TREES
+Grown with ez-tree by Daniel Greenheck (https://github.com/dgreenheck/ez-tree), MIT licence.
+Copyright (c) 2024 Daniel Greenheck
+
+LETTERING
+"Motorway Signs" is a changed version of Atkinson Hyperlegible, with a plain nought.
+Copyright 2020 Braille Institute of America, Inc. SIL Open Font License 1.1 (https://openfontlicense.org).
+The bike's screen uses Barlow Condensed, copyright 2017 The Barlow Project Authors, SIL Open Font License 1.1.
+
+UNZIPPING THE MODELS
+fflate by Arjun Barrett (https://github.com/101arrowz/fflate), MIT licence.
+Copyright (c) 2026 Arjun Barrett
+
+MIT LICENCE (ez-tree and fflate)
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and
+to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of
+the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

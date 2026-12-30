@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090e15">
 <title>Single Player · Raafays</title>
-<meta name="description" content="Play solo games on Raafays. Start with M62 Rush, a racing game across three UK roads.">
+<meta name="description" content="Play solo games on Raafays. M62 Rush is a racing game across three UK roads, and Eastbound is an endless motorbike ride along the M62.">
 <meta property="og:image" content="https://raafays.com/single-player/astra/cover.webp">
 <style>
 @font-face{font-family:Gabarito;src:url(../fonts/gabarito.woff2) format('woff2');font-weight:400 900;font-display:swap}
@@ -29,6 +29,13 @@ small{font-size:.98rem;color:#cad4df}
 span{display:flex;align-items:center;gap:15px;font-size:1.19rem;font-weight:700;color:#0e1520;background:#ffda35;border-radius:16px;padding:16px 27px;margin:0 0 0 auto}
 @media(hover:hover){article a:hover img{transform:scale(1.035)}}
 @media(max-width:640px){article a{align-items:start;flex-flow:column;justify-content:end;min-height:min(68svh,565px);border-radius:20px}span{margin:24px 0 0;font-size:1.05rem;padding:14px 22px}article a:after{background:linear-gradient(0deg,#050a12 1%,#071220cb 28%,transparent 73%)}}
+/* Two rides, side by side where there is room */
+@font-face{font-family:Signs;src:url(eastbound/assets/signs.woff2) format('woff2');font-weight:700;font-display:swap}
+.rides{display:grid;gap:18px}
+.plate{display:inline-flex;align-items:center;gap:.4em;font:700 clamp(1.75rem,4.1vw,2.7rem)/1 Signs,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.02em;background:#0b5fae;border-radius:.28em;box-shadow:inset 0 0 0 .045em #0b5fae,inset 0 0 0 .115em #fff;padding:.38em .52em .36em}
+.plate i{font-style:normal;background:#0d1013;border-radius:.15em;padding:.13em .24em .11em}
+@media(min-width:860px){main{width:min(92%,1180px)}.rides{grid-template-columns:1fr 1fr;gap:22px}article a{flex-flow:column;align-items:start;justify-content:end;height:100%}span{margin:24px 0 0}}
+@media(max-width:640px){article a{min-height:clamp(330px,46svh,400px)}}
 @media(prefers-reduced-motion:reduce){img{transition:none}}
 </style>
 </head>
@@ -36,6 +43,7 @@ span{display:flex;align-items:center;gap:15px;font-size:1.19rem;font-weight:700;
 <main>
 <nav><a href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2 5 8l6 6" stroke="currentColor" fill="none" stroke-width="2.3" stroke-linecap="round"/></svg>Raafays</a></nav>
 <h1>Single Player</h1>
+<div class="rides">
 <article>
  <a href="astra/">
   <img src="astra/cover.webp" alt="">
@@ -47,6 +55,18 @@ span{display:flex;align-items:center;gap:15px;font-size:1.19rem;font-weight:700;
   <span>Play <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" stroke="currentColor" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
  </a>
 </article>
+<article>
+ <a href="eastbound/">
+  <img src="eastbound/cover.webp" alt="">
+  <div>
+   <h2 class="plate"><i>M62</i>Eastbound</h2>
+   <p>Lorries, spray, roadworks and nightfall. It gets faster and busier at every junction.</p>
+   <small>Made by Claude Opus 5.6</small>
+  </div>
+  <span>Play <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" stroke="currentColor" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+ </a>
+</article>
+</div>
 </main>
 </body>
 </html>

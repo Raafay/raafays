@@ -1,0 +1,13 @@
+{
+  // The ranking for Eastbound (raafays.com/single-player/eastbound).
+  // SECRET (signs the tickets) and RUDE (names it won't take) are set in Cloudflare and kept there
+  // on every deploy, so they are not written here.
+  // To update it after changing worker.js, run from this folder:  npx wrangler deploy --keep-vars
+  "name": "raafays-scores",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "d1_databases": [{ "binding": "DB", "database_name": "raafays-scores", "database_id": "663af2d3-3a34-4e9b-b38d-6eacf2f08592" }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "620018", "simple": { "limit": 40, "period": 60 } }]
+}
