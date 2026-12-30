@@ -1,7 +1,7 @@
 const archive = {
  "from": "2026-09-01",
- "until": "2026-12-28",
- "updated": "2026-12-29",
+ "until": "2026-12-29",
+ "updated": "2026-12-30",
  "items": [
   {
    "d": "2026-09-01",
@@ -2421,7 +2421,7 @@ const archive = {
    "next": "The same ideas describe how waves spread and overlap, which matters for imaging, radar and signals.",
    "you": "Nothing you’d notice today. Better maths for waves has helped build scanners and wireless before.",
    "when": "far",
-   "l": "The result is about how spread out the shape is, not its size. The volume can still be zero.",
+   "l": "The result is about how spread out the shape is, not its size. The volume can still be zero. OpenAI says it has a computer-readable version, but we found no journal review or published expert check yet.",
    "u": "https://github.com/openai/math/tree/main/preprints/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026",
    "e": "Preprint",
    "r": 5,
@@ -2442,7 +2442,7 @@ const archive = {
    "m": 2,
    "rank": 9,
    "note": "An argument about spreading waves also reaches a longstanding question about how much space a moving needle needs. That reach across two fields is what makes the result stand out.",
-   "watch": "2026-12-24"
+   "watch": "2026-12-30"
   },
   {
    "d": "2026-10-27",
@@ -3952,7 +3952,7 @@ const archive = {
     ]
    ],
    "p": 4,
-   "watch": "2026-12-24"
+   "watch": "2026-12-30"
   },
   {
    "d": "2026-12-03",
@@ -6390,13 +6390,13 @@ const archive = {
   {
    "d": "2026-12-27",
    "s": "Maths",
-   "t": "AI now claims the full version of a million-dollar maths problem, and checks are under way",
-   "b": "On 19 December OpenAI said AI had proved the main part of the Birch and Swinnerton-Dyer conjecture, about which equations have endless answers. Now it claims the exact formula behind it too. An MIT mathematician began testing the computer-readable proof on 27 December. By that evening, 70 of 88 checks had passed and none had failed.",
+   "t": "AI claims the full version of a million-dollar maths problem, and it passes a first check",
+   "b": "On 19 December OpenAI said AI had proved the main part of the Birch and Swinnerton-Dyer conjecture, about which equations have endless answers. Now it claims the exact formula behind it too. An MIT mathematician began testing the computer-readable proof on 27 December. By 29 December, all 88 checks had passed.",
    "w": "The first part says whether an equation has endless answers. The full formula ties an exact number to each one, which is a much stronger statement.",
    "next": "If it holds, mathematicians could use the formula as a solid fact, where before they had to write “if the conjecture is true”.",
    "you": "Nothing in your day changes. It’s mostly a sign of how fast AI is getting at maths, with people still working to catch up.",
    "when": "know",
-   "l": "The other 18 checks were still running, including two of the eight on the main formula. They test the logic, not whether the statement was translated correctly. No journal has reviewed the proof.",
+   "l": "Most of the checks needed two fixes from the authors, as the original files used too much memory. They test the logic, not whether the statement was translated correctly. No journal has reviewed the proof, and experts have yet to accept it.",
    "u": "https://github.com/openai/math/blob/main/preprints/The-strong-Birch-and-Swinnerton-Dyer-conjecture-for-elliptic-curves-over-Q-December-25-2026/paper.pdf",
    "e": "Formal proof",
    "r": 5,
@@ -6419,7 +6419,7 @@ const archive = {
     ]
    ],
    "p": 5,
-   "watch": "2026-12-28"
+   "watch": "2026-12-30"
   },
   {
    "d": "2026-12-27",
@@ -6491,8 +6491,7 @@ const archive = {
     "stewardship",
     "veterinary",
     "pets"
-   ],
-   "p": 2
+   ]
   },
   {
    "d": "2026-12-28",
@@ -6631,6 +6630,134 @@ const archive = {
      "Summary on PubMed",
      "https://pubmed.ncbi.nlm.nih.gov/43250216"
     ]
+   ]
+  },
+  {
+   "d": "2026-12-29",
+   "s": "Medicine",
+   "t": "Weight-loss jabs cut weight, but people didn’t start moving more",
+   "b": "Researchers used fitness trackers to follow 539 adults with obesity who started semaglutide or tirzepatide, and 950 similar adults who didn’t. After a year those on the drugs had lost about 5 kg more. Their daily steps had not changed by any clear amount compared with the others.",
+   "w": "Many people assume activity rises as weight falls. Earlier trials of these drugs asked people how active they were. This study used devices to measure it.",
+   "next": "Clinics could offer help with getting active alongside the prescription, since it doesn’t seem to happen by itself.",
+   "you": "If you take one of these jabs, don’t count on walking more just because you weigh less. Moving more may need its own plan.",
+   "when": "now",
+   "l": "People weren’t put into groups at random. Everyone already wore a tracker, and about three in four were women, so others may differ. Steps fell in both groups.",
+   "u": "https://doi.org/10.1001/jamanetworkopen.2026.50838",
+   "e": "Journal",
+   "r": 4,
+   "aliases": [
+    "GLP-1",
+    "semaglutide",
+    "tirzepatide",
+    "Wegovy",
+    "Ozempic",
+    "Mounjaro",
+    "step count",
+    "All of Us"
+   ],
+   "refs": [
+    [
+     "Summary on PubMed",
+     "https://pubmed.ncbi.nlm.nih.gov/43253167"
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-29",
+   "s": "Medicine",
+   "t": "Who does your colonoscopy is linked to your chance of bowel cancer later",
+   "b": "Some doctors find small growths called polyps in more of their patients than others do. A study followed 137,289 people in California for about nine years. After an all-clear, an estimated 0.2% of those seen by doctors who find more got bowel cancer within ten years, against 0.4% for doctors who find fewer.",
+   "w": "The gap showed up whether or not polyps had been found. It was widest for people with medium-risk polyps, at 0.2% against 1.1%.",
+   "next": "Clinics could track how often each doctor finds polyps, and train those who find fewer.",
+   "you": "The risk after a colonoscopy was low either way. You can still ask a clinic how often its doctors find polyps.",
+   "when": "now",
+   "l": "This is a link, not proof. The doctors’ patients may have differed in ways the study couldn’t see. For people with high-risk polyps, the gap could be chance. It covers one US health system.",
+   "u": "https://doi.org/10.7326/ANNALS-26-01108",
+   "e": "Journal",
+   "r": 4,
+   "aliases": [
+    "adenoma detection rate",
+    "colorectal cancer",
+    "endoscopist",
+    "Kaiser Permanente"
+   ],
+   "refs": [
+    [
+     "Summary on PubMed",
+     "https://pubmed.ncbi.nlm.nih.gov/43250283"
+    ]
+   ],
+   "p": 2
+  },
+  {
+   "d": "2026-12-29",
+   "s": "Earth & climate",
+   "t": "Coastal cities could face heat, heavy rain and rising seas all at once by 2100",
+   "b": "Researchers combined climate models with forecasts of where people will live, for every urban area on Earth. With high emissions, cities would average 3 to 32 more days a year of heat that used to come once a decade. Between 65 and 120 million city residents would live on land below the raised sea level.",
+   "w": "The three dangers are often studied one at a time. Mapping them together shows where they pile up, and 70% of regions have city people facing all three if emissions stay high.",
+   "next": "City planners could use maps like these to decide where to build, plant shade and make room for water.",
+   "you": "If you live by the sea, where your city puts new homes matters. Growth, more than climate, drives most of the rise in people facing extreme rain.",
+   "when": "later",
+   "l": "These are projections, and they vary a lot with emissions. With low emissions, few regions would face all three. The study looks at who is exposed, which isn’t the same as who is harmed.",
+   "u": "https://www.nyu.edu/about/news-publications/news/2026/december/coastal-cities-face-future-environmental-triple-threat--new-stud.html",
+   "e": "Research news",
+   "r": 3,
+   "aliases": [
+    "Frontiers in Science",
+    "sea level rise",
+    "flooding",
+    "heatwave",
+    "urban growth"
+   ]
+  },
+  {
+   "d": "2026-12-29",
+   "s": "Biology",
+   "t": "Most new species in poorer countries are now named by scientists who live there",
+   "b": "Researchers looked at who described the world’s new species from 1850 to 2024. For most of that time, species from tropical and less wealthy countries were mainly named by Europeans and North Americans, often with no local author. Since 2000 that has flipped, for animals, plants and fungi alike.",
+   "w": "Many feared the world was running out of people who can identify new species. The change came with a rise in the number described each year.",
+   "next": "Backing local experts could help find and protect species before they vanish.",
+   "you": "No change to your day, but a hopeful one. More of the planet’s unknown life is being found by the people who live beside it.",
+   "when": "know",
+   "l": "Most of the change came in Asia and Latin America, with less in Africa and Oceania. The rise in new species happened alongside it, which doesn’t prove one caused the other.",
+   "u": "https://doi.org/10.1016/j.cub.2026.12.006",
+   "e": "Journal",
+   "r": 3,
+   "aliases": [
+    "taxonomy",
+    "Global South",
+    "biodiversity",
+    "parachute science"
+   ],
+   "refs": [
+    [
+     "Summary on PubMed",
+     "https://pubmed.ncbi.nlm.nih.gov/43254028"
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-29",
+   "s": "Materials science",
+   "t": "Old magnets, recycled directly, could have a far smaller carbon footprint",
+   "b": "Strong magnets made with rare earth metals sit inside many motors and wind turbines. An EU project ran eight pilot lines to recycle them and tried the results in three machines. Turning old magnets straight into new ones is estimated to cut their carbon footprint by 69% to 89%, compared with newly mined material.",
+   "w": "The project says less than 1% of rare earths are recycled in Europe. Magnets made with 91% recycled powder went into a working pump motor.",
+   "next": "Old motors and turbines could become a source of magnets for new ones.",
+   "you": "One day, the magnets in a worn-out appliance could end up in a new one. For now, very little of that metal is recovered.",
+   "when": "soon",
+   "l": "The carbon savings are the project’s own estimates for full-size plants that don’t exist yet, and no journal has reviewed them. A second recycling route it tested showed no carbon saving.",
+   "u": "https://www.eurekalert.org/news-releases/1157422",
+   "e": "Research news",
+   "r": 3,
+   "tags": [
+    "Energy"
+   ],
+   "aliases": [
+    "HARMONY",
+    "neodymium",
+    "NdFeB",
+    "rare earths",
+    "permanent magnets"
    ]
   }
  ]
