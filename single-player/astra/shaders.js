@@ -8,14 +8,16 @@ layout(location=2) in vec3 surface;
 uniform vec4 camera;   // x, eye height, distance, reflection
 uniform vec4 view;     // focal x, focal y, horizon, rotation
 uniform vec4 model;    // x, z, direction, unused
-uniform vec4 bend;     // curve at eye, heading, elevation, gradient
+uniform vec4 bend;
+uniform highp sampler2D pathTex;
+out float lanes;
 out vec3 col;
 out vec2 uv;
 out vec3 world;
 flat out int mat;
 void main(){
   mat=int(surface.z+0.5);
-  col=rgb; uv=surface.xy;
+  col=rgb; uv=surface.xy;lanes=3.;
   if(mat==9){
     gl_Position=vec4(p.xy,1.,1.);
     world=vec3(0.);
@@ -23,11 +25,17 @@ void main(){
   }
   float x=p.x*model.z+model.x, z=p.z*model.z+model.y;
   float s=camera.z+z;
-  float roadX=17.*sin(.006*s)+29.*sin(.003*s+1.3);
-  float roadY=2.2*sin(.009*s+.1)+3.*sin(.004*s);
-  float a=x-camera.x+roadX-bend.x-z*bend.y;
-  float b=p.y*camera.w-camera.y+roadY-bend.z-z*bend.w;
-  world=vec3(x,z,s);
+  float sampleZ=clamp(z+28.,1.,509.);
+  int idx=int(sampleZ);
+  vec4 p0=texelFetch(pathTex,ivec2(idx,0),0);
+  vec4 p1=texelFetch(pathTex,ivec2(idx+1,0),0);
+  vec4 road=mix(p0,p1,fract(sampleZ));
+  vec2 tangent=(p1.xz-p0.xz);
+  float a=road.x+x*tangent.y-camera.x;
+  float b=p.y*camera.w-camera.y+road.y;
+  world=vec3(x,z,s);lanes=road.w;
+  z=road.z-x*tangent.x;
+  if(z<.1&&world.y>20.)z=-1.;
   vec2 plane=mat2(cos(view.w),sin(view.w),-sin(view.w),cos(view.w))*vec2(a,b);
   gl_Position=vec4(plane*view.xy+vec2(0.,view.z*z),z*1.0005-.24,z);
 }`;
@@ -35,10 +43,11 @@ void main(){
 export const fragment = `#version 300 es
 precision highp float;
 in vec3 col;
+in float lanes;
 in vec2 uv;
 in vec3 world;
 flat in int mat;
-uniform sampler2D sky,trees,signs,mirrorTex,noiseTex;
+uniform sampler2D sky,trees,signs,mirrorTex,noiseTex,fleetTex;
 uniform vec4 view,camera,bend;
 uniform vec2 resolution;
 out vec4 frag;
@@ -49,7 +58,7 @@ void main(){
   if(mat==9){
     vec2 ray=(2.*screen-vec2(1.,1.+view.z))/view.xy;
     ray=mat2(cos(view.w),-sin(view.w),sin(view.w),cos(view.w))*ray;
-    vec2 st=vec2(.36+(ray.x+bend.y*.72)*.31,.94-ray.y*camera.w*.95);
+    vec2 st=vec2(.36+(ray.x+bend.y*.31)*.31,.94-(ray.y+bend.w)*camera.w*.95);
     st.x=1.-abs(mod(st.x,2.)-1.);
     frag=vec4(texture(sky,st).rgb,1.);
     return;
@@ -83,20 +92,23 @@ void main(){
     vec3 tar=vec3(.102,.118,.141)+.094*grit.r+.045*ripple.b+.043*pools.r+.018*tracks;
     c=tar*(1.-.6*gloss)+image*gloss;
     float dash=1.-smoothstep(1.,1.12,abs(mod(s+2.,9.)-4.5));
-    float line=stripe(abs(lane)-5.47,.078);
-    line=max(line,stripe(abs(lane)-1.825,.072)*dash);
+    float leftEdge=5.475-3.65*(x>7.?3.:round(lanes));
+    float line=max(stripe(lane-5.475,.078),stripe(lane-leftEdge,.078));
+    float laneStripe=stripe(mod(lane,3.65)-1.825,.072)*step(leftEdge+.5,lane)*step(lane,5.);
+    line=max(line,laneStripe*dash);
     c=mix(c,vec3(.84,.86,.86)+grit.r*.24+image*.08,line*.92);
-    // Amber and red studs at the two different edges, white between lanes.
     float stud=stripe(mod(s+3.,18.)-9.,.072);
-    c+=stud*(stripe(abs(lane)-1.825,.08)*vec3(.83,.87,.93)+stripe(lane-5.72,.085)*vec3(1.,.58,.08)+stripe(lane+5.66,.08)*vec3(.85,.11,.06));
-    float under=min(abs(mod(s-410.+720.,1440.)-720.),abs(mod(s-1010.+720.,1440.)-720.));
-    c*=mix(.31,1.,smoothstep(3.,7.,under));
-    c*=1.-.36*smoothstep(5.55,6.6,lane)-.25*smoothstep(6.,8.6,-lane);
+    c+=stud*(laneStripe*vec3(.83,.87,.93)+stripe(lane-5.72,.085)*vec3(1.,.58,.08)+stripe(lane-leftEdge+.19,.08)*vec3(.85,.11,.06));
+    c*=1.-.36*smoothstep(5.55,6.6,lane)-.25*smoothstep(-leftEdge+.4,-leftEdge+3.,-lane);
     fog=smoothstep(40.,405.,z);
   }else if(mat==4){
     vec2 q=vec2(x,s);
     c=vec3(.18,.216,.124)+texture(noiseTex,q*.065).rgb*.06;
     c*=(.61+.39*texture(noiseTex,q*.45).x+.31*texture(noiseTex,q*.013).x);
+  }else if(mat==10){
+    vec4 photo=texture(fleetTex,uv);
+    if(photo.a<.53)discard;
+    c=mix(photo.rgb,col,.15)*vec3(.93,.96,1.02);
   }else if(mat==5){
     alpha=.8*(1.-smoothstep(.48,1.,length((uv-.5)*2.)));
     c=vec3(.018,.019,.028);
@@ -109,10 +121,7 @@ void main(){
       c=col;
     }
   }
-  if(mat==0||mat==1||mat==2) {
-    float under=min(abs(mod(s-410.+720.,1440.)-720.),abs(mod(s-1010.+720.,1440.)-720.));
-    c*=mix(.54,1.,smoothstep(3.,6.,under));
-  }
-  if(mat>=5)alpha*=1.-fog;
+  if(mat<5&&mat!=2)c*=1.-bend.z*.45;
+  if(mat>=5&&mat!=10)alpha*=1.-fog;
   frag=vec4(mix(c,mist,fog),alpha);
 }`;

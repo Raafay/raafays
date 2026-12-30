@@ -1,5 +1,6 @@
-import { dimensions } from './traffic.js?v=3';
-import { routes, vehicleById } from './specs.js?v=3';
+import { dimensions } from './traffic.js?v=4';
+import { routes, vehicleById } from './specs.js?v=4';
+import { book, laneCount } from './track.js?v=4';
 
 export const lane=3.65;
 export const paints=['#344556','#dfdfd8','#7c858b','#a72021','#122136','#2461a0','#384246','#cac6bc','#20232a','#d2dbe2','#b08c38','#2b6254'];
@@ -11,8 +12,25 @@ export function random(seed){
 export const miles=m=>(m/1609.344).toFixed(2);
 const smooth=t=>t*t*(3-2*t);
 
+// Extra lanes are on the left. The rightmost two always stay in place.
+// Check actual lane boundaries so even a brief narrowing counts.
+function narrowest(route, from, to) {
+  let count=laneCount(route,from);
+  for(const [s,width] of book[route].lanes) {
+    if(s>to||count===2)break;
+    if(s>from)count=Math.min(count,Math.max(2,width));
+  }
+  return count;
+}
+
+// A traffic vehicle advances at most 76% of the player's movement.
+// Reserve enough lanes until its front has passed even under hard braking.
+function throughLanes(route,s,z) {
+  return narrowest(route,s-32,s+(z+22)*.76/.24+95);
+}
+
 export class Ride {
-  constructor(seed=5,route='endless',vehicle='r7',manual=false){
+  constructor(seed=5,route='a406',vehicle='r7',manual=false){
     this.seed=seed;
     this.rand=random(seed);
     this.route=route;
@@ -27,7 +45,7 @@ export class Ride {
     this.stage=1;
     this.opposite=[];this.incoming=24;
     this.traffic=[];this.hit=null;
-    this.addCar(-1,3,23,1);
+    if(throughLanes(route,23,23)>2)this.addCar(-1,3,23,1);
     this.addCar(1,0,33,4);
     this.addCar(0,1,76,3);
     this.addCar(1,2,119,8);
@@ -47,14 +65,37 @@ export class Ride {
       const d=1-Math.exp(-(this.distance+this.next)/2450);
       // Groups grow denser with distance but leave a steering window at top speed.
       const topClosing=Math.max(15,this.spec.top*.44704-this.trafficSpeed);
-      const gap=Math.max(36,topClosing*(.76+.14*(1-d))+13)+r()*15;
-      const n=Math.floor(3*r())-1;
-      const pair=r()<.42+.37*d;
-      const other=n===0?(r()<.5?-1:1):r()<.52?0:-n;
-      for(const j of pair?[n,other]:[n]) {
-        const k=r(),kind=j===-1&&k<.26?4:j!==1&&k<.4?3:Math.floor(r()*3);
-        this.addCar(j,kind,this.next+(j===n?0:r()*3),kind>2?(r()<.6?1:2):Math.floor(r()*paints.length));
-        if(!pair&&this.distance>260&&r()<.45+.4*d)this.traffic.at(-1).change=j===0?(r()<.5?-1:1):-j;
+      const gap=Math.max(36,topClosing*(.76+.22*(1-d))+13)+r()*15+16*(1-d);
+      const s=this.distance+this.next;
+      const available=narrowest(this.route,s-32,s+95);
+      const capacity=throughLanes(this.route,s,this.next);
+      const extra=capacity>=3&&r()<.42+.37*d ? (capacity>=4&&r()<.44*d?2:1) : 0;
+      // Only the lead car uses the two permanent lanes. Additional cars
+      // can merge together, retaining separation and one accessible gap.
+      const main=extra||capacity===2 ? Math.floor(r()*2) : 1-Math.floor(r()*capacity);
+      const slots=[main];
+      for(let i=1;i<=extra;i++)slots.push(-i);
+      for(const [i,n] of slots.entries()) {
+        const k=r(),kind=n<=0&&k<.19?4:n!==1&&k<.4?3:Math.floor(r()*3);
+        this.addCar(n,kind,this.next+(i?r()*3:0),kind>2?(r()<.6?1:2):Math.floor(r()*paints.length));
+        const car=this.traffic.at(-1);
+        if(!extra&&this.distance>260&&r()<.45+.4*d) {
+          car.change=n===1?-1:n===2-capacity?1:r()<.5?-1:1;
+        }
+        // Follow an extra lane until its taper. The same offset applies
+        // to all outer cars in the group, so they cannot merge into one another.
+        if(i&&available>capacity) {
+          car.moves=[];
+          let width=available;
+          for(const [at,lanes] of book[this.route].lanes) {
+            if(at<=s+95||lanes>=width)continue;
+            const next=Math.max(capacity,lanes);
+            car.moves.push([at,width-next]);
+            width=next;
+            if(width===capacity)break;
+          }
+          car.x=(n-(available-capacity))*lane;
+        }
       }
       this.next+=gap;
     }
@@ -64,7 +105,13 @@ export class Ride {
       this.incoming+=18+40*r();
     }
   }
-  steer(target){this.target=clamp(target,-lane-.37,lane+.37)}
+  // Ease back towards the open carriageway before a lane ends. Delay use
+  // of a new lane until its painted taper has opened behind the rider.
+  get leftLimit(){
+    const ahead=this.mph*.44704*.57+25;
+    return (2-narrowest(this.route,this.distance-24,this.distance+ahead))*lane-.37;
+  }
+  steer(target){this.target=clamp(target,this.leftLimit,lane+.37)}
   shift(dir){
     const g=this.gear+dir;
     if(this.shiftDelay>0||g<1||g>this.spec.gears.length||this.mph>this.spec.gears[g-1])return false;
@@ -77,7 +124,9 @@ export class Ride {
     const target=this.traffic.find(c=>!c.passed&&c.z>0&&c.z<135&&Math.abs(c.x-this.x)<1.68);
     if(!target)return 'empty';
     const n=Math.round(target.x/lane);
-    if(n<=-1)return 'left';
+    const s=this.distance+target.z;
+    if(n<=2-laneCount(this.route,s))return 'left';
+    if(target.moves||n<=2-throughLanes(this.route,s,target.z))return 'blocked';
     if(this.traffic.some(c=>c!==target && Math.abs(c.z-target.z)<19 &&
       (Math.abs(c.x-(n-1)*lane)<2.5 || c.n+c.change===n-1)))return 'blocked';
     if(target.yielding)return 'moving';
@@ -87,7 +136,7 @@ export class Ride {
     return 'moving';
   }
   recover(){
-    if(!this.hit||!this.length)return;
+    if(!this.hit)return;
     this.crashes++;
     this.hit=null;this.lean=this.x=this.vx=this.target=0;
     this.mph=0;this.gear=1;this.shiftDelay=this.cooldown=this.highBeam=0;
@@ -112,11 +161,12 @@ export class Ride {
     const want=braking?Math.min(this.mph,brakeFloor):limiter;
     this.mph+=clamp(want-this.mph,-26*h,this.shiftDelay?0:acceleration*h);
     this.peak=Math.max(this.peak,this.mph);
-    const ds=Math.min(h*this.mph*.44704,this.length?this.length-this.distance:Infinity);
+    const ds=Math.min(h*this.mph*.44704,this.length-this.distance);
     const closing=Math.max(0,ds-h*Math.min(this.trafficSpeed,this.mph*.44704*.76));
     this.distance+=ds;
     this.stage=1+Math.floor(this.distance/805);
     const k=(s.bike?13:11.5)+1.2*d;
+    this.target=Math.max(this.target,this.leftLimit);
     const delta=this.x-this.target,a=this.vx+k*delta,decay=Math.exp(-k*h);
     this.x=this.target+(delta+h*a)*decay;
     this.vx=(this.vx-k*a*h)*decay;
@@ -127,7 +177,14 @@ export class Ride {
       c.z-=closing;
       const [w,,length]=dimensions[c.kind];
       const back=c.z-length/2,front=c.z+length/2;
-      if(c.yielding) {
+      if(c.moves) {
+        const position=this.distance+c.z;
+        let offset=0;
+        for(const [end,drop] of c.moves)offset+=drop*smooth(clamp((end-position-32)/60,0,1));
+        c.x=(c.n-offset)*lane;
+        c.signal=offset>0&&c.moves.some(([end])=>position>end-115&&position<end-32)?1:0;
+        if(offset===0)c.moves=null;
+      }else if(c.yielding) {
         const a=c.yielding,elapsed=this.time-a.time,t=clamp((elapsed-.12)/.81,0,1);
         c.x=a.x+(a.lane*lane-a.x)*smooth(t);
         if(t===1){c.signal=0;c.n=a.lane;c.yielding=null}
@@ -150,7 +207,7 @@ export class Ride {
     }
     while(this.traffic.length&&this.traffic[0].z< -15)this.traffic.shift();
     while(this.opposite.length&&this.opposite[0].z< -15)this.opposite.shift();
-    if(this.length&&this.distance>=this.length)this.finished=true;
+    if(this.distance>=this.length)this.finished=true;
     this.populate();
   }
 }

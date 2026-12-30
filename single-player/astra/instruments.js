@@ -1,4 +1,4 @@
-import { clamp, random } from './ride.js?v=3';
+import { clamp, random } from './ride.js?v=4';
 
 export class Cockpit {
   constructor() {

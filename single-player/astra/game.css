@@ -120,7 +120,7 @@ body[data-state=riding] .pad,body[data-state=riding] .icon{backdrop-filter:none;
 #plateButton.taken{height:34px;margin-top:5px;border-radius:6px;padding:0 8px}
 #plate{display:block;margin:21px auto 12px;border-radius:9px;font-size:clamp(25px,8vw,42px);text-align:center;width:72%;height:1.68em;text-transform:uppercase;user-select:text;-webkit-user-select:text}
 #plate::placeholder{color:#0005}
-#plateCopy,#plateError,#privacy,#help,#engine,#progress,#unlock,#unlock+div{line-height:1.35;color:#c5d1dd;margin:13px 0 0}
+#plateCopy,#plateError,#privacy,#help,#engine,#progress,#recap,#recap+div{line-height:1.35;color:#c5d1dd;margin:13px 0 0}
 #privacy,#help{font-size:.89rem}
 #plateError{color:#ffbeb3}
 #claim,#select{width:100%;min-height:48px;border-radius:14px;font-weight:700;margin-top:16px}
@@ -148,8 +148,6 @@ h3{font-size:clamp(1.42rem,5vw,1.9rem);letter-spacing:-.034em;margin:.54em 0 0}
 .pair{margin-top:16px}
 .pair b{color:var(--yellow);font-size:1.31rem}
 #progress{font-size:.91rem;margin-top:16px}
-progress{height:5px;width:100%;border:0;display:block;background:#313c4b;border-radius:5px;margin-top:7px;overflow:hidden;accent-color:var(--yellow)}
-progress::-webkit-progress-bar{background:#313c4b}progress::-webkit-progress-value{background:var(--yellow)}
 .entry small{display:block;font-size:.82rem;color:#aebfcf}
 .entry{min-height:50px;font-size:.95rem}
 #bike.car,body[data-state=home] #bike.car{width:max(107vw,116dvh);top:55%}
@@ -176,8 +174,8 @@ body[data-state=replay] nav,body[data-state=result] nav,body[data-state=replay] 
 #panel.impact .options{margin-top:9px;gap:7px}
 #panel.impact .options button,#panel.impact #post{min-height:42px}
 #panel.impact #leave{min-height:32px}
-#unlock{font-weight:600;color:var(--yellow)}
-#unlock+div{margin:3px 0 8px;color:white;font-weight:550}
+#recap{font-weight:600;color:var(--yellow)}
+#recap+div{margin:3px 0 8px;color:white;font-weight:550}
 #playback>*{min-height:39px}
 #rankStatus{margin:6px 0 11px;font-size:.94rem}
 @media(max-aspect-ratio:1/1){
@@ -207,3 +205,32 @@ body[data-state=replay] nav,body[data-state=result] nav,body[data-state=replay] 
  #bike.car,body[data-state=home] #bike.car{top:52%;width:103vw}
  .turntable{height:152px}
 }
+
+/* Photography, navigation and route selection */
+#setup #garage{display:flex;align-items:center;justify-content:center;flex:1.28;gap:8px}
+#thumb{width:clamp(36px,9.7vw,50px);height:38px;object-fit:cover;border-radius:9px}
+#carLabel{white-space:nowrap}
+#routeHud{position:absolute;top:max(72px,calc(env(safe-area-inset-top) + 64px));right:var(--edge);display:flex;flex-direction:column;align-items:end;pointer-events:none;filter:drop-shadow(0 2px 3px #000b)}
+#navigator{width:clamp(76px,12dvh,115px);height:auto}
+#roadName{max-width:155px;text-align:right;font-size:.88rem;font-weight:600;line-height:1.12;text-shadow:0 1px 5px #000}
+#gallery{margin:13px -12px 10px;overflow:hidden;border-radius:15px}
+#portrait{background:#060b11;display:block;width:100%;height:100%;object-fit:contain;touch-action:pan-y}
+#gallery button{width:41px;height:41px;border:1px solid #fff4;border-radius:50%;background:#07101ecc;top:calc(50% - 21px)}
+#prev{left:8px}#next{right:8px}
+#angles{margin-top:10px}
+#photoCredit,#progress,#sources{color:#adbac9;font-size:.78rem;line-height:1.36;margin:10px 0 0}
+#photoCredit a,#sources a{display:inline;text-decoration:underline;text-underline-offset:2px}
+#panel[data-view=maps]{width:min(94vw,470px)}
+#maps>div{border-top:1px solid #ffffff2b}
+#maps button{gap:10px;padding:11px 0 0;border:none}
+#maps canvas{width:14%;height:auto;flex:none;margin-left:auto}
+#maps a{display:inline-flex;min-height:34px;margin-left:68px;font-size:.84rem;color:#a8d3ff;padding-bottom:6px}
+#maps strong{font-size:1rem}#maps small{margin-top:1px}
+#maps p{border-top:1px solid #ffffff2b;padding-top:13px;color:#e5edf7}
+#sources p{margin:7px 0}
+#sources summary{cursor:pointer;padding:6px 0}
+#trafficCredits div{margin:8px 0}
+@media(max-width:410px){#thumb{width:32px;height:34px}#setup #garage{gap:5px}#maps button{gap:7px}#maps a{margin-left:57px}#maps b{min-width:50px}#maps strong{font-size:.95rem}#maps small{font-size:.84rem}#navigator{width:75px}#roadName{max-width:128px}}
+@media(max-width:359px){#thumb{display:none}#maps canvas{width:12%}}
+@media(max-height:790px){#panel[data-view=garage] .inner{padding:18px 21px}#gallery{height:clamp(152px,30dvh,234px)}#studio .pair,#angles{margin-top:7px}#panel[data-view=garage] h2{font-size:1.84rem}#studio #select{margin-top:10px}#angles button{height:33px}}
+@media(max-height:480px){#routeHud{top:62px;flex-direction:row-reverse;gap:6px;align-items:center}#roadName{font-size:.78rem;max-width:110px}#navigator{width:52px}#thumb{height:29px}}

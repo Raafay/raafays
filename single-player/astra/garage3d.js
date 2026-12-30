@@ -1,6 +1,6 @@
 // Orbit and chase renderer. Uses a software depth buffer so the showroom also
 // works in the 2D fallback, including when the WebGL context is unavailable.
-import { buildModel, vehicleSize } from './models.js?v=3';
+import { buildModel, vehicleSize } from './models.js?v=4';
 export { vehicleSize };
 const {sin,cos,abs,sqrt,min,max,ceil,floor,round}=Math;
 const cache=new Map();

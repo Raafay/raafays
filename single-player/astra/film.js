@@ -1,6 +1,7 @@
-import { drawVehicle,vehicleSize } from './garage3d.js?v=3';
-import { clamp, random } from './ride.js?v=3';
-import { dimensions } from './traffic.js?v=3';
+import { drawVehicle,vehicleSize } from './garage3d.js?v=4';
+import { laneCount } from './track.js?v=4';
+import { clamp, random, lane } from './ride.js?v=4';
+import { dimensions } from './traffic.js?v=4';
 
 const copy=c=>({...c});
 export class Film {
@@ -49,7 +50,7 @@ export class Film {
     const [body]=vehicleSize(s.spec.id);
     const back=Math.max(6.8,f*2.2/(.36*w),f*2.1/(.26*h))*(1+.22*slide);
     const ratio=f/back;
-    const x=clamp(s.x+sign*slide*1.83,-5.2,4.6);
+    const x=clamp(s.x+sign*slide*1.83,Math.min(s.x,(2-laneCount(s.route,s.distance))*lane-.65),4.6);
     const cam=x-clamp(s.lean*.29-sign*slide*.7,-w*.12/ratio,w*.12/ratio);
     const pos=.712+.027*shake*Math.cos(t*57);
     const eye=(pos-horizon)*h/ratio;
@@ -99,7 +100,7 @@ export class Film {
     c.fillStyle=shade;c.fillRect(0,0,w,h);
     const unit=Math.min(w*.042,h*.045);
     c.fillStyle='#ffda35';c.font='bold '+unit+'px Arial';
-    c.fillText(s.route.toUpperCase().replace('ENDLESS','M62')+'   /   REPLAY',unit,h*.12);
+    c.fillText(s.route.toUpperCase()+'   /   REPLAY',unit,h*.12);
     c.fillStyle='white';c.fillText(s.spec.short+'    '+Math.round(s.mph)+' MPH'+(age?' AT IMPACT':''),unit,h*.91);
     c.fillStyle='#ffda35';c.fillRect(0,h-unit*.22,w*clamp((t+1.83)/4.23,0,1),unit*.22);
   }

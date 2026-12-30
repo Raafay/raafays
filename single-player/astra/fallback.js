@@ -1,8 +1,10 @@
+import { viewOf, widthAt, laneCount } from './track.js?v=4';
+import { sheet, rearMaterial } from './livery.js?v=4';
 // Canvas renderer for devices without WebGL2. The road profile, assets, vehicles
 // and simulation are shared with the 3D version. Distances are in metres.
-import { random, paints, clamp } from './ride.js?v=3';
-import { vehicle, dimensions, heads, tails } from './traffic.js?v=3';
-import { signAtlas, signUV, scenery } from './scenery.js?v=3';
+import { random, paints, clamp } from './ride.js?v=4';
+import { vehicle, dimensions, heads, tails } from './traffic.js?v=4';
+import { signAtlas, signUV, scenery } from './scenery.js?v=4';
 
 function surface(w,h) {
   if(typeof OffscreenCanvas==='function'){
@@ -77,14 +79,13 @@ function sprite(raw,kind,side,dir) {
   return {canvas:freeze(canvas),unit,w:W/unit,h:H/unit};
 }
 
-const bend=s=>17*Math.sin(.006*s)+29*Math.sin(.003*s+1.3);
-const hill=s=>2.2*Math.sin(.009*s+.1)+3*Math.sin(.004*s);
 const sides=[-1,1];
 
 export class Fallback {
-  constructor(canvas,{sky,trees}) {
+  constructor(canvas,{sky,trees,photos}) {
+    if(photos)this.photos=sheet(photos);
     this.canvas=canvas; this.ctx=canvas.getContext('2d',{alpha:false});
-    this.sky=sky; this.trees=surface(768,512); this.signs=signAtlas();this.route='endless';
+    this.sky=sky; this.trees=surface(768,512); this.signs=signAtlas();this.route='a406';
     const foliage=this.trees.getContext('2d');
     foliage.imageSmoothingQuality='high';foliage.drawImage(trees,0,0,768,512);
     foliage.globalCompositeOperation='source-atop';
@@ -100,6 +101,11 @@ export class Fallback {
     let m=this.models.get(key);
     if(!m){m={raw:vehicle(car.kind,paints[car.paint])};this.models.set(key,m);}
     const dir=car.opposite?-1:1, name=side?'side'+dir:'end'+dir;
+    if(!side&&!car.opposite&&car.kind<3&&this.photos){
+      const [w,h]=dimensions[car.kind];
+      if(!m.photo)m.photo={canvas:rearMaterial(this.photos,car.kind,paints[car.paint]),w:w*1.018,h};
+      return m.photo;
+    }
     return m[name]||(m[name]=sprite(m.raw,car.kind,side,dir));
   }
   foliage(i) {
@@ -133,17 +139,19 @@ export class Fallback {
     const roll=ride.camera?.roll??(ride.lean*.205+Math.sin(d/175)*.012);
     const horizon=h*(ride.camera?.horizon??(.4325-(t?Math.sin(17*t)*.002+Math.cos(26*t)*.00075:0)));
     const eye=ride.camera?.eye??(1.49-Math.abs(ride.lean)*.095);
-    const x0=bend(d)+ride.x+ride.lean*.13, y0=hill(d)+eye;
-    const dx=.102*Math.cos(.006*d)+.087*Math.cos(.003*d+1.3);
-    const dy=.0198*Math.cos(.009*d+.1)+.012*Math.cos(.004*d);
-    if(this.route!==(ride.route||'endless')){
-      this.route=ride.route||'endless';
+    const {data,bearing,slope}=viewOf(ride.route,d);
+    const x0=ride.x+ride.lean*.13;
+    if(this.route!==(ride.route||'a406')){
+      this.route=ride.route||'a406';
       this.plants.clear();
       this.signs=signAtlas(this.route);
     }
     const project=z=>{
-      const u=f/z;
-      return {x:(bend(d+z)-x0-dx*z)*u,y:(y0+dy*z-hill(d+z))*u,u};
+      const a=Math.min(510.99,Math.max(0,28+z)),i=Math.floor(a)*4,t=a%1;
+      const depth=data[i+2]+(data[i+6]-data[i+2])*t;
+      const u=f/Math.max(.4,depth,z*.39);
+      const x=data[i]+(data[i+4]-data[i])*t-x0,y=data[i+1]+(data[i+5]-data[i+1])*t;
+      return {x:x*u,y:(eye-y)*u,u,z,left:2.37-widthAt(this.route,d+z)*3.65};
     };
     const span=w*.51+Math.abs(roll)*h, bottom=h-horizon+w*Math.abs(roll);
     const quad=(a,b,e,g,i,j,k,l,col)=>{
@@ -155,33 +163,33 @@ export class Fallback {
     };
     c.save();c.translate(w/2,horizon);c.rotate(-roll);
     rect(-span,-h,span*2,h*2,'#545d69');
-    const sw=f/.31, sh=f/.95, left=-(.36+dx*.2232)*sw;
-    c.drawImage(sky,left,-.94*sh,sw,sh);
+    const sw=f/.31, sh=f/.95, left=-(.36+Math.sin(bearing)*.0961)*sw;
+    c.drawImage(sky,left,(-.94+slope)*sh,sw,sh);
     const distant=project(390),top=distant.y;
     const mist=c.createLinearGradient(0,top-49,0,top+12);
     mist.addColorStop(0,'rgba(131,144,159,0)');mist.addColorStop(1,'#a3acb5');
     rect(-span,top-49,span*2,63,mist);
-    const crossing=this.route==='m25'&&d<960;
+    const crossing=this.route==='m25'&&d<2907;
     rect(-span,top,span*2,bottom-top+8,crossing?'#546c7d':'#323f2e');
     const p=[];
-    for(let z=390;z>1;z-=Math.min(19,z*.164))p.push(project(z));
+    for(let z=390;z>1;z-=Math.min(7,z*.164))p.push(project(z));
     p.push(project(.5));
     const ribbon=(x,x2,lo,hi,col)=>{
       c.fillStyle=col;c.beginPath();
-      for(const a of p)c.lineTo(a.x+x*a.u,a.y-lo*a.u);
-      for(let i=p.length-1;i>=0;i--){const a=p[i];c.lineTo(a.x+x2*a.u,a.y-hi*a.u);}
+      for(const a of p)c.lineTo(a.x+(typeof x==="number"?x:x(a))*a.u,a.y-lo*a.u);
+      for(let i=p.length-1;i>=0;i--){const a=p[i];c.lineTo(a.x+(typeof x2==="number"?x2:x2(a))*a.u,a.y-hi*a.u);}
       c.closePath();c.fill();
     };
     // Grassy banks extend out to the skyline. The sky is also reflected in the wet road.
     if(!crossing)for(const s of sides){
-      const x=7+s*15.6;
-      ribbon(x,x+75*s,0,1.85,'#303e33');
-      ribbon(x,x+11*s,0,1.48,'#39432f');
+      const x=p=>s<0?p.left:22.6;
+      ribbon(x,p=>x(p)+75*s,0,1.85,'#303e33');
+      ribbon(x,p=>x(p)+11*s,0,1.48,'#39432f');
     }
     c.save();
-    ribbon(-8.6,22.6,0,0,'#20262d');c.clip();
+    ribbon(p=>p.left,22.6,0,0,'#20262d');c.clip();
     c.save();c.scale(1,-1);c.globalAlpha=.56;
-    c.drawImage(sky,left,-.94*sh,sw,sh);c.restore();
+    c.drawImage(sky,left,(-.94+slope)*sh,sw,sh);c.restore();
     const shade=c.createLinearGradient(0,0,0,bottom);
     shade.addColorStop(0,'rgba(19,28,36,.37)');shade.addColorStop(.28,'rgba(15,25,32,.31)');
     shade.addColorStop(1,'rgba(21,30,39,.48)');
@@ -192,22 +200,23 @@ export class Fallback {
       c.save();c.scale(sx,sy);c.translate(x,y);c.fillStyle=this.texture;c.globalAlpha=alpha;
       c.fillRect(-span/sx-x,top/sy-y,span*2/sx,(bottom-top+1)/sy);c.restore();
     }
-    for(const offset of [0,14]){
-      for(const edge of sides) {
-        ribbon(offset+edge*5.395,offset+edge*5.545,0,0,'#c8cdd0');
-        for(let z=Math.floor((d+240-2.5)/9)*9+2.5-d;z>-.2;z-=9) {
-          const a=project(Math.max(.7,z-1)),b=project(z+1),X=offset+edge*1.825;
-          if(a.y>bottom*2&&b.y>bottom)continue;
-          quad(a.x+(X-.071)*a.u,a.y,a.x+(X+.071)*a.u,a.y,
-            b.x+(X+.071)*b.u,b.y,b.x+(X-.071)*b.u,b.y,'#ced3d5');
-        }
+    ribbon(a=>a.left+3.03,a=>a.left+3.18,0,0,'#d6dadd');
+    for(const x of [5.475,8.525,19.475])ribbon(x-.075,x+.075,0,0,'#d6dadd');
+    for(let z=Math.floor((d+240-2.5)/9)*9+2.5-d;z>-.2;z-=9){
+      const a=project(Math.max(.7,z-1)),b=project(z+1);
+      if(a.y>bottom*2&&b.y>bottom)continue;
+      const count=laneCount(this.route,d+z);
+      for(let i=-2;i<count-1;i++){
+        const X=i<0?14+(i===-1?1:-1)*1.825:1.825-3.65*i;
+        quad(a.x+(X-.071)*a.u,a.y,a.x+(X+.071)*a.u,a.y,
+          b.x+(X+.071)*b.u,b.y,b.x+(X-.071)*b.u,b.y,'#ced3d5');
       }
     }
     ribbon(5.55,8.45,0,0,'#151d25aa');
     for(let z=Math.floor((d+120-6)/18)*18+6-d;z>1;z-=18){
       const a=project(z),r=Math.max(.6,.092*a.u);
-      for(const x of [-5.7,-1.825,1.825,5.7]){
-        rect(a.x+x*a.u-r/2,a.y,r,Math.max(1,r*.28),x<-5?'#fe6539':x>5?'#ffd76b':'#f2faff');
+      for(const x of [a.left+2.9,1.825,5.7]){
+        rect(a.x+x*a.u-r/2,a.y,r,Math.max(1,r*.28),x<0?'#fe6539':x>5?'#ffd76b':'#f2faff');
       }
     }
     c.restore();
@@ -240,7 +249,7 @@ export class Fallback {
       }
     }
     for(const car of ride.opposite){
-      if(crossing&&d+car.z<960)continue;
+      if(crossing&&d+car.z<2907)continue;
       objects.push({z:car.z,car});
     }
     objects.sort((a,b)=>b.z-a.z);
@@ -277,7 +286,7 @@ export class Fallback {
       } else if(obj.bridge) {
         const b=project(z+8),y2=b.y-5.6*b.u;
         rect(-span,y-5.6*u,span*2,y2-y+5.6*u,'#1c2328');
-        for(const l of [-11,7,25]) rect(x+(l-.64)*u,y-5.9*u,1.28*u,5.95*u,'#575e65');
+        for(const l of [a.left-2,7,25]) rect(x+(l-.64)*u,y-5.9*u,1.28*u,5.95*u,'#575e65');
         rect(x-19*u,y-7.35*u,52*u,1.78*u,'#5b6065');
         rect(x-19*u,y-7.35*u,52*u,.26*u,'#909798');
         for(let l=-17;l<30;l+=1.85)rect(x+l*u,y-8.4*u,.084*u,1.13*u,'#30383e');
@@ -290,7 +299,7 @@ export class Fallback {
           quad(X-r,Y,X+r,Y,X+k,Y-.21*u,X-k,Y-.21*u,i===1?'#e6e8df':'#fa5a23');
         }
       } else {
-        for(const l of [-9.3,7])rect(x+(l-.22)*u,y-7.86*u,.44*u,7.86*u,'#84898b');
+        for(const l of [Math.min(-9.3,a.left-.7),7])rect(x+(l-.22)*u,y-7.86*u,.44*u,7.86*u,'#84898b');
         for(const h of [6.37,7.54])rect(x-9.4*u,y-h*u,16.65*u,.29*u,'#454d53');
         for(let j=-9;j<7;j+=.92)rect(x+j*u,y-7.43*u,.094*u,1.17*u,'#575d63');
         const [U,V,A,B]=signUV(obj.sign);
@@ -302,20 +311,20 @@ export class Fallback {
       }
     }
     c.globalAlpha=1;
-    for(const x of [-8.58,22.58]){
+    for(const x of [a=>a.left,22.58]){
       ribbon(x,x,.35,.74,'#454b50');
       ribbon(x,x,.51,.59,'#81868a');
       ribbon(x,x,.68,.76,'#aaafae');
       for(let z=Math.floor((d+124)/5)*5-d;z>1;z-=5){
         const a=project(z);
-        rect(a.x+x*a.u,a.y-.36*a.u,.15*a.u,.36*a.u,'#3c464c');
+        rect(a.x+(typeof x==="number"?x:a.left)*a.u,a.y-.36*a.u,.15*a.u,.36*a.u,'#3c464c');
       }
     }
     ribbon(6.5,6.83,0,.88,'#62676c');ribbon(6.83,7.16,.88,.88,'#989d9e');
     for(let z=Math.floor((d+124)/10)*10-d;z>1;z-=10){
       const a=project(z);
       rect(a.x+6.67*a.u,a.y-.56*a.u,.067*a.u,.12*a.u,'#ffcf60');
-      rect(a.x-8.57*a.u,a.y-.61*a.u,.092*a.u,.15*a.u,'#e14335');
+      rect(a.x+(a.left+.01)*a.u,a.y-.61*a.u,.092*a.u,.15*a.u,'#e14335');
     }
     for(let i=ride.traffic.length-1;i>=0;i--) {
       const car=ride.traffic[i];

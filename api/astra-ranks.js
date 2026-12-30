@@ -6,7 +6,7 @@ const prefix = 'raafays-astra-v1-';
 const origins = new Set(['https://raafays.com', 'https://www.raafays.com', 'https://raafays.vercel.app']);
 const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/London' });
 const callsigns = ['Swift', 'Rook', 'Hawk', 'Raven', 'Kite', 'Kestrel', 'Owl', 'Falcon'];
-const distances = { endless: 0, m62: 172200, a406: 41360, m25: 188293 };
+const courses = require('../single-player/astra/courses.json');
 const speeds = { r7: 139, bmw: 188.3, golf: 168, rs3: 186.4, '812': 211.3, agera: 277.87 };
 const bursts = new Map();
 const ipKey = process.env.ASTRA_IP_SECRET || randomBytes(32);
@@ -70,20 +70,16 @@ async function profile(db, id) {
   return { plate, alias: plate || alias(id), durable: db.durable };
 }
 
-async function board(db, keys, day, id, meAlias, timed) {
+async function board(db, keys, day, id, meAlias) {
   const parts = await db.read(keys);
-  const rows = parts.flatMap(part => Object.entries(part || {})).map(([rider, raw]) => {
-    // Keep existing pre-plate scores on today's original endless board.
-    const score = typeof raw === 'number' ? { metres: raw, alias: alias(rider) } : raw;
-    return { rider, score, value: timed ? score.ms : -score.metres };
-  });
-  rows.sort((a, b) => a.value - b.value || a.rider.localeCompare(b.rider));
+  const rows = parts.flatMap(part => Object.entries(part || {}));
+  rows.sort(([a, x], [b, y]) => x.ms - y.ms || a.localeCompare(b));
   const top = [];
-  let me = { rank: null, alias: meAlias, metres: 0, ...(timed && { ms: null }) };
+  let me = { rank: null, alias: meAlias, metres: 0, ms: null };
   let rank = 0;
   for (let i = 0; i < rows.length; i++) {
-    const { rider, value, score } = rows[i];
-    if (i === 0 || value !== rows[i - 1].value) rank = i + 1;
+    const [rider, score] = rows[i];
+    if (i === 0 || score.ms !== rows[i - 1][1].ms) rank = i + 1;
     if (i < 10 || rider === id) {
       const entry = { rank, ...score };
       if (i < 10) top.push(entry);
@@ -94,10 +90,11 @@ async function board(db, keys, day, id, meAlias, timed) {
 }
 
 async function respond(db, data, now, tag) {
-  const { action, token, run, metres, ms, route = 'endless', vehicle = null, crashes = 0 } = data;
+  const { action, token, run, metres, ms, route = 'a406', vehicle = null, crashes = 0 } = data;
   check(typeof token === 'string' && /^[a-f0-9]{32}$/.test(token), 400, 'Invalid rider.');
   const id = createHash('sha256').update(prefix + token).digest('hex').slice(0, 32);
   const day = calendar.format(now);
+  check(typeof route === 'string' && Object.hasOwn(courses, route), 400, 'Unknown route.');
   if (action === 'claim') {
     const plate = normalise(data.plate, day);
     await claim(db, id, plate, tag, now);
@@ -107,48 +104,46 @@ async function respond(db, data, now, tag) {
   }
   if (action === 'profile') return profile(db, id);
 
-  check(typeof route === 'string' && Object.hasOwn(distances, route), 400, 'Unknown route.');
   check(vehicle === null || (typeof vehicle === 'string' && Object.hasOwn(speeds, vehicle)), 400, 'Unknown vehicle.');
-  const timed = route !== 'endless';
   const sessionKey = prefix + 'ride-' + id;
-  const keys = [0, 1, 2, 3].map(n => prefix + (timed ? route + '-' : '') + day + '-' + n);
+  const distance = courses[route].length;
+  // Keep plate and profile keys stable, but separate results by course revision.
+  const keys = [0, 1, 2, 3].map(n => prefix + 'timed-v2-' + route + '-' + distance + '-' + day + '-' + n);
   const key = keys[parseInt(id[0], 16) % keys.length];
   const rider = await profile(db, id);
-  if (action === 'board') return board(db, keys, day, id, rider.alias, timed);
+  if (action === 'board') return board(db, keys, day, id, rider.alias);
   if (action === 'start') {
-    const ride = { run: randomBytes(16).toString('hex'), since: now, route, vehicle };
+    const ride = { run: randomBytes(16).toString('hex'), since: now, route, distance, vehicle };
     await db.set(sessionKey, ride, 86400);
     return { run: ride.run, alias: rider.alias };
   }
   check(action === 'finish' && typeof run === 'string' && /^[a-f0-9]{32}$/.test(run), 400, 'Invalid ride.');
   check(Number.isSafeInteger(metres) && metres > 0, 400, 'Invalid distance.');
-  if (timed) {
-    check(metres === distances[route], 422, 'Finish the full route.');
-    check(Number.isSafeInteger(ms) && ms > 0 && Number.isSafeInteger(crashes) && crashes >= 0 && crashes < 10000,
-      422, 'Invalid finish time.');
-  }
+  check(metres === distance, 422, 'Finish the full route.');
+  check(Number.isSafeInteger(ms) && ms > 0 && Number.isSafeInteger(crashes) && crashes >= 0 && crashes < 10000,
+    422, 'Invalid finish time.');
   await db.change([sessionKey, key], [600, 26 * 3600], ([ride, old]) => {
     check(ride && ride.run === run, 409, 'Ride expired. Start another run.');
-    check((ride.route || 'endless') === route && (ride.vehicle ?? null) === vehicle, 409, 'Route or vehicle changed.');
+    check(ride.route === route && ride.distance === distance && (ride.vehicle ?? null) === vehicle,
+      409, 'Route or vehicle changed.');
     check(rider.plate, 403, 'Claim a plate to post this ride.');
     check(!ride.day || (ride.day === day && ride.metres === metres &&
-      (!timed || (ride.ms === ms && ride.crashes === crashes))), 409, 'Ride already posted.');
+      ride.ms === ms && ride.crashes === crashes), 409, 'Ride already posted.');
     const elapsed = now - ride.since;
     check(elapsed >= 0 && elapsed <= 86400000, 409, 'Ride expired.');
-    const moving = timed ? ms - crashes * 10000 : elapsed + 3000;
-    const mph = vehicle ? speeds[vehicle] : timed ? speeds.r7 : 185;
-    check(moving <= elapsed + 3000 && metres <= (moving / 1000) * mph * 0.44704 + (timed ? 1 : 0),
+    const moving = ms - crashes * 10000;
+    const mph = speeds[vehicle ?? 'r7'];
+    check(moving <= elapsed + 3000 && metres <= (moving / 1000) * mph * 0.44704 + 1,
       422, 'Distance exceeds elapsed time.');
     const prior = old?.[id];
-    const better = !prior || (timed ? ms < prior.ms : metres > (prior.metres ?? prior));
+    const better = !prior || ms < prior.ms;
     check(prior || Object.keys(old || {}).length < 8192, 503, 'Today’s board is full.');
-    const score = { alias: rider.alias, metres, ...(timed && { ms }), ...(vehicle && { vehicle }) };
-    const receipt = { ...ride, day, metres, ...(timed && { ms, crashes }) };
+    const score = { alias: rider.alias, metres, ms, ...(vehicle && { vehicle }) };
+    const receipt = { ...ride, day, metres, ms, crashes };
     return [receipt, { ...old, [id]: better ? score : prior }];
   });
-  const result = await board(db, keys, day, id, rider.alias, timed);
-  check(result.me.rank && (timed ? result.me.ms <= ms : result.me.metres >= metres),
-    503, 'Score not confirmed. Try again.');
+  const result = await board(db, keys, day, id, rider.alias);
+  check(result.me.rank && result.me.ms <= ms, 503, 'Score not confirmed. Try again.');
   return result;
 }
 

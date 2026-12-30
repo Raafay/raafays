@@ -1,10 +1,12 @@
-import { Mesh, scenery, signAtlas, chunkLength } from './scenery.js?v=3';
-import { paints, random } from './ride.js?v=3';
-import { vehicle, dimensions, heads, tails } from './traffic.js?v=3';
-import { vertex, fragment } from './shaders.js?v=3';
+import {sheet} from './livery.js?v=4';
+import {viewOf,tunnelAt} from './track.js?v=4';
+import { Mesh, scenery, signAtlas, chunkLength } from './scenery.js?v=4';
+import { paints, random } from './ride.js?v=4';
+import { vehicle, dimensions, heads, tails } from './traffic.js?v=4';
+import { vertex, fragment } from './shaders.js?v=4';
 
 export class World {
-  constructor(canvas,{sky,trees}) {
+  constructor(canvas,{sky,trees,photos}) {
     const gl=this.gl=canvas.getContext('webgl2',{antialias:true,alpha:false,depth:true,powerPreference:'high-performance'});
     if(!gl)throw new Error('WebGL unavailable');
     this.canvas=canvas;
@@ -30,7 +32,7 @@ export class World {
     for(let i=0;i<noise.length;i++)noise[i]=Math.floor(r()*256);
     const T=gl.TEXTURE_2D;
     const images=[sky,trees,signAtlas(),null,noise];
-    this.route='endless';
+    this.route='a406';
     ['sky','trees','signs','mirrorTex','noiseTex'].forEach((name,i)=>{
       gl.uniform1i(gl.getUniformLocation(prog,name),i);
       gl.activeTexture(gl.TEXTURE0+i);
@@ -49,6 +51,23 @@ export class World {
         gl.generateMipmap(T);
       }
     });
+    this.photos=!!photos;
+    gl.activeTexture(gl.TEXTURE6);
+    gl.uniform1i(gl.getUniformLocation(prog,'fleetTex'),6);
+    gl.bindTexture(T,gl.createTexture());
+    gl.texImage2D(T,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sheet(photos));
+    gl.texParameteri(T,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(T,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(T,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(T,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.generateMipmap(T);
+    gl.activeTexture(gl.TEXTURE5);
+    gl.uniform1i(gl.getUniformLocation(prog,'pathTex'),5);
+    this.routeTexture=gl.createTexture();
+    gl.bindTexture(T,this.routeTexture);
+    gl.texParameteri(T,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+    gl.texParameteri(T,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+    gl.texImage2D(T,0,gl.RGBA32F,512,1,0,gl.RGBA,gl.FLOAT,null);
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
     gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     this.effects=gl.createBuffer();
@@ -65,6 +84,11 @@ export class World {
     if(!this.models.has(id)){
       const raw=vehicle(car.kind,paints[car.paint]),mesh=new Mesh();
       for(let i=0;i<raw.length;i+=6)mesh.data.push(raw[i],raw[i+1],raw[i+2],raw[i+3],raw[i+4],raw[i+5],0,0,0);
+      if(this.photos&&car.kind<3){
+        const [w,h,l]=dimensions[car.kind];
+        mesh.panel(0,0,-l/2-.045,w*1.018,h,parseInt(paints[car.paint].slice(1),16),10,
+          [(car.kind+.001)/3,0,(car.kind+.999)/3,1]);
+      }
       this.models.set(id,this.upload(mesh));
     }
     return this.models.get(id);
@@ -115,7 +139,7 @@ export class World {
     const cars=[],fx=new Mesh();
     for(const c of [...ride.traffic,...ride.opposite]){
       // Northbound vehicles travel through the Dartford tunnels.
-      if(c.z< -9||c.z>420||(c.opposite && ride.route==='m25' && d+c.z<960))continue;
+      if(c.z< -9||c.z>420||(c.opposite && ride.route==='m25' && d+c.z<2907))continue;
       const [width,,length]=dimensions[c.kind],dir=c.opposite?-1:1;
       cars.push({x:c.x,z:c.z,dir,mesh:this.model(c)});
       if(c.z>180)continue;
@@ -136,9 +160,11 @@ export class World {
     const roll=ride.camera?.roll??(ride.lean*.205+Math.sin(d/175)*.012);
     const bounce=t?Math.sin(t*17)*.004+Math.cos(t*26)*.0015:0;
     gl.uniform4f(u.view,2*f/w,2*f/h,ride.camera?1-2*ride.camera.horizon:.135+bounce,roll);
-    gl.uniform4f(u.bend,17*Math.sin(.006*d)+29*Math.sin(.003*d+1.3),
-      .102*Math.cos(.006*d)+.087*Math.cos(.003*d+1.3),
-      2.2*Math.sin(.009*d+.1)+3*Math.sin(.004*d),.0198*Math.cos(.009*d+.1)+.012*Math.cos(.004*d));
+    const pose=viewOf(this.route,d);
+    gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,this.routeTexture);
+    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,512,1,gl.RGBA,gl.FLOAT,pose.data);
+    gl.activeTexture(gl.TEXTURE3);
+    gl.uniform4f(u.bend,0,Math.sin(pose.bearing),tunnelAt(this.route,d)?1:0,pose.slope);
     // A separate framebuffer keeps moving reflections in step with the scene.
     for(const mirror of [true,false]){
       gl.bindTexture(gl.TEXTURE_2D,mirror?null:this.reflection);
