@@ -3,7 +3,7 @@
 // score and a scrambled number for their phone, and nothing else about them.
 // SECRET (signs the tickets) and RUDE (names it won't take) live in Cloudflare, not here.
 const enc = new TextEncoder(), HOUR = 3600000
-const SITE = /^https:\/\/(www\.)?raafays\.(com|co\.uk)$/
+const SITE = /^https:\/\/((www\.)?raafays\.(com|co\.uk)|raafays\.vercel\.app)$/ // raafays.vercel.app is the spare copy of the site
 const hex = b => [...new Uint8Array(b)].map(v => v.toString(16).padStart(2, '0')).join('')
 const sha = async s => hex(await crypto.subtle.digest('SHA-256', enc.encode(s)))
 class Say extends Error { constructor(text, status = 400, about) { super(text); this.status = status; this.about = about } }
