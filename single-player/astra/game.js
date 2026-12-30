@@ -62,7 +62,7 @@ async function boot() {
 boot().catch(error=>{console.error(error);el('start').hidden=true;el('error').hidden=false});
 
 function ui(next) {
-  state=next;document.body.dataset.state=next;
+  state=next;document.body.dataset.state=next;el('game').scrollTop=0;
   el('home').hidden=el('backLink').hidden=next!=='home';
   for(const id of ['score','hud','steering','pause'])el(id).hidden=next!=='riding';
   brake=false;pointer=null;el('brake').classList.remove('down');
@@ -124,9 +124,9 @@ function tick(now){
     notify('Stage '+lastStage+'  ·  '+badge(ride.distance));
   }
   renderTimes.push(lapse);
-  if(renderTimes.length===90){
-    const fps=90/renderTimes.reduce((a,b)=>a+b,0);
-    if(fps<39 && scale>.63){scale*=.85;resize()}
+  if(renderTimes.length===24){
+    const fps=24/renderTimes.reduce((a,b)=>a+b,0);
+    if(fps<34 && scale>.56){scale=Math.max(.54,scale*(fps<20 ? .72 : .87));resize()}
     renderTimes.length=0;
   }
   frame=requestAnimationFrame(tick);
@@ -210,8 +210,14 @@ for(const id of ['left','right','steering']){
   area.onpointerdown=e=>{
     if(state!=='riding'||pointer||e.button!==0)return;
     e.preventDefault();area.setPointerCapture(e.pointerId);
-    pointer={id:e.pointerId,from:e.clientX,x:ride.target,drag:false};
-    step(id==='left'?-1:id==='right'?1:e.clientX<innerWidth/2?-1:1);
+    const touch=pointer={id:e.pointerId,from:e.clientX,x:ride.target,drag:false};
+    const dir=id==='left'?-1:id==='right'?1:e.clientX<innerWidth/2?-1:1;
+    // Let a thumb start a drag on either side without briefly steering the wrong way.
+    touch.tap=()=>{
+      if(pointer===touch&&!touch.drag&&!touch.sent){step(dir);touch.sent=true}
+    };
+    if(id==='steering')setTimeout(touch.tap,75);
+    else touch.tap();
   };
   area.onpointermove=e=>{
     if(!pointer||e.pointerId!==pointer.id||state!=='riding')return;
@@ -220,7 +226,10 @@ for(const id of ['left','right','steering']){
     if(pointer.drag)ride.steer(pointer.x+dx*lane/Math.min(142,innerWidth*.215));
   };
   area.onpointerup=area.onpointercancel=area.onlostpointercapture=e=>{
-    if(pointer&&e.pointerId===pointer.id)pointer=null;
+    if(pointer&&e.pointerId===pointer.id){
+      if(e.type==='pointerup')pointer.tap();
+      pointer=null;
+    }
   };
   if(id!=='steering')area.onclick=e=>{if(!e.detail)step(id==='left'?-1:1)};
 }

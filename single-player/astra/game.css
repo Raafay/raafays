@@ -95,3 +95,17 @@ h2{font-size:2.18rem;letter-spacing:-.045em;line-height:1.12;margin-top:5px}
  dialog{max-height:91dvh}.inner{padding:16px 24px}#stats{margin:10px 0;padding:11px 0}.options{gap:6px;margin-top:10px}.options button,#post{min-height:39px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}#callout.show{opacity:1}}
+/* Focus and browser scroll-to-button must never shift the camera. */
+main,#scene{overflow:hidden;overflow:clip}
+#scene{contain:paint}
+#bike:after{content:"";position:absolute;top:98%;height:40vh;left:0;right:0;background:#03060a}
+@media(max-aspect-ratio:3/5){#scene:after{background:linear-gradient(to top,#03060a 7%,transparent 19%)}}
+@media(max-height:725px) and (orientation:landscape){
+ body[data-state=home] #bike{top:50%}
+ #startPanel{bottom:max(14px,env(safe-area-inset-bottom))}
+}
+@media(max-height:540px) and (orientation:landscape){
+ body[data-state=home] #bike{width:98vh}
+ #startPanel{bottom:max(6px,env(safe-area-inset-bottom))}
+}
+body[data-state=riding] .pad,body[data-state=riding] .icon{backdrop-filter:none;-webkit-backdrop-filter:none}
