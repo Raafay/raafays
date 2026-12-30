@@ -1,6 +1,6 @@
 // A shared clock keeps each fold in place across the two documents.
 function scienceClock(){return (performance.timeOrigin+performance.now())/1000}
-function scienceHeight(w){return w<=620?142:180}
+function scienceHeight(w){return w<=620?166:180}
 function spectrum(ctx,w,h,time,hand){
  const {sin,cos,exp,PI}=Math, t=time, small=w<=620;
  const px=hand?.x??.63,py=hand?.y??.45,power=hand?.strength||0;

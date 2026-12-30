@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Raafays</title>
-<meta name="description" content="Practise phonics and maths, read the latest research, play games together, plan a wedding and explore the goods I source.">
+<meta name="description" content="Primary school practice, daily science news, party games, a wedding planner and the goods I source.">
 <meta name="theme-color" content="#faf9f6">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="raafays.com">
 <meta property="og:title" content="Raafays">
 <meta property="og:description" content="Things I build and goods I source.">
-<meta property="og:image" content="https://raafays.com/preview.jpg?v=edd97ff1ab41">
+<meta property="og:image" content="https://raafays.com/preview.jpg?v=f5d7cc838ad5">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Raafays above ten pictures: letter tiles, an abacus, a wave of light, game characters, hands playing strings of light, a whale, wedding photos, honey jars, a saffron tin and vicuñas.">
+<meta property="og:image:alt" content="Raafays in white on blue, above letter tiles, an abacus, game characters, a jar of honey and a tin of saffron.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath stroke='%233852ed' stroke-linecap='round' stroke-width='6.5' d='M20 4v32M4 20h32M8.7 8.7l22.6 22.6m0-22.6L8.7 31.3'/%3E%3C/svg%3E">
@@ -62,12 +62,6 @@ h1 a:hover .mark{transform:rotate(100deg)}
 .tile p{font-size:clamp(1.0625rem,1.32vw,1.25rem);line-height:1.24;letter-spacing:-.01em;margin-top:.45em;margin-bottom:1.15em;text-wrap:pretty}
 .action,.game-actions{display:inline-flex;align-items:center;justify-content:center;margin-top:auto}
 .action{font-weight:650;color:var(--accent);background:var(--btn);line-height:1.1;min-height:44px;gap:8px;padding:11px 19px;border-radius:100px;transition:box-shadow .3s,transform .3s}
-.phonics{background:radial-gradient(ellipse 59% 120% at 77% 66%,#547dff 0%,#3459f3 55%,transparent 100%),linear-gradient(115deg,#2c47d3,#2a46d4);--accent:#223ebf}
-:is(.phonics,.maths) p{width:40%;max-width:12em}
-.maths{background:radial-gradient(ellipse 59% 120% at 77% 66%,#f97a50 0%,#e2542f 55%,transparent 100%),linear-gradient(115deg,#c93a1c,#c93a1c);--accent:#a92c10}
-.bead{transition:transform .55s cubic-bezier(.3,1.25,.5,1)}
-.letters{left:41%;width:58%;top:50%;bottom:auto;aspect-ratio:350/220;transform:translateY(-50%);overflow:visible;container-type:inline-size}
-.letters svg{width:100%;height:100%;opacity:.94}
 .letter{position:absolute;display:grid;place-items:center;width:31%;aspect-ratio:1;border-radius:20%;font:400 24.5cqw/.98 Read,"Century Gothic",sans-serif;color:#162553;background:linear-gradient(155deg,var(--hi),var(--lo));text-shadow:0 1px 1px #fff8;box-shadow:inset 0 2px 2px #ffffff8c,inset 0 -1px 2px #1000291a,0 1.6cqw 0 var(--edge),0 3.5cqw 4cqw -.7cqw #0b176d80,0 7cqw 7cqw -3cqw #0d198f45;transition:transform .48s cubic-bezier(.16,1.3,.3,1);padding-bottom:3%}
 .letter.s{--hi:#fff0a0;--lo:#ffcf55;--edge:#e5a739;left:6%;top:34%;transform:rotate(-14deg)}
 .letter.a{--hi:#fff;--lo:#f5f3f4;--edge:#cfcee2;left:34.5%;top:13.5%;transform:rotate(-3deg);z-index:1}
@@ -80,7 +74,7 @@ h1 a:hover .mark{transform:rotate(100deg)}
 .science .action,.amber .action,.wedding .action,.air .action{border:1px solid #ffffff5c;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .spectrum{background:radial-gradient(ellipse 55% 63% at 87% 58%,#193b83,transparent),linear-gradient(100deg,#06112b,#061d44)}
 .spectrum canvas{width:100%;height:100%}
-.games{background:#ffca32;color:#1c1242;--accent:#fff;--btn:#1c1242;grid-column:span 13}
+.games{background:#ffca32;color:#1c1242;--accent:#fff;--btn:#1c1242}
 .games h2{font-weight:850;letter-spacing:-.048em}
 .games p{width:44%;max-width:10.6em;text-wrap:balance}
 .players{inset:auto -1px -1px auto;width:min(53%,calc(1.42 * var(--rh)),calc(100% - 292px));overflow:visible}
@@ -88,44 +82,23 @@ h1 a:hover .mark{transform:rotate(100deg)}
 .game-actions{gap:17px}
 #join{position:relative;z-index:2;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px;font-weight:650;height:44px}
 #join:hover{color:#543372}
-.amber{background:#007b77;grid-column:span 11;--accent:#fff;--btn:#0039313b}
+.amber{background:#007b77;--accent:#fff;--btn:#0039313b}
 .ocean{background:#02847d}
 .ocean img{position:absolute;bottom:0;left:0;width:100%;height:93%;object-position:55% center;object-fit:fill;mask-image:linear-gradient(transparent,#000 13%)}
 .ocean::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#003d3c94 0%,#00483d40 34%,transparent 53%)}
 .amber p{width:41%;max-width:9em;text-wrap:balance}
 .amber h2{font-size:clamp(2rem,2.86vw,2.875rem);text-shadow:0 1px 5px #00463240}
-.wedding{background:#050b1a;grid-column:1/-1;--accent:#fff;--btn:#829cdd24}
+.wedding{background:#050b1a;--accent:#fff;--btn:#829cdd24}
 .wedding p{color:#e3ecfd;max-width:15em;text-wrap:balance}
-.lights img{position:absolute;inset:0;object-position:100% 50%}
-.lights::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#050b1a 12%,#050b1ad9 30%,transparent 52%)}
-.air{background:#1e090e;grid-column:1/-1;--accent:#fff;--btn:#dc829c24}
+.lights img,.plucked img{position:absolute;inset:0 0 0 auto;width:76%;object-position:100% 50%}
+.lights::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#050b1a 25%,#050b1ab3 41%,transparent 60%)}
+.air{background:#1e090e;--accent:#fff;--btn:#dc829c24}
 .air p{color:#ffe9e2;max-width:12em;text-wrap:balance}
-.plucked img{position:absolute;inset:0;object-position:100% 50%}
-.shop{grid-column:span 8;min-height:calc(var(--rh)*.92);padding:calc(.82 * var(--pad))}
-.shop h2{font-size:clamp(1.75rem,2.2vw,2.25rem);letter-spacing:-.034em}
-.shop p{font-size:clamp(1rem,1.15vw,1.125rem);margin:.33em 0 0}
-.honey{background:#f3e9d6;color:#352515}
-.products{background:#f3ead7}
-.products img{object-fit:cover;position:absolute;bottom:-5%;height:78%;width:100%;object-position:50% 100%;mix-blend-mode:normal}
-.products::after{content:"";position:absolute;inset:0;background:linear-gradient(#f4ebdb 0%,#f4ebdb 27%,transparent 45%)}
-.layaans{background:#4d0811}
-.threads{position:absolute;inset:0;object-position:50% 89%;filter:brightness(.67) contrast(1.3) saturate(1.4)}
-.saffron::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(121deg,#2a040cf5 0%,#38000bc4 35%,#42021305 75%)}
-.art .tin{position:absolute;width:53%;height:auto;right:4%;bottom:auto;top:27%;z-index:2;transform:rotate(12deg);filter:drop-shadow(0px 12px 10px #180405c4)}
-.karim{background:#65482c}
-.peru img{object-position:50% 61%}
-.peru::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#150e08c4,#2413005e 39%,transparent 68%)}
-.ocean img,.products img,.tin,.peru img,.lights img,.plucked img,.players svg{transition:transform .62s cubic-bezier(.22,1,.36,1)}
+.plucked::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#1e090e 25%,transparent 47%)}
+.ocean img,.lights img,.plucked img,.players svg{transition:transform .62s cubic-bezier(.22,1,.36,1)}
 @media(hover:hover){
  .tile:hover .action{transform:translateY(-2px);box-shadow:0 5px 18px #13193d1c}
- .phonics:hover .s{transform:translate(-4%,-6%) rotate(-19deg)}
- .phonics:hover .a{transform:translateY(-8%) rotate(2deg)}
- .phonics:hover .t{transform:translate(4%,-7%) rotate(20deg)}
- .maths:hover .bead{transform:translateX(-43px)}
- .maths:hover .bead.b{transition-delay:.07s}
- .maths:hover .bead.c{transition-delay:.14s}
- .tile:hover .ocean img,.tile:hover .products img,.tile:hover .peru img,.tile:hover .lights img,.tile:hover .plucked img{transform:scale(1.045)}
- .tile:hover .tin{transform:translateY(-4%) rotate(5deg)}
+ .tile:hover .ocean img,.tile:hover .lights img,.tile:hover .plucked img{transform:scale(1.045)}
  .games:hover .players svg{transform:translateY(-2%) scale(1.045);transform-origin:90% bottom}
 }
 dialog{padding:0;width:min(410px,92vw);border:0;border-radius:26px;box-shadow:0 28px 94px #0f15343d;color:var(--ink);background:var(--paper)}
@@ -142,14 +115,9 @@ dialog label{display:block;line-height:1.35;max-width:18em}
 #hint{color:#575d6a;font-size:.9375rem}
 #hint.error{color:#aa1020}
 @media(min-width:1101px){
- .phonics,.maths,.science{grid-column:span 8;--pad:clamp(22px,1.95vw,31px)}
- .letters{left:46%;width:53%;top:53%}
- :is(.phonics,.maths) p{width:52%;max-width:10.5em}
- .science p{max-width:8.6em}
 }
 @media(min-width:761px) and (max-width:1100px){
  .directory{grid-auto-flow:dense}
- .games{grid-column:1/-1}
  .amber{grid-column:span 12}
 }
 @media(min-width:1101px) and (max-height:880px){
@@ -159,41 +127,24 @@ dialog label{display:block;line-height:1.35;max-width:18em}
  h1{font-size:clamp(3.2rem,6.9svh,3.8rem)}
  .tile h2{font-size:clamp(2.15rem,4.9svh,2.7rem)}
  .tile p{font-size:1.09rem;margin-bottom:.75em}
- .shop h2{font-size:1.8rem}
- .shop p{font-size:1rem;margin-bottom:0}
- .shop .tin{width:47%;top:30%}
- .products img{height:73%}
  .amber h2{font-size:clamp(1.97rem,4.4svh,2.35rem)}
 }
 @media(max-width:1100px){
  :root{--pad:23px;--rh:222px}
  main{width:94%}
- .shop{min-height:198px}
- .shop p{font-size:1rem}
- .shop h2{font-size:1.69rem}
- .tile:not(.shop) p{font-size:1.0625rem}
+ .tile p{font-size:1.0625rem}
  .action{padding-inline:16px}
  .players{width:min(50%,calc(100% - 268px),calc(1.42 * var(--rh)))}
  .amber p{width:40%}
  .ocean img{height:82%}
- .saffron .tin{top:37%;width:58%}
- .products img{height:75%;bottom:-2%}
 }
 @media(min-width:761px) and (max-width:960px){
  :root{--rh:210px;--pad:20px}
  .tile h2{font-size:1.9rem}
- .shop h2{font-size:1.45rem}
- .shop p{max-width:12.5em}
- .shop.karim p{max-width:9em}
- .shop{min-height:190px}
- .shop .tin{top:40%}
- .tile:not(.shop) p{font-size:1rem}
+ .tile p{font-size:1rem}
  .action{padding-inline:14px;font-size:.9375rem}
- .letters{left:44%;width:56%}
- :is(.phonics,.maths) p{width:45%}
  .amber p{width:45%}
  .ocean img{height:78%;width:100%}
- .products img{height:68%;bottom:-2%}
 }
 @media(max-width:760px){
  :root{--pad:clamp(20px,5.6vw,31px);--rh:clamp(184px,48vw,250px);--radius:21px;--gap:11px}
@@ -210,14 +161,10 @@ dialog label{display:block;line-height:1.35;max-width:18em}
  .directory{grid-template-columns:minmax(0,1fr)}
  .tile{grid-column:1}
  .tile h2{font-size:clamp(1.95rem,8.5vw,2.6rem)}
- .tile:not(.shop) p{font-size:clamp(1rem,4.26vw,1.18rem);margin:.4em 0 1em;line-height:1.2}
- .letters{width:56%;left:44%;top:48%}
- :is(.phonics,.maths) p{width:44%;max-width:9.2em;text-wrap:balance}
+ .tile p{font-size:clamp(1rem,4.26vw,1.18rem);margin:.4em 0 1em;line-height:1.2}
  .action{min-height:40px;font-size:.96875rem;padding:10px 16px;gap:6px}
  .games .players{width:min(51%,calc(100% - 182px));bottom:0}
  .games p{width:46%}
- .science p{max-width:9.3em}
- .shop.honey p{max-width:43%;text-wrap:balance}
  .game-actions{gap:8px}
  #join{padding:0 6px}
  .games #join span{display:none}
@@ -227,16 +174,6 @@ dialog label{display:block;line-height:1.35;max-width:18em}
  .wedding p{width:47%;max-width:9.6em}
  .air p{width:47%;max-width:9em}
  .lights::after{background:radial-gradient(ellipse 62% 34% at 42% 17%,#050b1ae6 30%,transparent),linear-gradient(90deg,#050b1ae6 34%,#050b1a73 50%,transparent 62%)}
- .shop{padding:var(--pad);min-height:clamp(143px,37.2vw,198px)}
- .shop h2{font-size:clamp(1.58rem,6.9vw,2rem)}
- .shop p{font-size:clamp(1rem,4vw,1.12rem);max-width:10em}
- .products img{width:60%;height:95%;bottom:0;right:0;object-position:center;mask-image:linear-gradient(90deg,transparent,#000 13%)}
- .products::after{background:linear-gradient(90deg,#f3ebdb 35%,transparent 56%)}
- .art .tin{width:35%;top:8%;right:4%;max-height:88%;object-fit:contain}
- .threads{object-position:50% 89%}
- .saffron::before{background:linear-gradient(90deg,#330515f5 0%,#49030ab5 38%,transparent 78%)}
- .peru img{object-position:50% 65%}
- .peru::before{background:linear-gradient(103deg,#160a00e0,#28150156 59%,transparent 80%)}
 }
 @media(max-width:360px){
  :root{--pad:17px;--radius:18px}
@@ -247,16 +184,12 @@ dialog label{display:block;line-height:1.35;max-width:18em}
  .utility{gap:5px}
  .tile h2{font-size:1.8rem}
  .tile p{line-height:1.18}
- .shop h2{font-size:1.5rem}
- .shop p{width:52%}
  .games .players{width:min(49%,calc(100% - 161px))}
  .game-actions{gap:10px}
  .action{font-size:.9375rem;padding-inline:12px}
  .games p{width:51%}
  .amber p{width:47%}
  .ocean img{width:100%;height:77%}
- .shop.honey p{max-width:44%}
- .products img{height:78%;width:58%;bottom:4%;mask-image:linear-gradient(90deg,transparent,#000 10%)}
  .tagline{text-wrap:pretty}
  .games #join{padding-right:8px}
  .letter{font-size:25cqw}
@@ -265,14 +198,10 @@ dialog label{display:block;line-height:1.35;max-width:18em}
 .directory.list .tile{background:transparent;border-radius:0;border-bottom:1px solid #dcdde0;color:var(--ink);min-height:0;display:flex;flex-flow:row;align-items:center;gap:clamp(16px,2vw,30px);padding:16px 12px}
 .directory.list .tile:hover{background:#142b6b05}
 .list .art{position:relative;inset:auto;transform:none;order:0;flex:0 0 auto;width:96px;height:66px;border-radius:12px;z-index:auto;overflow:hidden}
-.list .letters{background:var(--blue);font-size:22px}
-.list .maths .letters{background:#e2542f}
 .list .players{background:#ffca32;bottom:auto}
 .list .players svg{height:100%;width:auto;position:absolute;bottom:0}
 .list .ocean img{position:static;width:100%;height:100%;object-fit:cover;object-position:85%;mask-image:none}
-.list .products img{width:100%;height:100%;inset:0;mask-image:none}
-.list .products::after,.list .lights::after{display:none}
-.list .tin{inset:9% 0 0 22%;width:56%;max-height:none}
+.list .lights::after{display:none}
 .list .info{display:grid;grid-template-columns:40% 1fr;gap:5%;align-items:center}
 .directory.list h2{font-size:clamp(1.35rem,2.3vw,1.95rem);font-weight:650;text-shadow:none;letter-spacing:-.035em}
 .directory.list .tile p{font-size:1.0625rem;color:#4a5262;width:auto;max-width:none;margin:0}
@@ -284,6 +213,76 @@ dialog label{display:block;line-height:1.35;max-width:18em}
  .list .info{display:block}
  .directory.list h2{font-size:1.21rem}
  .directory.list .tile p{font-size:.9375rem;line-height:1.18;margin:3px 0 0}
+}
+
+/* Primary Education */
+.primary{background:radial-gradient(ellipse 60% 120% at 78% 66%,#547dff 0%,#3459f3 55%,transparent 100%),linear-gradient(115deg,#2c47d3,#2a46d4);--accent:#223ebf}
+.primary p{width:46%;max-width:12em}
+.school{inset:auto 2% 5% auto;width:min(47%,calc(1.2 * var(--rh)));aspect-ratio:300/226;overflow:visible;container-type:inline-size}
+.school svg{position:absolute;right:0;top:0;width:74%;height:auto;overflow:visible}
+.school .letter{width:29%;font-size:22cqw}
+.school .letter.s{left:0;top:auto;bottom:16%}
+.school .letter.a{left:26%;top:auto;bottom:3%;transform:rotate(4deg);z-index:2}
+/* The day's lead story sits over the wave, so the wave steps back behind the words. */
+.science p{max-width:15.5em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.spectrum::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#051430 24%,#051430d1 50%,#05143000 84%)}
+/* The Shop */
+.store{grid-column:1/-1;background:#f3e9d6;color:#352515;gap:26px}
+.store .info{flex:0 0 25%}
+.store .info p{max-width:11em;margin-bottom:0}
+.shelf{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.shelf a{display:grid;grid-template-rows:1fr auto auto;font-weight:650;font-size:1.125rem;line-height:1.2;border-radius:18px}
+.shelf .pic{display:block;min-height:0;border-radius:18px;overflow:hidden;position:relative;margin-bottom:9px;background:#fbf6ea}
+.shelf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .62s cubic-bezier(.22,1,.36,1)}
+.shelf .jars{object-position:50% 100%}
+.shelf .lid{object-fit:contain;padding:7%}
+.shelf .red{background:#5b0c17}
+.shelf .herd{object-position:50% 62%}
+.shelf small{font-size:1rem;font-weight:400;color:#6a543c}
+@media(hover:hover){
+ .primary:hover .letter.s{transform:translate(-4%,-6%) rotate(-19deg)}
+ .primary:hover .letter.a{transform:translateY(-8%) rotate(9deg)}
+ .shelf a:hover img{transform:scale(1.045)}
+}
+@media(min-width:761px) and (max-width:1100px){
+ .store .info{flex-basis:21%}
+ .games .players{width:min(52%,calc(100% - 160px))}
+ .games #join span{display:none}
+ .school{width:42%}
+ .science p{max-width:12.5em}
+ .shelf small{display:none}
+}
+@media(max-width:760px){
+ .primary,.science{min-height:232px}
+ .spectrum::after{background:linear-gradient(90deg,#051430e6 34%,#051430a6 64%,#05143026)}
+ .tile.primary p{width:auto;max-width:none}
+ .school{width:48%;right:3%}
+ .science p{max-width:15em;width:82%}
+ .store{flex-flow:column;gap:15px}
+ .store .info{flex:none}
+ .store .info p{max-width:none}
+ .shelf{flex:none;gap:9px}
+ .shelf a{font-size:.9375rem;align-content:start;grid-template-rows:112px auto}
+ .shelf .pic{border-radius:14px}
+ .shelf small{display:none}
+}
+.list .primary .art{background:var(--blue)}
+.list .school .letter{font-size:20px}
+.list :is(.spectrum,.plucked)::after{display:none}
+.list :is(.lights,.plucked) img{width:100%}
+.directory.list .science p{-webkit-line-clamp:2}
+.directory.list .store{display:block;padding:0}
+.directory.list .store:hover{background:transparent}
+.list .store .info{display:none}
+.list .shelf{display:block}
+.list .shelf a{--gap:clamp(16px,2vw,30px);--rest:calc(100% - 96px - var(--gap));display:grid;grid-template:auto/96px calc(var(--rest)*.45 - var(--gap)) 1fr;align-items:center;column-gap:var(--gap);padding:16px 12px;border-radius:0;font-size:clamp(1.35rem,2.3vw,1.95rem);letter-spacing:-.035em;color:var(--ink)}
+.list .shelf a+a{border-top:1px solid #dcdde0}
+.list .shelf .pic{height:66px;margin:0;border-radius:12px}
+.list .shelf small{display:block;font-size:1.0625rem;letter-spacing:-.01em;color:#4a5262}
+@media(max-width:760px){
+ .list .shelf a{grid-template:auto auto/78px 1fr;align-content:center;column-gap:13px;padding:10px 0;font-size:1.21rem}
+ .list .shelf .pic{grid-row:1/3;height:54px}
+ .list .shelf small{margin:0;font-size:.9375rem;align-self:start}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(forced-colors:active){.tile,.action,.switch,.lock{border:1px solid}.art{visibility:hidden}.switch button[aria-pressed=true]{outline:2px solid}.tile h2 a:focus-visible::after{outline-color:Highlight}}
@@ -335,55 +334,36 @@ dialog label{display:block;line-height:1.35;max-width:18em}
   </header>
 
   <nav class="directory" aria-label="Projects and shops">
-    <section class="tile phonics">
-      <div class="art letters" aria-hidden="true">
-        <svg viewBox="0 0 350 220" fill="none">
-          <g stroke="#fff" stroke-width="4.6" stroke-linecap="round">
-            <path d="M72 59 59 44M89 50 83 27M53 74l-18-6M288 61l9-15m5 25 17-7"/>
-            <path d="M132 186q22 13 46-5m-34 20q23 3 39-9" stroke-width="3.6"/>
-          </g>
-          <path fill="#fff0a9" d="M266 17q2 16 16 18-13 1-16 18-3-16-16-18 14-3 16-18Z"/>
-        </svg>
-        <span class="letter s">s</span><span class="letter a">a</span><span class="letter t">t</span>
-      </div>
-      <div class="info">
-        <h2><a href="phonics/" aria-label="Phonics – Start practice">Phonics</a></h2>
-        <p>Reading and spelling, Reception to Year 6.</p>
-        <span class="action" aria-hidden="true"><svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor"><path d="M3.4 2.8a1.3 1.3 0 0 1 2-1.1l8.1 5.2a1.3 1.3 0 0 1 0 2.2l-8.1 5.2a1.3 1.3 0 0 1-2-1.1Z"/></svg>Start practice</span>
-      </div>
-    </section>
-
-    <section class="tile maths">
-      <div class="art letters" aria-hidden="true">
-        <svg viewBox="0 0 350 220" fill="none" stroke-linecap="round" stroke-linejoin="round" overflow="visible">
+    <section class="tile primary">
+      <div class="art school" aria-hidden="true">
+        <svg viewBox="40 14 282 226" fill="none" stroke-linecap="round" stroke-linejoin="round">
           <defs>
             <g id="bead"><ellipse cy="5" rx="14.5" ry="20" fill="var(--edge)"/><ellipse rx="14.5" ry="20" fill="var(--lo)"/><ellipse cx="-3.5" cy="-6" rx="6.5" ry="9.5" fill="var(--hi)"/></g>
           </defs>
-          <g stroke="#fff" stroke-width="4.6"><path d="M52 40 38 26M66 26 60 5M34 58l-19-5M309 52l14-13m2 28 19-5"/></g>
-          <path fill="#fff0a9" d="M291 5q2 14 14 16-12 1-14 16-2-15-14-16 12-2 14-16Z"/>
           <g transform="rotate(-6 178 122)">
             <ellipse cx="180" cy="222" rx="120" ry="9" fill="#7a1c06" opacity=".28"/>
             <rect x="62" y="44" width="234" height="164" rx="25" stroke="#d7a06c" stroke-width="17"/>
             <path d="M68 86h222M68 126h222M68 166h222" stroke="#ffe3cf" stroke-width="5"/>
-            <g style="--hi:#fff3bd;--lo:#ffd059;--edge:#d99a2c"><use href="#bead" x="89" y="86"/><use href="#bead" x="118" y="86"/><g class="bead a"><use href="#bead" x="190" y="86"/><use href="#bead" x="219" y="86"/></g><use href="#bead" x="269" y="86" class="bead"/></g>
-            <g style="--hi:#fff;--lo:#f1eefb;--edge:#bdb6da"><use href="#bead" x="89" y="126"/><use href="#bead" x="118" y="126"/><use href="#bead" x="147" y="126"/><g class="bead b"><use href="#bead" x="240" y="126"/><use href="#bead" x="269" y="126"/></g></g>
-            <g style="--hi:#c8ffee;--lo:#5fe0c8;--edge:#23a08e"><use href="#bead" x="89" y="166"/><g class="bead c"><use href="#bead" x="182" y="166"/><use href="#bead" x="211" y="166"/><use href="#bead" x="240" y="166"/><use href="#bead" x="269" y="166"/></g></g>
+            <g style="--hi:#fff3bd;--lo:#ffd059;--edge:#d99a2c"><use href="#bead" x="89" y="86"/><use href="#bead" x="118" y="86"/><g><use href="#bead" x="190" y="86"/><use href="#bead" x="219" y="86"/></g><use href="#bead" x="269" y="86"/></g>
+            <g style="--hi:#fff;--lo:#f1eefb;--edge:#bdb6da"><use href="#bead" x="89" y="126"/><use href="#bead" x="118" y="126"/><use href="#bead" x="147" y="126"/><g><use href="#bead" x="240" y="126"/><use href="#bead" x="269" y="126"/></g></g>
+            <g style="--hi:#c8ffee;--lo:#5fe0c8;--edge:#23a08e"><use href="#bead" x="89" y="166"/><g><use href="#bead" x="182" y="166"/><use href="#bead" x="211" y="166"/><use href="#bead" x="240" y="166"/><use href="#bead" x="269" y="166"/></g></g>
             <rect x="62" y="38" width="234" height="164" rx="25" stroke="#fff1de" stroke-width="15"/>
           </g>
         </svg>
+        <span class="letter s">s</span><span class="letter a">a</span>
       </div>
       <div class="info">
-        <h2><a href="maths/" aria-label="Maths – Start practice">Maths</a></h2>
-        <p>Counting to algebra, Reception to Year 6.</p>
-        <span class="action" aria-hidden="true"><svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor"><path d="M3.4 2.8a1.3 1.3 0 0 1 2-1.1l8.1 5.2a1.3 1.3 0 0 1 0 2.2l-8.1 5.2a1.3 1.3 0 0 1-2-1.1Z"/></svg>Start practice</span>
+        <h2><a href="primary/" aria-label="Primary Education – Choose a year">Primary Education</a></h2>
+        <p>Phonics and maths, Reception to Year 6.</p>
+        <span class="action" aria-hidden="true">Choose a year</span>
       </div>
     </section>
 
     <section class="tile science">
       <div class="art spectrum" aria-hidden="true"><canvas></canvas></div>
       <div class="info">
-        <h2><a href="science/">Science</a></h2>
-        <p>Daily research in plain English.</p>
+        <h2><a href="science/">Science News Daily</a></h2>
+        <p id="lead">New research every day, in plain English.</p>
         <a class="action" href="science/#daily"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="M10 5C7.7 3.4 5.4 3 1.8 3v12c3.4 0 5.9.4 8.2 2 2.3-1.6 4.8-2 8.2-2V3C14.6 3 12.3 3.4 10 5Zm0 0v12"/></svg><span id="latest">Read the latest</span></a>
       </div>
     </section>
@@ -447,6 +427,15 @@ dialog label{display:block;line-height:1.35;max-width:18em}
       </div>
     </section>
 
+    <section class="tile wedding">
+      <div class="art lights" aria-hidden="true"><img src="motion/wedding.webp" alt=""></div>
+      <div class="info">
+        <h2><a href="wedding-planner/" aria-label="Wedding Planner – Find suppliers">Wedding Planner</a></h2>
+        <p>91,000 suppliers across the UK, for every culture.</p>
+        <span class="action" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>Find suppliers</span>
+      </div>
+    </section>
+
     <section class="tile amber">
       <div class="art ocean" aria-hidden="true"><img src="motion/ocean.webp" alt=""></div>
       <div class="info">
@@ -457,7 +446,7 @@ dialog label{display:block;line-height:1.35;max-width:18em}
     </section>
 
     <section class="tile air">
-      <div class="art plucked" aria-hidden="true"><picture><source media="(max-width:760px)" srcset="motion/air-strings.webp"><img src="motion/air-strings-wide.webp" alt=""></picture></div>
+      <div class="art plucked" aria-hidden="true"><img src="motion/air-strings.webp" alt=""></div>
       <div class="info">
         <h2><a href="air-strings/" aria-label="Air Strings – Play">Air Strings</a></h2>
         <p>Pull strings out of the air and play them.</p>
@@ -465,36 +454,15 @@ dialog label{display:block;line-height:1.35;max-width:18em}
       </div>
     </section>
 
-    <section class="tile wedding">
-      <div class="art lights" aria-hidden="true"><picture><source media="(max-width:760px)" srcset="motion/wedding.webp"><img src="motion/wedding-wide.webp" alt=""></picture></div>
+    <section class="tile store">
       <div class="info">
-        <h2><a href="wedding-planner/" aria-label="Wedding Planner – Find suppliers">Wedding Planner</a></h2>
-        <p>91,000 suppliers across the UK, for every culture.</p>
-        <span class="action" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>Find suppliers</span>
+        <h2>The Shop</h2>
+        <p>Honey, saffron and wholesale.</p>
       </div>
-    </section>
-
-    <section class="tile shop honey">
-      <div class="art products" aria-hidden="true"><img src="motion/honey.webp" alt=""></div>
-      <div class="info">
-        <h2><a href="https://dnrhoney.com/">D&amp;R Honey</a></h2>
-        <p>Sidr, heather and blossom.</p>
-      </div>
-    </section>
-
-    <section class="tile shop layaans">
-      <div class="art saffron" aria-hidden="true"><img class="threads" src="motion/saffron.webp" alt=""><img class="tin" src="motion/tin.webp" alt=""></div>
-      <div class="info">
-        <h2><a href="https://layaans.com/">Layaans</a></h2>
-        <p>Saffron from Herat.</p>
-      </div>
-    </section>
-
-    <section class="tile shop karim">
-      <div class="art peru" aria-hidden="true"><img src="motion/vicuna.webp" alt=""></div>
-      <div class="info">
-        <h2><a href="https://karimsingleorigin.com/">Karim Single Origin</a></h2>
-        <p>Field notes and wholesale enquiries.</p>
+      <div class="shelf">
+        <a href="https://dnrhoney.com/"><span class="pic"><img class="jars" src="motion/honey.webp" alt=""></span>D&amp;R Honey<small>Sidr, heather and blossom</small></a>
+        <a href="https://layaans.com/"><span class="pic red"><img class="lid" src="motion/tin.webp" alt=""></span>Layaans<small>Saffron from Herat</small></a>
+        <a href="https://karimsingleorigin.com/"><span class="pic"><img class="herd" src="motion/vicuna.webp" alt=""></span>Karim Single Origin<small>Field notes and wholesale</small></a>
       </div>
     </section>
   </nav>
@@ -571,13 +539,17 @@ dialog label{display:block;line-height:1.35;max-width:18em}
   fetch('science/archive.js', {priority:'low'}).then(r => r.ok ? r.text() : '').then(text => {
     const data = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
     const latestDay = data.items.reduce((day,i) => i.d > day ? i.d : day, '');
-    const count = data.items.filter(i => i.d === latestDay).length;
+    const today = data.items.filter(i => i.d === latestDay);
+    const count = today.length;
     if(!count) return;
+    // The strongest pick of the day leads.
+    const [lead] = today.sort((a,b) => (b.p||0)-(a.p||0) || b.r-a.r);
+    document.querySelector('#lead').textContent = lead.t.replace(/[^.?!]$/, '$&.');
     const label = new Intl.DateTimeFormat('en-GB', {day:'numeric',month:'short',timeZone:'UTC'})
       .format(new Date(latestDay + 'T12:00:00Z'));
     const latest = document.querySelector('#latest');
-    latest.textContent = count + (count === 1 ? ' finding' : ' findings') + ' · ' + label;
-    latest.parentElement.setAttribute('aria-label','Read the daily roundup, ' + latest.textContent);
+    latest.textContent = count + (count === 1 ? ' story' : ' stories') + ' · ' + label;
+    latest.parentElement.setAttribute('aria-label','Read today’s science news, ' + latest.textContent);
   }).catch(() => {});
 
   const pupils = document.querySelectorAll('.pupil');
@@ -948,7 +920,7 @@ function loopTheLoop(t){
 // Match the last frame to the first colours of each landing page.
 // A shared clock keeps each fold in place across the two documents.
 function scienceClock(){return (performance.timeOrigin+performance.now())/1000}
-function scienceHeight(w){return w<=620?142:180}
+function scienceHeight(w){return w<=620?166:180}
 function spectrum(ctx,w,h,time,hand){
  const {sin,cos,exp,PI}=Math, t=time, small=w<=620;
  const px=hand?.x??.63,py=hand?.y??.45,power=hand?.strength||0;
@@ -1051,9 +1023,7 @@ function firstLights(t){
 const motion={
  'wedding-planner/':{duration:1000,depart:.78,tones:['0c1733','050b1a'],draw:firstLights,wash:'radial-gradient(ellipse 90% 55% at 50% 44%,#13234a,#050b1a 72%)'},
  'science/':{duration:960,depart:.93,ribbon:true,tones:['061631','061631'],draw:sciencePass,wash:'#061631'},
- 'phonics/':{duration:1380,depart:.61,tones:['fff5e1','f8dfbf'],draw:magnets('phonics','satpinmdgockeurhbfjlvwxyz'),
-  wash:'radial-gradient(ellipse at 34% 23%,#e2ebff,transparent 64%),linear-gradient(160deg,#fffaf0,#f6f8fd 70%)'},
- 'maths/':{duration:1380,depart:.61,tones:['fff5e1','f8dfbf'],draw:magnets('maths','123+456−789×0=½÷5'),
+ 'primary/':{duration:1380,depart:.61,tones:['fff5e1','f8dfbf'],draw:magnets('primary','sat123pin456+dog789='),
   wash:'radial-gradient(ellipse at 34% 23%,#e2ebff,transparent 64%),linear-gradient(160deg,#fffaf0,#f6f8fd 70%)'},
  'https://layaans.com/':{duration:1330,depart:.63,tones:['1c101b','671830'],draw:petalBreeze,
   wash:'radial-gradient(ellipse at 79% 12%,#73252a,transparent 64%),linear-gradient(150deg,#28101a,#490f18 50%,#180907)'},

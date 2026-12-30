@@ -272,16 +272,18 @@ header>.wrap{height:100%;display:grid;grid-template-rows:45px 1fr 46px}
 header .top{height:100%}
 header .word{display:flex;align-items:center;padding:0 0 8px}
 h1{position:relative;font-size:0;line-height:1}
-h1 a{display:block;padding:5px 0}
+h1 a{display:flex;align-items:flex-start;gap:clamp(16px,2vw,24px);padding:5px 0}
 h1 .scienceType{display:block;width:clamp(222px,24vw,281px);height:auto;overflow:visible}
+h1 .newsType{width:clamp(303.5px,32.813vw,384.2px)}
 .srTitle{clip-path:inset(50%);position:absolute;overflow:hidden;height:1px;width:1px;white-space:nowrap}
 header nav{align-self:end}
 .arrived body{animation:none}
 .arrived{background:#061631}
 @media(max-width:620px){
- header{height:142px}
+ header{height:166px}
  header>.wrap{grid-template-rows:39px 1fr 42px}
- header .word{padding:0 0 3px}
+ header .word{padding:0 0 9px}
+ h1 a{flex-flow:column;gap:9px}
  h1 .scienceType{width:clamp(155px,45vw,211px)}
 }
 @media(prefers-reduced-motion:no-preference){
