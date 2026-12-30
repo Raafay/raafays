@@ -1,8 +1,8 @@
 // Canvas renderer for devices without WebGL2. The road profile, assets, vehicles
 // and simulation are shared with the 3D version. Distances are in metres.
-import { random, paints, clamp } from './ride.js';
-import { vehicle, dimensions, heads, tails } from './traffic.js';
-import { signAtlas, scenery } from './scenery.js';
+import { random, paints, clamp } from './ride.js?v=3';
+import { vehicle, dimensions, heads, tails } from './traffic.js?v=3';
+import { signAtlas, signUV, scenery } from './scenery.js?v=3';
 
 function surface(w,h) {
   if(typeof OffscreenCanvas==='function'){
@@ -84,7 +84,7 @@ const sides=[-1,1];
 export class Fallback {
   constructor(canvas,{sky,trees}) {
     this.canvas=canvas; this.ctx=canvas.getContext('2d',{alpha:false});
-    this.sky=sky; this.trees=surface(768,512); this.signs=signAtlas();
+    this.sky=sky; this.trees=surface(768,512); this.signs=signAtlas();this.route='endless';
     const foliage=this.trees.getContext('2d');
     foliage.imageSmoothingQuality='high';foliage.drawImage(trees,0,0,768,512);
     foliage.globalCompositeOperation='source-atop';
@@ -96,7 +96,7 @@ export class Fallback {
     this.white=glow('254,245,216');this.shadow=glow('0,3,9');
   }
   model(car,side=false) {
-    const key=car.kind*10+car.paint;
+    const key=car.kind*paints.length+car.paint;
     let m=this.models.get(key);
     if(!m){m={raw:vehicle(car.kind,paints[car.paint])};this.models.set(key,m);}
     const dir=car.opposite?-1:1, name=side?'side'+dir:'end'+dir;
@@ -104,27 +104,43 @@ export class Fallback {
   }
   foliage(i) {
     if(!this.plants.has(i)) {
-      const all=scenery(i).m.data,list=[];
-      for(let j=0;j<all.length;j+=54) {
+      const {m,detail,features}=scenery(i,this.route),all=m.data,list=[];
+      for(let j=0;j<detail;j+=54) {
         if(all[j+8]!==1)continue;
         const u=all[j+6],v=all[j+7],right=all[j+15],bottom=all[j+25];
         list.push({x:all[j],y:all[j+1],s:120*i+all[j+2],w:all[j+9]-all[j],h:all[j+1]-all[j+19],
           sx:Math.min(u,right)*this.trees.width,sy:v*this.trees.height,
           sw:Math.abs(u-right)*this.trees.width,sh:(bottom-v)*this.trees.height});
       }
-      this.plants.set(i,list);
+      // Route geometry is authored once in metres. Cache the four unique
+      // corners of each structure face for the Canvas painter's pass.
+      for(let j=detail;j<all.length;j+=54){
+        const points=[0,9,18,45].map(k=>({x:all[j+k],y:all[j+k+1],z:all[j+k+2]}));
+        // The river is already under the deck in the background pass. Projecting
+        // these deep slabs over the finished road would paint over the lanes.
+        if(points.every(p=>p.y < -10))continue;
+        const z=points.reduce((a,p)=>a+p.z,0)*.25;
+        const colour='#'+[3,4,5].map(k=>Math.round(255*all[j+k]).toString(16).padStart(2,'0')).join('');
+        features.push({z,points,colour,facade:all[j+8]===2});
+      }
+      this.plants.set(i,{list,features});
     }
     return this.plants.get(i);
   }
   render(ride) {
     const {ctx:c,canvas:{width:w,height:h},sky}=this;
-    const d=ride.distance,t=ride.time,f=Math.max(.61*h,.575*w)*(1-Math.max(0,ride.mph-65)*.00061);
-    const roll=ride.lean*.205+Math.sin(d/175)*.012;
-    const horizon=h*(.4325-(t?Math.sin(17*t)*.002+Math.cos(26*t)*.00075:0));
-    const eye=1.49-Math.abs(ride.lean)*.095;
+    const d=ride.distance,t=ride.time,f=ride.camera?.f||Math.max(.61*h,.575*w)*(1-Math.max(0,ride.mph-65)*.00061);
+    const roll=ride.camera?.roll??(ride.lean*.205+Math.sin(d/175)*.012);
+    const horizon=h*(ride.camera?.horizon??(.4325-(t?Math.sin(17*t)*.002+Math.cos(26*t)*.00075:0)));
+    const eye=ride.camera?.eye??(1.49-Math.abs(ride.lean)*.095);
     const x0=bend(d)+ride.x+ride.lean*.13, y0=hill(d)+eye;
     const dx=.102*Math.cos(.006*d)+.087*Math.cos(.003*d+1.3);
     const dy=.0198*Math.cos(.009*d+.1)+.012*Math.cos(.004*d);
+    if(this.route!==(ride.route||'endless')){
+      this.route=ride.route||'endless';
+      this.plants.clear();
+      this.signs=signAtlas(this.route);
+    }
     const project=z=>{
       const u=f/z;
       return {x:(bend(d+z)-x0-dx*z)*u,y:(y0+dy*z-hill(d+z))*u,u};
@@ -145,7 +161,8 @@ export class Fallback {
     const mist=c.createLinearGradient(0,top-49,0,top+12);
     mist.addColorStop(0,'rgba(131,144,159,0)');mist.addColorStop(1,'#a3acb5');
     rect(-span,top-49,span*2,63,mist);
-    rect(-span,top,span*2,bottom-top+8,'#323f2e');
+    const crossing=this.route==='m25'&&d<960;
+    rect(-span,top,span*2,bottom-top+8,crossing?'#546c7d':'#323f2e');
     const p=[];
     for(let z=390;z>1;z-=Math.min(19,z*.164))p.push(project(z));
     p.push(project(.5));
@@ -156,7 +173,7 @@ export class Fallback {
       c.closePath();c.fill();
     };
     // Grassy banks extend out to the skyline. The sky is also reflected in the wet road.
-    for(const s of sides){
+    if(!crossing)for(const s of sides){
       const x=7+s*15.6;
       ribbon(x,x+75*s,0,1.85,'#303e33');
       ribbon(x,x+11*s,0,1.48,'#39432f');
@@ -195,28 +212,55 @@ export class Fallback {
     }
     c.restore();
     const objects=[],begin=Math.floor(d/120),end=Math.floor((d+385)/120);
+    const projection=new Map();
     for(const key of this.plants.keys())if(key<begin||key>end)this.plants.delete(key);
     for(let i=begin;i<=end;i++){
-      const origin=i*120-d,sector=i%12;
-      for(const tree of this.foliage(i)) {
+      const origin=i*120-d,{list,features}=this.foliage(i);
+      for(const tree of list) {
         const z=tree.s-d;
         if(z<2||z>350||(z>172&&tree.h<5))continue;
         const a=project(z),x=a.x+tree.x*a.u;
         if(x>span||x+tree.w*a.u< -span)continue;
         objects.push({z,tree,a});
       }
-      if(sector<3||sector>7)for(let j=13;j<120;j+=40)objects.push({z:origin+j,lamp:true});
-      if(sector===0||sector===6||sector===10)objects.push({z:origin+(sector===0?46:sector===6?85:96),sign:sector===10?7:Math.floor(i/6)%6});
-      if(sector===3||sector===8)objects.push({z:origin+46,bridge:true});
-      if(sector===4||sector===9)for(let j=4;j<120;j+=8)objects.push({z:origin+j,cone:true});
+      for(const obj of features){
+        const z=origin+obj.z;
+        if(z<1||z>380)continue;
+        if(!obj.points){objects.push({...obj,z});continue;}
+        let min=Infinity,max=-Infinity,bottom=-Infinity;
+        for(const p of obj.points){
+          const depth=Math.max(.4,p.z+origin);
+          let a=projection.get(depth);
+          if(!a){a=project(depth);projection.set(depth,a)}
+          p.X=a.x+p.x*a.u;p.Y=a.y-p.y*a.u;
+          min=Math.min(min,p.X);max=Math.max(max,p.X);bottom=Math.max(bottom,p.Y);
+        }
+        if(min>span||max<-span||bottom<-h||max-min<.1)continue;
+        objects.push({z,face:obj});
+      }
     }
-    for(const car of ride.opposite)objects.push({z:car.z,car});
+    for(const car of ride.opposite){
+      if(crossing&&d+car.z<960)continue;
+      objects.push({z:car.z,car});
+    }
     objects.sort((a,b)=>b.z-a.z);
     for(const obj of objects){
       const {z,tree}=obj;
       if(z<1||z>380)continue;
-      const a=obj.a||project(z),{x,y,u}=a;
       c.globalAlpha=1-Math.pow(z/405,1.56);
+      if(obj.face){
+        const {points:[a,b,e,g],colour,facade}=obj.face;
+        if(facade&&a.z===b.z){
+          c.drawImage(this.signs,512,1792,512,256,a.X,a.Y,b.X-a.X,g.Y-a.Y);
+        }else{
+          quad(a.X,a.Y,b.X,b.Y,e.X,e.Y,g.X,g.Y,facade?'#4d535a':colour);
+          if(facade&&z<155)for(let k=1;k<8;k++){
+            line(a.X,a.Y+(g.Y-a.Y)*k/8,b.X,b.Y+(e.Y-b.Y)*k/8,1,'#a4a4a0');
+          }
+        }
+        continue;
+      }
+      const a=obj.a||project(z),{x,y,u}=a;
       if(tree) {
         c.drawImage(this.trees,tree.sx,tree.sy,tree.sw,tree.sh,x+tree.x*u,y-tree.y*u,tree.w*u,tree.h*u);
       } else if(obj.car) {
@@ -249,10 +293,11 @@ export class Fallback {
         for(const l of [-9.3,7])rect(x+(l-.22)*u,y-7.86*u,.44*u,7.86*u,'#84898b');
         for(const h of [6.37,7.54])rect(x-9.4*u,y-h*u,16.65*u,.29*u,'#454d53');
         for(let j=-9;j<7;j+=.92)rect(x+j*u,y-7.43*u,.094*u,1.17*u,'#575d63');
-        c.drawImage(this.signs,0,obj.sign*256,1024,256,x-5.68*u,y-8.49*u,11.36*u,2.84*u);
+        const [U,V,A,B]=signUV(obj.sign);
+        c.drawImage(this.signs,U*1024,V*2048,(A-U)*1024,(B-V)*2048,x-5.68*u,y-8.49*u,11.36*u,2.84*u);
         if(z>13) {
           c.globalAlpha*=.12;
-          rect(x-5.68*u,y+5.65*u,11.36*u,2.84*u,obj.sign===7?'#030a11':'#04499f');
+          rect(x-5.68*u,y+5.65*u,11.36*u,2.84*u,obj.sign>=12?'#030a11':this.route==='a406'?'#006340':'#04499f');
         }
       }
     }
@@ -301,7 +346,10 @@ export class Fallback {
     if(rear>.8 && rear<100) {
       c.drawImage(this.shadow,X-1.04*w*a.u,Y-a.u*.48,w*a.u*2.08,a.u*.89);
     }
-    if(rear<75 && Math.abs(X/a.u)>w*.5) {
+    // Skip a nearly edge-on side face. From the high chase camera its thin
+    // slices would otherwise protrude above the roof like a vertical fin.
+    const sideWidth=Math.abs(a.x+side*a.u-b.x-side*b.u);
+    if(rear<75 && Math.abs(X/a.u)>w*.5 && sideWidth>Math.max(4,Math.min(14,.22*w*a.u),.115*Math.abs(a.y-b.y))) {
       const model=this.model(car,true),src=model.canvas,n=clamp(Math.ceil((Math.abs(X-bx)+1)/4),1,46);
       let prev=a;
       for(let i=0;i<n;i++) {

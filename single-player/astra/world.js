@@ -1,7 +1,7 @@
-import { Mesh, scenery, signAtlas, chunkLength } from './scenery.js';
-import { paints, random } from './ride.js';
-import { vehicle, dimensions, heads, tails } from './traffic.js';
-import { vertex, fragment } from './shaders.js';
+import { Mesh, scenery, signAtlas, chunkLength } from './scenery.js?v=3';
+import { paints, random } from './ride.js?v=3';
+import { vehicle, dimensions, heads, tails } from './traffic.js?v=3';
+import { vertex, fragment } from './shaders.js?v=3';
 
 export class World {
   constructor(canvas,{sky,trees}) {
@@ -30,10 +30,12 @@ export class World {
     for(let i=0;i<noise.length;i++)noise[i]=Math.floor(r()*256);
     const T=gl.TEXTURE_2D;
     const images=[sky,trees,signAtlas(),null,noise];
+    this.route='endless';
     ['sky','trees','signs','mirrorTex','noiseTex'].forEach((name,i)=>{
       gl.uniform1i(gl.getUniformLocation(prog,name),i);
       gl.activeTexture(gl.TEXTURE0+i);
       const texture=gl.createTexture();
+      if(i===2)this.signTexture=texture;
       gl.bindTexture(T,texture);
       gl.texParameteri(T,gl.TEXTURE_WRAP_S,i===4?gl.REPEAT:gl.CLAMP_TO_EDGE);
       gl.texParameteri(T,gl.TEXTURE_WRAP_T,i===4?gl.REPEAT:gl.CLAMP_TO_EDGE);
@@ -59,7 +61,7 @@ export class World {
     return {buf:b,count:mesh.data.length/9};
   }
   model(car){
-    const id=car.kind*10+car.paint;
+    const id=car.kind*paints.length+car.paint;
     if(!this.models.has(id)){
       const raw=vehicle(car.kind,paints[car.paint]),mesh=new Mesh();
       for(let i=0;i<raw.length;i+=6)mesh.data.push(raw[i],raw[i+1],raw[i+2],raw[i+3],raw[i+4],raw[i+5],0,0,0);
@@ -91,6 +93,15 @@ export class World {
   render(ride) {
     const {gl,u,canvas:{width:w,height:h}}=this;
     const d=ride.distance,t=ride.time;
+    if(ride.route && this.route!==ride.route){
+      this.route=ride.route;
+      for(const c of this.chunks.values()){gl.deleteBuffer(c.floor.buf);gl.deleteBuffer(c.m.buf)}
+      this.chunks.clear();
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D,this.signTexture);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,signAtlas(this.route));
+      gl.generateMipmap(gl.TEXTURE_2D);
+    }
     gl.activeTexture(gl.TEXTURE3);
     if(this.w!==w||this.h!==h)this.resize(w,h);
     const start=Math.floor((d-15)/chunkLength),end=Math.floor((d+452)/chunkLength);
@@ -98,12 +109,13 @@ export class World {
       gl.deleteBuffer(c.floor.buf);gl.deleteBuffer(c.m.buf);this.chunks.delete(i);
     }
     for(let i=start;i<=end;i++)if(!this.chunks.has(i)){
-      const {m,floor}=scenery(i);
+      const {m,floor}=scenery(i,this.route);
       this.chunks.set(i,{m:this.upload(m),floor:this.upload(floor)});
     }
     const cars=[],fx=new Mesh();
     for(const c of [...ride.traffic,...ride.opposite]){
-      if(c.z< -9||c.z>420)continue;
+      // Northbound vehicles travel through the Dartford tunnels.
+      if(c.z< -9||c.z>420||(c.opposite && ride.route==='m25' && d+c.z<960))continue;
       const [width,,length]=dimensions[c.kind],dir=c.opposite?-1:1;
       cars.push({x:c.x,z:c.z,dir,mesh:this.model(c)});
       if(c.z>180)continue;
@@ -120,10 +132,10 @@ export class World {
       }
     }
     const effects=this.upload(fx,this.effects);
-    const f=Math.max(.61*h,.575*w)*(1-Math.max(0,ride.mph-65)*.00061);
-    const roll=ride.lean*.205+Math.sin(d/175)*.012;
+    const f=ride.camera?.f||Math.max(.61*h,.575*w)*(1-Math.max(0,ride.mph-65)*.00061);
+    const roll=ride.camera?.roll??(ride.lean*.205+Math.sin(d/175)*.012);
     const bounce=t?Math.sin(t*17)*.004+Math.cos(t*26)*.0015:0;
-    gl.uniform4f(u.view,2*f/w,2*f/h,.135+bounce,roll);
+    gl.uniform4f(u.view,2*f/w,2*f/h,ride.camera?1-2*ride.camera.horizon:.135+bounce,roll);
     gl.uniform4f(u.bend,17*Math.sin(.006*d)+29*Math.sin(.003*d+1.3),
       .102*Math.cos(.006*d)+.087*Math.cos(.003*d+1.3),
       2.2*Math.sin(.009*d+.1)+3*Math.sin(.004*d),.0198*Math.cos(.009*d+.1)+.012*Math.cos(.004*d));
@@ -134,7 +146,7 @@ export class World {
       const W=mirror?this.rw:w,H=mirror?this.rh:h;
       gl.viewport(0,0,W,H);gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.uniform2f(u.resolution,W,H);
-      gl.uniform4f(u.camera,ride.x+ride.lean*.13,1.49-Math.abs(ride.lean)*.095,d,mirror?-1:1);
+      gl.uniform4f(u.camera,ride.x+ride.lean*.13,ride.camera?.eye??(1.49-Math.abs(ride.lean)*.095),d,mirror?-1:1);
       this.draw(this.sky,0,0);
       if(!mirror)for(const [i,chunk] of this.chunks)this.draw(chunk.floor,0,i*chunkLength-d);
       for(const [i,chunk] of this.chunks)if(!mirror||i*chunkLength-d<270)this.draw(chunk.m,0,i*chunkLength-d);

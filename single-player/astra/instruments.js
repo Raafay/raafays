@@ -1,4 +1,4 @@
-import { drive, clamp, random } from './ride.js';
+import { clamp, random } from './ride.js?v=3';
 
 export class Cockpit {
   constructor() {
@@ -20,16 +20,16 @@ export class Cockpit {
     this.rain.canvas.width=innerWidth;this.rain.canvas.height=innerHeight;
   }
   paint(ride,dt,riding) {
-    const t=ride.time,lean=ride.lean;
-    const {rpm,gear}=drive(ride.mph);
+    const t=ride.time,lean=ride.lean*(ride.spec.bike?1:.32);
+    const {rpm,gear}=ride;
     const speed=Math.floor(ride.mph);
-    const key=riding?speed:0;
+    const key=riding?[speed,gear,Math.floor(rpm/400)].join('-'):'park';
     if(key!==this.speed) {
       this.speed=key;
       const c=this.ctx;
       c.fillStyle='#091521';c.fillRect(0,0,388,166);
       for(let i=0;i<30;i++){
-        c.fillStyle=i>Math.floor((riding?rpm:1600)/440)?'#263447':i>24?'#ff4838':i>21?'#ffcf29':'#93dafc';
+        c.fillStyle=i>Math.floor((riding?rpm:1600)*29/ride.spec.red)?'#263447':i>24?'#ff4838':i>21?'#ffcf29':'#93dafc';
         c.fillRect(15+i*12,12,9,14);
       }
       c.textAlign='left';c.fillStyle='#75aac6';c.font='bold 20px Arial';
@@ -37,7 +37,7 @@ export class Cockpit {
       c.fillStyle=riding?'#ffdc49':'#66ffbf';c.font='bold 77px Arial';
       c.fillText(riding?gear:'N',18,133);
       c.fillStyle='#eef5ff';c.font='italic 900 110px Arial';c.textAlign='right';
-      c.fillText(key,286,131);c.fillStyle='#a9ccdd';c.font='bold 27px Arial';c.fillText('MPH',368,129);
+      c.fillText(riding?speed:0,286,131);c.fillStyle='#a9ccdd';c.font='bold 27px Arial';c.fillText('MPH',368,129);
       c.fillStyle='#507486';c.fillRect(19,148,350,2);
     }
     this.bike.style.transform='translate('+(-50-lean*3.4)+'%,'+(riding?Math.sin(t*32)*.18+Math.sin(t*12)*.3:0)+'%) rotate('+(lean*5.4)+'deg)';

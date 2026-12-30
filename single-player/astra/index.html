@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#090e15">
-<meta name="description" content="Ride the M62 through the Pennines in the rain. Dodge traffic on an endless motorway and compete for today’s longest run.">
+<meta name="description" content="Six bikes and cars. Race the A406, lap the M25 or ride the M62 in the rain.">
 <title>M62 Rush · Raafays</title>
 <meta property="og:title" content="M62 Rush · Raafays">
-<meta property="og:description" content="How far can you ride? Set a distance on today’s M62 leaderboard.">
+<meta property="og:description" content="Set the fastest time or go the distance on the endless M62.">
 <meta property="og:image" content="https://raafays.com/single-player/astra/cover.webp">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect rx='8' width='40' height='40' fill='%23090e15'/%3E%3Cpath d='M4 31l8-22h6l-8 22m0 0M13 31l8-22h6l-8 22M22 31l8-22h6l-8 22' fill='%23ffd339'/%3E%3C/svg%3E">
 <link rel="preload" as="image" href="bike.webp">
 <link rel="preload" as="image" href="sky.webp">
 <link rel="preload" as="image" href="trees.webp">
-<link rel="stylesheet" href="game.css?v=2">
+<link rel="stylesheet" href="game.css?v=3">
 </head>
 <body data-state="home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -27,7 +27,7 @@
 <main id="game">
   <div id="scene" aria-hidden="true">
     <canvas id="road"></canvas>
-    <div class="glass"></div>
+    <canvas id="film" hidden></canvas><div id="beam"></div><div class="glass"></div>
     <div id="bike"><img src="bike.webp" alt="" draggable="false"><canvas id="dash" width="388" height="166"></canvas></div>
     <canvas id="spray"></canvas>
   </div>
@@ -36,10 +36,12 @@
   <nav>
     <a id="backLink" class="back" href="../"><svg><use href="#back"/></svg>Single player</a>
     <div id="score" hidden>
-      <b><span id="miles">0.00</span> <small>mi</small></b>
+      <b><span id="miles">0.00</span> <small id="unit">mi</small></b>
       <span id="level">Stage 1</span>
     </div>
     <div class="controls">
+      <button id="plateButton" class="secondary">Set plate</button>
+      <button id="camera" class="icon" aria-label="Switch camera" hidden><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg></button>
       <button class="icon" id="sound" aria-label="Mute sound"><svg><use href="#volume"/></svg></button>
       <button class="icon" id="pause" aria-label="Pause" hidden><svg><path d="M8 5v14M16 5v14" stroke-width="3"/></svg></button>
     </div>
@@ -64,31 +66,64 @@
       <p>Made by 6.3 Astra Pro</p>
     </div>
     <div id="startPanel">
+      <div id="setup">
+        <button id="garage"><small id="garageLabel">Garage</small><b id="carLabel">R7</b></button>
+        <button id="course"><small id="routeType">Endless</small><b id="routeLabel">M62</b></button>
+        <button id="gearbox"><small>Gearbox</small><b id="gearLabel">Auto</b></button>
+      </div>
       <div class="actions">
         <button class="primary" id="start" disabled><span>Loading</span><svg><use href="#arrow"/></svg></button>
         <button class="secondary" id="ranks"><svg><use href="#trophy"/></svg>Leaderboard</button>
       </div>
-      <p class="instructions touch">Tap either side or drag to steer. Hold the brake to slow down.</p>
-      <p class="instructions keys">Use ← → or A D to steer. Hold ↓ to brake.</p>
+      <p class="instructions touch">Hold and drag to steer. Pull down to brake.</p>
+      <p class="instructions keys">Drag or use ← → to steer. Hold ↓ to brake.</p>
       <p id="error" hidden role="alert">Couldn’t load the road. <button onclick="location.reload()">Retry</button></p>
     </div>
   </section>
   <section id="hud" hidden>
     <div id="best"></div>
     <div id="callout" aria-live="polite"></div>
+    <div id="speed" hidden></div>
     <div class="pads">
-      <button class="pad" id="left" aria-label="Steer left"><svg><use href="#back"/></svg></button>
+      <button class="pad" id="horn" aria-label="Horn" title="Horn (H)"><svg viewBox="0 0 24 24"><path d="m3 11 12-5v12L3 14zM4 15l2 5h3l-1-5m11-3h3m-4-4 2-2m-2 10 2 2"/></svg></button>
+      <button class="pad" id="low" hidden aria-label="Shift down">−</button>
       <button class="pad" id="brake">Brake</button>
-      <button class="pad" id="right" aria-label="Steer right"><svg><use href="#back"/></svg></button>
+      <button class="pad" id="high" hidden aria-label="Shift up">+</button>
+      <button class="pad" id="lights" aria-label="Flash headlights" title="Flash headlights (F)"><svg viewBox="0 0 24 24"><path d="M11 5q11-1 11 7t-11 7q-3-7 0-14ZM2 7h5m-6 5h5m-4 5h5"/></svg></button>
     </div>
   </section>
   <div id="flash" aria-hidden="true"></div>
+  <video id="video" playsinline hidden></video>
+  <button id="skip" class="secondary" hidden>Skip replay</button>
+  <div id="blockade" aria-hidden="true" hidden></div>
 </main>
 <dialog id="panel" aria-labelledby="heading">
   <div class="inner">
     <div class="kicker" id="kicker">M62 Rush</div>
     <h2 id="heading">Paused</h2>
     <button id="closeDialog" class="icon" aria-label="Back" hidden><svg><use href="#close"/></svg></button>
+    <div id="studio" hidden>
+      <div class="turntable">
+        <canvas id="model" aria-label="Drag to rotate the 3D model"></canvas>
+        <button id="prev" aria-label="Previous vehicle"><svg><use href="#back"/></svg></button>
+        <button id="next" aria-label="Next vehicle"><svg><use href="#back"/></svg></button>
+      </div>
+      <div id="pips"></div>
+      <h3 id="carName"></h3>
+      <p id="engine"></p>
+      <div class="pair"><b id="maxSpeed"></b><button id="rev" class="secondary"><svg><use href="#volume"/></svg>Rev</button></div>
+      <p id="progress"></p>
+      <progress id="xp" max="1"></progress>
+      <button id="select" class="primary">Select</button>
+    </div>
+    <div id="maps" hidden></div>
+    <form id="plateForm" hidden>
+      <p id="plateCopy">Make up a current UK plate. It will be public when you post a score.</p>
+      <input id="plate" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="AB12 CDE" aria-label="UK plate" required>
+      <p id="plateError" role="alert"></p>
+      <button id="claim" class="primary">Claim plate</button>
+      <p id="privacy"></p>
+    </form>
     <div id="stats" hidden></div>
     <div id="board" hidden>
       <div class="switch">
@@ -99,16 +134,19 @@
       <p id="boardNote"></p>
     </div>
     <div id="finish" hidden>
+      <p id="unlock"></p>
+      <div id="playback"><button id="watch">Replay crash</button><a id="download" hidden>Save video</a></div>
       <p id="rankStatus" aria-live="polite"></p>
-      <button id="post" class="secondary"><svg><use href="#trophy"/></svg>Post distance</button>
+      <button id="post" class="secondary">Post score</button>
     </div>
-    <div class="options">
+    <div class="options" id="options">
       <button id="go" class="primary">Resume</button>
       <button id="viewBoard" class="secondary">Leaderboard</button>
       <button id="leave">Main menu</button>
     </div>
+    <p id="help" hidden></p>
   </div>
 </dialog>
-<script type="module" src="game.js?v=2"></script>
+<script type="module" src="game.js?v=3"></script>
 </body>
 </html>

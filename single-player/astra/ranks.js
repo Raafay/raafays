@@ -1,4 +1,5 @@
-import { miles } from './ride.js';
+import {clock,routes,vehicleById} from './specs.js?v=3';
+import { miles } from './ride.js?v=3';
 
 export function read(key, fallback) {
   try {return JSON.parse(localStorage.getItem('rush-v1-'+key))??fallback}
@@ -23,61 +24,72 @@ export async function api(action,fields={}) {
     return data;
   } finally {clearTimeout(timer)}
 }
-export const historyList=read('history',[]);
-export function record(metres){
-  const item={metres,date:Date.now()};
-  historyList.push(item);historyList.sort((a,b)=>b.metres-a.metres);
-  const rank=historyList.indexOf(item)+1;
-  historyList.splice(20);
-  save('history',historyList);
+export function historyList(route){
+  return read(route==='endless'?'history':'times-'+route,[]);
+}
+export function record(route,{metres,ms,vehicle}){
+  const list=historyList(route),item={metres,ms,vehicle,date:Date.now()};
+  list.push(item);list.sort((a,b)=>routes[route].length?a.ms-b.ms:b.metres-a.metres);
+  const rank=list.indexOf(item)+1;
+  save(route==='endless'?'history':'times-'+route,list.slice(0,20));
   return rank;
 }
 const el=id=>document.getElementById(id);
 const rows=el('rows');
-function row(rank,title,metres,you=false) {
-  const item=document.createElement('div');
-  item.className='entry'+(you?' mine':'');
-  for(const [i,txt] of ['#'+rank,title,miles(metres)+' mi'].entries()){
-    const cell=document.createElement(i===2?'b':'span');
-    cell.textContent=txt;item.append(cell);
-  }
-  rows.append(item);
-}
-function message(text){
-  const p=document.createElement('p');p.className='empty';p.textContent=text;
-  rows.replaceChildren(p);
-}
-let seq=0;
-export async function showBoard(local=false,data=null){
+let seq=0,selected;
+export async function showBoard(route,local=false,data=null){
   const request=++seq;
+  selected=route;
+  const timed=!!routes[route].length;
+  const unit=timed?'times':'distances';
+  function row(rank,title,e,you=false) {
+    const item=document.createElement('div');
+    item.className='entry'+(you?' mine':'');
+    const value=timed?clock(e.ms,true):miles(e.metres)+' mi';
+    for(const [i,txt] of ['#'+rank,title,value].entries()){
+      const cell=document.createElement(i===2?'b':'span');
+      cell.textContent=txt;item.append(cell);
+      if(i===1&&e.vehicle){
+        const car=document.createElement('small');
+        car.textContent=vehicleById(e.vehicle).name;
+        cell.append(car);
+      }
+    }
+    rows.append(item);
+  }
+  function message(text){
+    const p=document.createElement('p');p.className='empty';p.textContent=text;
+    rows.replaceChildren(p);
+  }
   el('today').setAttribute('aria-pressed',String(!local));
   el('device').setAttribute('aria-pressed',String(local));
   rows.replaceChildren();el('boardNote').textContent='';
   if(local) {
-    for(const [i,{metres,date}] of historyList.entries()){
-      row(i+1,new Date(date).toLocaleString('en-GB',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}),metres);
+    const list=historyList(route);
+    for(const [i,e] of list.entries()){
+      row(i+1,new Date(e.date).toLocaleString('en-GB',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}),e);
     }
-    if(!historyList.length)message('Finish a ride to set your first distance.');
-    el('boardNote').textContent='Your 20 best rides on this device.';
+    if(!list.length)message('Complete a run to set your first '+(timed?'time.':'distance.'));
+    el('boardNote').textContent='Your 20 best '+unit+' on this device.';
     return;
   }
-  message('Checking today’s distances…');
+  message('Checking today’s '+unit+'…');
   try {
-    const board=data||await api('board');
+    const board=data||await api('board',{route});
     if(request!==seq)return;
     rows.replaceChildren();
     let found=false;
     for(const e of board.top){
       const mine=e.alias===board.me.alias;
       if(mine)found=true;
-      row(e.rank,e.alias+(mine?' · You':''),e.metres,mine);
+      row(e.rank,e.alias+(mine?' · You':''),e,mine);
     }
-    if(!found&&board.me.rank)row(board.me.rank,board.me.alias+' · You',board.me.metres,true);
-    if(!board.count)message('No distances posted yet. Set the first one.');
-    el('boardNote').textContent='Your rider is '+board.me.alias+'. Rankings reset at midnight UK time.';
+    if(!found&&board.me.rank)row(board.me.rank,board.me.alias+' · You',board.me,true);
+    if(!board.count)message('No '+unit+' posted yet. Set the first one.');
+    el('boardNote').textContent=(timed?'Fastest finish':'Longest distance')+' wins. Resets at midnight UK time.';
   }catch{
-    if(request===seq)message('Today’s leaderboard is unavailable. Your own distances are under My rides.');
+    if(request===seq)message('Today’s leaderboard is unavailable. Check My rides for your own scores.');
   }
 }
-el('today').onclick=()=>showBoard();
-el('device').onclick=()=>showBoard(true);
+el('today').onclick=()=>showBoard(selected);
+el('device').onclick=()=>showBoard(selected,true);
