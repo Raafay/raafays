@@ -27,7 +27,7 @@ export class Traffic {
   }
 
   reset(s) {
-    this.all = []; this.other = []; this.events = []; this.edge = [s + 150, s + 190, s + 240]; this.otherEdge = [s - 100, s - 60, s - 140]; this.nextEvent = s + 2300; this.lastEvent = ''; this.id = 0; this.cones = []
+    this.all = []; this.other = []; this.events = []; this.edge = [s + 115, s + 150, s + 200]; this.otherEdge = [s - 100, s - 60, s - 140]; this.nextEvent = s + 2300; this.lastEvent = ''; this.id = 0; this.cones = []
   }
 
   make(type, o) {

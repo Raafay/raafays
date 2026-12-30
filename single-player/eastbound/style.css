@@ -29,8 +29,9 @@ body[data-at=ride] #ride{opacity:1}
 #hold{pointer-events:auto;position:absolute;top:calc(var(--safe-t) + 10px);right:calc(var(--safe-r) + 12px);width:48px;height:48px;border-radius:50%;background:#0d10134d}
 #hold svg{width:24px;height:24px;display:block;margin:auto}
 #say{position:absolute;left:0;right:0;top:calc(var(--safe-t) + 138px);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:clamp(1.25rem,5vmin,1.75rem);text-shadow:0 1px 9px #000a}
-#say span{animation:rise .95s forwards}
-#say .good{color:#ffd200}
+#say span{animation:rise 1.9s forwards}
+#say .good{color:#ffd200;animation-duration:.95s}
+#say .long{animation-duration:3.4s}
 @keyframes rise{0%{opacity:0;transform:translateY(12px) scale(.86)}16%{opacity:1;transform:none}70%{opacity:1}to{opacity:0;transform:translateY(-16px)}}
 #sign{position:absolute;left:50%;top:calc(var(--safe-t) + 78px);font-size:clamp(1.3rem,5.4vmin,2rem);transform:translate(-50%,-26px);opacity:0;transition:opacity .3s,transform .5s cubic-bezier(.2,.9,.2,1);white-space:nowrap}
 #sign.on{opacity:1;transform:translate(-50%,0)}
@@ -102,4 +103,4 @@ dialog .note{margin-top:14px}
  .big{font-size:3.4rem}.card{gap:9px}#sign{top:12px}#say{top:66px}.main{min-height:50px}
  #over .card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:28px;max-width:46rem;justify-items:center;align-items:center;grid-auto-flow:dense}#over .card>*{grid-column:1}#over .board,#over form{grid-column:2;grid-row:1/span 5;align-self:center}#over .board{padding:12px 18px;font-size:1.125rem}#over .board li{padding:3.500px 0}
 }
-@media(prefers-reduced-motion:reduce){#say span{animation-duration:.95s}.main,#sign,#times{transition:none}}
+@media(prefers-reduced-motion:reduce){.main,#sign,#times{transition:none}}

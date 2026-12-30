@@ -86,12 +86,12 @@ function look(dt) {
 }
 
 // ---------- what shows on screen ----------
-const say = (text, good) => { const box = $('#say'), s = document.createElement('span'); s.textContent = text; if (good) s.className = 'good'; box.append(s); while (box.children.length > 2) box.firstChild.remove(); s.addEventListener('animationend', () => s.remove()) }
+const say = (text, kind) => { const box = $('#say'), s = document.createElement('span'); s.textContent = text; s.className = kind || ''; box.append(s); while (box.children.length > 2) box.firstChild.remove(); s.addEventListener('animationend', () => s.remove()) }
 let signOff = 0
 const plate = (el, k) => { el.querySelector('i').textContent = k.j; el.querySelector('span').textContent = k.name }
 function news() {
   for (const n of rider.news) {
-    if (n.kind === 'near') { say(`${n.two ? 'Between two ' : ''}+${n.won}`, true); sound.tick(n.two); if (!still) navigator.vibrate?.(n.two ? 22 : 9) }
+    if (n.kind === 'near') { say(`${n.two ? 'Between two ' : ''}+${n.won}`, 'good'); sound.tick(n.two); if (!still) navigator.vibrate?.(n.two ? 22 : 9) }
     else if (n.kind === 'junction') { plate($('#sign'), n.stage.k); $('#sign').classList.add('on'); clearTimeout(signOff); signOff = setTimeout(() => $('#sign').classList.remove('on'), 2600) }
     else if (n.kind === 'off') say(n.why === 'works' ? 'This lane is shut. No points' : 'No points at the side')
     else if (n.kind === 'clip' || n.kind === 'scrape' || n.kind === 'cone') { sound.clip(); navigator.vibrate?.(40) }
@@ -134,15 +134,16 @@ function start() {
   if (at === 'load') return
   sound.on = !mine.mute; sound.start(); sound.wake(); sound.fade(sound.on ? .85 : 0); tilt.zero = null; tilt.now = 0
   engine.route = new Route(); rider.reset(60); rider.v = 30; engine.traffic.reset(rider.s); engine.route.send(engine.frame, rider.s); clockNow = Math.max(clockNow, 1); frozen = false; held = false; endAt = 0; wet = .66; hand.id = null; hand.brake = 0; fingers.clear(); keys.clear(); shownPoints = -1; shownTimes = 0; hud(); $('#say').textContent = ''; $('#over').hidden = true; $('#pause').hidden = true; $('#hold').hidden = false; go('ride'); document.activeElement?.blur(); scores.begin()
-  if (!mine.rides) setTimeout(() => at === 'ride' && say(guide()), 500); scores.keep({ rides: (mine.rides || 0) + 1 })
-  try { navigator.wakeLock?.request('screen').catch(() => { }) } catch { }
+  if (!mine.rides) setTimeout(() => at === 'ride' && say(guide(), 'long'), 500); scores.keep({ rides: (mine.rides || 0) + 1 })
+  awake()
 }
+function awake() { try { navigator.wakeLock?.request('screen').catch(() => { }) } catch { } } // keep the screen on while riding
 function crashed() {
   sound.crash(); navigator.vibrate?.([90, 40, 160]); endAt = clockNow + 1.9; $('#hold').hidden = true; go('over'); $('#sign').classList.remove('on')
   run = { points: Math.floor(rider.points), secs: +rider.t.toFixed(1), metres: Math.round(rider.s - rider.from), top: Math.round(rider.top / MPH), level: rider.level, passes: rider.passes }
 }
 function hold() { if (at !== 'ride' || held || rider.down) return; held = true; keys.clear(); hand.id = null; hand.brake = 0; fingers.clear(); sound.sleep(); $('#pause').hidden = false; $('#carry').focus({ preventScroll: true }) }
-function carryOn() { if (!held) return; held = false; $('#pause').hidden = true; sound.wake(); rider.aim = rider.x; tilt.zero = null; document.activeElement?.blur() }
+function carryOn() { if (!held) return; held = false; $('#pause').hidden = true; sound.wake(); awake(); rider.aim = rider.x; tilt.zero = null; document.activeElement?.blur() }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (at === 'ride') hold(); else sound.sleep() } else if (!held) sound.wake() })
 
 // ---------- afterwards ----------
