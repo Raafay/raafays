@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090e15">
+<title>Single Player · Raafays</title>
+<meta name="description" content="Play solo games on Raafays. Start with M62 Rush, an endless motorbike ride through the Pennines.">
+<meta property="og:image" content="https://raafays.com/single-player/astra/cover.webp">
+<style>
+@font-face{font-family:Gabarito;src:url(../fonts/gabarito.woff2) format('woff2');font-weight:400 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#090e15;color:white;font:100%/1.3 Gabarito,Arial,sans-serif}
+main{width:min(92%,1000px);margin:0 auto;padding:max(3vh,env(safe-area-inset-top)) 0 max(4vh,env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+nav a{display:inline-flex;align-items:center;gap:8px;font-size:1.025rem;height:44px}
+nav svg{width:16px;height:16px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(2.9rem,6.4vw,5rem);line-height:1.05;letter-spacing:-.055em;margin:clamp(24px,5vh,60px) 0 clamp(20px,4vh,34px)}
+article a{display:flex;position:relative;align-items:end;overflow:hidden;isolation:isolate;border-radius:26px;background:#182536;min-height:clamp(420px,61vh,615px);padding:clamp(25px,4vw,45px)}
+img,article a:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+article a:after{content:"";background:linear-gradient(0deg,#040815f5,transparent 60%),linear-gradient(65deg,#00061170,transparent 65%)}
+img{transition:transform .65s cubic-bezier(.2,.7,.4,1)}
+a:focus-visible{outline:3px solid #ffda35;outline-offset:5px}
+h2{font-size:clamp(2.55rem,6vw,4.1rem);letter-spacing:-.055em;font-style:italic;font-weight:900;line-height:1.1}
+h2 em{color:#ffda35}
+p{font-size:clamp(1rem,2.1vw,1.23rem);margin:.5em 0 .8em;max-width:25em;text-wrap:balance}
+small{font-size:.98rem;color:#cad4df}
+span{display:flex;align-items:center;gap:15px;font-size:1.19rem;font-weight:700;color:#0e1520;background:#ffda35;border-radius:16px;padding:16px 27px;margin:0 0 0 auto}
+@media(hover:hover){article a:hover img{transform:scale(1.035)}}
+@media(max-width:640px){article a{align-items:start;flex-flow:column;justify-content:end;min-height:min(68svh,565px);border-radius:20px}span{margin:24px 0 0;font-size:1.05rem;padding:14px 22px}article a:after{background:linear-gradient(0deg,#050a12 1%,#071220cb 28%,transparent 73%)}}
+@media(prefers-reduced-motion:reduce){img{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2 5 8l6 6" stroke="currentColor" fill="none" stroke-width="2.3" stroke-linecap="round"/></svg>Raafays</a></nav>
+<h1>Single Player</h1>
+<article>
+ <a href="astra/">
+  <img src="astra/cover.webp" alt="">
+  <div>
+   <h2>M62 <em>Rush</em></h2>
+   <p>Ride through the Pennines. How far can you go before the traffic catches you out?</p>
+   <small>Made by 6.3 Astra Pro</small>
+  </div>
+  <span>Play <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" stroke="currentColor" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+ </a>
+</article>
+</main>
+</body>
+</html>
