@@ -1,0 +1,95 @@
+/* Number plates, the plate dialogs and the ranking. Goes with the game's own style.css, which brings the Signs lettering. */
+.reg{display:inline-block;line-height:0;vertical-align:middle}
+.reg svg{display:block;width:100%;height:auto}
+
+/* ---------- the dialogs ---------- */
+dialog.pl{--blue:#0b5fae;--green:#00693e;--ink:#0d1013;--amber:#ffd200;border:0;padding:0;width:min(27rem,calc(100vw - 28px));max-height:calc(100dvh - 28px);border-radius:22px;background:var(--ink);color:#fff;font:700 1rem/1.35 Signs,"Helvetica Neue",Arial,sans-serif;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+dialog.pl::backdrop{background:#0d1013b8}
+dialog.pl *{box-sizing:border-box}
+.pl [hidden]{display:none!important}
+.pl :focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.pl-in{padding:20px}
+.pl h2{margin:4px 54px 16px 0;font:inherit;font-size:1.5rem;line-height:1.2;letter-spacing:-.01em}
+.pl p{margin:0;font:inherit;text-wrap:pretty}
+.pl button,.pl input{font:inherit;color:inherit;margin:0}
+.pl button{border:0;padding:0;height:auto;border-radius:0;background:none;cursor:pointer;touch-action:manipulation}
+.pl .pl-shut{position:absolute;z-index:1;top:14px;right:14px;width:46px;height:46px;border-radius:50%;background:#ffffff24}
+.pl-shut svg{width:22px;height:22px;display:block;margin:auto}
+.pl .pl-main{display:block;width:100%;min-height:58px;margin-top:18px;border-radius:16px;background:#fff;color:var(--ink);font-size:1.375rem;letter-spacing:-.01em;transition:transform .12s,opacity .2s}
+.pl .pl-main:active{transform:scale(.975)}
+.pl .pl-main:disabled{opacity:.55}
+.pl .pl-link{display:block;min-height:44px;margin:8px auto -8px;padding:0 10px;font-size:1.0625rem;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.pl .pl-small{min-height:44px;padding:0 15px;border-radius:12px;background:#ffffff24;font-size:1.0625rem}
+.pl-hint{min-height:1.35em;margin:12px 0 0!important;text-align:center;color:var(--amber)}
+.pl .pl-note{margin-top:12px;color:#c6ced6}
+
+/* ---------- the plate you type on ---------- */
+/* It sits near the top, so the keyboard doesn't cover it. */
+dialog.pl-claim{margin-top:max(14px,env(safe-area-inset-top))}
+.pl .pl-form{display:block;width:100%;margin:0}
+.pl .pl-type{position:relative;display:block;width:min(100%,16.5rem);margin:0 auto;border-radius:4%/5.1%;background:linear-gradient(168deg,#ffd92e,#f9c80c 42%,#eeb805);box-shadow:inset 0 1px 1px #fff9,inset 0 -2px 3px #0003,0 2px 3px #000a,0 10px 26px #000b;cursor:text}
+.pl .pl-type[role=img]{cursor:default}
+.pl-face{display:block;line-height:0}
+.pl-face svg{display:block;width:100%;height:auto;fill:#131313}
+.pl-face .edge{fill:none;stroke:#131313;stroke-width:1.5;opacity:.75}
+.pl-face .caret{opacity:0}
+.pl-type:focus-within .caret{animation:pl-blink 1.06s step-end infinite}
+.pl-face .new{transform-box:fill-box;transform-origin:center;animation:pl-press .16s ease-out}
+.pl .pl-type input{position:absolute;inset:0;width:100%;height:100%;min-width:0;padding:0;border:0;border-radius:inherit;opacity:0;background:none;font-size:2rem;text-align:center;text-transform:uppercase;cursor:text;-webkit-user-select:text;user-select:text}
+@keyframes pl-blink{0%{opacity:1}55%{opacity:0}}
+@keyframes pl-press{from{transform:scale(1.22);opacity:.25}}
+.pl .pl-coderow{display:block;margin:14px 0 0;font-size:1.0625rem}
+.pl .pl-coderow input{display:block;width:100%;height:58px;margin-top:8px;border:0;border-radius:13px;padding:0 16px;background:#fff;color:var(--ink);font-size:1.5rem;letter-spacing:.12em;text-align:center;text-transform:uppercase;-webkit-user-select:text;user-select:text}
+.pl-coderow input::placeholder{color:#0d101340}
+.pl .pl-card{display:block;margin-top:18px;color:#c6ced6}
+.pl .pl-pair{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.pl .pl-secret{flex:1;min-width:max-content;padding:8px 14px;border-radius:12px;background:#fff;color:var(--ink);font-size:1.5rem;line-height:1.2;letter-spacing:.1em;text-align:center;-webkit-user-select:text;user-select:text}
+
+/* ---------- the plates on this phone ---------- */
+.pl-plates ul{list-style:none;margin:0;padding:0}
+.pl-plates li{display:grid;grid-template-columns:1fr 52px;align-items:center;gap:0 8px;margin:0 0 10px;border-radius:16px;background:#ffffff14}
+.pl-plates li.on{background:#ffffff14;box-shadow:inset 0 0 0 3px #fff}
+.pl .pl-pick{display:flex;align-items:center;gap:14px;min-height:68px;padding:12px 0 12px 14px;text-align:left}
+.pl-pick .reg{width:min(12.4rem,72%)}
+.pl-tick{font-size:1rem}
+.pl .pl-dots{width:52px;height:68px;color:#fffc}
+.pl-dots svg{width:24px;height:24px;display:block;margin:auto}
+.pl .pl-more{display:block;grid-column:1/-1;padding:0 14px 14px}
+.pl-more .pl-card{margin-top:0}
+.pl-plates .pl-hint{min-height:0}
+.pl-plates .pl-hint:empty{display:none}
+
+/* ---------- the ranking ---------- */
+/* The tabs are the panels that name a road: white edge, tight corners, yellow on green for an A road, white on blue for a motorway. */
+.pl .pl-tabs{display:flex;gap:8px;margin:0 56px 14px 0}
+.pl .pl-tab{flex:1;min-height:46px;border-radius:9px;font-size:1.25rem;line-height:1;letter-spacing:-.01em;color:#fff;box-shadow:inset 0 0 0 2px #ffffff59}
+.pl .pl-tab.green{color:var(--amber)}
+.pl .pl-tab.blue[aria-pressed=true]{background:var(--blue)}
+.pl .pl-tab.green[aria-pressed=true]{background:var(--green)}
+.pl .pl-tab[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--edge,transparent),inset 0 0 0 4.5px #fff}
+.pl-tab.blue{--edge:var(--blue)}.pl-tab.green{--edge:var(--green)}
+.pl .pl-when{display:flex;margin:0 0 14px;padding:4px;border-radius:13px;background:#ffffff24}
+.pl .pl-when button{flex:1;min-height:44px;border-radius:10px;font-size:1.0625rem}
+.pl .pl-when button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.pl-board{--blue:#0b5fae;--green:#00693e;--amber:#ffd200;display:block;width:100%;border-radius:14px;padding:16px 14px 12px;color:#fff;font:700 1rem/1.2 Signs,"Helvetica Neue",Arial,sans-serif}
+.pl-board.blue{background:var(--blue);box-shadow:inset 0 0 0 3px var(--blue),inset 0 0 0 6px #fff}
+.pl-board.green{background:var(--green);box-shadow:inset 0 0 0 3px var(--green),inset 0 0 0 6px #fff}
+.pl-board .pl-way{display:flex;justify-content:space-between;gap:12px;margin:0;padding:2px 8px 9px;font-size:1.125rem;line-height:1.2;text-align:left}
+.pl-board .pl-line{margin:0;padding:14px 8px 18px;font-size:1.0625rem;text-align:left}
+.pl-board ol{list-style:none;margin:0;padding:0}
+.pl-board li{display:grid;grid-template-columns:1.75em 7.4rem 1fr;align-items:center;gap:0 6px;padding:4px 8px;border-radius:9px;text-align:left;font-variant-numeric:tabular-nums}
+.pl-board .place{font-size:1.1875rem}
+.pl-board .reg{width:100%}
+.pl-board .time{text-align:right;white-space:nowrap}
+.pl-board .time b{display:block;font-size:1.1875rem;line-height:1.1;font-weight:700}
+.pl-board .time small{display:block;font-size:.75rem;line-height:1.2;color:#ffffffd9}
+.pl-board .me{background:#fff;color:#0d1013}
+.pl-board .me small{color:#0d1013cc}
+.pl-board .gap{height:0;margin:7px 8px;padding:0;border-top:3px dotted #ffffff80;border-radius:0}
+
+@media(max-width:359px){.pl-in{padding:16px}.pl h2{font-size:1.3125rem;margin-right:50px}.pl-board{padding-inline:8px}.pl-board li{grid-template-columns:1.6em 6.4rem 1fr}}
+@media(orientation:landscape) and (max-height:480px){
+ .pl-in{padding:14px 18px}.pl h2{margin-bottom:10px;font-size:1.25rem}
+ dialog.pl-claim{width:min(44rem,calc(100vw - 28px));margin-top:8px}.pl-claim .pl-form{display:grid;grid-template-columns:auto 1fr;gap:0 20px;align-items:start}.pl-claim h2{grid-column:1/-1}.pl .pl-type{width:12rem;grid-row:2/span 5}.pl-hint{margin-top:0!important;text-align:left}.pl .pl-note,.pl .pl-coderow{margin-top:6px}.pl .pl-main{min-height:48px;margin-top:10px;font-size:1.125rem}.pl .pl-coderow input{height:48px}
+}
+@media(prefers-reduced-motion:reduce){.pl .pl-main{transition:none}.pl-face .new{animation:none}.pl-type:focus-within .caret{animation:none;opacity:1}}

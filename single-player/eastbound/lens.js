@@ -55,12 +55,12 @@ export const copy = { vs: FULL, fs: `in vec2 vT; out vec4 o; uniform sampler2D t
 
 // smear everything along the way it is really moving
 export const smear = { vs: FULL, fs: `
-in vec2 vT; out vec4 o; uniform sampler2D tA, tMove, tNoise; uniform vec4 uWay, uSpin, uTex; // where the bike is heading, shutter, strength | turn x, turn y, roll, shape | sizes
+in vec2 vT; out vec4 o; uniform sampler2D tA, tMove, tNoise; uniform vec4 uWay, uSpin, uTex; uniform float uAhead; // where things stream out from, shutter, strength | turn x, turn y, roll, shape | sizes | how far that is in front of us
 void main() {
   vec2 q = uTex.xy; float k = texture(tMove, vT).r; // take the fastest thing close by, so quick shapes spread past their own edges
   k = max(k, max(max(texture(tMove, vT + vec2(q.x, 0.)).r, texture(tMove, vT - vec2(q.x, 0.)).r), max(texture(tMove, vT + vec2(0., q.y)).r, texture(tMove, vT - vec2(0., q.y)).r)) * .92);
   k = min(6. * k / max(1. - k, .02), 90.);
-  vec2 p = vT * 2. - 1., v = (p - uWay.xy) * k * uWay.z + uSpin.xy + uSpin.z * vec2(-p.y / uSpin.w, p.x * uSpin.w);
+  vec2 p = vT * 2. - 1., v = (p * uAhead - uWay.xy) * k * uWay.z + uSpin.xy + uSpin.z * vec2(-p.y / uSpin.w, p.x * uSpin.w);
   float l = length(v); v *= min(l, .50) / max(l, 1e-5) * uWay.w * .5;
   float j = texture(tNoise, gl_FragCoord.xy / 256.).b - .5; vec4 s = vec4(0.); const int T = TAPS;
   for (int i = 0; i < T; i++) { float t = (float(i) + .5 + j) / float(T) - .5; s += vec4(min(texture(tA, clamp(vT + v * t, .001, .999)).rgb, vec3(24.)), 1.); }

@@ -1,8 +1,8 @@
 {
-  // The ranking for Eastbound (raafays.com/single-player/eastbound).
+  // The rankings for Eastbound (raafays.com/single-player): the endless ride and the three real roads.
   // SECRET (signs the tickets) and RUDE (names it won't take) are set in Cloudflare and kept there
   // on every deploy, so they are not written here.
-  // To update it after changing worker.js, run from this folder:  npx wrangler deploy --keep-vars
+  // To update it after changing worker.js, plates.js or stops.js, run from this folder:  npx wrangler deploy --keep-vars
   "name": "raafays-scores",
   "main": "worker.js",
   "compatibility_date": "2026-10-01",

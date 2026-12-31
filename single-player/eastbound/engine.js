@@ -4,8 +4,8 @@ import * as sh from './shaders.js'
 import * as lens from './lens.js'
 import { World } from './world.js'
 import { Traffic } from './traffic.js'
-import { Route } from './route.js'
 import { gunzipSync } from './unzip.js'
+import { learn } from './cast.js'
 
 const { SLOT } = sh, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t
 export const EYE = [0, 1.24, .12]
@@ -43,10 +43,10 @@ export class Engine {
     const got = Object.fromEntries(await Promise.all(FILES.map(get))); await fonts
     const how = HOW(gl), P = this.pics = {}
     for (const [k, im] of Object.entries(got)) if (k !== 'models') { P[k] = G.texture(im, how[k]); URL.revokeObjectURL(im.src) }
-    this.models = unpack(got.models); this.route = new Route(); this.world = new World(P); this.traffic = new Traffic(this.models, P)
-    this.frame = G.frameBuffer(SLOT.end)
+    this.models = unpack(got.models); this.world = new World(P); this.traffic = new Traffic(this.models, P); this.world.red = s => this.traffic.red?.(s)
+    this.frame = G.frameBuffer(SLOT.end); this.table = G.shared.tRoad = G.table(sh.N, sh.ROWS)
     const M = this.models.bike; this.bike = G.mesh(M.parts, M.index); this.bikeInfo = M
-    this.own = { bike: G.program('bike', lens.bike.vs, lens.bike.fs), smear: G.program('smear', lens.smear.vs, lens.smear.fs, '#define TAPS 12\n'), down: G.program('down', lens.down.vs, lens.down.fs), up: G.program('up', lens.up.vs, lens.up.fs), soft: G.program('soft', lens.soft.vs, lens.soft.fs), drops: G.program('drops', lens.drops.vs, lens.drops.fs), develop: G.program('develop', lens.develop.vs, lens.develop.fs), rain: G.program('rain', sh.rain.vs, sh.rain.fs) }
+    this.own = { bike: G.program('bike', lens.bike.vs, lens.bike.fs), smear: G.program('smear', lens.smear.vs, lens.smear.fs, '#define TAPS 12\n'), down: G.program('down', lens.down.vs, lens.down.fs), up: G.program('up', lens.up.vs, lens.up.fs), soft: G.program('soft', lens.soft.vs, lens.soft.fs), drops: G.program('drops', lens.drops.vs, lens.drops.fs), develop: G.program('develop', lens.develop.vs, lens.develop.fs), rain: G.program('rain', sh.rain.vs, sh.rain.fs), body: G.program('body', sh.body.vs, sh.car.fs, '#define BODY\n'), spark: G.program('spark', sh.spark.vs, sh.spark.fs) }
     const all = [...Object.values(this.own), ...Object.values(this.world.pr), ...Object.values(this.traffic.pr)]; all.forEach(G.finish); await new Promise(r => setTimeout(r, 30)); all.forEach(G.settle)
     // screens on the bike
     this.dash = document.createElement('canvas'); this.dash.width = 512; this.dash.height = 304; this.dg = this.dash.getContext('2d'); this.dg.fillRect(0, 0, 512, 304); P.dash = G.texture(this.dash, { mips: false }); this.dashAt = -1
@@ -54,8 +54,20 @@ export class Engine {
     const quad = new Float32Array([-1, 0, 1, 0, 1, 1, -1, 1]), sq = new Float32Array([-1, -1, 1, -1, 1, 1, -1, 1]), ix = new Uint16Array([0, 1, 2, 0, 2, 3]), seeds = new Float32Array(900 * 3).map(() => Math.random())
     this.streaks = G.mesh([{ loc: 0, size: 2, data: quad }, { loc: 1, size: 3, data: seeds, div: 1 }], ix); this.fall = [0, 0, 0]
     this.dd = new Float32Array(48 * 8); this.db = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.db); gl.bufferData(gl.ARRAY_BUFFER, this.dd.byteLength, gl.DYNAMIC_DRAW); this.dropMesh = G.mesh([{ loc: 0, size: 2, data: sq }, { loc: 1, size: 4, buffer: this.db, stride: 32, offset: 0, div: 1 }, { loc: 2, size: 4, buffer: this.db, stride: 32, offset: 16, div: 1 }], ix)
+    this.fd = new Float32Array(420 * 8); this.fb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.fb); gl.bufferData(gl.ARRAY_BUFFER, this.fd.byteLength, gl.DYNAMIC_DRAW); this.fire = G.mesh([{ loc: 0, size: 2, data: sq }, { loc: 1, size: 4, buffer: this.fb, stride: 32, offset: 0, div: 1 }, { loc: 2, size: 4, buffer: this.fb, stride: 32, offset: 16, div: 1 }], ix)
     progress(1); this.size()
   }
+
+  // The bikes, the rider and the emergency vehicles. They are only needed after a crash, so they come once the ride has begun.
+  async extras(base) {
+    if (this.asked) return; this.asked = true; const get = async f => { const r = await fetch(base + f); if (!r.ok) throw new Error(f + ' ' + r.status); return new Uint8Array(await r.arrayBuffer()) }
+    const [a, c, p] = await Promise.all([get('crash.bin'), get('crash.webp'), fetch(base + 'pose.json').then(r => r.json())]), im = new Image(); im.src = URL.createObjectURL(new Blob([c], { type: 'image/webp' })); await im.decode(); this.pics.crash = G.texture(im, { srgb: true, aniso: 8 }); URL.revokeObjectURL(im.src); Object.assign(this.models, unpack(a)); learn(p); this.dressed = true
+  }
+
+  // Puts the rider's own number plate on the back of the bike.
+  wear(canvas) { const P = this.pics; if (P.own) G.gl.deleteTexture(P.own.tex); P.own = G.texture(canvas, { srgb: true, aniso: 8 }) }
+
+  setRoad(road) { this.road = this.traffic.road = road; this.world.landmarks(road.marks) }
 
   // ---------- sizes, chosen to suit the machine ----------
   size() {
@@ -82,7 +94,7 @@ export class Engine {
   }
 
   setFrame(vp, pos, pass, st) {
-    const D = this.frame.data; D.set(vp, SLOT.vp); D.set([...pos, st.time], SLOT.cam); D[SLOT.road + 2] = st.v; D[SLOT.road + 3] = st.x; D.set([pass, pass === 2 ? -1 : 1, 0, st.wet], SLOT.pass)
+    const D = this.frame.data; D.set(vp, SLOT.vp); D.set([...pos, st.time], SLOT.cam); D[SLOT.road + 2] = st.v; D[SLOT.road + 3] = st.x; D.set([pass, pass === 2 ? -1 : 1, this.road.lw, st.wet], SLOT.pass)
     const [w, h] = this.into; D.set([w, h, 1 / w, 1 / h], SLOT.view)
   }
 
@@ -99,51 +111,70 @@ export class Engine {
 
   render(st) {
     const gl = G.gl, T = this.T, P = this.pics, D = this.frame.data, q = this.level, a = this.aspect; this.tick++
-    // where the camera is and which way it looks
-    const f = .375 * Math.pow(a / .46, .38) * (1 - .05 * st.rush), fov = 2 * Math.atan(.5 / f), line = a < 1 ? .385 : .415, lean = st.lean, look = lean * .60 + st.shakeR, tilt = -Math.atan((.5 - line) / f) + st.nod
-    const cl = Math.cos(lean), sl = Math.sin(lean), yaw = st.yaw, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(st.dive), sp = Math.sin(st.dive)
+    // where the camera is and which way it looks: on the rider's helmet, or anywhere at all when st.cam says so
+    const free = st.cam, f = free ? .5 / Math.tan(free.fov / 2) * Math.pow(a / .46, .38) : .375 * Math.pow(a / .46, .38) * (1 - .05 * st.rush), fov = 2 * Math.atan(.5 / f), line = a < 1 ? .385 : .415, lean = st.lean, look = free ? free.roll || 0 : lean * .60 + st.shakeR, tilt = free ? free.pitch : -Math.atan((.5 - line) / f) + st.nod
+    const cl = Math.cos(lean), sl = Math.sin(lean), yaw = free ? free.yaw : st.yaw, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(st.dive), sp = Math.sin(st.dive)
     // bike space to world: lean, then dive, then turn
     const X = [cl, -sl, 0], Y = [sl, cl, 0], Zz = [0, 0, -1], turn = v => { const y1 = v[1] * cp - v[2] * -sp, z1 = v[2] * cp + v[1] * -sp; return [v[0] * cy - z1 * sy, y1, z1 * cy + v[0] * sy] }, [bx, by, bz] = [turn(X), turn(Y), turn(Zz)]
     const B = new Float32Array([...bx, 0, ...by, 0, ...bz, 0, st.x, st.lift, 0, 1]), at = (x, y, z) => [B[0] * x + B[4] * y + B[8] * z + B[12], B[1] * x + B[5] * y + B[9] * z + B[13], B[2] * x + B[6] * y + B[10] * z + B[14]]
-    const pos = at(EYE[0] + st.headX, EYE[1] + st.headY, EYE[2] + st.headZ), ax = G.axes(yaw * .7 + st.gaze, tilt, look), V = G.view(pos, ax), VP = G.times(G.perspective(fov, a, .25, 4200), V)
-    this.route.send(this.frame, st.s)
-    const night = st.night, amb = st.amb, fog = st.fog; D.set([...amb, night], SLOT.amb); D.set([...fog, st.haze], SLOT.fog); D.set([st.x + Math.sin(lean) * .8, .82, st.beam, st.lamps], SLOT.beam); D.set([st.rain, this.route.now.heading, 0, 0], SLOT.misc)
-    this.world.gather(this.route, st.s, st.time, night, st.limits); this.traffic.gather({ s: st.s, x: st.x, v: st.v }, st.time, st.wet, night, q)
+    const pos = free ? free.pos : at(EYE[0] + st.headX, EYE[1] + st.headY, EYE[2] + st.headZ), ax = free ? free.axes || G.axes(yaw, tilt, look) : G.axes(yaw * .7 + st.gaze, tilt, look), V = G.view(pos, ax), VP = G.times(G.perspective(fov, a, free ? .12 : .25, 4200), V)
+    const road = this.road, now = road.send(this.table.data, st.s); G.fill(this.table); D[SLOT.road] = now.loop; D[SLOT.road + 1] = now.past
+    const night = st.night, amb = st.amb, fog = st.fog, glows = st.glows || []; D.set([...amb, night], SLOT.amb); D.set([...fog, st.haze], SLOT.fog); D.set([st.x + Math.sin(lean) * .8, .82, st.beam, st.lamps], SLOT.beam); D.set([st.rain, now.heading, Math.min(4, glows.length), now.right + now.gap / 2], SLOT.misc)
+    const sun = st.sun || [0, 0, 0, 0]; D.set(sun, SLOT.sun); const gold = st.sunset || [0, 0, 0, 0]; D.set([gold[0], gold[1], gold[2], gold[3] * (1 - now.tunnel)], SLOT.sunset)
+    for (let i = 0; i < 4; i++) { const g = glows[i]; D.set(g ? [g.x, g.y, g.d, g.on] : [0, 0, 0, 0], SLOT.glow + i * 4); D.set(g ? [...g.colour, 0] : [0, 0, 0, 0], SLOT.tint + i * 4) }
+    this.world.gather(road, st.s, st.time, night, st.limits); this.traffic.gather({ s: st.s, x: st.x, v: st.v }, st.time, st.wet, night, q)
     const cones = this.world.kinds.cone; cones.n = 0; for (const c of this.traffic.cones) { const d = c.s - st.s; if (d > -20 && d < 520 && cones.n < cones.max) { const o = cones.n++ * 14; cones.inst.set([c.x, c.hit ? .1 : 0, d, c.hit ? c.hit : 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, c.hit || 0], o) } } if (cones.n) G.update(cones.ib, cones.inst, cones.n * 14)
     for (let i = 0; i < 6; i++) D.set(this.world.shade[i] || [0, 0, 0, 0], SLOT.shade + i * 4)
+    this.traffic.under(st.dark)
     let over = 1; for (const b of this.world.shade) { const k = (x, p, r) => { const t = clamp((x - p) / (r - p), 0, 1); return t * t * (3 - 2 * t) }; over *= 1 - b[2] * k(0, b[0] - 9, b[0] + 1.5) * (1 - k(0, b[1] - 1.5, b[1] + 9)) }
-    const land = this.route.now.land, hills = [.10 + land[0] * .95 + .35 * (1 - land[1]) * .5, land[0], land[1], st.s], tanV = .5 / f, view = { pass: 0, right: ax.r.map(v => v * tanV * a), up: ax.u.map(v => v * tanV), ahead: ax.f, hills, samples: T.scene.samples }
+    const hills = [now.moor, now.built, 0, st.s], tanV = .5 / f, view = { pass: 0, right: ax.r.map(v => v * tanV * a), up: ax.u.map(v => v * tanV), ahead: ax.f, hills, samples: T.scene.samples }
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND)
     const horizon = [fog[0], fog[1], fog[2], 1]
 
     // 1. the view behind, for the mirrors
-    if (this.tick % (q > 1 ? 2 : 3) === 1 || st.still) {
+    if (!free && (this.tick % (q > 1 ? 2 : 3) === 1 || st.still)) {
       const p = at(0, 1.10, .7), ra = G.axes(Math.PI + yaw, -.035, -lean * .8), pr = G.perspective(2 * Math.atan(Math.tan(.61) * T.rear.h / T.rear.w), T.rear.w / T.rear.h, .5, 1200); pr[0] *= -1
       this.into = [T.rear.w, T.rear.h]; this.setFrame(G.times(pr, G.view(p, ra)), p, 3, st); G.sendFrame(this.frame); G.into(T.rear, horizon); const th = Math.tan(.61), tv = th * T.rear.h / T.rear.w
       this.world.draw({ pass: 3, right: ra.r.map(v => -v * th), up: ra.u.map(v => v * tv), ahead: ra.f, hills, samples: 1 }, null); this.traffic.draw(3); G.resolve(T.rear)
     }
     // 2. what the wet road reflects: the same view with the world turned upside down
-    const wetOn = st.wet > .04; if (wetOn) { this.into = [T.wet.w, T.wet.h]; this.setFrame(VP, pos, 2, st); G.sendFrame(this.frame); G.into(T.wet, horizon); this.world.draw({ ...view, pass: 2, samples: 1 }, null); this.traffic.draw(2); G.resolve(T.wet) }
+    const wetOn = st.wet > .04; if (wetOn) { this.into = [T.wet.w, T.wet.h]; this.setFrame(VP, pos, 2, st); G.sendFrame(this.frame); G.into(T.wet, horizon); this.world.draw({ ...view, pass: 2, samples: 1 }, null); this.traffic.draw(2); this.bodies(st); G.resolve(T.wet) }
     // 3. the picture
-    this.into = [T.scene.w, T.scene.h]; this.setFrame(VP, pos, 0, st); G.sendFrame(this.frame); G.into(T.scene, horizon); this.world.draw(view, wetOn ? T.wet : null); this.traffic.draw(0); this.traffic.drawSpray()
+    this.into = [T.scene.w, T.scene.h]; this.setFrame(VP, pos, 0, st); G.sendFrame(this.frame); G.into(T.scene, horizon); this.world.draw(view, wetOn ? T.wet : null); this.traffic.draw(0); this.bodies(st); this.traffic.drawSpray(); this.sparks(st)
     if (st.rain > .03) { const o = this.own.rain; G.use(o); this.fall = [0, this.fall[1] - 9 * st.dt, this.fall[2] + st.v * st.dt]; gl.uniform3f(o.u.uFall, 0, this.fall[1] % 600, this.fall[2] % 1300); gl.uniform1f(o.u.uLen, .10 + st.v * .0085); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); G.draw(this.streaks, Math.round([260, 520, 900][q] * clamp(st.rain * 1.2, 0, 1))); gl.depthMask(true); gl.disable(gl.BLEND) }
     G.resolve(T.scene)
     // 4. how fast each part of it is moving
-    this.into = [T.move.w, T.move.h]; this.setFrame(VP, pos, 1, st); G.sendFrame(this.frame); G.into(T.move, [0, 0, 0, 1]); this.world.draw({ ...view, pass: 1, samples: 1 }, null); this.traffic.draw(1)
+    this.into = [T.move.w, T.move.h]; this.setFrame(VP, pos, 1, st); G.sendFrame(this.frame); G.into(T.move, [0, 0, 0, 1]); this.world.draw({ ...view, pass: 1, samples: 1 }, null); this.traffic.draw(1); this.bodies(st, true)
     // 5. the bike
-    if (st.time - this.dashAt > .07 || st.still) { this.dashAt = st.time; this.paintDash(st) }
+    if (!free && (st.time - this.dashAt > .07 || st.still)) { this.dashAt = st.time; this.paintDash(st) }
     const nearP = G.times(G.perspective(fov, a, .03, 12), V); this.into = [T.bike.w, T.bike.h]; this.setFrame(VP, pos, 0, st); G.sendFrame(this.frame); G.into(T.bike, [0, 0, 0, 0]); const b = this.own.bike; G.use(b, { tEnv: P.env, tNoise: P.noise, tDash: P.dash, tRear: T.rear })
-    gl.uniformMatrix4fv(b.u.uBike, false, B); gl.uniformMatrix4fv(b.u.uBikeVP, false, nearP); gl.uniform3fv(b.u.uSize, this.bikeInfo.sz); gl.uniform3fv(b.u.uBase, this.bikeInfo.lo); gl.uniform1f(b.u.uFlap, clamp(st.v / 30, 0, 1.4)); gl.uniform4f(b.u.uKit, mix(2.1, .85, night), st.wet, over, land[2])
-    if (!st.gone) { this.bike.start = 0; this.bike.count = this.bikeInfo.solid; G.draw(this.bike); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); this.bike.start = this.bikeInfo.solid * (this.bike.type === gl.UNSIGNED_INT ? 4 : 2); this.bike.count = this.bikeInfo.index.length - this.bikeInfo.solid; G.draw(this.bike); gl.depthMask(true); gl.disable(gl.BLEND) } G.resolve(T.bike)
+    gl.uniformMatrix4fv(b.u.uBike, false, B); gl.uniformMatrix4fv(b.u.uBikeVP, false, nearP); gl.uniform3fv(b.u.uSize, this.bikeInfo.sz); gl.uniform3fv(b.u.uBase, this.bikeInfo.lo); gl.uniform1f(b.u.uFlap, clamp(st.v / 30, 0, 1.4)); gl.uniform4f(b.u.uKit, mix(2.1, .85, night), st.wet, over, now.lit)
+    if (!st.gone && !free) { this.bike.start = 0; this.bike.count = this.bikeInfo.solid; G.draw(this.bike); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); this.bike.start = this.bikeInfo.solid * (this.bike.type === gl.UNSIGNED_INT ? 4 : 2); this.bike.count = this.bikeInfo.index.length - this.bikeInfo.solid; G.draw(this.bike); gl.depthMask(true); gl.disable(gl.BLEND) } G.resolve(T.bike)
 
     // 6. through the lens
-    gl.disable(gl.DEPTH_TEST); const O = this.own, way = this.project(VP, [pos[0] + Math.sin(yaw) * 900, pos[1], pos[2] - Math.cos(yaw) * 900])
-    const sm = O.smear; G.into(T.smear); G.use(sm, { tA: T.scene, tMove: T.move, tNoise: P.noise }); gl.uniform4f(sm.u.uWay, way[0], way[1], st.shutter, 1); gl.uniform4f(sm.u.uSpin, st.spin[0] / (tanV * a), st.spin[1] / tanV, st.spin[2], a); gl.uniform4f(sm.u.uTex, 1.5 / T.move.w, 1.5 / T.move.h, 0, 0); G.screen()
+    gl.disable(gl.DEPTH_TEST); const O = this.own, face = free ? 0 : yaw, wx = Math.sin(face), wz = -Math.cos(face), way = [VP[0] * wx + VP[8] * wz, VP[1] * wx + VP[9] * wz, VP[3] * wx + VP[11] * wz] // everything streams along the road, wherever the camera looks
+    const sm = O.smear; G.into(T.smear); G.use(sm, { tA: T.scene, tMove: T.move, tNoise: P.noise }); gl.uniform4f(sm.u.uWay, way[0], way[1], st.shutter, 1); gl.uniform1f(sm.u.uAhead, way[2]); gl.uniform4f(sm.u.uSpin, st.spin[0] / (tanV * a), st.spin[1] / tanV, st.spin[2], a); gl.uniform4f(sm.u.uTex, 1.5 / T.move.w, 1.5 / T.move.h, 0, 0); G.screen()
     const so = O.soft, dashY = this.project(VP, at(0, .99, .62)), yokeY = this.project(VP, at(0, .90, .42)); G.into(T.soft); G.use(so, { tA: T.bike }); const span = Math.max(.05, (dashY[1] - yokeY[1]) / 2), roll = -Math.tan(look - lean) * a; gl.uniform4f(so.u.uTex, 1 / T.soft.w, 1 / T.soft.h, 0, 0); gl.uniform4f(so.u.uFocus, dashY[1] * .5 + .5 - .035, 1 / (span * 1.25), T.soft.h * .0100, clamp(roll, -.6, .6)); G.screen()
     const dn = O.down; let src = T.smear; for (const t of T.down) { G.into(t); G.use(dn, { tA: src, tB: T.soft }); gl.uniform4f(dn.u.uTex, .75 / t.w, .75 / t.h, src === T.smear ? 1 : 0, 0); G.screen(); src = t }
     const u = O.up; let low = T.down[5]; for (let i = 4; i >= 0; i--) { G.into(T.up[i]); G.use(u, { tA: low, tB: T.down[i] }); gl.uniform4f(u.u.uTex, .5 / low.w, .5 / low.h, .62, 0); G.screen(); low = T.up[i] }
     this.drawDrops(st)
     const de = O.develop; G.into(null); G.use(de, { tA: T.smear, tGlow: T.up[0], tBike: T.soft, tDrops: T.drops, tHaze: T.down[2], tNoise: P.noise }); gl.uniform4f(de.u.uLens, a < 1 ? .20 : .24, .0032, a, 1); gl.uniform4f(de.u.uTone, st.exposure, night, st.crash, st.time); gl.uniform4f(de.u.uPix, this.w, this.h, Math.random(), Math.random()); G.screen()
+  }
+  // Loose things: each has a shape, and a matrix that says where it is along the road and which way up.
+  bodies(st, moving) {
+    const L = st.bodies; if (!L || !L.length) return; const gl = G.gl, P = this.pics, o = this.own.body, u = o.u; G.use(o, { tEnv: P.env, tNoise: P.noise, tCars: P.cars, tParts: P.parts, tCrash: P.crash || P.parts, tOwn: P.own || P.parts })
+    const late = [], put = (b, m) => { gl.uniform3fv(u.uSize, m.sz); gl.uniform3fv(u.uBase, m.lo); gl.uniformMatrix4fv(u.uAt, false, b.at); gl.uniform4f(u.uI, b.rel || 0, b.on || 0, b.dirt || 0, b.plate || 0); gl.uniform3fv(u.uPaint, b.paint || [.02, .02, .022]); gl.uniform1f(u.uKind, b.kind || 0); G.draw(m.m) }
+    gl.uniform1f(u.uClear, 0); for (const b of L) { const m = this.shape(b.name); if (!m) continue; m.m.start = 0; m.m.count = m.solid || m.all; if (m.solid) late.push([b, m]); put(b, m) }
+    if (!late.length || moving) return; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1f(u.uClear, 1); for (const [b, m] of late) { m.m.start = m.solid * (m.m.type === gl.UNSIGNED_INT ? 4 : 2); m.m.count = m.all - m.solid; put(b, m) } gl.depthMask(true); gl.disable(gl.BLEND) // the bike's screen goes on last
+  }
+  sparks(st) { // eight numbers each: where it is and how fresh, then where it is going
+    const L = st.sparks; if (!L || !L.length) return; const n = Math.min(420, L.length / 8), gl = G.gl; this.fd.set(L.length > 3360 ? L.slice(-3360) : L); G.update(this.fb, this.fd, n * 8); G.use(this.own.spark); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); G.draw(this.fire, n); gl.depthMask(true); gl.disable(gl.BLEND)
+  }
+  shape(name) { const M = this.models[name]; if (!M) return null; return M.own ||= { m: G.mesh(M.parts, M.index), sz: M.sz, lo: M.lo, solid: M.solid, all: M.index.length } }
+  // Where a point beside or along the road really is, seen from st.s. The graphics card does the same sum for everything it draws.
+  where(x, y, d) {
+    const D = this.table.data, N = sh.N, f = clamp((d + this.road.now.past) / sh.STEP + sh.BEHIND, 1, N - 3.001), i = Math.floor(f), t = f - i, at = c => { const a = D[(i - 1) * 4 + c], b = D[i * 4 + c], e = D[(i + 1) * 4 + c], g = D[(i + 2) * 4 + c]; return b + .5 * t * (e - a + t * (2 * a - 5 * b + 4 * e - g + t * (3 * (b - e) + g - a))) }
+    const g = q => D[q * N * 4 + i * 4] * (1 - t) + D[q * N * 4 + i * 4 + 4] * t, up = x > sh.RIGHT + 1 ? g(14) * (q => q * q * (3 - 2 * q))(clamp((x - sh.RIGHT - 1) / Math.max(g(2) - 2 - sh.RIGHT, .5), 0, 1)) : 0, a = at(3); return [at(0) + x * Math.cos(a), at(1) + y + up, -(at(2) - x * Math.sin(a))]
   }
   project(m, p) { const w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15]; return [(m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12]) / w, (m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13]) / w] }
 

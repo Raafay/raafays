@@ -6,22 +6,22 @@
 <meta name="theme-color" content="#0d1013">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Eastbound</title>
-<meta name="description" content="Ride the M62 through traffic for as long as you can. It gets faster and busier at every junction, and your best score goes on the ranking.">
+<meta name="description" content="Ride the real A406, M62 and M25 at full length. Fastest time for each road wins, and your number plate goes on the ranking.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="raafays.com">
 <meta property="og:title" content="Eastbound">
-<meta property="og:description" content="How far can you get down the M62?">
-<meta property="og:image" content="https://raafays.com/single-player/eastbound/preview.jpg?v=611601f4356f">
+<meta property="og:description" content="The real A406, M62 and M25, at full length. How fast can you finish one?">
+<meta property="og:image" content="https://raafays.com/single-player/eastbound/preview.jpg?v=eb2dae38dfc0">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The view over a motorbike's handlebars on a wet motorway, with lorries ahead">
+<meta property="og:image:alt" content="A motorbike heading for the towers of the Dartford bridge, with traffic ahead">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%230b5fae'/%3E%3Cpath d='M11 35 17 5h2l-1 30zm18 0L23 5h-2l1 30zM19.300 9h1.400v5h-1.400zm-.4 9h2.200v6h-2.200zm-.5 10h3.200v7h-3.200z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/signs.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<link rel="modulepreload" href="engine.js"><link rel="modulepreload" href="gl.js"><link rel="modulepreload" href="shaders.js"><link rel="modulepreload" href="lens.js"><link rel="modulepreload" href="world.js"><link rel="modulepreload" href="traffic.js"><link rel="modulepreload" href="route.js"><link rel="modulepreload" href="signs.js"><link rel="modulepreload" href="sound.js"><link rel="modulepreload" href="scores.js"><link rel="modulepreload" href="unzip.js">
+<link rel="stylesheet" href="plates.css">
 <script defer src="/count.js"></script>
 </head>
 <body data-at="load">
@@ -29,48 +29,56 @@
 <div id="touch"></div>
 
 <div id="ride" aria-live="off">
-  <div class="score"><b id="points">0</b><span id="times"></span></div>
-  <button id="hold" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button>
+  <div class="clock"><b id="time">0:00.0</b><span id="togo"></span></div>
+  <button id="hold" class="round" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button>
+  <div id="line" aria-hidden="true"><i></i></div>
+  <div id="map" aria-hidden="true"><canvas></canvas><p class="next"><svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd"/></svg><b></b><span></span></p><p class="fast"><b></b><i></i></p><p class="left"></p></div>
   <div id="say"></div>
   <div id="sign" class="plate"><i id="signj"></i><span id="signn"></span></div>
+  <button id="horn" class="round low" aria-label="Horn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h3l9 5V5L6 10zM18 9.500c.9.700.9 4.300 0 5M20.300 7c2 2 2 8 0 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
+  <button id="up" class="round shift" aria-label="Gear up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="down" class="round shift" aria-label="Gear down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button id="flash" class="round low" aria-label="Flash your lights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5c6 0 8.500 3 8.500 7s-2.500 7-8.500 7c-1.700-4-1.700-10 0-14zM9.500 7 3 6M9 12H2.500M9.500 17 3 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
 </div>
 
 <main id="menu" class="sheet">
   <a class="back" href="../">Single Player</a>
-  <div class="title">
-    <h1 class="plate"><i>M62</i><span>Eastbound</span></h1>
-    <p>Ride east from Manchester. Every junction is faster and busier than the last.</p>
-  </div>
+  <h1 class="plate">Eastbound</h1>
   <div class="go">
+    <p id="news" role="status" hidden></p>
+    <div id="roads" role="group" aria-label="Road"></div>
+    <p id="about"></p>
+    <div class="row two" id="bikes" role="group" aria-label="Bike"></div>
+    <button id="reg"></button>
     <div class="bar" id="bar" role="progressbar" aria-label="Loading"><i></i></div>
-    <button class="main" id="start" hidden>Ride</button>
-    <div class="row" id="steer" role="group" aria-label="Steering" hidden><button data-steer="thumb" aria-pressed="true">Thumb</button><button data-steer="tilt" aria-pressed="false">Tilt</button></div>
-    <p class="how" id="how"></p>
-    <div class="links"><button id="ranks">Ranking</button><button id="mute" aria-pressed="false">Sound on</button><button id="rider" hidden></button></div>
+    <button class="main" id="start" hidden><span>Ride</span><small></small></button>
+    <div class="links"><button id="anew" hidden>Start again</button><button id="ranks">Ranking</button><button id="controls">Controls</button><button id="mute" aria-pressed="false">Sound on</button></div>
   </div>
 </main>
 
+<section id="replay" hidden><p id="impact"></p><button id="skip">Skip</button></section>
+
 <section id="over" class="sheet" hidden>
-  <div class="card">
-    <p class="plate small" id="reached"><i></i><span></span></p>
-    <p class="big" id="total">0</p>
-    <p class="note" id="best"></p>
-    <form id="name" hidden><label for="who">Your name for the ranking</label><div><input id="who" maxlength="14" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button>Save</button></div><p id="namehint" role="alert"></p></form>
-    <div class="board" id="mini"></div>
-    <button class="main" id="again">Ride again</button>
-    <div class="links"><button id="allranks">Full ranking</button><button id="home">Back to start</button></div>
+  <figure id="quote"><blockquote></blockquote><figcaption></figcaption><p class="act"></p></figure>
+  <div class="card" id="result">
+    <h2 id="what"></h2>
+    <p class="big" id="total"></p>
+    <p class="note" id="note"></p>
+    <div id="mini"></div>
+    <button class="main" id="again"></button>
+    <div class="links"><button id="watch">Watch again</button><button id="allranks">Ranking</button><button id="home">Change road</button></div>
   </div>
 </section>
 
-<section id="pause" class="sheet" hidden><div class="card"><h2>Paused</h2><button class="main" id="carry">Carry on</button><div class="links"><button id="mute2" aria-pressed="false">Sound on</button><button id="quit">End this ride</button></div></div></section>
+<section id="pause" class="sheet" hidden><div class="card"><h2>Paused</h2><p class="note" id="where"></p><button class="main" id="carry">Carry on</button><div class="links"><button id="mute2" aria-pressed="false">Sound on</button><button id="quit">Leave the ride</button></div></div></section>
 
-<dialog id="swap"><button class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
-  <form id="swapform"><label for="whoelse">Who’s riding?</label><div><input id="whoelse" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button>Save</button></div><p id="swaphint" role="alert"></p></form></dialog>
-
-<dialog id="table"><button class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
-  <div class="row" role="group" aria-label="Which scores"><button data-when="all" aria-pressed="true">All time</button><button data-when="week" aria-pressed="false">This week</button></div>
-  <div class="board" id="full"></div><p class="note" id="fullnote"></p>
-  <p class="credit">Cars: <a href="https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5">Generic passenger car pack</a> by Comrade1280, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, repainted and relit. <a href="CREDITS.txt">Everything else</a></p></dialog>
+<dialog id="help"><button class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  <h2>Controls</h2><div class="row two" id="steer" role="group" aria-label="Steering" hidden><button data-steer="thumb" aria-pressed="true">Thumb</button><button data-steer="tilt" aria-pressed="false">Tilt</button></div>
+  <div id="how"></div>
+  <p class="note">There are no riding aids. Brake for bends, and move over before your lane ends.</p>
+  <div class="pick"><span>Gears</span><div class="row two" role="group" aria-label="Gears"><button data-gears="auto" aria-pressed="true">Auto</button><button data-gears="manual" aria-pressed="false">Manual</button></div></div>
+  <div class="pick"><span>Live map</span><div class="row two" role="group" aria-label="Live map"><button data-map="on" aria-pressed="true">On</button><button data-map="off" aria-pressed="false">Off</button></div></div>
+  <p class="credit real"></p>
+  <p class="credit"><a href="CREDITS.txt">Credits</a>. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. The old <a href="endless/">endless ride</a> is still here.</p></dialog>
 
 <div id="turn" class="sheet" hidden><div class="card"><p class="note" id="fault"></p><a href="../">Back to Single Player</a></div></div>
 <noscript><p class="plain">Turn on JavaScript to ride.</p></noscript>

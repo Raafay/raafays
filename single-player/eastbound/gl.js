@@ -49,8 +49,10 @@ export function settle(pr) {
   const block = gl.getUniformBlockIndex(pr.p, 'Frame')
   if (block !== gl.INVALID_INDEX) gl.uniformBlockBinding(pr.p, block, FRAME)
 }
+export const shared = {} // pictures every program can look at, such as the shape of the road
 export function use(pr, textures) {
   gl.useProgram(pr.p)
+  for (const k in shared) if (k in pr.slots) { gl.activeTexture(gl.TEXTURE0 + pr.slots[k]); gl.bindTexture(gl.TEXTURE_2D, shared[k].tex) }
   if (textures) for (const k in textures) if (k in pr.slots && textures[k]) { gl.activeTexture(gl.TEXTURE0 + pr.slots[k]); gl.bindTexture(gl.TEXTURE_2D, textures[k].tex || textures[k]) }
 }
 
@@ -122,6 +124,15 @@ export function texture(source, o = {}) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, o.wrap || gl.CLAMP_TO_EDGE)
   if (o.aniso && caps.aniso) gl.texParameterf(gl.TEXTURE_2D, caps.aniso.e, Math.min(o.aniso, caps.aniso.max))
   return { tex: t, inner, mips, w: source.width || o.w, h: source.height || o.h }
+}
+// A picture used as a table of numbers, four to a dot. There are three copies, used in turn, so the card is never kept waiting for one it is still reading.
+export function table(w, h) {
+  const all = [0, 1, 2].map(() => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, w, h); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); return t })
+  return { all, turn: 0, tex: all[0], w, h, data: new Float32Array(w * h * 4) }
+}
+export function fill(t) {
+  t.tex = t.all[t.turn = (t.turn + 1) % 3]; gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, t.w, t.h, gl.RGBA, gl.FLOAT, t.data)
 }
 export function repaint(t, source) {
   gl.bindTexture(gl.TEXTURE_2D, t.tex)

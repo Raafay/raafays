@@ -1,9 +1,23 @@
 EASTBOUND
 raafays.com/single-player/eastbound
 
-The motorway, signs, bike, lorries, vans, coach, roadside, sounds and program were made for this game.
-The junctions and place names on the M62 are real. The distances between them are shortened.
-Every firm on a lorry or coach is invented, and no number plate in the game can be a real one.
+The bikes, rider, signs, lorries, vans, coach, police, ambulance, roadside and program were made for this game.
+Every firm on a lorry, coach or recovery truck is invented, and no number plate on the traffic can be a real one.
+
+THE ROADS
+Road, buildings and names: (c) OpenStreetMap contributors, Open Database Licence 1.0 (https://www.openstreetmap.org/copyright).
+Some building outlines: Microsoft Global ML Building Footprints, Open Database Licence 1.0
+(https://github.com/microsoft/GlobalMLBuildingFootprints).
+The files in the roads folder are made from these, so they come under the same licence
+(https://opendatacommons.org/licenses/odbl/1-0/). You may copy and change them if you keep the credit and the licence.
+Heights: Environment Agency LIDAR Composite DTM 2022, (c) Environment Agency, by way of Mapterhorn (https://mapterhorn.com).
+Far hills: Terrain Tiles on AWS (https://registry.opendata.aws/terrain-tiles), including Environment Agency data and EU-DEM,
+produced using Copernicus data and information funded by the European Union.
+Trees: Meta and World Resources Institute, Canopy Height Maps v2, CC BY 4.0, imagery (c) Vantor
+(https://creativecommons.org/licenses/by/4.0/).
+How busy each stretch is: Department for Transport road traffic statistics, 2025 (https://roadtraffic.dft.gov.uk).
+Contains public sector information licensed under the Open Government Licence v3.0
+(https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
 
 THE CARS
 This work is based on "Generic passenger car pack"
@@ -11,6 +25,7 @@ This work is based on "Generic passenger car pack"
 by Comrade1280 (https://sketchfab.com/comrade1280)
 licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
 Changes: repainted, lights and UK number plates added, lighting baked in, simpler versions made for the distance.
+The police car is the estate car with police markings, a light bar and an aerial added.
 
 SKY, ROAD AND GRASS PICTURES
 Poly Haven (https://polyhaven.com) and ambientCG (https://ambientcg.com), both CC0.
@@ -19,12 +34,112 @@ TREES
 Grown with ez-tree by Daniel Greenheck (https://github.com/dgreenheck/ez-tree), MIT licence.
 Copyright (c) 2024 Daniel Greenheck
 
+SOUND
+
+The two engines were made for this game: a calculation of the gas moving through the cylinders and pipes of a four-cylinder
+engine, not a recording. The wind, the supercharger, the tunnel, the radio voices (no words, in any language), the siren and the
+small tones were made for it too.
+
+The sounds below are recordings by other people, from Freesound. All of them were cut, filtered, and in most cases layered or
+looped for the game.
+
+UNDER CREATIVE COMMONS ATTRIBUTION
+"BMW F12 640D Gran Coupe exterior wet asphalt passby 120kmph static mono 8040.wav" by Soundholder
+  https://freesound.org/people/Soundholder/sounds/425505/  (CC BY 3.0)  Used for: cars going past.
+"BMW F12 640D Gran Coupe exterior wet asphalt passby 130kmph static mono 8040.wav" by Soundholder
+  https://freesound.org/people/Soundholder/sounds/425510/  (CC BY 3.0)  Used for: cars going past.
+"Renault Master F3500 dCi135 Exterior Passby Medium Mono Follow.wav" by Soundholder
+  https://freesound.org/people/Soundholder/sounds/425843/  (CC BY 3.0)  Used for: vans going past.
+"Renault Master F3500 dCi135 Foley Horn Outside Mono.wav" by Soundholder
+  https://freesound.org/people/Soundholder/sounds/425848/  (CC BY 3.0)  Used for: another driver's horn.
+"Volkswagen Golf II 1.6 Diesel Exterior Brake Tyres Friction Medium Mono.wav" by Soundholder
+  https://freesound.org/people/Soundholder/sounds/425861/  (CC BY 3.0)  Used for: tyres locking.
+"Volkswagen Golf II 1.6 Diesel Exterior Passby Fast Mono.wav" by Soundholder
+  https://freesound.org/people/Soundholder/sounds/425865/  (CC BY 3.0)  Used for: vans going past.
+"Volkswagen Golf V 1.6 FSI exterior passby fast speed stereo ORTF 8040.wav" by Soundholder
+  https://freesound.org/people/Soundholder/sounds/425868/  (CC BY 3.0)  Used for: cars going past.
+"Dragging Garden Spade Against Concrete 3.wav" by F.M.Audio
+  https://freesound.org/people/F.M.Audio/sounds/554068/  (CC BY 4.0)  Used for: the bike sliding.
+
+CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+GIVEN TO EVERYONE (CC0), AND THANKED ALL THE SAME
+"Rubber Metal Wood Impact Collision Bang" by qubodup
+  https://freesound.org/people/qubodup/sounds/54850/  (CC0 1.0)  Used for: the knock of the hit.
+"Tires Squeaking.aif" by RutgerMuller
+  https://freesound.org/people/RutgerMuller/sounds/104026/  (CC0 1.0)  Used for: tyres locking.
+"4_glasschaden.wav" by Vinnie_Palermo
+  https://freesound.org/people/Vinnie_Palermo/sounds/321643/  (CC0 1.0)  Used for: glass in the crash.
+"car horn.aif" by LOVEBURD
+  https://freesound.org/people/LOVEBURD/sounds/329612/  (CC0 1.0)  Used for: another driver's horn.
+"Steel_On_Steel_Impacts_Many.wav" by mickyman5000
+  https://freesound.org/people/mickyman5000/sounds/340493/  (CC0 1.0)  Used for: pieces landing.
+"Steel_Sheet_Hitting.wav" by mickyman5000
+  https://freesound.org/people/mickyman5000/sounds/340494/  (CC0 1.0)  Used for: metal in the crash.
+"Steel_Disk_Scraping_Concrete_Fast_2.wav" by mickyman5000
+  https://freesound.org/people/mickyman5000/sounds/340510/  (CC0 1.0)  Used for: the bike sliding.
+"Steel_Disk_Scraping_Concrete_Fast_1.wav" by mickyman5000
+  https://freesound.org/people/mickyman5000/sounds/340512/  (CC0 1.0)  Used for: the bike sliding.
+"Steel_Disk_Scrape_3.wav" by mickyman5000
+  https://freesound.org/people/mickyman5000/sounds/340606/  (CC0 1.0)  Used for: the bike sliding.
+"S011_Gear_Change_Mono.wav" by Pól
+  https://freesound.org/people/Pól/sounds/385936/  (CC0 1.0)  Used for: the gearbox.
+"Car Accident with Squeal and Crash" by HoBoTrails
+  https://freesound.org/people/HoBoTrails/sounds/426021/  (CC0 1.0)  Used for: the crash.
+"Rain on Plastic Sheeting" by usefulthings
+  https://freesound.org/people/usefulthings/sounds/524229/  (CC0 1.0)  Used for: rain on the helmet.
+"Metal Drag One.mp3" by belanhud
+  https://freesound.org/people/belanhud/sounds/543632/  (CC0 1.0)  Used for: the bike sliding.
+"Car Horn sound" by Legnalegna55
+  https://freesound.org/people/Legnalegna55/sounds/545015/  (CC0 1.0)  Used for: the rider's horn.
+"Diesel idle 1.wav" by C-V
+  https://freesound.org/people/C-V/sounds/565598/  (CC0 1.0)  Used for: engines idling on the closed road.
+"Truck_horns.aif" by ikbenraar
+  https://freesound.org/people/ikbenraar/sounds/570603/  (CC0 1.0)  Used for: the lorry's air horn.
+"horn.wav" by maciejadach
+  https://freesound.org/people/maciejadach/sounds/571322/  (CC0 1.0)  Used for: another driver's horn.
+"Peugeot 206  - Horn.wav" by shoryzow
+  https://freesound.org/people/shoryzow/sounds/576986/  (CC0 1.0)  Used for: another driver's horn.
+"BG SaSc Truck Trailer Passes Speed Pass Passing Berlin.wav" by Profispiesser
+  https://freesound.org/people/Profispiesser/sounds/583300/  (CC0 1.0)  Used for: lorries going past.
+"Signal Horn, german Passenger Car, 10 Meter away, 2010.wav" by breiti
+  https://freesound.org/people/breiti/sounds/591395/  (CC0 1.0)  Used for: another driver's horn.
+"rain on a plastic roof over a small wooden shed hq" by Petrosilia
+  https://freesound.org/people/Petrosilia/sounds/592992/  (CC0 1.0)  Used for: rain on the closed road.
+"Breaking Plastic Smoke Alarm" by petehallw
+  https://freesound.org/people/petehallw/sounds/620071/  (CC0 1.0)  Used for: plastic breaking and pieces landing.
+"relaxing-breath-inhale-exhale.wav" by beerre
+  https://freesound.org/people/beerre/sounds/622601/  (CC0 1.0)  Used for: breathing.
+"Smash plastic" by AUDACITIER
+  https://freesound.org/people/AUDACITIER/sounds/623592/  (CC0 1.0)  Used for: plastic breaking.
+"small-button-click.wav" by Troube
+  https://freesound.org/people/Troube/sounds/631548/  (CC0 1.0)  Used for: the light switch.
+
+CC0: https://creativecommons.org/publicdomain/zero/1.0/
+
+NUMBER PLATES
+The letters are our own drawing, not a copy of any font. Their sizes and the kinds of plate come from the Road Vehicles
+(Display of Registration Marks) Regulations 2001 (https://www.legislation.gov.uk/uksi/2001/561) and DVLA leaflet INF104,
+under the Open Government Licence v3.0.
+
+WORDS AFTER A CRASH
+Old texts, all out of copyright, read at Project Gutenberg (https://www.gutenberg.org), the Internet Archive
+(https://archive.org), Wikisource (https://en.wikisource.org), the MIT Internet Classics Archive (https://classics.mit.edu),
+the Kipling Society (https://www.kiplingsociety.co.uk) and the Titanic Inquiry Project (https://www.titanicinquiry.org).
+Pecco Bagnaia's words were spoken at the 2025 Aragon Grand Prix and printed by Crash.net on 6 June 2025.
+Road figures and the Highway Code: Department for Transport, under the Open Government Licence v3.0.
+Other facts, in our own words: National Highways, SHARP, TRL, Brake, legislation.gov.uk and BBC News.
+Helpline: Brake, the road safety charity (https://www.brake.org.uk/support).
+
 LETTERING
 "Motorway Signs" is a changed version of Atkinson Hyperlegible, with a plain nought.
 Copyright 2020 Braille Institute of America, Inc. SIL Open Font License 1.1 (https://openfontlicense.org).
 The bike's screen uses Barlow Condensed, copyright 2017 The Barlow Project Authors, SIL Open Font License 1.1.
+The police, ambulance and recovery markings use Liberation Sans Bold. Digitized data copyright (c) 2010 Google Corporation,
+copyright (c) 2012 Red Hat, Inc. SIL Open Font License 1.1.
 
-UNZIPPING THE MODELS
+UNZIPPING
 fflate by Arjun Barrett (https://github.com/101arrowz/fflate), MIT licence.
 Copyright (c) 2026 Arjun Barrett
 
@@ -40,3 +155,7 @@ THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRI
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+THE ENDLESS RIDE
+The first version of this game is kept in the endless folder. The credits above for the cars, pictures, trees, lettering and
+unzipping cover it too. Its sounds were made for it. Its junctions and place names are real, and the distances are shortened.

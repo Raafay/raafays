@@ -1,9 +1,10 @@
 // Builds the roadside: tarmac, banks, woods, barriers, bridges, gantries, signs and lamps, and decides what is in view.
 import { gl, mesh, draw, update, program, use, texture } from './gl.js'
 import * as sh from './shaders.js'
-import { random } from './route.js'
 import { Signs } from './signs.js'
 
+export function random(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x))
 // Rows across the road: close together near the rider, further apart in the distance.
 const ROWS = (() => { const a = []; let d = -215; while (d < 1690) { a.push(d); d += d < -40 ? 14 : d < 130 ? 4 : Math.min(26, 4 + (d - 130) * .055) } a.push(1700); return a })()
 
@@ -49,39 +50,62 @@ const put = (k, x, y, d, turn = 0, sx = 1, sy = 1, sz = 1, follow = 0, uv = null
 export class World {
   constructor(pics) {
     this.pics = pics; this.signs = new Signs()
-    const LEFT = -8.775, RIGHT = 23.175
-    this.road = sheet([LEFT, -7, -5.475, -1.825, 1.825, 5.475, 6.6, 7.8, 8.925, 12.575, 16.225, 19.875, RIGHT])
-    this.banks = [sheet([-900, -420, -220, -130, -85, -58, -42, -32, -26, -21.8, -18.5, -16, -14, -12.4, -11, -10, LEFT]), sheet([RIGHT, 24.4, 25.4, 26.8, 28.4, 30.4, 32.9, 36.2, 40, 46, 56, 72, 98, 142, 230, 430, 900])]
+    this.road = sheet([0, 1, 2, 3, 4, 5, 6, 7]); this.slips = sheet([8, 9])
+    const out = [0, .2, .6, 1.5, 2.9, 4, 5.6, 8, 11, 16, 22, 32, 45, 64, 90, 128, 180, 256, 360, 512, 700, 950]; this.bank = sheet(out); this.between = sheet([0, .04, .15, .35, .5, .65, .85, .96, 1])
     const st = sheet([0, 1]); this.strip = st
-    this.strips = [ // where, how tall, what switches it on, lean | metres per repeat, offset, rows of the picture | tint, how far it is drawn
-      { a: [-31, 17, 1, 0], b: [60, .43, 523 / 1432, 1067 / 1432], c: [.8, .86, .86], f: 0 }, { a: [46, 17, 2, 0], b: [60, .71, 523 / 1432, 1067 / 1432], c: [.8, .86, .86], f: 0 },
-      { a: [-16.6, 14.8, 1, 1.4], b: [60, 0, 1 / 1432, 511 / 1432], c: [1, 1, 1], f: 0 }, { a: [31, 14.8, 2, -1.4], b: [60, .21, 1 / 1432, 511 / 1432], c: [1, 1, 1], f: 0 },
-      { a: [-18.2, 2.9, 4, .3], b: [36, .3, 1079 / 1432, 1281 / 1432], c: [.9, .95, .85], f: 0 }, { a: [32.6, 2.9, 5, -.3], b: [36, .6, 1079 / 1432, 1281 / 1432], c: [.9, .95, .85], f: 0 },
-      { a: [-9.85, .62, 0, .12], b: [9, .37, 1294 / 1432, 1427 / 1432], c: [.62, .72, .46], f: 190 }, { a: [-9.02, .36, 0, .08], b: [9, 0, 1294 / 1432, 1427 / 1432], c: [.62, .70, .46], f: 160 }, { a: [23.5, .5, 0, -.1], b: [9, .6, 1294 / 1432, 1427 / 1432], c: [.62, .72, .46], f: 170 }
+    this.strips = [ // how far from the tarmac (left is negative), how tall, what switches it on (0 always, 1 woods, 2 hedges), lean | metres per repeat, offset, rows of the picture | tint, how far it is drawn
+      { a: [-22.2, 17, 1, 0], b: [60, .43, 523 / 1432, 1067 / 1432], c: [.8, .86, .86], f: 0 }, { a: [22.8, 17, 1, 0], b: [60, .71, 523 / 1432, 1067 / 1432], c: [.8, .86, .86], f: 0 },
+      { a: [-7.8, 14.8, 1, 1.4], b: [60, 0, 1 / 1432, 511 / 1432], c: [1, 1, 1], f: 0 }, { a: [7.8, 14.8, 1, -1.4], b: [60, .21, 1 / 1432, 511 / 1432], c: [1, 1, 1], f: 0 },
+      { a: [-9.4, 2.9, 2, .3], b: [36, .3, 1079 / 1432, 1281 / 1432], c: [.9, .95, .85], f: 0 }, { a: [9.4, 2.9, 2, -.3], b: [36, .6, 1079 / 1432, 1281 / 1432], c: [.9, .95, .85], f: 0 },
+      { a: [-1.07, .62, 0, .12], b: [9, .37, 1294 / 1432, 1427 / 1432], c: [.62, .72, .46], f: 190 }, { a: [-.25, .36, 0, .08], b: [9, 0, 1294 / 1432, 1427 / 1432], c: [.62, .70, .46], f: 160 }, { a: [.35, .5, 0, -.1], b: [9, .6, 1294 / 1432, 1427 / 1432], c: [.62, .72, .46], f: 170 }
     ]
-    // concrete barrier down the middle, steel one on the left, stone walls on the moor, timber fences by houses
-    const step = [[.30, 0], [.30, .08], [.17, .33], [.105, .90], [-.105, .90], [-.17, .33], [-.30, .08], [-.30, 0]].map(([x, y]) => [7.2 + x, y])
-    this.middle = pulled(step.reverse(), [.40, .395, .375], C)
-    const w = -9.62, wb = [[0, .43], [.045, .47], [.045, .53], [0, .57], [0, .63], [.045, .67], [.045, .73], [0, .77], [-.02, .77], [-.02, .43]].map(([x, y]) => [w + x, y]); this.left = pulled(wb.reverse(), STEEL, S)
-    const wall = x => [[x - .28, -.1], [x - .20, 1.12], [x - .16, 1.26], [x + .16, 1.26], [x + .20, 1.12], [x + .28, -.1]]
-    this.walls = [pulled(wall(-16.4), [.16, .15, .13], C), pulled(wall(30.2), [.16, .15, .13], C)]
-    const fence = x => [[x - .05, -.2], [x - .05, 2.9], [x + .05, 2.9], [x + .05, -.2]]; this.fences = [pulled(fence(-13.4), [.17, .125, .085], .75), pulled(fence(28.2), [.17, .125, .085], .75)]
-    this.kinds = this.furniture()
+    // Shapes pulled along the road. Each says what it is measured from, which fact switches it on and between which values.
+    const GREY = [.40, .395, .375], STONE = [.16, .15, .13], WOOD = [.17, .125, .085], KERB = [.24, .235, .22], TILE = [.46, .45, .42]
+    const step = [[.30, 0], [.30, .08], [.17, .33], [.105, .90], [-.105, .90], [-.17, .33], [-.30, .08], [-.30, 0]].reverse()
+    const beam = (x, side) => { const b = [[0, .43], [.045, .47], [.045, .53], [0, .57], [0, .63], [.045, .67], [.045, .73], [0, .77], [-.02, .77], [-.02, .43]].map(([a, y]) => [x + a * side, y]); return side > 0 ? b.reverse() : b }
+    const wall = x => [[x - .28, -.1], [x - .20, 1.12], [x - .16, 1.26], [x + .16, 1.26], [x + .20, 1.12], [x + .28, -.1]], fence = x => [[x - .05, -.2], [x - .05, 2.9], [x + .05, 2.9], [x + .05, -.2]], side = (p, k) => k < 0 ? p : p.map(([x, y]) => [-x, y]).reverse()
+    const kerb = [[-.15, -.3], [-.15, .125], [-.015, .125], [0, .10], [0, -.05]], para = [[-.62, -1.2], [-.62, .95], [-.28, .95], [-.28, 0]], rail = [[-.5, 1.25], [-.5, 1.33], [-.40, 1.33], [-.40, 1.25], [-.5, 1.25]]
+    const R = (pts, col, mat, r, follow = 0, small = 1) => ({ m: pulled(pts, col, mat), r, follow, small })
+    this.rails = [
+      R(step, GREY, C, [0, 0, .5, 1.5]), R(beam(.10, 1), STEEL, S, [0, 0, 1.5, 2.5]), R(beam(-.10, -1), STEEL, S, [0, 0, 1.5, 2.5]), R(beam(1.75, 1), STEEL, S, [3, 0, 2.5, 9]), R(beam(1.95, -1), STEEL, S, [3, 0, 2.5, 9]), R(beam(-1.75, -1), STEEL, S, [4, 0, 2.5, 9]), R(beam(-1.95, 1), STEEL, S, [4, 0, 2.5, 9]),
+      R(beam(-.85, 1), STEEL, S, [1, 1, .5, 9]), R(beam(.85, -1), STEEL, S, [2, 2, .5, 9]),
+      R(wall(-7.6), STONE, C, [1, 3, .5, 9], 1, 0), R(wall(7.2), STONE, C, [2, 3, .5, 9], 1, 0), R(fence(-3.4), WOOD, .75, [1, 5, .5, 9], 1), R(fence(3.4), WOOD, .75, [2, 6, .5, 9], 1),
+      R(kerb, KERB, C, [1, 4, .5, 9]), R(side(kerb, 1), KERB, C, [2, 4, .5, 9]), R(para, GREY, C, [1, 7, .5, 1.5]), R(side(para, 1), GREY, C, [2, 7, .5, 1.5]), R(rail, STEEL, S, [1, 7, .5, 1.5]), R(side(rail, 1), STEEL, S, [2, 7, .5, 1.5]),
+      R([[-1.1, -.2], [-1.1, 5.35], [26, 5.35]].reverse(), TILE, P, [1, 8, .5, 9]), R([[-.24, -.2], [-.24, 5.4]], TILE, P, [0, 8, .5, 9])
+    ]
+    this.kinds = this.furniture(); this.homes = this.houses(760)
     // trees
     const tp = new Float32Array([-.5, 0, .5, 0, .5, 1, -.5, 1]); this.treeData = new Float32Array(420 * 8); this.treeBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.treeBuf); gl.bufferData(gl.ARRAY_BUFFER, this.treeData.byteLength, gl.DYNAMIC_DRAW)
     this.trees = mesh([{ loc: 0, size: 2, data: tp }, { loc: 1, size: 4, buffer: this.treeBuf, stride: 32, offset: 0, div: 1 }, { loc: 2, size: 4, buffer: this.treeBuf, stride: 32, offset: 16, div: 1 }], new Uint16Array([0, 1, 2, 0, 2, 3])); this.treeCount = 0
-    this.pr = {}; for (const k of ['sky', 'road', 'verge', 'strip', 'tree', 'solid', 'rail']) this.pr[k] = program(k, sh[k].vs, sh[k].fs)
+    this.pr = {}; for (const k of ['sky', 'road', 'verge', 'strip', 'tree', 'solid', 'rail', 'block']) this.pr[k] = program(k, sh[k].vs, sh[k].fs, k === 'rail' ? '#define PULLED\n' : '')
+  }
+
+  // One box with a roof on it, used for every building.
+  houses(max) {
+    const p = [], n = [], ix = [], face = (v, m) => { const k = p.length / 3; v.forEach((q, i) => { p.push(...q); n.push(...(Array.isArray(m[0]) ? m[i] : m)) }); for (let i = 1; i < v.length - 1; i++) ix.push(k, k + i, k + i + 1) }
+    for (const x of [-1, 1]) { face([[x, 0, -1], [x, 0, 1], [x, 1, 1], [x, 1, -1]], [x, 0, 0]); face([[x, 1, -1], [x, 1, 1], [0, 2, 1], [0, 2, -1]], [x * .3, 1, 0]) }
+    for (const z of [-1, 1]) face([[-1, 0, z], [1, 0, z], [1, 1, z], [0, 2, z], [-1, 1, z]], [0, 0, z])
+    const inst = new Float32Array(max * 12), ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, ib); gl.bufferData(gl.ARRAY_BUFFER, inst.byteLength, gl.DYNAMIC_DRAW)
+    return { m: mesh([{ loc: 0, size: 3, data: new Float32Array(p) }, { loc: 1, size: 3, data: new Float32Array(n) }, { loc: 2, size: 4, buffer: ib, stride: 48, offset: 0, div: 1 }, { loc: 3, size: 4, buffer: ib, stride: 48, offset: 16, div: 1 }, { loc: 4, size: 4, buffer: ib, stride: 48, offset: 32, div: 1 }], new Uint16Array(ix)), inst, ib, n: 0, close: 0, max }
+  }
+  placeHomes(road, s) {
+    const H = road.homes, B = this.homes; B.n = B.close = 0; if (!H.n) return; let lo = 0, hi = H.n; const from = s - 190; while (lo < hi) { const m = lo + hi >> 1; if (H.s[m] < from) lo = m + 1; else hi = m }
+    for (let i = lo; i < H.n && B.n < B.max; i++) {
+      const d = H.s[i] - s; if (d > 1500) break; const k = H.k[i]; if (d > 700 && H.h[i] < 7 && H.l[i] < 18) continue // small ones don't show that far off
+      const o = B.n++ * 12, a = B.inst, deep = H.d[i] / 2, roof = k < 2 || k === 10 ? Math.min(4.2, deep * .78) : k === 7 ? Math.min(deep * 1.2, 8.5) : .06; a[o] = H.x[i]; a[o + 1] = H.y[i]; a[o + 2] = d; a[o + 3] = H.a[i] * 6.2831853 / 256; a[o + 4] = H.l[i] / 2; a[o + 5] = deep; a[o + 6] = H.h[i]; a[o + 7] = roof; a[o + 8] = k; a[o + 9] = H.t[i] / 256; a[o + 10] = a[o + 11] = 0; if (d < 420) B.close = B.n
+    }
+    if (B.n) update(B.ib, B.inst, B.n * 12)
   }
 
   furniture() {
     const K = {}
-    let b = new Build().box(-23, 5.75, -.5, 37, 6.95, .5, CONCRETE, C).box(-23, 5.55, -.46, 37, 5.75, -.30, CONCRETE, C).box(-23, 5.55, .30, 37, 5.75, .46, CONCRETE, C)
-    for (const z of [-.485, .485]) { for (const y of [7.25, 7.62, 8.0]) b.beam([-23, y, z], [37, y, z], .07, STEEL); for (let x = -22; x < 37; x += 2.4) b.box(x - .04, 6.95, z - .006, x + .04, 8.02, z + .006, STEEL, S) }
-    for (const x of [-11.2, 7.2, 25.6]) { b.box(x - .55, 5.05, -.46, x + .55, 5.75, .46, CONCRETE, C); for (const z of [-.33, 0, .33]) b.box(x - .42, -.2, z - .045, x + .42, 5.1, z + .045, CONCRETE, C) }
-    b.box(-24.5, -.5, -.52, -21.2, 5.8, .52, CONCRETE, C).box(35.6, -.5, -.52, 39, 5.8, .52, CONCRETE, C); K.bridge = b.done(8)
-    b = new Build().box(-23, 5.7, -1.2, 37, 5.92, 1.2, STEEL, S); for (const z of [-1.2, 1.2]) { b.beam([-23, 7.2, z], [37, 7.2, z], .12, STEEL).beam([-23, 5.8, z], [37, 5.8, z], .22, STEEL); for (let x = -23; x < 37; x += 2.4) { b.beam([x, 5.8, z], [x, 7.2, z], .08, STEEL); b.beam([x, 5.8, z], [x + 2.4, 7.2, z], .06, STEEL) } } for (const x of [-11, 7.2, 25.4]) b.box(x - .3, -.2, -.45, x + .3, 5.75, .45, CONCRETE, C); K.foot = b.done(8)
-    b = new Build(); for (const y of [6.25, 7.75]) for (const z of [-.55, .55]) b.beam([-11, y, z], [7.3, y, z], .13, STEEL); for (let x = -11; x < 7.2; x += 1.83) for (const z of [-.55, .55]) { b.beam([x, 6.25, z], [x + .915, 7.75, z], .07, STEEL).beam([x + .915, 7.75, z], [x + 1.83, 6.25, z], .07, STEEL) } for (let x = -11; x < 7.4; x += 1.83) b.beam([x, 6.25, -.55], [x, 6.25, .55], .06, STEEL)
-    b.box(-11, 6.1, .6, 7.3, 6.16, 1.3, STEEL, S); for (const x of [-10.9, 7.2]) { b.beam([x, 0, -.5], [x, 6.3, -.5], .24, STEEL).beam([x, 0, .5], [x, 6.3, .5], .24, STEEL); for (let y = .4; y < 6; y += 1.4) b.beam([x, y, -.5], [x, y + 1.4, .5], .08, STEEL) } K.gantry = b.done(8)
+    // bridge parts are one metre across and get stretched to fit: the deck, its railings, legs, and the ends that sit in the bank
+    let b = new Build().box(-.5, 0, -.5, .5, 1, .5, CONCRETE, C).box(-.5, -.18, -.46, .5, 0, -.30, CONCRETE, C).box(-.5, -.18, .30, .5, 0, .46, CONCRETE, C); K.deck = b.done(14)
+    b = new Build(); for (const y of [.32, .68, 1.04]) b.box(-.5, y - .035, -.035, .5, y + .035, .035, STEEL, S); for (let x = -.5; x < .501; x += 1 / 26) b.box(x - .0008, 0, -.03, x + .0008, 1.06, .03, STEEL, S); K.hand = b.done(28)
+    b = new Build(); for (const y of [0, 1.35]) b.box(-.5, y, -.08, .5, y + .16, .08, STEEL, S); for (let i = 0; i < 22; i++) { const x = -.5 + i / 22; b.beam([x, .1, 0], [x + 1 / 22, 1.4, 0], .0035, STEEL).box(x - .0012, .1, -.04, x + .0012, 1.4, .04, STEEL, S) } K.truss = b.done(20)
+    K.leaf = new Build().box(-.45, 0, -.5, .45, 1, .5, CONCRETE, C).done(40); K.end = new Build().box(-2.2, -1, -.5, 2.2, 1, .5, CONCRETE, C).done(24)
+    b = new Build(); for (const y of [0, 1.5]) for (const z of [-.55, .55]) b.box(-.5, y - .065, z - .065, .5, y + .065, z + .065, STEEL, S); for (let i = 0; i < 10; i++) { const x = -.5 + i / 10; for (const z of [-.55, .55]) b.beam([x, 0, z], [x + .05, 1.5, z], .006, STEEL).beam([x + .05, 1.5, z], [x + .1, 0, z], .006, STEEL); b.box(x - .002, -.03, -.55, x + .002, .03, .55, STEEL, S) } b.box(-.5, -.15, .6, .5, -.09, 1.3, STEEL, S); K.boom = b.done(10)
+    b = new Build(); for (const z of [-.5, .5]) b.box(-.12, 0, z - .12, .12, 1, z + .12, STEEL, S); for (let y = .06; y < .95; y += .22) b.beam([0, y, -.5], [0, y + .22, .5], .08, STEEL); K.mastleg = b.done(20)
     K.face = new Build().quad([[-.5, .5, 0], [.5, .5, 0], [.5, -.5, 0], [-.5, -.5, 0]], [0, 0, -1], [1, 1, 1], .5).done(60)   // anything with writing on it
     K.back = new Build().box(-.5, -.5, .02, .5, .5, .10, [.30, .31, .32], S).done(60)
     K.black = new Build().box(-.5, -.5, .01, .5, .5, .35, DARK, P).done(60)
@@ -90,74 +114,90 @@ export class World {
     K.post = new Build().box(-.05, 0, -.03, .05, .95, .03, [.62, .62, .60], P).box(-.052, .62, -.034, .052, .84, -.030, [.01, .09, .32], P).box(-.035, .86, -.036, .035, .93, -.030, [.7, .02, .02], P).done(24)
     K.stump = new Build().box(-.05, -.3, -.04, .02, .78, .04, STEEL, S).done(120)
     K.phone = new Build().box(-.08, 0, -.08, .08, 1.0, .08, STEEL, S).box(-.24, 1.0, -.20, .24, 1.72, .20, [.75, .22, .01], P).box(-.20, 1.40, -.206, .20, 1.62, -.200, [.8, .8, .78], P).done(6)
+    b = new Build().tube(0, 0, 9.6, 0, .11, .06, STEEL, S, 8).beam([0, 9.5, 0], [1.9, 9.9, 0], .07, STEEL).box(1.75, 9.80, -.15, 2.55, 9.94, .15, [.30, .31, .32], S).quad([[1.8, 9.795, -.11], [2.5, 9.795, -.11], [2.5, 9.795, .11], [1.8, 9.795, .11]], [0, -1, 0], LENS, .65); K.lamp1 = b.done(90)
     const O = [.78, .10, .012], W = [.72, .72, .70]; K.cone = new Build().box(-.24, 0, -.24, .24, .04, .24, [.03, .03, .03], P).tube(0, .04, .36, 0, .16, .115, O, P, 9).tube(0, .36, .60, 0, .115, .08, W, P, 9).tube(0, .60, .78, 0, .08, .05, O, P, 9).done(260)
     b = new Build(); for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { b.beam([x * 3.2, 0, z * 3.2], [x * .9, 26, z * .9], .34, STEEL).beam([x * .9, 26, z * .9], [x * .25, 44, z * .25], .24, STEEL) } for (let y = 0; y < 42; y += 5.2) { const w = y < 26 ? 3.2 - y * .0885 : .9 - (y - 26) * .036, u = Math.max(.25, y + 5.2 < 26 ? 3.2 - (y + 5.2) * .0885 : .9 - (y - 20.8) * .036); for (const z of [-1, 1]) b.beam([-w, y, z * w], [u, y + 5.2, z * u], .15, STEEL).beam([w, y, z * w], [-u, y + 5.2, z * u], .15, STEEL) } for (const [y, w] of [[27, 7.5], [33.5, 9], [40, 6.5]]) b.beam([-w, y, 0], [w, y, 0], .30, STEEL).beam([-w, y, 0], [0, y + 2.2, 0], .16, STEEL).beam([w, y, 0], [0, y + 2.2, 0], .16, STEEL); K.pylon = b.done(12)
     K.tower = new Build().tube(0, 0, 62, 0, 1.9, 1.1, [.62, .63, .63], P, 12).box(-1.3, 61, -2.2, 1.3, 63.8, 4.5, [.62, .63, .63], P).done(12)
     b = new Build(); for (let i = 0; i < 3; i++) { const a = i * 2.0944, c = Math.cos(a), s = Math.sin(a), at = (r, w) => [c * r - s * w, s * r + c * w, 0]; b.quad([at(1, -.9), at(1, 1.1), at(34, .15), at(34, -.12)], [0, 0, -1], [.62, .63, .63], .35) } K.blades = b.done(12)
-    const ST = [.20, .17, .125], RF = [.055, .055, .06]; b = new Build().box(-6, -1, -3.6, 6, 5.2, 3.6, ST, C); b.quad([[-6.4, 5.1, -4], [6.4, 5.1, -4], [6.4, 8, 0], [-6.4, 8, 0]], [0, .8, -.6], RF, P).quad([[6.4, 5.1, 4], [-6.4, 5.1, 4], [-6.4, 8, 0], [6.4, 8, 0]], [0, .8, .6], RF, P); for (const x of [-6, 6]) b.quad([[x, 5.2, -3.6], [x, 5.2, 3.6], [x, 8, 0], [x, 8, 0]], [Math.sign(x), 0, 0], ST, C); b.box(-5.6, 7, -.5, -4.6, 9.4, .5, ST, C); for (const x of [-4, -1.4, 1.4, 4]) for (const y of [1, 3.3]) for (const z of [-3.62, 3.60]) b.box(x - .5, y, z, x + .5, y + 1.2, z + .02, DARK, P); b.box(6, -1, -2.6, 13, 3.8, 2.6, ST, C).quad([[6, 3.8, -3], [13.4, 3.8, -3], [13.4, 6, 0], [6, 6, 0]], [0, .8, -.6], RF, P).quad([[13.4, 3.8, 3], [6, 3.8, 3], [6, 6, 0], [13.4, 6, 0]], [0, .8, .6], RF, P); K.house = b.done(16)
-    K.sheds = [[.38, .40, .42], [.10, .17, .27], [.42, .41, .36], [.12, .20, .15]].map(col => { const q = new Build().box(-15, -2, -24, 15, 9, 24, col, S); q.quad([[-15.3, 9, -24.3], [0, 11, -24.3], [0, 11, 24.3], [-15.3, 9, 24.3]], [-.13, .99, 0], [.33, .34, .35], S).quad([[0, 11, -24.3], [15.3, 9, -24.3], [15.3, 9, 24.3], [0, 11, 24.3]], [.13, .99, 0], [.33, .34, .35], S); for (let z = -20; z < 22; z += 9) for (const x of [-15.05, 15.0]) q.box(x, 0, z, x + .05, 4.6, z + 4.2, [.20, .21, .22], P); for (const z of [-24.05, 24]) q.quad([[-15, 9, z], [15, 9, z], [0, 11, z], [0, 11, z]], [0, 0, Math.sign(z)], col, S).box(-9, 0, z, -4, 4.8, z + .05, [.20, .21, .22], P).box(3, 6.2, z, 12, 7.8, z + .05, [.55, .55, .52], P); return q.done(10) })
     return K
   }
 
   // Work out what stands within view of the rider.
-  gather(route, s, time, night, limits) {
+  gather(road, s, time, night, limits) {
     const K = this.kinds, all = [...Object.values(K).flat()]; for (const k of all) k.n = 0
-    const here = route.now, shade = []; const lit = here.land
-    for (const t of route.between(s - 210, s + 1690)) {
-      const d = t.s - s
-      if (t.kind === 'bridge') { put(K.bridge, 0, 0, d, 0, 1, 1, t.wide); shade.push([d - t.wide / 2, d + t.wide / 2, .82, 5.6]) }
-      else if (t.kind === 'foot') { put(K.foot, 0, 0, d); shade.push([d - 1.2, d + 1.2, .35, 5.6]) }
-      else if (t.kind === 'gantry') {
-        put(K.gantry, 0, 0, d)
-        if (t.art && d > -4 && d < 900) { const big = t.art.type === 'ahead', w = big ? 5.6 : 5.2, h = big ? 3.7 : 2.0, x = big ? -2.4 : -6.0, y = big ? 9.75 : 9.0, q = this.signs.place(t.art); put(K.face, x, y, d - .75, 0, w, h, 1, 0, q.uv, q.lit); put(big ? K.back : K.black, x, y, d - .75, 0, w, h, 1) }
-        for (let i = 0; i < 4; i++) { const x = [-7.1, -3.65, 0, 3.65][i], a = limits(t.s, i); if (d > -4 && d < 700) { const q = this.signs.place(a); put(K.face, x, 7.0, d - .95, 0, 1.55, 1.55, 1, 0, q.uv, 1) } put(K.black, x, 7.0, d - .95, 0, 1.75, 1.75, 1) }
-      } else if (t.kind === 'sign' || t.kind === 'board' || t.kind === 'count' || t.kind === 'works') {
-        const small = t.kind === 'count', x = t.x ?? (small ? -10.3 : -12.4 - t.w / 2 + 1.2), lift = small ? .9 : t.kind === 'works' ? .5 : 1.7, y = lift + t.h / 2
-        if (d > -3 && d < (small ? 260 : 900)) { const q = this.signs.place(t.art); put(K.face, x, y, d - .06, small ? 0 : .06, t.w, t.h, 1, t.x === undefined ? 1 : 0, q.uv, q.lit) }
-        put(t.kind === 'board' ? K.black : K.back, x, y, d - .05, small ? 0 : .06, t.w, t.h, 1, t.x === undefined ? 1 : 0)
-        for (const k of small ? [0] : [-.32, .32]) put(K.leg, x + k * t.w, 0, d + .1, 0, small ? .7 : 1.4, lift + t.h * .9, 1.2, t.x === undefined ? 1 : 0)
-      } else if (t.kind === 'phone') put(K.phone, -10.6, 0, d, 0, 1, 1, 1, 1)
-      else if (t.kind === 'pylon') put(K.pylon, t.x, -.5, d, .1, 1, 1, 1, 1)
-      else if (t.kind === 'turbine') { put(K.tower, t.x, -1, d, t.turn * .1, t.size, t.size, t.size, 1); put(K.blades, t.x, 62.4 * t.size - 1, d - 2.6 * t.size, 0, t.size, t.size, t.size, 1, null, 0, time * 1.1 + t.turn) }
-      else if (t.kind === 'house' || t.kind === 'farm') put(K.house, t.x ?? 38, 0, d, t.turn ?? .4, t.size ?? 1.3, t.size ?? 1.3, t.size ?? 1.3, 1)
-      else if (t.kind === 'shed') put(K.sheds[t.tone], t.x, 0, d, t.turn, t.size, t.size, t.size, 1)
+    const shade = [], w = {}, turn = q => (q || 0) * .0174533
+    for (const t of road.between(s - 230, s + 1690)) {
+      const d = t.s - s, k = t.k; road.at(t.s, w); const L = w.outer, R = w.right + w.gap + w.n2 * w.lw + w.shoulder2, mid = w.right + w.gap / 2
+      if (k === 'over') { // a bridge over the road
+        const a = turn(t.skew), foot = t.use === 'foot', wide = Math.max(foot ? 2.4 : 5, t.w || 9), y = t.clear || 5.4, x0 = L - (foot ? 5 : 9), x1 = R + (foot ? 5 : 9), span = (x1 - x0) / Math.cos(a), cx = (x0 + x1) / 2, thick = foot ? .5 : t.use === 'rail' ? 1.7 : 1.25, zc = d + (cx - mid) * -Math.tan(a)
+        if (!t.own) { put(K.deck, cx, y, zc, a, span, thick, wide); for (const z of [-1, 1]) { const ox = Math.sin(a) * z * wide / 2, oz = Math.cos(a) * z * wide / 2; put(foot ? K.truss : K.hand, cx + ox, y + thick, zc + oz, a, span, foot ? .9 : 1, 1) }
+        const leg = x => put(K.leaf, x, -.3, d - (x - mid) * Math.tan(a), a, foot ? .6 : .8, y + .3, foot ? 1 : wide * .86); if (w.gap > 2.2) leg(mid); leg(L - 1.6); leg(R + 1.6); for (const x of [x0, x1]) put(K.end, x, y, d - (x - mid) * Math.tan(a), a, 1, thick, wide) }
+        shade.push([d - wide / 2 - Math.abs(Math.tan(a)) * 6, d + wide / 2 + Math.abs(Math.tan(a)) * 6, foot ? .35 : .82, y - .1])
+      } else if (k === 'gantry') { // across our side only
+        const x0 = L - 1.9, x1 = w.gap > 1.5 ? w.right + Math.min(1.7, w.gap / 2) : R + 1.9, cx = (x0 + x1) / 2; put(K.boom, cx, 6.25, d, 0, x1 - x0, 1, 1); for (const x of [x0, x1]) put(K.mastleg, x, 0, d, 0, 1, 6.3, 1)
+        if (t.art && d > -4 && d < 900) { const q = this.signs.place(t.art), x = t.x ?? L + t.w / 2; put(K.face, x, 7.75 + t.h / 2 - .6, d - .75, 0, t.w, t.h, 1, 0, q.uv, q.lit); put(q.lit ? K.black : K.back, x, 7.75 + t.h / 2 - .6, d - .75, 0, t.w, t.h, 1) }
+        if (t.lanes !== false) for (let i = 0; i < w.lanes; i++) { const x = w.right - w.lw * (i + .5), a = limits(t.s, i, w); if (d > -4 && d < 700) { const q = this.signs.place(a); put(K.face, x, 7.0, d - .95, 0, 1.55, 1.55, 1, 0, q.uv, 1) } put(K.black, x, 7.0, d - .95, 0, 1.75, 1.75, 1) }
+      } else if (k === 'sign' || k === 'board') { // t.x: how far out from the edge of the tarmac (left is negative), or from the right-hand line if t.right
+        const small = t.w < 1.4, x = t.right ? w.right + t.x : t.x > 0 ? R + t.x + t.w / 2 : L + (t.x ?? -1.6) - t.w / 2, lift = t.lift ?? (small ? .9 : 1.7), y = lift + t.h / 2, a = small ? 0 : t.x > 0 ? -.06 : .06, fol = t.right ? 0 : 1
+        if (d > -3 && d < (small ? 300 : 900)) { const q = this.signs.place(t.art); put(K.face, x, y, d - .06, a, t.w, t.h, 1, fol, q.uv, q.lit) }
+        put(k === 'board' ? K.black : K.back, x, y, d - .05, a, t.w, t.h, 1, fol); for (const j of small ? [0] : [-.32, .32]) put(K.leg, x + j * t.w, 0, d + .1, 0, small ? .7 : 1.4, lift + t.h * .9, 1.2, fol)
+      } else if (k === 'phone') put(K.phone, L - 1.8, 0, d, 0, 1, 1, 1, 1)
+      else if (k === 'pylon') put(K.pylon, t.x, -.5, d, .1, 1, (t.h || 45) / 46, 1, 1)
+      else if (k === 'turbine') { const z = (t.h || 90) / 62 * .7; put(K.tower, t.x, -1, d, .2, z, z, z, 1); put(K.blades, t.x, 62.4 * z - 1, d - 2.6 * z, 0, z, z, z, 1, null, 0, time * 1.1 + t.s) }
     }
-    for (let p = Math.ceil((s - 150) / 36) * 36; p < s + 1100; p += 36) if (this.landAt(route, p)[2] > .5) put(K.lamp, 7.2, .6, p - s)
-    for (let p = Math.ceil((s - 40) / 100) * 100; p < s + 700; p += 100) put(K.post, -9.32, 0, p - s, 0, 1, 1, 1, 1)
-    for (let p = Math.ceil((s - 20) / 3) * 3; p < s + 170; p += 3) if (this.landAt(route, p)[3] > .5) put(K.stump, -9.66, 0, p - s, 0, 1, 1, 1, 1)
-    this.placeTrees(route, s); this.shade = shade.sort((a, b) => Math.abs(a[0]) - Math.abs(b[0])).slice(0, 6)
+    const f = {}; let lamp = 0
+    for (let p = Math.ceil((s - 150) / 36) * 36; p < s + 1100; p += 36) { road.at(p, f); if (!f.lit || f.tunnel || f.round) continue; if (f.gap > 2.2 && f.gap < 9 && f.limit > 45) put(K.lamp, f.right + f.gap / 2, .6, p - s); else { put(K.lamp1, f.outer - .7, 0, p - s, 0, 1, 1, 1, 0); put(K.lamp1, f.right + f.gap + f.n2 * f.lw + f.shoulder2 + .7, 0, p + 18 - s, Math.PI, 1, 1, 1, 0) } }
+    for (let p = Math.ceil((s - 40) / 100) * 100; p < s + 700; p += 100) { if (road.label[0] !== 'M') break; road.at(p, f); if (!f.town && !f.bridge && !f.tunnel && f.limit > 45) put(K.post, f.outer - .55, 0, p - s, 0, 1, 1, 1, 1) }
+    const g = road.C.g; for (let p = Math.ceil((s - 20) / 3) * 3; p < s + 170; p += 3) if (g[Math.round(p / sh.STEP) + 40] > .5) { road.at(p, f); put(K.stump, f.outer - .89, 0, p - s, 0, 1, 1, 1, 1) }
+    // tunnels are dark from end to end
+    const mouth = i => { const p = (i - 40) * sh.STEP, d = p - s; if (d < -30 || d > 1300) return; road.at(p, w); const x0 = w.outer - 1.6, x1 = w.gap < 6 ? w.right + w.gap + w.n2 * w.lw + w.shoulder2 + 1.6 : w.right + w.gap / 2 + .6; put(K.deck, (x0 + x1) / 2, 5.32, d, 0, x1 - x0, 1.5, .9) } // a beam across each end
+    const C = road.C.fl; let i = Math.max(0, Math.floor((s - 200) / sh.STEP) + 40), start = null; for (; i < Math.min(road.count, (s + 1700) / sh.STEP + 40); i++) { const dark = C[i] & 2; if (dark && start === null) { start = i; mouth(i - .5) } if (!dark && start !== null) { mouth(i - .5); shade.push([(start - 40) * sh.STEP - s, (i - 41) * sh.STEP - s, .94, 6]); start = null } } if (start !== null) shade.push([(start - 40) * sh.STEP - s, 1700, .94, 6])
+    this.placeTrees(road, s); this.placeHomes(road, s); this.placeMarks(s, road, time); this.shade = shade.sort((a, b) => Math.min(Math.abs(a[0]), Math.abs(a[1])) - Math.min(Math.abs(b[0]), Math.abs(b[1]))).slice(0, 6)
+    for (const k of all) if (k.n) update(k.ib, k.inst, k.n * 14)
   }
-  landAt(route, s) { const i = Math.round(s / sh.STEP) - route.tail; return route.land2[Math.max(0, Math.min(route.land2.length - 1, i))] }
-  placeTrees(route, s) {
-    const D = this.treeData, H = [15.4, 16, 17, 16, 13, 11.8, 13.8, 4.2]; let n = 0
+  // The well-known things along one road: their shapes, and where each one stands.
+  landmarks(mod) { this.marks = mod ? { shapes: mod.shapes(Build), places: mod.places, most: Math.max(1, ...mod.places.map(p => p.far || 1200)) } : null }
+  placeMarks(s, road, time = 0) { this.time = time
+    const M = this.marks; if (!M) return; for (const k of Object.values(M.shapes)) k.n = 0; const L = M.places; let lo = 0, hi = L.length; while (lo < hi) { const m = lo + hi >> 1; if (L[m].s < s - 260) lo = m + 1; else hi = m }
+    for (let i = lo; i < L.length && L[i].s < s + M.most; i++) { const p = L[i], k = M.shapes[p.shape]; if (p.lamp && (p.lamp === 'red') !== !!this.red?.(p.light ?? p.s)) continue; if (k && p.e != null) { this.standFar(k, p, s, road); continue } if (k && p.s - s < (p.far || 1200)) put(k, p.x, p.y || 0, p.s - s, p.turn || 0, p.sx || 1, p.sy || 1, p.sz || 1, p.follow ?? 1, [0, 0, 1, 1], 0, (p.spin || 0) + (p.turns || 0) * time) }
+    for (const k of Object.values(M.shapes)) if (k.n) update(k.ib, k.inst, k.n * 14)
+  }
+  // Something so far off that the road's own bends must not move it: e and n are metres east and north, h is its foot above the sea, turn is a compass heading. nearer draws it closer and smaller, so haze hides less of it.
+  standFar(k, p, s, road) {
+    if (p.from > s || p.to < s) return
+    const w = road.now, g = s / 16 + 40, x = p.e - road.spline(road.E, g), z = p.n - road.spline(road.Q, g), c = Math.cos(w.heading), q = Math.sin(w.heading), D = Math.hypot(x, z), f = p.near ? Math.min(1, p.near / D) : p.nearer || 1, d = z * c + x * q; if (d < -300 || Math.hypot(x, z) > (p.far || 4000) || s < (p.from ?? -1e9) || s > (p.to ?? 1e9)) return; let hide = p.cut ? 1.24 + (p.h + p.cut - w.height - 1.24) * f : 0
+    if (p.hill && road.hz) { const b = ((Math.atan2(x, z) * 11.459156) % 72 + 72) % 72, u = Math.max(0, Math.min(road.hz.length / 72 - 1.001, s / 512)), k = Math.floor(u), i = Math.floor(b), j = (i + 1) % 72, h = a => road.hz[a * 72 + i] * (1 - b + i) + road.hz[a * 72 + j] * (b - i); hide = 1.24 + Math.tan((h(k) * (1 - u + k) + h(k + 1) * (u - k)) * p.hill * .0174533) * Math.hypot(x, z) * f }
+    const g2 = p.star ? p.star * D / 1000 : 1; put(k, (x * c - z * q) * f, 1.24 + (p.h - w.height - 1.24) * f, d * f, (p.turn || 0) - w.heading, (p.sx || 1) * f * g2, (p.sy || 1) * f * g2, (p.sz || 1) * f * g2, 2, [0, 0, 1, 1], hide, (p.spin || 0) + (p.turns || 0) * this.time)
+  }
+  placeTrees(road, s) {
+    const D = this.treeData, H = [15.4, 16, 17, 16, 13, 11.8, 13.8, 4.2], f = this.spot ||= {}; let n = 0
     for (let i = Math.floor((s + 1150) / 11); i > (s - 120) / 11 && n < 415; i--) {
       if (i < 0) continue
-      const r = random(i * 2654435761 >>> 0), g = this.landAt(route, i * 11), l = route.land[Math.max(0, Math.round(i * 11 / sh.STEP) - route.tail)] || [0, 0, 0, 0]
+      const r = random(i * 2654435761 >>> 0), j = clamp(Math.round(i * 11 / sh.STEP) + 40, 0, road.count - 1), C = road.C, moor = C.fm[j]; if (C.fl[j] & 6) continue; road.at(i * 11, f); const R = f.right + f.gap + f.n2 * f.lw + f.shoulder2
       for (const side of [-1, 1]) {
-        const a = r(), b = r(), c = r(), e = r(), f = r(), thick = side < 0 ? l[2] : l[3], keep = (.30 + .35 * (thick > .3)) * (1 - g[0] * .86); if (a > keep) continue
-        const bush = b < .34; let kind = bush ? 7 : g[0] > .4 ? (b < .8 ? 3 : 5) : [0, 1, 3, 4, 5, 6, 0, 4][Math.floor(b * 997) % 8]
-        const off = bush ? 3.8 + c * 10 : 8.6 + c * c * 44, x = side < 0 ? -8.8 - off : 23.2 + off, o = n++ * 8
-        D[o] = x; D[o + 1] = i * 11 + e * 10 - s; D[o + 2] = H[kind] * (.68 + f * .46); D[o + 3] = kind; D[o + 4] = r() < .5 ? 1 : -1; D[o + 5] = r(); if (n >= 415) break
+        const a = r(), b = r(), c = r(), e = r(), h = r(), thick = side < 0 ? C.wl[j] : C.wr[j], town = side < 0 ? C.tl[j] : C.tr[j], keep = (.30 + .35 * (thick > .3)) * (1 - moor * .86) * (1 - town * .55); if (a > keep) continue
+        const bush = b < .34 && town < .5; let kind = bush ? 7 : moor > .4 ? (b < .8 ? 3 : 5) : [0, 1, 3, 4, 5, 6, 0, 4][Math.floor(b * 997) % 8]
+        const off = town > .5 ? 1.2 + c * 7 : bush ? 3.8 + c * 10 : 8.6 + c * c * 44, x = side < 0 ? f.outer - off : R + off; if (side < 0 && f.slip && Math.abs(x - f.slip.x) < f.slip.w / 2 + 3) continue; if (side > 0 && C.srk[j] && Math.abs(off - C.srx[j]) < C.srw[j] / 2 + 3) continue
+        const o = n++ * 8; D[o] = x; D[o + 1] = i * 11 + e * 10 - s; D[o + 2] = H[kind] * (.68 + h * .46) * (town > .5 ? .62 : 1); D[o + 3] = kind; D[o + 4] = r() < .5 ? 1 : -1; D[o + 5] = r(); if (n >= 415) break
       }
     }
     this.treeCount = n; update(this.treeBuf, D, n * 8)
-    for (const k of Object.values(this.kinds).flat()) if (k.n) update(k.ib, k.inst, k.n * 14)
   }
 
-  draw(cam, refl, low) { // cam gives the sky its directions; refl is the wet road's mirror picture
-    const P = this.pics, R = this.pr, mirrored = cam.pass === 2, small = cam.pass === 2 || cam.pass === 3
-    const tex = { tEnv: P.env, tNoise: P.noise }
-    if (!mirrored) { use(R.road, { ...tex, tTar: P.tarmac, tRefl: refl || P.noise }); gl.uniform1f(R.road.u.uMirrorOn, refl ? 1 : 0); draw(this.road) }
-    use(R.verge, { ...tex, tGrass: P.grass }); for (const m of this.banks) draw(m)
-    use(R.rail, { ...tex, tSigns: this.signs.t }); gl.uniform1f(R.rail.u.uSigns, 0); gl.uniform2f(R.rail.u.uR, 0, 0); draw(this.middle); gl.uniform2f(R.rail.u.uR, 1, 0); draw(this.left)
-    if (!small) { gl.uniform2f(R.rail.u.uR, 2, 0); this.walls.forEach(m => draw(m)) } gl.uniform2f(R.rail.u.uR, 3, 0); this.fences.forEach(m => draw(m))
+  draw(cam, refl) { // cam gives the sky its directions; refl is the wet road's mirror picture
+    const P = this.pics, R = this.pr, mirrored = cam.pass === 2, small = cam.pass === 2 || cam.pass === 3, tex = { tEnv: P.env, tNoise: P.noise }
+    if (!mirrored) { use(R.road, { ...tex, tTar: P.tarmac, tRefl: refl || P.noise }); gl.uniform1f(R.road.u.uMirrorOn, refl ? 1 : 0); gl.uniform1f(R.road.u.uSlip, 0); draw(this.road); for (const k of [1, 2]) { gl.uniform1f(R.road.u.uSlip, k); draw(this.slips) } }
+    use(R.verge, { ...tex, tGrass: P.grass }); for (const k of [0, 1]) { gl.uniform1f(R.verge.u.uSide, k); draw(this.bank) } gl.uniform1f(R.verge.u.uSide, 2); draw(this.between)
+    use(R.rail, { ...tex, tSigns: this.signs.t }); gl.uniform1f(R.rail.u.uSigns, 0); for (const q of this.rails) { if (small && !q.small) continue; gl.uniform4fv(R.rail.u.uR, q.r); gl.uniform1f(R.rail.u.uFollow, q.follow); draw(q.m) }
     use(R.solid, { ...tex, tSigns: this.signs.t }); gl.uniform1f(R.solid.u.uSigns, 0)
     for (const [k, v] of Object.entries(this.kinds)) if (k !== 'face') for (const q of [v].flat()) if (q.n && !(small && (k === 'stump' || k === 'post' || k === 'leg'))) draw(q.m, q.n)
+    if (this.marks) for (const q of Object.values(this.marks.shapes)) if (q.n) draw(q.m, q.n)
     if (this.kinds.face.n) { gl.uniform1f(R.solid.u.uSigns, 1); draw(this.kinds.face.m, this.kinds.face.n) }
+    if (this.homes.n) { use(R.block, tex); draw(this.homes.m, small ? this.homes.close : this.homes.n) }
     // leaves use the extra samples to soften their edges
     const soften = cam.samples > 1; if (soften) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE)
-    use(R.strip, { ...tex, tStrips: P.strips }); for (const q of this.strips) { if (small && q.f) continue; gl.uniform4fv(R.strip.u.uS1, q.a); gl.uniform4fv(R.strip.u.uS2, q.b); gl.uniform4f(R.strip.u.uTint, ...q.c, 1); gl.uniform1f(R.strip.u.uFar, q.f); draw(this.strip) }
-    use(R.tree, { ...tex, tTrees: P.trees }); draw(this.trees, small ? Math.min(this.treeCount, 400) : this.treeCount)
+    use(R.strip, { ...tex, tStrips: P.strips }); for (const q of this.strips) { if (small && q.f) continue; gl.uniform4fv(R.strip.u.uS1, q.a); gl.uniform4fv(R.strip.u.uS2, q.b); gl.uniform4f(R.strip.u.uTone, ...q.c, 1); gl.uniform1f(R.strip.u.uFar, q.f); draw(this.strip) }
+    use(R.tree, { ...tex, tTrees: P.trees }); if (this.treeCount) draw(this.trees, this.treeCount)
     if (soften) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE)
     use(R.sky, { tSky: P.sky, tNoise: P.noise }); gl.uniform3fv(R.sky.u.uRight, cam.right); gl.uniform3fv(R.sky.u.uUp, cam.up); gl.uniform3fv(R.sky.u.uAhead, cam.ahead); gl.uniform4fv(R.sky.u.uHills, cam.hills); gl.depthMask(false); gl.depthFunc(gl.LEQUAL); draw(SKY()); gl.depthMask(true)
   }
