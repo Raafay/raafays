@@ -1,16 +1,28 @@
 // What the phone and the server both have to agree on: ride codes, the friendly calls, names, the week, what is possible on a course,
 // and how a horse's movement is packed up to send. Nothing in here touches the page or the network.
-import { ROUND, NEXT_FENCE, Card } from '../../game/src/rules.js'
+import { ROUND, NEXT_FENCE, Card } from '../../src/rules.js'
 
-export const VERSION = 2                       // goes up when an old phone and a new server could no longer talk to each other
+export const VERSION = 3                       // goes up when an old phone and a new server could no longer talk to each other
+export const OLDEST = 2                        // phones with a page from before the games can still ride along. They are only left out of the games
 export const LETTERS = 'CDFGHJKMNPQRTWXY34679' // no vowels, so a code never spells anything, and nothing that looks like something else
 export const CODE = /^[CDFGHJKMNPQRTWXY34679]{5}$/
 export const words = v => typeof v === 'string' ? v : '' // what comes from a phone could be anything
 export const cleanCode = text => words(text).toUpperCase().replace(/[^A-Z0-9]/g, '')
 export const MOST = 40                         // riders in one ride
-export const ROUNDS = [1, 3, 'last']           // what a show can be: one round, three rounds, last one standing
 export const CALLS = ['Follow me', 'Wait for me', 'Nice jump', 'Race you', 'Well done', 'Oops', 'Wave']
 export const WAVE = CALLS.length - 1
+
+/* ---------- games ---------- */
+// What everybody in a ride can play. Times are in thousandths of a second and distances in metres.
+//   ready: from the start until it's on, which in hide and seek is the time there is to hide    lasts: how long it's on for
+//   reach: how near is near enough to catch somebody    held: how long the one who has been caught waits before chasing    safe: how long whoever caught them can't be caught back
+export const GAMES = {
+  tag: { ready: 6000, lasts: 120000, reach: 3.3, held: 2500, safe: 4500 },
+  hide: { ready: 25000, lasts: 180000, reach: 9 }
+}
+export const chasers = n => Math.max(1, Math.round(n / 9)) // how many start by chasing, or looking, when `n` are playing: one, and more in a crowd
+// In hide and seek a hidden horse neighs now and then, and its balloon goes up for a moment. These are the moments, in seconds since the looking began.
+export const NEIGHS = [35, 60, 80, 100, 115, 130, 142, 154, 164, 172]
 
 /* ---------- names ---------- */
 // A horse's show name: 2 to 20 letters, numbers, spaces, apostrophes and hyphens. Gives back { name, key } or { say: what is wrong }.

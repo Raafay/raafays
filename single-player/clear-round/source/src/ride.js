@@ -37,7 +37,7 @@ export class Horse {
   constructor(world = {}) {
     this.world = { ground: () => 0, blocks: null, surface: () => 'sand', ...world }; this.stride = (v, g) => g < 1.5 ? .9 + .52 * v : g < 2.5 ? 1.35 + .37 * v : 1.75 + .32 * v
     this.s = { x: 0, z: 0, y: 0, heading: 0, speed: 0, turn: 0, gait: 0, phase: 0, lead: 1, collect: 0, near: null, air: null, landed: 99, trail: null, refuse: 0, fall: 0, length: 3.6, look: { yaw: 0, pitch: 0 }, idle: 0, pat: 0, wave: 0, ground: (x, z) => this.world.ground(x, z) }
-    this.in = { steer: 0, pace: 0, gait: 0 }; this.asked = -1; this.free = false; this.targets = []; this.on = () => { }; this.time = 0; this.left = 0; this.jump = null; this.stopping = null; this.falling = null; this.presented = null; this.help = .5; this.pilot = null; this.fit = 1; this.toGo = null; this.veer = this.veered = 0
+    this.in = { steer: 0, pace: 0, gait: 0 }; this.asked = -1; this.free = false; this.targets = []; this.on = () => { }; this.time = 0; this.left = 0; this.jump = null; this.stopping = null; this.falling = null; this.presented = null; this.help = .5; this.pilot = null; this.fit = 1; this.toGo = null; this.veer = this.veered = 0; this.extra = 1 // extra: how much faster than usual it goes when you're only riding about. Whoever is chasing in a game gets a little more
   }
   put(p, speed = 0) { const s = this.s; Object.assign(s, { x: p.x, z: p.z, heading: p.heading, speed, turn: 0, air: null, near: null, landed: 99, refuse: 0, fall: 0, trail: null, idle: 0 }); s.gait = gaitOf(speed); s.y = this.world.ground(s.x, s.z); this.jump = this.stopping = this.falling = this.presented = null; this.asked = -1; this.in.steer = this.in.pace = 0 }
   ask() { this.asked = this.time } // the tap
@@ -51,9 +51,9 @@ export class Horse {
     if (this.falling) { const f = this.falling; f.t += dt; s.fall = clamp(f.t / 2.6, 0, 1); s.speed = Math.max(0, s.speed - (f.t < 1.1 ? .8 : 3.4) * dt); s.gait = gaitOf(s.speed); this.move(dt); if (f.t > 2.6 && !f.done) { f.done = true; this.on('fallen') } return }
     if (this.stopping) { const q = this.stopping; q.t += dt; s.refuse = clamp(q.t / .5, 0, 1) * (q.t > 1.5 ? clamp(1 - (q.t - 1.5) / .5, 0, 1) : 1); s.speed = Math.max(0, s.speed - q.slow * dt); s.gait = gaitOf(s.speed); s.turn *= 1 - ease(.12, dt); this.move(dt); if (q.t > 1.9 && !q.done) { q.done = true; s.refuse = 0; this.on('stopped'); if (this.stopping === q) this.stopping = null } return }
     // speed
-    let want; if (this.free) want = GAITS[clamp(Math.round(i.gait), 0, 4)].v * (1 + .14 * i.pace); else want = i.pace >= 0 ? lerp(PACE.easy, PACE.fast, i.pace) : lerp(PACE.easy, PACE.slow, -i.pace)
+    let want; if (this.free) want = GAITS[clamp(Math.round(i.gait), 0, 4)].v * this.extra; else want = i.pace >= 0 ? lerp(PACE.easy, PACE.fast, i.pace) : lerp(PACE.easy, PACE.slow, -i.pace)
     if (this.free && this.world.surface(s.x, s.z) === 'water') want = Math.min(want, 4.4)
-    const rate = want > s.speed ? (this.free ? 2.4 : 2.6) : (this.free ? 3 : 3.6); s.speed += clamp(want - s.speed, -rate * dt, rate * dt); s.collect += (clamp(this.free ? 0 : -i.pace * .9, -1, 1) - s.collect) * ease(.35, dt)
+    const rate = want > s.speed ? (this.free ? 2.7 : 2.6) : 3.6; s.speed += clamp(want - s.speed, -rate * dt, rate * dt); s.collect += (clamp(this.free ? 0 : -i.pace * .9, -1, 1) - s.collect) * ease(.35, dt)
     s.gait += clamp(gaitOf(want > s.speed + .2 ? Math.min(want, s.speed + .9) : s.speed) - s.gait, -3 * dt, 3 * dt)
     // turning
     const v = s.speed, most = v < .3 ? 1.1 : Math.min(v / (v < 2 ? 1.6 : lerp(2.6, 4.3, (v - 2) / 3.5)), 6.3 / Math.max(v, 1)); let to = clamp(i.steer, -1, 1) * most
@@ -84,9 +84,9 @@ export class Horse {
     if (w.to < .1) { // past it without jumping
       if (this.presented === f && !this.free) { this.presented = null; this.on('runout', f); this.halt(3.2) } else this.presented = null; return
     }
-    if (Math.abs(w.off) > half || Math.abs(w.angle) > 1) { if (w.to < 1.1 && Math.abs(w.off) < half + .5 && v > .5) this.refuse(f, w); return }
+    if (Math.abs(w.off) > half || Math.abs(w.angle) > (this.free ? 1.25 : 1)) { if (!this.free && w.to < 1.1 && Math.abs(w.off) < half + .5 && v > .5) this.refuse(f, w); return }
     const m = margin(f, { v, angle: w.angle, off: w.off, turning: s.turn }), tapped = this.asked >= 0 && this.time - this.asked < .02; if (tapped) this.asked = -1
-    if (this.free) { if (v < 2.3) { if (w.to < 1.2 && v > .4) this.refuse(f, w); return } if ((tapped && e < 1.4) || e <= 0) this.go(f, how, { clear: true, e: 0, touch: false, easy: true }, w); return }
+    if (this.free) { if (v > .4 && ((tapped && e < 1.4) || e <= 0)) this.go(f, how, { clear: true, e: 0, touch: false, easy: true }, w); return } // riding about, it hops over whatever is in the way, even from a walk
     if (tapped) { if (e > m.long * 2 + (f.h >= 1.2 ? .85 : 0)) this.on('early', { f, e }); else { const r = { ...judge(f, e, m), m }; r.stop ? this.refuse(f, w, r) : this.go(f, how, r, w); return } }
     // Nobody asked, so it waits, gets in close, and goes when it has to. Fine over a small one.
     const wait = m.deep * lerp(.5, 1.3, ((f.kind === 'water' ? 1.05 + (f.spread - 2.7) * .3 : f.h) - .85) / .42); if (e <= -wait) { const r = { ...judge(f, e, m), m }; r.stop || m.pace < .5 ? this.refuse(f, w, r) : this.go(f, how, { ...r, unasked: true }, w) }
@@ -98,7 +98,7 @@ export class Horse {
     if (d > own * .35) { const part = 1 - s.phase, more = Math.max(0, Math.round(d / own - part)), want = clamp(d / (more + part) / own, .84, 1.17); this.fit += (want - this.fit) * ease(.12, dt) } this.toGo = d / (own * this.fit)
   }
   halt(slow) { this.stopping = { t: 0, slow }; this.toGo = this.s.near = null }
-  refuse(f, w, r = {}) { const s = this.s; this.presented = null; this.halt(clamp(s.speed * s.speed / 2 / Math.max(.35, w.to - .75), 3, 34)); this.on(this.free ? 'balk' : 'refusal', { f, ...r }) }
+  refuse(f, w, r = {}) { const s = this.s; this.presented = null; this.halt(clamp(s.speed * s.speed / 2 / Math.max(.35, w.to - .75), 3, 34)); this.on('refusal', { f, ...r }) }
   go(f, how, r, w) {
     const s = this.s; how ||= { dur: .42, rise: .3, scope: .1 }; this.presented = this.toGo = null; this.asked = -1; this.fit = 1
     this.jump = { t: -ASK, f, r: r || { clear: true, easy: true }, how, w, v: Math.max(s.speed, 3.4), hit: false }; s.trail = r?.trail || null; s.near = ASK; s.rise = how.rise; s.scope = how.scope; this.on('ask', this.jump)

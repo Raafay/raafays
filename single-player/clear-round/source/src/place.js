@@ -6,10 +6,11 @@ import { base } from './files.js'
 const SHOW = [96, 76] // the showground's half size
 
 export class Place {
-  constructor(renderer, scene, quality) { Object.assign(this, { renderer, scene, quality, country: null, busy: () => false, hurry: false, fences: [], lines: null, course: null, open: [], practice: [], naturals: [], shut: true, o: {}, dust: new Dust() }); scene.add(this.dust.points) }
+  constructor(renderer, scene, quality) { Object.assign(this, { renderer, scene, quality, country: null, busy: () => false, hurry: false, fences: [], lines: null, course: null, open: [], practice: [], naturals: [], shut: true, within: null, tall: [], o: {}, dust: new Dust() }); scene.add(this.dust.points) }
   async ring() {
     const { renderer, scene, quality } = this, [sky, arena, kit] = await Promise.all([makeSky({ renderer, scene, base: base('country'), quality }), makeArena({ renderer, base: base('arena'), quality }), loadFences({ renderer, base: base('arena'), quality })])
-    this.sky = sky; this.arena = arena; this.practice = (arena.practice || []).map(f => ({ ...f.spec, both: true, width: f.spec.width || 3.5, spread: f.spec.spread || 0 })); scene.add(arena.group); this.set = new Group(); scene.add(this.set); for (let i = 0; i < 11; i++) { const f = new Fence(kit); f.group.visible = false; this.fences.push(f); this.set.add(f.group) } this.fences[0].puffs() // one puff of dust ready from the start, so the first knock doesn't hold the picture up
+    this.sky = sky; this.arena = arena; this.tall = arena.blocks.filter(b => b.r === undefined && Math.min(Math.abs(b.x2 - b.x1), Math.abs(b.z2 - b.z1)) > 2.2); // tents, lorries, stands and the judges' box: things a horse can hide behind
+    this.practice = (arena.practice || []).map(f => ({ ...f.spec, both: true, width: f.spec.width || 3.5, spread: f.spec.spread || 0 })); scene.add(arena.group); this.set = new Group(); scene.add(this.set); for (let i = 0; i < 11; i++) { const f = new Fence(kit); f.group.visible = false; this.fences.push(f); this.set.add(f.group) } this.fences[0].puffs() // one puff of dust ready from the start, so the first knock doesn't hold the picture up
     this.lines = [makeLine(kit, 'S'), makeLine(kit, 'F')]; for (const l of this.lines) { const g = l.group || l; g.visible = false; this.set.add(g) }
     this.far = new Mesh(new CircleGeometry(900, 40).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: '#56702f', roughness: 1 })); this.far.position.y = -.25; scene.add(this.far) // plain green until the fields arrive
   }
@@ -21,6 +22,9 @@ export class Place {
   showFields(on) { if (this.country) this.country.group.visible = on; if (this.far) this.far.visible = !on }
   ground = (x, z) => Math.abs(x) <= 95 && Math.abs(z) <= 75 || !this.country ? 0 : this.country.ground(x, z)
   surface = (x, z) => Math.abs(x) < 50 && Math.abs(z) < 32 ? 'sand' : this.country ? this.country.surface(x, z) : 'grass'
+  // Is there a tent or a lorry at this spot? And is one of them in the way between two places?
+  solid = (x, z) => { if (Math.abs(x) < SHOW[0] && Math.abs(z) < SHOW[1]) for (const b of this.tall) if (x > Math.min(b.x1, b.x2) && x < Math.max(b.x1, b.x2) && z > Math.min(b.z1, b.z2) && z < Math.max(b.z1, b.z2)) return true; return false }
+  between = (a, b) => { const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / .4); for (let i = 1; i < n; i++) if (this.solid(a.x + (b.x - a.x) * i / n, a.z + (b.z - a.z) * i / n)) return true; return false }
   blocks = (x, z, r, out) => {
     let hit = false, px = x, pz = z
     if (Math.abs(x) < SHOW[0] + 3 && Math.abs(z) < SHOW[1] + 3) {
@@ -35,6 +39,7 @@ export class Place {
       }
     }
     if (this.country && (Math.abs(px) > 90 || Math.abs(pz) > 70) && this.country.blocks(px, pz, r, this.o)) { px = this.o.x; pz = this.o.z; hit = true }
+    if (this.within) { const [w, d] = this.within; if (Math.abs(px) > w - r) { px = Math.sign(px) * (w - r); hit = true } if (Math.abs(pz) > d - r) { pz = Math.sign(pz) * (d - r); hit = true } } // in hide and seek nobody leaves the showground
     out.x = px; out.z = pz; return hit
   }
   byWater(x, z) { const l = this.country?.land; return !!l && l.read(l.toWater, x, z) < 12.5 }

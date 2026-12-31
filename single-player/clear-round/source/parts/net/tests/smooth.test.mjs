@@ -4,8 +4,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Room, Track } from '../net.js'
 import { JUMPING } from '../both.js'
-import { Horse } from '../../../game/src/ride.js'
-import { dice } from '../../../game/src/track.js'
+import { Horse } from '../../../src/ride.js'
+import { dice } from '../../../src/track.js'
 
 let T = 0; performance.now = () => T
 const angle = a => a - Math.PI * 2 * Math.round(a / (Math.PI * 2)), q = (v, p) => v.length ? [...v].sort((a, b) => a - b)[Math.min(v.length - 1, Math.floor(v.length * p))] : 0

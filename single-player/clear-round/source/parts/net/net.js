@@ -1,11 +1,11 @@
 // Riding with friends: the phone's side. Someone makes a ride and sends the link, and everyone who opens it is in.
-//   const code = await make({ kind: 'show', rounds: 3 })
+//   const code = await make()
 //   const room = join(code, { name, look });  room.on('riders', draw);  every frame: room.send(horse.s), and room.sample(id) for each of the others
-// Nobody can type to anybody: there is only the fixed list of calls in both.js. Everything a rider scores is added up on the server.
+//   room.play('tag'), and then room.on('game', …) tells everybody what is going on
+// Nobody can type to anybody: there is only the fixed list of calls in both.js. Who is chasing and who has been caught is for the server to say.
 import { VERSION, CODE, CALLS, WAVE, JUMPING, cleanCode, packHorse, unpackHorse, sizeAt, carry, angle, server } from './both.js'
-import { Card, order, readLog } from '../../game/src/rules.js'
-import { pack, unpack } from '../../game/src/look.js'
-export { CALLS, WAVE, ROUNDS, MOST, cleanCode } from './both.js'
+import { pack, unpack } from '../../src/look.js'
+export { CALLS, WAVE, MOST, GAMES, NEIGHS, cleanCode } from './both.js'
 
 export const HOME = 'https://raafays.com/single-player/clear-round/'
 const clock = () => performance.now(), page = globalThis.document, clamp = (v, a, b) => v < a ? a : v > b ? b : v
@@ -21,18 +21,18 @@ const passes = {}
 function keepPass(code, p) { passes[code] = p; try { sessionStorage.setItem('clear-round-' + code, p) } catch { } return p }
 function passFor(code) { let p = passes[code]; try { p ||= sessionStorage.getItem('clear-round-' + code) } catch { } return keepPass(code, /^[0-9a-f]{32}$/.test(p) ? p : hex(16)) }
 
-// Makes a ride and gives back its code. kind: 'casual' or 'show'. rounds: 1, 3 or 'last' (last one standing).
-export async function make({ kind = 'casual', rounds = 1 } = {}) {
+// Makes a ride and gives back its code.
+export async function make() {
   const pass = hex(16), stop = new AbortController(), t = setTimeout(() => stop.abort(), 12000); let r, j
-  try { r = await fetch(server() + '/ride', { method: 'POST', body: JSON.stringify({ kind, rounds, pass }), signal: stop.signal, credentials: 'omit' }); j = await r.json().catch(() => ({})) }
+  try { r = await fetch(server() + '/ride', { method: 'POST', body: JSON.stringify({ kind: 'casual', pass }), signal: stop.signal, credentials: 'omit' }); j = await r.json().catch(() => ({})) }
   catch { throw fault('Couldn\u2019t reach the showground. Check your signal and try again.', { offline: true }) } finally { clearTimeout(t) }
-  if (!j.code) throw fault(j.say || 'Couldn\u2019t make a ride just now. Try again in a minute.', { status: r.status, about: j.about }); keepPass(j.code, pass); return j.code
+  if (!j.code) throw fault(j.say || 'Couldn\u2019t start a lobby just now. Try again in a minute.', { status: r.status, about: j.about }); keepPass(j.code, pass); return j.code
 }
 // Joins a ride. The room comes back at once, and the riders arrive a moment later ('riders').
 export const join = (code, me) => new Room(cleanCode(code), me)
 
 const BYE = {
-  gone: 'That ride has finished, or the code isn\u2019t right.', full: 'That ride is full.', shut: 'The gate is shut on that ride.', old: 'Clear Round has been updated. Refresh the page to join.', moved: 'This ride is open somewhere else.',
+  gone: 'That lobby has finished, or the code isn\u2019t right.', full: 'That lobby is full.', shut: 'You can\u2019t get into that lobby. Ask whoever started it.', old: 'Clear Round has been updated. Refresh the page to join.', moved: 'This lobby is open somewhere else.',
   lost: 'The showground can\u2019t be reached. Check your signal and try again.', busy: 'That\u2019s all the riding with friends for today. It starts again after midnight.', left: ''
 }
 const TRY = [100, 400, 900, 1600, 3000, 5000] // how long to wait before each go at getting the line back
@@ -41,18 +41,18 @@ const DEAD = 12000, GIVE_UP = 300000          // a line that has said nothing fo
 export class Room {
   constructor(code, { name = '', look = {}, pass } = {}) { // `pass` is for the tests, where many riders share one page
     Object.assign(this, { code, link: link(code), name, look, pass: pass || passFor(code), heard: {}, tracks: new Map() })
-    // What the game reads. riders: number -> { id, name, look, points, fence, ms, round, out, ready, here, in, lane }. me and host are riders' numbers.
-    // phase: 'joining', 'gather', 'countdown', 'round', 'over' or 'closed'. at: when the round starts or started, by performance.now().
-    Object.assign(this, { riders: new Map(), me: 0, host: 0, kind: 'casual', rounds: 1, open: true, phase: 'joining', show: 0, round: 0, seed: 0, at: 0, rows: null, ping: 60, ground: null })
-    Object.assign(this, { up: false, lost: 0, tries: 0, ended: false, every: 100, log: [], sent: null, seen: {}, guess: {}, strides: 0, buf: new DataView(new ArrayBuffer(JUMPING)) })
+    // What the game reads. riders: number -> { id, name, look, c (which balloon), ready, here }. me and host are riders' numbers.
+    // game: null, or { kind, n, phase: 'ready' | 'play' | 'over', at (when it's on, by performance.now()), ends, why, rows, who: number -> { on, since, got, found, first, late } }
+    Object.assign(this, { riders: new Map(), me: 0, host: 0, open: true, game: null, ping: 60, ground: null })
+    Object.assign(this, { up: false, lost: 0, tries: 0, ended: false, every: 100, sent: null, seen: {}, guess: {}, strides: 0, buf: new DataView(new ArrayBuffer(JUMPING)) })
     this.woke = () => page?.hidden ? this.rest() : this.check(); page?.addEventListener('visibilitychange', this.woke); for (const e of ['online', 'pageshow']) globalThis.addEventListener?.(e, this.woke)
     this.timer = setInterval(() => this.watch(), 2500); this.connect()
   }
   get hosting() { return !!this.me && this.me === this.host } // is this phone the host?
   get here() { let n = 0; for (const r of this.riders.values()) if (r.here) n++; return n }
   get self() { return this.riders.get(this.me) || null }
-  // My card, as far as this show has got. For a page that has been loaded again in the middle of one: carry on from `card.fence`.
-  get card() { const c = new Card(); for (const e of this.log) c.add(...e); return c }
+  get playing() { return !!this.game && this.game.phase !== 'over' }
+  get part() { return this.playing ? this.game.who.get(this.me) || null : null } // what I am in the game, if I'm in it
 
   // room.on('riders', fn) and so on. Gives back a function that stops it. '*' hears everything, as (event, data).
   on(event, fn) { (this.heard[event] ||= new Set()).add(fn); return () => this.heard[event].delete(fn) }
@@ -78,67 +78,53 @@ export class Room {
     if (this.ended) return; const slept = this.slept ? Date.now() - this.slept : 0; this.slept = 0; if (!this.ws) { this.tries = 0; return this.connect() } if (!this.up) { if (clock() - this.dialled > 1500) { this.tries = 0; this.cut() } return } if (slept > 20000) { this.tries = 0; return this.cut() } // a new line is quicker than finding out
     this.knock(); const ws = this.ws, t = this.news; clearTimeout(this.sure); this.sure = setTimeout(() => { if (this.ws === ws && this.news === t) this.cut(ws) }, 2500)
   }
-  watch() { if (this.ended || !this.up) return; this.tick(clock()); if (clock() - this.news > DEAD) this.cut(); else if (clock() - this.knocked > 4800) this.knock() } // a line can die without saying so
+  watch() { if (this.ended || !this.up) return; if (clock() - this.news > DEAD) this.cut(); else if (clock() - this.knocked > 4800) this.knock() } // a line can die without saying so
   knock() { this.knocked = this.pinged = clock(); this.put('ping') } // answered without waking the server, so it costs nothing
   put(d) { if (this.ws?.readyState === 1) this.ws.send(d) }
   write(...m) { if (this.up) this.put(JSON.stringify(m)) }
   end(why) {
-    if (this.ended) return; this.ended = true; clearInterval(this.timer); for (const t of [this.retry, this.sure, this.gun]) clearTimeout(t); page?.removeEventListener('visibilitychange', this.woke); for (const e of ['online', 'pageshow']) globalThis.removeEventListener?.(e, this.woke)
-    const ws = this.ws; this.ws = null; this.up = false; try { ws?.close() } catch { } this.phase = 'closed'; this.fire('closed', { why, say: BYE[why] ?? 'The ride has closed.' })
+    if (this.ended) return; this.ended = true; clearInterval(this.timer); for (const t of [this.retry, this.sure]) clearTimeout(t); page?.removeEventListener('visibilitychange', this.woke); for (const e of ['online', 'pageshow']) globalThis.removeEventListener?.(e, this.woke)
+    const ws = this.ws; this.ws = null; this.up = false; try { ws?.close() } catch { } this.fire('closed', { why, say: BYE[why] ?? 'The lobby has closed.' })
   }
 
   /* ---------- what the server says ---------- */
-  hear([what, a, b, ...c]) {
+  hear([what, a, b]) {
     if (what === 'hi') return this.welcome(a)
     if (what === 'bye') return a === 'away' || a === 'quiet' ? this.cut() : a === 'wait' ? (this.cut(), this.redial(20000)) : this.end(a) // away: asleep for more than a minute, so join again as somebody new
     if (!this.me) return; const r = this.riders.get(a), riders = () => this.fire('riders', this.riders), settings = () => this.fire('settings', this.settings())
     if (what === '+') { this.riders.set(a.id, this.rider(a)); riders() }
     else if (what === '-') { this.riders.delete(a); this.tracks.delete(a); riders() }
     else if (what === 'here') { if (r) { r.here = !!b; riders() } }
-    else if (what === 'f') { const [did, points, fence, ms, round, out, change, took] = c; if (r) { Object.assign(r, { points, fence, ms, round, out }); this.fire('fence', { id: a, name: r.name, what: did, points, fence, change, ms: took, out, me: a === this.me }); riders() } }
+    else if (what === 'game') this.deal(a, b)
     else if (what === 'say') { if (b === WAVE) this.track(a).waved = clock(); this.fire('say', { id: a, name: r?.name, n: b, text: CALLS[b], me: a === this.me }) }
     else if (what === 'host') { this.host = a; settings(); riders() }
-    else if (what === 'set') { Object.assign(this, a); settings() }
+    else if (what === 'set') { this.open = !!a.open; settings() }
     else if (what === 'pace') this.every = a
     else if (what === 'no') this.fire('no', a)
-    else if (what === 'again') for (let i = a; i < this.log.length; i++) this.tell(i)
-    else if (what === 'go') { Object.assign(this, { show: a.show, rounds: a.rounds, rows: null }); if (a.round === 1) this.log = []; this.riders = new Map(a.riders.map(r => [r.id, this.rider(r)])); this.move('countdown', a.round, a.seed, this.news + a.left - this.ping / 2); riders() }
-    else if (what === 'on') { if (a === this.show && b === this.round && this.at < this.news + 1000) this.begin() }
-    else if (what === 'off') { this.move('gather', 0, 0, 0); this.fire('no', a) }
-    else if (what === 'end') this.fire('result', { round: a.round, rows: this.dress(a.rows), more: a.more })
-    else if (what === 'over') { this.rows = this.dress(a.rows); this.move('over', this.round, this.seed, this.at); this.fire('over', { rows: this.rows }) }
   }
   welcome(a) { // we're in, or back in
-    const now = this.news, trip = now - this.asked, first = !this.me, away = this.lost, was = this.phase, mine = a.riders.find(r => r.id === a.me); this.ping = first ? trip : Math.min(this.ping, trip); if (this.me !== a.me) { this.tracks.clear(); this.log = [] }
-    if (a.show !== this.show || a.log > this.log.length || mine?.out) this.log = (a.mine && readLog(a.mine)) || [] // the page was loaded again, or the server has ruled on something since
-    Object.assign(this, { me: a.me, kind: a.kind, rounds: a.rounds, open: a.open, host: a.host, every: a.every, show: a.show, up: true, tries: 0, lost: 0, sent: null, knocked: now, rows: this.dress(a.rows) })
+    const now = this.news, trip = now - this.asked, first = !this.me, away = this.lost; this.ping = first ? trip : Math.min(this.ping, trip); if (this.me !== a.me) this.tracks.clear()
+    Object.assign(this, { me: a.me, open: a.open, host: a.host, every: a.every, up: true, tries: 0, lost: 0, sent: null, knocked: now })
     this.riders = new Map(a.riders.map(r => [r.id, this.rider(r)])); for (const id of this.tracks.keys()) if (!this.riders.has(id)) this.tracks.delete(id)
-    if (away && !first) this.fire('lag', { away: false, ms: now - away }); this.fire('settings', this.settings()); this.move(a.phase, a.round, a.seed, now + a.left - this.ping / 2); this.fire('riders', this.riders); if (a.phase === 'over' && was !== 'over' && (!first || mine?.in)) this.fire('over', { rows: this.rows }) // it ended while this phone was away
-    for (let i = a.log; i < this.log.length; i++) this.tell(i) // what happened at the fences while the line was down
+    if (away && !first) this.fire('lag', { away: false, ms: now - away }); this.fire('settings', this.settings()); this.fire('riders', this.riders); const was = this.game; if (a.game || was) this.deal(first && a.game?.phase === 'over' ? null : a.game, { what: was && was.phase !== 'over' && was.n === a.game?.n && a.game.phase === 'over' ? 'over' : 'back' }) // it may have ended while this phone was away
   }
   rider(r) { const had = this.riders.get(r.id), look = had?.packed === r.look ? had.look : unpack(r.look); return Object.assign(had || {}, r, { look, packed: r.look }) }
-  dress(rows) { return rows && rows.map(r => ({ ...r, look: unpack(r.look), me: r.id === this.me })) }
-  settings() { return { kind: this.kind, rounds: this.rounds, open: this.open, host: this.host, hosting: this.hosting } }
-  // On to another part of the show. 'countdown' is told once for each round, even to somebody who arrives in the middle of it, who then has
-  // a second and a half to lay out the course before 'round'.
-  move(phase, round, seed, at) {
-    const key = `${this.show}.${round}`, live = phase === 'countdown' || phase === 'round', fresh = live && this.told !== key; clearTimeout(this.gun); if (fresh) at = Math.max(at, clock() + 1500); else if (phase === 'round' && this.phase === 'round') return; Object.assign(this, { round, seed, at })
-    this.phase = live ? 'countdown' : phase; if (fresh) { this.told = key; this.fire('countdown', this.plan()) } if (live) this.gun = setTimeout(() => this.tick(clock() + 5), Math.max(0, at - clock()))
+  settings() { return { open: this.open, host: this.host, hosting: this.hosting } }
+  // How the game stands, and `news`, what has just happened in it: { what: 'start' | 'go' | 'got' | 'swap' | 'in' | 'over' | 'back', who, by }.
+  deal(a, news) {
+    const was = this.game, t = this.news - this.ping / 2; if (!a) { this.game = null; if (was) this.fire('game', news); return }
+    const g = { kind: a.kind, n: a.n, phase: a.phase, at: t + a.left, ends: t + a.ends, why: a.why, rows: a.rows && a.rows.map(r => ({ ...r, me: r.id === this.me })), who: new Map(a.who.map(([id, on, age, got, found, first, late]) => [id, { on: !!on, since: t - age, got, found, first: !!first, late: !!late }])) }
+    if (was?.n === g.n) for (const k of ['at', 'ends']) if (Math.abs(was[k] - g[k]) < 400) g[k] = was[k] // the clock on the screen shouldn't twitch each time there is news
+    this.game = g; this.fire('game', { by: 0, who: 0, ...news })
   }
-  plan() { const me = this.self; return { round: this.round, rounds: this.rounds, seed: this.seed, at: this.at, left: Math.max(0, this.at - clock()), in: !!me?.in && !me.out, lane: me?.lane ?? -1, lanes: [...this.riders.values()].filter(r => r.lane >= 0).length } }
-  tick(now) { if (this.phase === 'countdown' && now >= this.at) this.begin() }
-  begin() { if (this.phase !== 'countdown') return; clearTimeout(this.gun); this.phase = 'round'; this.fire('round', this.plan()) }
 
   /* ---------- what this phone says ---------- */
   say(n) { if (CALLS[n]) this.write('say', n) }
-  // What happened at a fence, straight from the card: room.fence(...card.log.at(-1)). A letter from rules.js, the thousandths of a second since the
-  // last thing did, and for the finish the seconds over the time. The server works the points out for itself.
-  fence(what, ms, over) { if (this.phase !== 'round' || !this.self?.in || this.self.out) return; this.log.push([what, Math.round(ms), ...(over ? [over] : [])]); this.tell(this.log.length - 1) }
-  tell(i) { this.write('f', this.show, i, ...this.log[i]) }
-  // For the host. set({ kind, rounds, open }), where `open: false` shuts the gate behind whoever is in. remove(id) shows somebody out.
+  got(id) { const now = clock(), t = this.tried ||= {}; if (t.id === id && now - t.at < 500) return; t.id = id; t.at = now; this.write('got', id) } // I'm chasing, and I've reached this one
+  // For the host. play('tag') or play('hide') starts a game and stop() ends it. set({ open: false }) shuts the gate behind whoever is in. remove(id) shows somebody out.
+  play(kind) { this.write('play', kind) }
+  stop() { this.write('stop') }
   set(o) { this.write('set', o) }
-  start() { this.write('start') }
-  again() { this.write('start') }
   remove(id) { this.write('out', id) }
   // A different horse or saddle part way through. `ready` goes to true by itself with the first send().
   change({ name, look, ready } = {}) { if (name) this.name = name; if (look) this.look = look; this.write('me', { ...(name && { name }), ...(look && { look: pack(look) }), ...(ready !== undefined && { ready }) }) }
@@ -147,7 +133,7 @@ export class Room {
   // My horse, on every frame. It only goes out when the others' picture of it would be wrong: up to ten times a second while it turns or
   // jumps or changes pace, two or three while it canters on, and not at all while it stands.
   send(s) {
-    const now = clock(), q = this.seen; this.tick(now); let gone = q.at ? now - q.at : 0; if (gone < 0) gone = 0
+    const now = clock(), q = this.seen; let gone = q.at ? now - q.at : 0; if (gone < 0) gone = 0
     if (gone > 0 && gone < 300) { const d = s.phase - q.phase, r = (d < -.5 ? d + 1 : d) * 1000 / gone; if (r >= 0 && r < 3.5 && !s.air) this.strides += (r - this.strides) * Math.min(1, gone / 90) } else if (gone) this.strides = 0
     const jumped = !!q.at && !!s.air !== !!q.air, put = !!q.at && Math.hypot(s.x - q.x, s.z - q.z) > 2 + .016 * Math.min(gone, 1000); q.at = now; q.phase = s.phase; q.air = !!s.air; q.x = s.x; q.z = s.z; if (put) this.placed = true; if (jumped || put) this.owe = true
     if (!this.up || this.ws.bufferedAmount > (this.owe ? 4000 : 400)) return; const p = this.sent; if (p && !this.owe && (now - p.when < this.every - 6 || !this.wrong(p, s, now - p.when))) return
@@ -166,8 +152,6 @@ export class Room {
   // Another rider's horse right now: the fields MOVE.md lists, ready to give to a Mover. The same object every time. Null until the first news of it.
   // Set room.ground = (x, z) => height once, and every horse stands on it.
   sample(id, now = clock()) { const t = this.tracks.get(id); if (!t?.list.length) return null; const s = t.now(now); if (this.ground) { s.ground = this.ground; s.y = this.ground(s.x, s.z) } return s }
-  // The table as it stands: everyone in the show, best first.
-  table() { const last = this.rounds === 'last'; return [...this.riders.values()].filter(r => r.in).sort((a, b) => (last ? b.round - a.round : 0) || order(a, b)).map((r, i) => ({ ...r, place: i + 1, me: r.id === this.me })) }
 }
 
 /* ---------- one other rider ---------- */

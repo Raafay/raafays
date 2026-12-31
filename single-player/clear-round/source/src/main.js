@@ -1,7 +1,7 @@
 // Clear Round. This file joins the riding, the pictures, the sound and the screens together.
 import { WebGLRenderer, Scene, PerspectiveCamera, Vector3 } from 'three'
 import { course, keepCourse } from './course.js'
-import { Horse, Show, GAITS, pilotTo } from './ride.js'
+import { Horse, Show, pilotTo } from './ride.js'
 import { Card, OUT, ROUND, REFUSALS_OUT, NEXT_FENCE } from './rules.js'
 import { tidy, random, FIRST, get } from './look.js'
 import { ahead, wrap } from './track.js'
@@ -45,12 +45,12 @@ function measure(ms, now) {
   else if (a < p.base * 1.05 && ratio < most() - .02 && ++p.good >= (ratio * 1.12 >= p.top ? 14 : 3)) to(ratio * 1.12)
 }
 function size() { room(); W = innerWidth; H = innerHeight; ratio = clamp(ratio, .5, most()); renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); place.dust.points.material.uniforms.size.value = H * ratio * 1.1; plan.size() }
-const place = new Place(renderer, scene, quality), plan = new Plan($('#plan')), eye = new Eye(camera, place.ground), sound = new Sound(base('sound')); ratio = most()
+const place = new Place(renderer, scene, quality), plan = new Plan($('#plan')), eye = new Eye(camera, place.ground), sound = new Sound(base('sound')); ratio = most(); eye.solid = place.solid
 place.busy = () => S.at === 'ride' && !S.paused
 
 /* ---------- me ---------- */
 const world = { ground: place.ground, surface: place.surface, blocks: place.blocks }, horse = new Horse(world); if (stride) horse.stride = stride; let mount = null, kit = null
-const S = { at: 'load', kind: 'home', paused: false, slow: 1, clock: 0, real: 0, tab: 'horse', goals: [], ready: false } // kind: home, show, hack, gather
+const S = { at: 'load', kind: 'home', paused: false, slow: 1, clock: 0, real: 0, tab: 'horse', goals: [], ready: false, cap: 4, held: false } // kind: home, show (the high score), hack (riding about alone), gather (with friends). cap: the fastest pace I may ask for. held: stand still
 // Keeps the horse in the part of the screen that isn't covered. On the first screen that is below the title too. Where there's little room, it stands further off
 const room = () => {
   eye.shift = ['ride', 'pause'].includes(S.at) ? [0, 0] : ui.free(); eye.fit = 1; const H = innerHeight, front = S.at === 'home' || S.at === 'load'; if (!front && S.at !== 'tack') return
@@ -58,10 +58,11 @@ const room = () => {
   eye.shift[1] = ((top + end) / 2 - H / 2) / H; eye.fit = Math.max(1, eye.fills(innerWidth / H) * H / gap)
 }
 const go = (at) => { S.at = at; screen(at); kind(); room(); hands.live = at === 'ride'; if (at !== 'ride') hands.stop() }
-const jumping = () => !!show && (S.kind === 'show' || (S.kind === 'gather' && !horse.free)), kind = () => { document.body.dataset.kind = S.kind === 'gather' && show && !S.waiting ? 'show' : S.kind; $('#plan').hidden = S.kind === 'hack' || (S.kind === 'gather' && !place.shut) }
+const jumping = () => !!show && S.kind === 'show', kind = () => { document.body.dataset.kind = S.kind; $('#plan').hidden = S.kind !== 'show' }
 const hands = new Hands($('#pad'), (what, d) => {
   if (what === 'pause') { if (S.at === 'ride') pause(); else if (S.at === 'pause') carry(); return } if (what === 'view') { flip(); return }
-  if (what === 'tap') { horse.ask(); return } if (what === 'untap') { horse.unask(); return } if (what === 'gait' && horse.free) { const g = clamp(horse.in.gait + d, 0, 4); if (g !== horse.in.gait) { horse.in.gait = g; ui.gait(GAITS[g].name); if (g > 0 && set.hacked < 3) { set.hacked++; tip('') } } }
+  if (what === 'tap') { if (!(S.kind === 'gather' && club.tap(d.clientX, d.clientY))) horse.ask(); return } if (what === 'untap') { horse.unask(); return }
+  if (what === 'look') { if (!S.blind()) eye.glance(d.dx / Math.min(W, H), d.dy / Math.min(W, H)) }
 })
 const surface = () => place.surface(horse.s.x, horse.s.z), away = () => Math.max(0, Math.abs(horse.s.x) - 60, Math.abs(horse.s.z) - 45)
 
@@ -73,17 +74,19 @@ function stage() {
 }
 const HOME = { a: .98, up: .05, far: 6.4, drift: 0 }
 function home() {
-  S.kind = 'home'; place.shut = true; place.lay(course(asked?.seed || scores.thisWeek(), 1)); place.open = []; place.showFields(false); stage(); paint(); go('home'); show = null
+  S.kind = 'home'; place.shut = true; place.within = null; S.cap = 4; S.held = false; horse.extra = 1; eye.ahead(); place.lay(course(asked?.seed || scores.thisWeek(), 1)); place.open = []; place.showFields(false); stage(); paint(); go('home'); show = null
 }
+// The big button is for riding with friends, unless a link brought you here: then it joins their lobby, or rides the course they scored on.
+const first = () => asked?.code && !asked.done ? 'join' : asked?.points ? 'beat' : 'friends'
 function paint() { // the words on the start screen
-  const h = mount0(), best = mine.best?.week; $('#name').textContent = h.name || 'My horse'; $('#kind').textContent = ui.describe(tidy(h.look)); $('#high small').textContent = asked?.points ? '' : best ? `Your best this week is ${best.toLocaleString('en-GB')}` : ''
-  $('#news').hidden = true; $('#high span').textContent = 'High score'; if (asked?.code && !asked.done) { $('#news').hidden = false; $('#news').textContent = 'You\'ve been asked to come for a ride.'; $('#high span').textContent = 'Join the ride'; $('#high small').textContent = '' }
-  if (asked?.points) { $('#news').hidden = false; $('#news').textContent = `${asked.name || 'A friend'} scored ${asked.points.toLocaleString('en-GB')} on this course. Beat that.`; $('#high span').textContent = 'Ride the same course' }
+  const h = mount0(), what = first(); $('#name').textContent = h.name || 'My horse'; $('#kind').textContent = ui.describe(tidy(h.look)); $('#first span').textContent = { join: 'Join them', beat: 'Ride the same course', friends: 'Ride with friends' }[what]; $('#news').hidden = what === 'friends'
+  if (what === 'join') $('#news').textContent = 'You\'ve been asked to come for a ride.'; if (what === 'beat') $('#news').textContent = `${asked.name || 'A friend'} scored ${asked.points.toLocaleString('en-GB')} on this course. Beat that.`
   for (const b of $$('.mute')) { b.textContent = set.sound ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', !set.sound) }
 }
 $('#mine').onclick = $('#dress').onclick = () => tackRoom()
 const mute = () => { set.sound = !set.sound; sound.start(); sound.toggle(set.sound); saveSettings(); paint() }; for (const b of $$('.mute')) b.onclick = mute
-for (const b of $$('[data-go]')) b.onclick = () => { sound.start(); sound.tap(); const to = b.dataset.go; if (to === 'home') dip(home); else if (to === 'help') { ui.help(); $('#help').showModal() } else ranks() }
+for (const b of $$('[data-go]')) b.onclick = () => { sound.start(); sound.tap(); const to = b.dataset.go; if (to === 'home') dip(home); else if (to === 'help') help(); else ranks() }
+const help = () => { ui.help(); $('#help').showModal() }
 for (const d of $$('dialog')) { d.querySelector('.shut').onclick = () => d.close(); d.addEventListener('click', e => { if (e.target === d) d.close() }) }
 let when = 'week'; for (const b of $$('#when button')) b.onclick = () => { when = b.dataset.v; ranks() }
 async function ranks() { const d = $('#ranks'); for (const b of $$('#when button')) b.setAttribute('aria-pressed', b.dataset.v === when); if (!d.open) d.showModal(); const mineNow = when; $('#table').replaceChildren(ui.make('li', { className: 'empty', textContent: 'Looking it up' })); try { const t = await scores.table(when); if (mineNow === when) ui.rankTable(t) } catch { $('#table').replaceChildren(ui.make('li', { className: 'empty', textContent: 'The ranking can\'t be reached just now.' })) } }
@@ -123,7 +126,7 @@ const fences = () => show?.next ? (show.i === ROUND - 1 ? [show.c.fences[9], sho
 function tally(up) { const c = show.card; place.arena.board?.({ points: c.points, fence: c.fence, time: c.ms / 1000, name: mount0().name || '' }); $('#points').textContent = c.points.toLocaleString('en-GB'); $('#fence').textContent = show.next ? `Fence ${c.fence}` : `Round ${c.round}`; if (up) { const e = $('#points'); e.classList.remove('up'); void e.offsetWidth; e.classList.add('up') } chase(up) }
 // Who is next above you: your own best, the friend whose link you opened, and the best riders this week. Pass one and the next comes up.
 function chase(up) {
-  const c = show.card, e = $('#goal'); if (S.room) return; const list = [...(S.goals || []), ...(run?.rows || []).filter(r => !r.me && r.name !== mount0().name)].sort((a, b) => a.points - b.points), next = list.find(g => g.points >= c.points), past = up && list.filter(g => g.points < c.points && g.points >= S.passed).at(-1); S.passed = c.points
+  const c = show.card, e = $('#goal'), list = [...(S.goals || []), ...(run?.rows || []).filter(r => !r.me && r.name !== mount0().name)].sort((a, b) => a.points - b.points), next = list.find(g => g.points >= c.points), past = up && list.filter(g => g.points < c.points && g.points >= S.passed).at(-1); S.passed = c.points
   if (past) { e.textContent = past.mine ? 'New best' : `Past ${past.name}`; e.classList.add('past'); S.told = S.real + 2.2; later(2300, () => chase()) } else if (!(S.told > S.real)) { e.classList.remove('past'); e.textContent = next ? `${next.name} ${next.mine ? 'is' : 'has'} ${next.points.toLocaleString('en-GB')}` : '' }
 }
 // Things that happen a moment later. They wait while the game is paused, and are forgotten when a new ride starts.
@@ -159,13 +162,13 @@ function landed(d) {
 const crowd = (kind, k) => { if (away() < 40) { sound.react(kind, k); place.arena?.crowd(kind, k) } }, buzz = ms => { try { navigator.vibrate?.(ms) } catch { } }
 // Ten fences done. Watch it from the side for a moment, then up go the fences.
 function rounded(over) {
-  const c = show.card, alone = !S.room, round = c.round - 1, last = c.log.slice(-ROUND - 4).filter(l => 'cdjk'.includes(l[0])).slice(-ROUND), clean = last.every(l => 'cj'.includes(l[0])), next = alone && course(show.c.seed, c.round), top = alone && Math.max(...next.fences.map(f => f.h)), to = next ? next.from : { x: 0, z: 0, heading: 0 }; if (set.taught < 3) { set.taught = 3; saveSettings() }
-  place.open = []; ui.count(''); if (alone && c.round > 50) { say('You jumped the lot', '500 fences', { ms: 3000 }); show.state = 'on'; show.add('q'); return } eye.watch(horse.s); horse.in.pace = -1; horse.pilot = pilotTo(() => to, 7); crowd('cheer', clean ? 1 : .6); tally(); say(clean ? 'Clear round!' : `Round ${round} done`, [over ? `${over} off for time` : '', alone ? `Up to ${top.toFixed(2)} m now` : ''].filter(Boolean).join('. '), { ms: 3000 }); if (!alone) return
+  const c = show.card, round = c.round - 1, last = c.log.slice(-ROUND - 4).filter(l => 'cdjk'.includes(l[0])).slice(-ROUND), clean = last.every(l => 'cj'.includes(l[0])), next = course(show.c.seed, c.round), top = Math.max(...next.fences.map(f => f.h)), to = next.from; if (set.taught < 3) { set.taught = 3; saveSettings() }
+  place.open = []; ui.count(''); if (c.round > 50) { say('You jumped the lot', '500 fences', { ms: 3000 }); show.state = 'on'; show.add('q'); return } eye.watch(horse.s); horse.in.pace = -1; horse.pilot = pilotTo(() => to, 7); crowd('cheer', clean ? 1 : .6); tally(); say(clean ? 'Clear round!' : `Round ${round} done`, [over ? `${over} off for time` : '', `Up to ${top.toFixed(2)} m now`].filter(Boolean).join('. '), { ms: 3000 })
   later(3300, () => dip(() => { if (S.at !== 'ride' && S.at !== 'pause') return; horse.pilot = null; lay(next); show.set(next); plot(next.seed, next.round + 1); aim(); eye.set(view()); eye.fresh = true; tally() }))
 }
 function over(why) {
   const ride = S.ride; ui.count(''); tip(''); hands.live = false; place.open = []; if (why === 'bell' || why === 'refusals' || why === 'time') { later(why === 'refusals' ? 900 : 500, () => sound.bell('out')); say(why === 'refusals' ? 'Second refusal' : why === 'bell' ? 'Three down in a row' : 'Out of time', '', { bad: true, ms: 1500 }) }
-  if (set.taught < 3) { set.taught++; saveSettings() } if (S.room) return
+  if (set.taught < 3) { set.taught++; saveSettings() }
   later(why === 'fall' ? 2300 : why === 'retired' ? 0 : 1500, () => { if (S.ride === ride) result(why) })
 }
 const LINE = { fall: 'No harm done to you or the horse.', time: '45 seconds went by without a jump.', retired: '', refusals: 'Two refusals and you\'re out.', bell: 'Three down in a row, so the judge rang the bell.' }
@@ -182,17 +185,23 @@ async function send() { // the ranking works in the background, so the buttons a
 $('#naming').onsubmit = async e => { e.preventDefault(); const name = links.okName($('#called').value), bad = $('#naming .bad'), b = $('#naming button'); if (!name) { bad.textContent = 'Two to twenty letters or numbers, please.'; return } b.disabled = true; bad.textContent = ''; try { await scores.claim(name, myLook()); $('#called').blur(); $('#naming').hidden = true; note('Saving.'); send() } catch (err) { bad.textContent = err?.message || 'That didn\'t work. Try again in a moment.' } b.disabled = false }
 if (scores.news) scores.news.sent = () => { if (S.at !== 'over') toast('Your score is on the ranking') }
 $('#share').onclick = async () => { sound.tap(); const r = S.result, name = mount0().name, how = r.points ? await links.share(`${r.points.toLocaleString('en-GB')} ${r.points === 1 ? 'point' : 'points'}${name ? ` on ${name}` : ''} in Clear Round. Same fences, your turn:`, links.scoreLink({ seed: show.c.seed, points: r.points, fence: Math.max(1, r.fence), name, look: myLook() })) : await links.share('Come and jump in Clear Round:', links.HOME); if (how === 'copied') toast('Link copied') }
-$('#again').onclick = () => high(); $('#high').onclick = () => asked?.code && !asked.done ? (asked.done = true, club.enter(asked.code), paint()) : high()
+$('#again').onclick = $('#high').onclick = () => high()
+$('#first').onclick = () => { const what = first(); if (what === 'beat') return high(); sound.start(); sound.tap(); if (what === 'join') { asked.done = true; club.enter(asked.code); paint() } else club.menu() }
 
 /* ---------- just riding ---------- */
 async function hack() {
   sound.start(); sound.tap(); if (!await fields()) return; S.ride = {}
   await dip(() => {
-    S.kind = 'hack'; S.paused = false; show = null; lay(course(scores.thisWeek(), 1)); place.open = place.all; place.shut = false; place.showFields(true); horse.free = true; horse.pilot = null; horse.on = roam; horse.in.gait = 1; const p = place.country.places?.[0] || { x: 102, z: 0, heading: Math.PI / 2 }; horse.put(p, 1.5); eye.set(set.view); eye.fresh = true; go('ride'); hands.free = true; seen.clear(); seen.add(p.name)
-  }); awake(true); tip(ui.touch ? 'Slide up for trot, canter and gallop. Slide down to slow. Sideways steers' : 'Up and down change pace. Left and right steer', 6500)
+    S.kind = 'hack'; S.paused = false; show = null; lay(course(scores.thisWeek(), 1)); place.open = place.all; place.shut = false; place.showFields(true); horse.free = true; horse.pilot = null; horse.on = roam; horse.in.gait = 0; S.cap = 4; S.held = false; const p = place.country.places?.[0] || { x: 102, z: 0, heading: Math.PI / 2 }; horse.put(p, 0); eye.set(set.view); eye.ahead(); eye.fresh = true; go('ride'); hands.free = true; seen.clear(); seen.add(p.name)
+  }); awake(true); teach()
 }
 const seen = new Set()
-function roam(what, d) { if (what === 'off') sound.takeoff(d.how.scope); if (what === 'land') { sound.land(d.how.scope, surface()); buzz(8) } if (what === 'blocked' && horse.in.gait > 1) horse.in.gait = 1; if (what === 'balk') { horse.in.gait = 0; ui.gait('It needs a trot to jump that'); if (Math.random() < .5) sound.horse('snort') } }
+function roam(what, d) { if (what === 'off') sound.takeoff(d.how.scope); if (what === 'land') { sound.land(d.how.scope, surface()); buzz(8) } }
+// How to ride, the first few times: how to go, and once you've got the hang of that, how to look round
+function teach() {
+  if (set.hacked >= 3) return; set.hacked++; saveSettings(); const ride = S.ride, say = (...a) => { if (S.ride === ride && S.at === 'ride' && !club.games.active) tip(...a) }; say(ui.touch ? 'Hold a finger down to ride. Slide it to steer. Let go to stop' : 'Hold the up arrow to ride. Left and right steer', 7000)
+  later(9500, () => say(ui.touch ? 'Slide a finger across the sky to look round' : 'Hold Q or E to look round', 6000))
+}
 let near = 0
 function hacking(dt) { // the fences and logs close enough to matter, and where you've got to
   if ((near -= dt) > 0) return; near = .4; const { x, z } = horse.s, inRange = f => Math.abs(f.x - x) < 45 && Math.abs(f.z - z) < 45; horse.targets = [...(Math.abs(x) < 95 && Math.abs(z) < 75 ? place.loose.concat(place.practice) : []), ...place.naturals].filter(inRange)
@@ -201,19 +210,18 @@ function hacking(dt) { // the fences and logs close enough to matter, and where 
 $('#hack').onclick = hack
 
 /* ---------- pausing, views and light ---------- */
-function pause() { if (S.at !== 'ride') return; if (S.room) { sound.tap(); club.lobby(); return } S.paused = true; sound.tap(); go('pause'); choices(); $('#going').hidden = S.kind !== 'hack'; $('#leave').textContent = S.kind === 'show' ? 'Stop and score' : 'Leave'; if (S.paused) sound.sleep() }
+function pause() { if (S.at !== 'ride') return; if (S.kind === 'gather') { sound.tap(); club.lobby(); return } S.paused = true; sound.tap(); go('pause'); choices(); $('#going').hidden = S.kind !== 'hack'; $('#leave').textContent = S.kind === 'show' ? 'Stop and score' : 'Leave'; if (S.paused) sound.sleep() }
 function carry() { S.paused = false; sound.wake(); go('ride'); last = 0 }
 // Alone you start in the saddle. With friends you start behind your horse, where you can see the fences and them. Each remembers its own.
 const view = () => S.room ? set.crew : set.view
-function flip() { set[S.room ? 'crew' : 'view'] = view() === 'saddle' ? 'out' : 'saddle'; saveSettings(); if (eye.view === 'saddle' || eye.view === 'out') { eye.set(view()); eye.fresh = true } }
+function flip() { set[S.room ? 'crew' : 'view'] = view() === 'saddle' ? 'out' : 'saddle'; saveSettings(); if (eye.view === 'saddle' || eye.view === 'out') { eye.set(view()); eye.ahead(); eye.fresh = true } }
 function choices() {
   for (const box of $$('[data-set]')) for (const b of box.children) { b.setAttribute('aria-pressed', set[box.dataset.set] === b.dataset.v); b.onclick = async () => { set[box.dataset.set] = b.dataset.v; saveSettings(); choices(); if (box.dataset.set === 'light') light(); else if (eye.view === 'saddle' || eye.view === 'out') { eye.set(set.view); eye.fresh = true } } }
-  $('#spots').replaceChildren(...(place.country?.places || []).map(p => ui.make('button', { type: 'button', textContent: p.name, onclick: () => { carry(); dip(() => { horse.put(p, 0); horse.in.gait = 0; eye.fresh = true; seen.add(p.name) }); say(p.name, '', { ms: 2000 }) } })))
+  $('#spots').replaceChildren(...(place.country?.places || []).map(p => ui.make('button', { type: 'button', textContent: p.name, onclick: () => { carry(); dip(() => { horse.put(p, 0); eye.ahead(); eye.fresh = true; seen.add(p.name) }); say(p.name, '', { ms: 2000 }) } })))
 }
 async function light() { await place.sky.set(set.light); place.arena.light?.(set.light); place.dust.light = { evening: 1, day: 1.4, night: .35 }[set.light] }
 $('#hold').onclick = pause; $('#carry').onclick = carry; $('#look').onclick = flip
 $('#leave').onclick = () => { S.paused = false; sound.wake(); if (S.kind === 'show') { if (show.state === 'over') return go('over'); go('ride'); hands.live = false; if (show.state === 'rest') { show.state = 'on' } show.add('q') } else { awake(false); dip(home) } }
-$('#friends').onclick = () => { sound.start(); sound.tap(); club.menu() }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S.at === 'ride' && S.kind !== 'gather') pause(); sound.sleep() } else if (!S.paused) sound.wake() })
 let lock = null; async function awake(on) { try { if (on && !lock) { lock = await navigator.wakeLock?.request('screen'); lock?.addEventListener('release', () => { lock = null }) } else if (!on) { await lock?.release(); lock = null } } catch { } }
 
@@ -224,32 +232,33 @@ function mark(e, f, text) { // a number over the next fence, or at the edge of t
   let x = (v.x * .5 + .5) * W, py = (-v.y * .5 + .5) * H, side = ''; const edge = 34; if (v.z > 1 || x < edge || x > W - edge) { camera.getWorldDirection(v); const left = wrap(Math.atan2(f.x - camera.position.x, f.z - camera.position.z) - Math.atan2(v.x, v.z)) > 0; side = left ? ' side left' : ' side'; x = left ? edge : W - edge; py = H * .4 + 54 } else py = clamp(py, 120, H * .8)
   e.className = 'mark' + (f.joker ? ' joker' : '') + side; e.style.transform = `translate3d(${x.toFixed(1)}px,${py.toFixed(1)}px,0)`; e.style.opacity = d < 6 ? clamp((d - 3) / 3, 0, 1) : 1
 }
-const project = (x, y, z) => { v.set(x, y, z).project(camera); return v.z > 1 || Math.abs(v.x) > 1.2 || Math.abs(v.y) > 1.1 ? null : [(v.x * .5 + .5) * W, (-v.y * .5 + .5) * H] }
 let last = 0
 function frame(now) {
   requestAnimationFrame(frame); if (!S.ready || (DEV && window.HOLD)) return; const ms = last ? now - last : 16; last = now; measure(ms, now); advance(Math.min(ms / 1000, .1), now); renderer.render(scene, camera)
 }
 function advance(real, now) {
   const dt = S.paused ? 0 : real * S.slow; S.clock += dt; if (!S.paused) { S.real += real; due() }
-  const s = horse.s; hands.update(real); if (S.at === 'ride' && !horse.pilot) { horse.in.steer = hands.steer; horse.in.pace = hands.pace } else if (!horse.pilot) horse.in.steer = horse.in.pace = 0
-  if (dt) { if (jumping()) show.step(dt); else { if (S.kind === 'hack' || (S.kind === 'gather' && !S.counting)) hacking(dt); horse.step(dt) } }
+  const s = horse.s; hands.update(real); if (S.at === 'ride' && !horse.pilot) { horse.in.steer = S.held ? 0 : hands.steer; horse.in.pace = hands.pace; if (horse.free) horse.in.gait = S.held ? 0 : Math.min(hands.gait, S.cap) } else if (!horse.pilot) { horse.in.steer = horse.in.pace = 0; if (S.kind === 'gather' || S.kind === 'hack') horse.in.gait = 0 }
+  if (dt) { if (jumping()) show.step(dt); else { if (S.kind === 'hack' || S.kind === 'gather') hacking(dt); horse.step(dt) } }
   const next = jumping() && ['start', 'on'].includes(show.state) ? fences() : []; let to = null
   if (next.length) { const f = next.length > 1 ? next.map(f => [Math.abs(wrap(Math.atan2(f.x - s.x, f.z - s.z) - s.heading)), f]).sort((a, b) => a[0] - b[0])[0][1] : next[0]; to = { x: f.x + Math.sin(f.heading) * f.spread / 2, y: f.kind === 'water' ? .3 : f.h * .8, z: f.z + Math.cos(f.heading) * f.spread / 2 } } else if (jumping() && show.state === 'on') to = { x: show.c.finish.x, y: 1, z: show.c.finish.z }
-  s.look.yaw = eye.view === 'saddle' ? eye.yaw : to ? clamp(wrap(Math.atan2(to.x - s.x, to.z - s.z) - s.heading), -1, 1) : 0; s.look.pitch = 0
-  mount.own(eye.view === 'saddle'); mount.step(dt, s); eye.update(real, s, mount.mover, to, W, H); place.update(dt, S.clock, camera, s); riding(next, dt); if (club.room) club.each(real, now, W, H, project)
+  s.look.yaw = eye.peek.yaw ? clamp((eye.view === 'saddle' ? eye.yaw : 0) + eye.peek.yaw, -1.2, 1.2) : eye.view === 'saddle' ? eye.yaw : to ? clamp(wrap(Math.atan2(to.x - s.x, to.z - s.z) - s.heading), -1, 1) : 0; s.look.pitch = 0
+  mount.own(eye.view === 'saddle'); mount.step(dt, s); eye.update(real, s, mount.mover, to, W, H, hands.looking); place.update(dt, S.clock, camera, s); riding(next, dt); if (club.room) club.each(real, now, W, H, camera)
   const crowdNear = clamp(1 - away() / 60, 0, 1); sound.update({ speed: s.speed, gait: s.gait, air: !!s.air, wind: s.speed / 11, crowd: crowdNear, place: Math.abs(s.x) < 95 && Math.abs(s.z) < 75 ? 'ring' : placeName(), surface: surface() })
 }
 const placeName = () => { const u = place.country?.surface(horse.s.x, horse.s.z); return u === 'heather' ? 'moor' : place.byWater(horse.s.x, horse.s.z) ? 'beck' : place.inWood(horse.s.x, horse.s.z) ? 'wood' : 'fields' }
 function riding(next) {
-  const riding = S.at === 'ride' || S.at === 'pause'; if (!riding) { marks[0].hidden = marks[1].hidden = true; return }
-  mark(marks[0], next[0], next[0] ? String(next[0].n) : ''); mark(marks[1], next[1], next[1] ? `J${next[1].n}` : ''); if (S.kind === 'gather' && !jumping()) { if (place.shut) plan.draw(horse.s, null, null, club.dots()); return } if (!jumping()) return; plan.draw(horse.s, next[0], next[1], club.room ? club.dots() : null); const c = show.card, t = horse.toGo
+  const riding = (S.at === 'ride' || S.at === 'pause') && jumping(); if (!riding) { marks[0].hidden = marks[1].hidden = true; return }
+  mark(marks[0], next[0], next[0] ? String(next[0].n) : ''); mark(marks[1], next[1], next[1] ? `J${next[1].n}` : ''); plan.draw(horse.s, next[0], next[1]); const c = show.card, t = horse.toGo
   const counting = show.state === 'on' && c.fence <= ROUND && t !== null && t > -.25 && t <= 3 && !horse.busy; ui.count(counting ? t <= .06 ? 'Tap' : String(Math.ceil(t)) : ''); if (counting) marks[0].hidden = marks[1].hidden = true
   if (set.taught < 3 && show.state !== 'over') { if (told === 0 && (hands.used || S.clock - shown > 4)) { told = 1; tip('') } if (told < 2 && t !== null && t < 4.5) { told = 2; tip(ui.touch ? 'Tap on the beat: three, two, one, tap' : 'Press space on the beat: three, two, one', 3600) } }
   const left = show.state === 'on' ? show.c.allowed / 1000 - show.round : 99, since = show.state === 'on' ? (NEXT_FENCE / 1000) - (show.clock - show.last) : 99, e = $('#clock'); e.textContent = since < 16 ? `${Math.ceil(since)}s to jump fence ${c.fence}` : left < 0 ? `${Math.ceil(-left)}s over time` : left < 15 ? `${Math.ceil(left)}s left` : ''; e.className = left < 0 || since < 16 ? 'late' : ''
 }
 
 /* ---------- riding with friends ---------- */
-const club = friends({ S, horse, place, eye, sound, hands, scene, quality, set, get kit() { return kit }, go, home: still => { if (still) { S.kind = 'home'; paint(); go('home') } else dip(home) }, lay, aim, tally, heard, roam, later, awake, plot, flip, view, mute, myName: () => mount0().name || '', myLook, setShow: s => { show = s; kind(); return s }, fields })
+S.blind = () => S.held && S.kind === 'gather' && !$('#cover').hidden // counting, with your eyes shut
+const club = friends({ S, horse, place, eye, sound, hands, scene, quality, set, get kit() { return kit }, go, home: still => { if (still) { S.kind = 'home'; paint(); go('home') } else dip(home) }, roam, awake, flip, view, mute, help, teach, myName: () => mount0().name || '', myLook, fields,
+  set_: what => { lay(what === 'ring' ? null : course(scores.thisWeek(), 1)); place.open = place.all } }) // set_: the ring with its fences, or without them for a game
 async function fields() { if (place.country) return true; toast('Opening the gate', 60000); try { await place.fields(true); await warm(); toast('', 1); return true } catch { toast('The fields wouldn\'t load. Check your signal and try again.', 3500); return false } }
 
 /* ---------- getting ready ---------- */
@@ -261,5 +270,5 @@ async function open() {
   scene.add(mount.group); size(); home(); go('load'); mount.step(1 / 60, horse.s); eye.update(1, horse.s, mount.mover, null, W, H); if (set.light !== 'evening') await light(); await step(warm()); place.update(0, 0, camera, horse.s); renderer.render(scene, camera); await step(Promise.resolve()); S.ready = true; requestAnimationFrame(frame)
   document.body.classList.add('seen'); $('#bar').hidden = true; $('#modes').hidden = false; go('home'); sound.toggle(set.sound); setTimeout(() => place.fields().catch(() => { }), 1200)
 }
-if (DEV) Object.assign(window, { G: { ahead, pilotTo, skip: t => { for (let i = 0; i < t * 60; i++) advance(1 / 60, performance.now()); last = 0 }, S, horse, eye, place, set, scores, get show() { return show }, get mount() { return mount }, club, hands, renderer, scene, camera, high, hack, home, tackRoom, course, over, pause, go, focus } })
+if (DEV) Object.assign(window, { G: { get kit() { return kit }, Mount, Horse, tidy, ahead, pilotTo, skip: t => { for (let i = 0; i < t * 60; i++) advance(1 / 60, performance.now()); last = 0 }, S, horse, eye, place, set, scores, get show() { return show }, get mount() { return mount }, club, hands, renderer, scene, camera, high, hack, home, tackRoom, course, over, pause, go, focus } })
 open().catch(e => { console.error(e); $('#bar').hidden = true; $('#news').hidden = false; $('#news').textContent = 'It wouldn\'t open. Check your signal and try again.' })

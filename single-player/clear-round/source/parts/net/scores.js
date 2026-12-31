@@ -2,8 +2,8 @@
 // any result still waiting for a signal or a name.
 //   const run = begin(thisWeek());  ...ride...  const r = await finish(run, card)      // { points, place, of, best, better, rows, week }
 import { LETTERS, checkName, weekOf, weekStarts, server } from './both.js'
-import { order, write } from '../../game/src/rules.js'
-import { FIRST, pack, tidy, unpack } from '../../game/src/look.js'
+import { order, write } from '../../src/rules.js'
+import { FIRST, pack, tidy, unpack } from '../../src/look.js'
 
 const KEY = 'clear-round', DAY = 864e5, FRESH = 6 * DAY, SPARE = 2 // tickets kept ready, so a ride that starts with no signal can still count
 const store = text => { try { localStorage.setItem(KEY, text) } catch { } }

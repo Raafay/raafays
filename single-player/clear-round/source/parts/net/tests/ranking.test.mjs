@@ -4,13 +4,13 @@ import assert from 'node:assert/strict'
 import { createHmac, createHash } from 'node:crypto'
 import { serve } from '../server/local.mjs'
 import { ANY, checkName, judge, late, par, weekOf, weekStarts } from '../both.js'
-import { course } from '../../../game/src/course.js'
-import { Card, readLog, tally, write } from '../../../game/src/rules.js'
-import { FIRST, random } from '../../../game/src/look.js'
-import { ride } from '../../../test/robot.mjs'
+import { course } from '../../../src/course.js'
+import { Card, readLog, tally, write } from '../../../src/rules.js'
+import { FIRST, random } from '../../../src/look.js'
+import { ride } from '../../../tests/robot.mjs'
 
 let s, phones = 0; const SERVER = 'http://127.0.0.1:8374', wait = ms => new Promise(f => setTimeout(f, ms))
-before(async () => { s = await serve(8374, { pages: false, quiet: true }); globalThis.CLEAR_ROUND_SERVER = SERVER }); after(async () => { await s.close(); setTimeout(() => process.exit(), 200) })
+before(async () => { s = await serve(8374, { quiet: true }); globalThis.CLEAR_ROUND_SERVER = SERVER }); after(async () => { await s.close(); setTimeout(() => process.exit(), 200) })
 const phone = () => import('../scores.js?phone=' + ++phones) // each one its own copy, with its own key
 const WEEK = weekOf(Date.now()), meOf = key => createHash('sha256').update('clear round key ' + key).digest('hex').slice(0, 32)
 const ticket = (key, minutes = 30, seed = WEEK) => { const text = [Math.random().toString(16).slice(2, 10).padEnd(16, '0'), seed, Date.now() - Math.round(minutes * 60000)].join('.'); return text + '.' + createHmac('sha256', 'only for testing').update(`ride|${meOf(key)}|${text}`).digest('hex').slice(0, 40) } // as if it had been given out half an hour ago

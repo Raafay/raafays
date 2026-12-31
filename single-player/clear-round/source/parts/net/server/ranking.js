@@ -2,8 +2,8 @@
 // scrambled forms of the secret key and the code. Nothing about the person. A phone's address is only used to slow down somebody who keeps
 // trying, and then only scrambled with the date, so it means nothing the next day.
 import { ANY, LETTERS, checkName, judge, weekOf, weekStarts, words } from '../both.js'
-import { readLog, write } from '../../../game/src/rules.js'
-import { pack, unpack } from '../../../game/src/look.js'
+import { readLog, write } from '../../../src/rules.js'
+import { pack, unpack } from '../../../src/look.js'
 import { rude } from './words.js'
 const enc = new TextEncoder(), HOUR = 3600e3, DAY = 24 * HOUR
 const TICKET = 9 * DAY      // a ticket still counts this long after it was given out, so a ride that ended with no signal isn't lost

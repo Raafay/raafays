@@ -1,28 +1,32 @@
-// A pretend rider for a room: the game's own horse and rules, ridden by itself with human faults. The same code runs in the tests and on the demo page.
-import { course } from '../../../game/src/course.js'
-import { Horse, Show, pilotTo, leap } from '../../../game/src/ride.js'
-import { dice, ahead } from '../../../game/src/track.js'
+// A pretend rider for a room, on the game's own horse. It rides about, and when there is a game on it plays: it chases, runs away, hides and looks.
+import { Horse } from '../../../src/ride.js'
+import { dice, wrap } from '../../../src/track.js'
+import { GAMES } from '../both.js'
+const HIDES = [[-34, 67], [34, 68], [0, -48], [-38, -46], [38, -46], [-72, 28], [-66, -28], [61, -48], [74, -30], [74, -52], [-1, 62], [-90, -20], [90, 40], [-60, 60], [67, -68]], clamp = (v, a, b) => v < a ? a : v > b ? b : v
 
 export class Pretend {
-  // ms: how far out its timing is, in thousandths of a second. wobble: how far off line, in metres. joker: how often it takes the joker.
-  constructor(room, { ms = 45, wobble = .25, joker = .5, luck = 1, hands = null } = {}) {
-    Object.assign(this, { room, ms, wobble, joker, hands, rng: dice(luck * 7717 + 5) }); this.h = new Horse(); this.h.put({ x: (this.rng() - .5) * 60, z: (this.rng() - .5) * 36, heading: this.rng() * 6.28 }, 0); this.roam(); this.show = null; this.round = 0; this.done = false; this.heard = []
-    room.on('countdown', d => { this.c = course(d.seed, d.round); if (d.in) this.line(d) }); room.on('round', d => { this.go = d.at; if (d.in) this.off(d) })
-    room.on('fence', d => { if (d.me && d.out && this.show && !this.show.card.out) this.show.finish(d.out) }) // the server's word is final
-    room.on('result', () => { this.roam() }); room.on('over', () => { this.last = this.show?.card; this.show = null; this.roam() })
+  // luck: which rider this is, so that each does something different. lazy: stands still when there is no game on.
+  constructor(room, { luck = 1, lazy = false } = {}) {
+    Object.assign(this, { room, luck, lazy, rng: dice(luck * 97 + 5), set: 0, goal: null, heard: [] }); const fenced = (x, z, r, o) => { o.x = x; o.z = z; if (this.game?.kind === 'tag') { o.x = clamp(x, -49, 49); o.z = clamp(z, -31, 31) } return o.x !== x || o.z !== z }
+    this.h = new Horse({ blocks: fenced }); this.h.free = true; this.h.put({ x: 66 - (luck % 5) * 2.5, z: (luck % 7 - 3) * 2, heading: this.rng() * 6 }, 0); room.on('game', d => { this.heard.push(d.what); if (this.game && this.room.part && this.set !== this.game.n) this.line() })
   }
-  bell() { let u = 0; for (let i = 0; i < 6; i++) u += this.rng(); return (u - 3) / .707 }
-  // Riding about with nothing to do: from one place to another, with a rest now and then.
-  roam() { const h = this.h; h.free = true; h.targets = []; h.on = () => { }; h.falling = null; h.s.fall = 0; let to = null, rest = 0; const go = pilotTo(() => to, 6); h.pilot = q => { if (this.hands) return this.hands(q); if (!to || Math.hypot(q.s.x - to.x, q.s.z - to.z) < 5) { to = { x: (this.rng() - .5) * 80, z: (this.rng() - .5) * 46, heading: this.rng() * 6.28 }; rest = q.time + (this.rng() < .3 ? 4 : 0); this.gait = 1 + Math.floor(this.rng() * 3.2) } q.in.gait = q.time < rest ? 0 : this.gait; go(q) } }
-  line() { this.show = this.show && this.round ? this.show : null; const h = this.h; h.pilot = null; h.in.steer = 0; h.in.gait = 0; h.free = true; h.put({ ...this.c.from, x: this.c.from.x + (this.room.self?.lane || 0) * .3 }, 0) } // walked to the start, and waiting
-  off(d) {
-    const h = this.h; if (d.round === 1 || !this.show) this.show = new Show(h, this.c); else { h.free = false; h.on = (w, x) => this.show.heard(w, x); this.show.set(this.c) } this.round = d.round; const sh = this.show; let err = 0, off = 0, told = null; this.pick = 0; this.asked = null
-    const goal = () => { const t = h.targets; if (sh.state === 'start') return ahead(sh.c.start, 1, {}); if (!t.length) return sh.state === 'on' ? ahead(sh.c.finish, 3, {}) : null; const f = t[Math.min(this.pick, t.length - 1)]; if (told !== f) { told = f; err = this.bell() * this.ms / 1000; off = this.bell() * this.wobble; this.pick = t.length > 1 && this.rng() < this.joker ? 1 : 0 } this.err = err; const g = t[Math.min(this.pick, t.length - 1)], w = h.view(g), A = Math.max(7, 9.5 - g.n / 24) + (g.kind === 'water' ? 3 : 0), p = ahead(g, w.to < A + .3 && Math.abs(w.off) < 1.6 && Math.abs(w.angle) < .5 ? 3 : -A, {}); p.x += Math.cos(g.heading) * off; p.z -= Math.sin(g.heading) * off; return p }
-    h.pilot = pilotTo(goal, 7); sh.on = (w, x) => { if (w === 'score') { this.room.fence(...sh.card.log.at(-1)) } if (w === 'round') this.roam(); if (w === 'over') this.roam(); if (w === 'again') { sh.again(); told = null } }
+  get game() { return this.room.playing ? this.room.game : null }
+  line() { // everybody to their places
+    const g = this.game, me = this.room.part, h = this.h; this.set = g.n; if (g.kind === 'hide') { h.put({ x: me.on ? 84 : 70, z: (this.luck % 7 - 3) * 2, heading: -1.57 }, 0); this.hide = HIDES[Math.floor(this.rng() * HIDES.length)]; return }
+    const ids = [...g.who].filter(([, a]) => a.on === me.on).map(([id]) => id).sort((a, b) => a - b), a = (ids.indexOf(this.room.me) + .5) / ids.length * 6.283; h.put(me.on ? { x: 0, z: 0, heading: 1.57 } : { x: Math.sin(a) * 34, z: Math.cos(a) * 21, heading: Math.atan2(Math.sin(a) * 34, Math.cos(a) * 21) }, 0)
   }
+  to(x, z, gait) { const s = this.h.s; this.h.in.steer = clamp(wrap(Math.atan2(x - s.x, z - s.z) - s.heading) * 1.6, -1, 1); this.h.in.gait = gait }
   step(dt) {
-    const h = this.h, sh = this.show, f = h.targets[Math.min(this.pick, h.targets.length - 1)]
-    if (f && !h.busy && this.asked !== h.targets) { const w = h.view(f), v = h.s.speed, e = w.to / Math.max(.4, Math.cos(w.angle)) - leap(f, v).spot - v * .085; if (e / v <= -this.err + 1 / 120 && w.to > 0) { h.ask(); this.asked = h.targets } }
-    if (sh && !h.free) sh.step(dt); else h.step(dt); this.room.send(h.s)
+    const h = this.h, s = h.s, now = performance.now(), g = this.game, me = this.room.part; h.extra = 1
+    if (!g || !me) { if (this.lazy) h.in.gait = 0; else { if (!this.goal || Math.hypot(s.x - this.goal[0], s.z - this.goal[1]) < 6) { this.goal = [(this.rng() - .5) * 160, (this.rng() - .5) * 120]; this.rest = now + (this.rng() < .3 ? 4000 : 0); this.gait = 1 + Math.floor(this.rng() * 3.2) } this.to(...this.goal, now < this.rest ? 0 : this.gait) } }
+    else {
+      const live = now >= g.at, others = [...g.who].filter(([id]) => id !== this.room.me && this.room.riders.has(id)).map(([id, a]) => ({ id, on: a.on, s: this.room.sample(id) })).filter(o => o.s), far = o => Math.hypot(o.s.x - s.x, o.s.z - s.z), near = on => others.filter(o => o.on === on).sort((a, b) => far(a) - far(b))[0]
+      if (me.on) { const t = near(false), held = g.kind === 'tag' && me.since > g.at + 100 && now - me.since < GAMES.tag.held; if (!live || held || !t) h.in.gait = 0; else { h.extra = g.kind === 'tag' ? 1.3 : 1; this.to(t.s.x, t.s.z, 3); if (far(t) < (g.kind === 'tag' ? GAMES.tag.reach : 6)) this.room.got(t.id) } }
+      else if (g.kind === 'hide') { if (Math.hypot(s.x - this.hide[0], s.z - this.hide[1]) > 3) this.to(...this.hide, live ? 1 : 4); else h.in.gait = 0 }
+      else { const on = near(true); if (on) { const dx = s.x - on.s.x, dz = s.z - on.s.z, d = Math.hypot(dx, dz) || 1, cx = -s.x / 49, cz = -s.z / 31, wall = Math.max(Math.abs(cx), Math.abs(cz)) ** 4 * 1.6; this.to(s.x + dx / d + cx * wall + Math.sin(now / 1500 + this.luck) * .6, s.z + dz / d + cz * wall, d < 28 ? 3 : 2) } }
+    }
+    h.step(dt); this.room.send(s)
   }
 }
+// Rides a list of them, sixty times a second. Gives back what stops it.
+export function ride(list) { let had = performance.now(); const t = setInterval(() => { const now = performance.now(), dt = Math.min(.1, (now - had) / 1000); had = now; for (const p of list) if (!p.asleep) p.step(dt) }, 16); return () => clearInterval(t) }

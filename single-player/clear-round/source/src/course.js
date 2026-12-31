@@ -117,14 +117,3 @@ export function course(seed, round = 1) {
   }
   throw new Error('No course for ' + key)
 }
-
-// Places to wait for the bell when several ride at once, nearest the start first: side by side and in rows, each with a clear way to the start line.
-export function lanes(c, n) {
-  const out = c.lanes ||= []; if (out.length >= n) return out; out.length = 0; const all = [...c.fences, c.joker], co = Math.cos(c.from.heading), si = Math.sin(c.from.heading), to = ahead(c.start, 1)
-  for (let back = 0; back < 7 && out.length < n; back++) for (const side of [0, 1, -1, 2, -2, 3, -3, 4, -4]) {
-    const p = { x: c.from.x + co * side * 1.9 - si * back * 3.3, z: c.from.z - si * side * 1.9 - co * back * 3.3, heading: c.from.heading }; if (!inside(p, 1.6)) continue
-    const end = { ...to, x: to.x + Math.cos(to.heading) * clampTo(side * 1.1, 3), z: to.z - Math.sin(to.heading) * clampTo(side * 1.1, 3) }, l = lines(p, end, 5.5)[0]; if (l && l.len < 48 && clear(l, all, 1.3, 1.5)) out.push(p); if (out.length >= n) break
-  }
-  if (!out.length) out.push(c.from); return out
-}
-const clampTo = (v, m) => Math.max(-m, Math.min(m, v))

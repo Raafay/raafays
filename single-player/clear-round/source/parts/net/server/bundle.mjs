@@ -1,4 +1,4 @@
-// ../out/net/server/worker.js
+// parts/net/server/worker.js
 import { DurableObject } from "cloudflare:workers";
 
 // src/rules.js
@@ -89,18 +89,22 @@ function readLog(text) {
   }
   return out;
 }
-var order = (a, b) => b.points - a.points || a.ms - b.ms;
 
-// ../out/net/both.js
-var VERSION = 2;
+// parts/net/both.js
+var VERSION = 3;
+var OLDEST = 2;
 var LETTERS = "CDFGHJKMNPQRTWXY34679";
 var CODE = /^[CDFGHJKMNPQRTWXY34679]{5}$/;
 var words = (v) => typeof v === "string" ? v : "";
 var cleanCode = (text) => words(text).toUpperCase().replace(/[^A-Z0-9]/g, "");
 var MOST = 40;
-var ROUNDS = [1, 3, "last"];
 var CALLS = ["Follow me", "Wait for me", "Nice jump", "Race you", "Well done", "Oops", "Wave"];
 var WAVE = CALLS.length - 1;
+var GAMES = {
+  tag: { ready: 6e3, lasts: 12e4, reach: 3.3, held: 2500, safe: 4500 },
+  hide: { ready: 25e3, lasts: 18e4, reach: 9 }
+};
+var chasers = (n) => Math.max(1, Math.round(n / 9));
 var SAME = { 0: "o", 1: "i", 2: "z", 3: "e", 4: "a", 5: "s", 6: "g", 7: "t", 8: "b", 9: "g", l: "i", "\u0131": "i", "\u0142": "i", "\xF8": "o", "\u0111": "d", "\xF0": "d", "\xDF": "ss", "\xE6": "ae", "\u0153": "oe", "\xFE": "th" };
 var flat = (text) => text.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "");
 function checkName(text) {
@@ -175,8 +179,46 @@ function judge(log, pars, any = false) {
 }
 var SIZE = 27;
 var JUMPING = 35;
+var LEAD = 1;
 var AIR = 2;
+var PAT = 4;
+var WAVED = 8;
+var MOVED = 16;
+var NONE = 255;
 var TURN = Math.PI * 2;
+var TRAIL = [null, "fore", "hind"];
+function unpackHorse(d, at, o) {
+  const f = d.getUint8(at);
+  o.lead = f & LEAD ? 1 : -1;
+  o.pat = f & PAT ? 1 : 0;
+  o.wave = f & WAVED ? 1 : 0;
+  o.moved = !!(f & MOVED);
+  o.t = d.getUint16(at + 1, true);
+  o.x = d.getInt32(at + 3, true) / 1e3;
+  o.z = d.getInt32(at + 7, true) / 1e3;
+  o.y = d.getInt16(at + 11, true) / 100;
+  o.heading = d.getUint16(at + 13, true) / 65536 * TURN;
+  o.speed = d.getInt16(at + 15, true) / 1e3;
+  o.turn = d.getInt16(at + 17, true) / 4e3;
+  o.gait = d.getUint8(at + 19) / 60;
+  o.phase = d.getUint8(at + 20) / 256;
+  o.rate = d.getUint8(at + 21) / 100;
+  o.collect = d.getInt8(at + 22) / 100;
+  o.refuse = d.getUint8(at + 23) / 250;
+  o.fall = d.getUint8(at + 24) / 250;
+  const n = d.getUint8(at + 25);
+  o.near = n === NONE ? null : n / 500;
+  o.yaw = d.getInt8(at + 26) / 50;
+  o.jump = !!(f & AIR);
+  if (!o.jump) return at + SIZE;
+  o.airT = d.getUint16(at + 27, true) / 1e3;
+  o.dur = d.getUint16(at + 29, true) / 1e3;
+  o.rise = d.getUint8(at + 31) / 100;
+  o.tuck = d.getUint8(at + 32) / 250;
+  o.scope = d.getUint8(at + 33) / 250;
+  o.trail = TRAIL[d.getUint8(at + 34)] || null;
+  return at + JUMPING;
+}
 var sizeAt = (d, at) => d.getUint8(at) & AIR ? JUMPING : SIZE;
 var EDGE = 800 * 1e3;
 function sound(d) {
@@ -186,6 +228,19 @@ function sound(d) {
   return d.byteLength === SIZE || d.getUint16(29, true) >= 150 && d.getUint16(29, true) <= 2500 && d.getUint16(27, true) <= 2500 && d.getUint8(34) < 3;
 }
 var still = (w) => w[15] === 0 && w[16] === 0;
+function carry(a, dt, o) {
+  const { speed: v, turn: w, heading: h } = a, k = h + w * dt;
+  if (Math.abs(w) < 1e-3) {
+    o.x = a.x + Math.sin(h) * v * dt;
+    o.z = a.z + Math.cos(h) * v * dt;
+  } else {
+    o.x = a.x + v / w * (Math.cos(h) - Math.cos(k));
+    o.z = a.z + v / w * (Math.sin(k) - Math.sin(h));
+  }
+  o.heading = k;
+  o.phase = a.phase + a.rate * dt;
+  return o;
+}
 var local = globalThis.location && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 
 // src/track.js
@@ -606,41 +661,39 @@ function unpack(text) {
   return tidy(o);
 }
 
-// ../out/net/server/room.js
+// parts/net/server/room.js
 var GRACE = 6e4;
 var QUIET = 1e4;
 var HANDOVER = 12e3;
-var COUNT = 1e4;
-var LATEST = 2500;
-var SPARE = 1e4;
-var LAG = 25e3;
+var MISSED = 5e3;
+var DOZING = { tag: 12e3, hide: 3e4 };
+var SLACK = 6;
 var KEEP = 3 * 36e5;
-var LONGEST = 12;
 var HOUSE = 30;
 var paces = (n) => n <= 4 ? 100 : n <= 8 ? 120 : n <= 16 ? 160 : n <= 28 ? 200 : 240;
 var PASS = /^[0-9a-f]{32}$/;
+var clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 var Room = class {
   constructor(out, saved = {}, now = Date.now()) {
     this.out = out;
-    this.r = saved.room || null;
+    const r = saved.room;
     this.riders = /* @__PURE__ */ new Map();
+    this.r = r ? { code: r.code, open: r.open, maker: r.maker, host: r.host, next: r.next, empty: r.empty, banned: r.banned, game: r.game || null, games: r.games || 0, went: r.went || {} } : null;
     this.fresh();
     for (const x of saved.riders || []) this.riders.set(x.id, this.rider(x, now));
+    for (const x of this.riders.values()) x.c ??= this.colour();
   }
   fresh() {
     this.queue = [];
-    this.flushed = this.last = this.ticked = 0;
+    this.flushed = this.last = this.ticked = this.looked = 0;
     this.gap = 100;
     this.slow = 1;
     this.told = 0;
-    this.pars = /* @__PURE__ */ new Map();
     this.banned = new Set(this.r?.banned);
   }
-  // A rider, as kept in storage, with what only matters while the ride is awake: its card, the last place it was, and how much it may still say.
+  // A rider, as kept in storage, with what only matters while the ride is awake: the last place it was, and how much it may still say.
   rider(x, now) {
-    return { ...x, sheet: new Sheet(x.log ? readLog(x.log) : []), door: "", seen: now, wire: null, talk: 30, moves: 40, filled: now, bad: 0, wrongs: 0, lost: 0, said: 0, get card() {
-      return this.sheet.card;
-    } };
+    return { ...x, door: "", seen: now, wire: null, at: 0, talk: 30, moves: 40, filled: now, bad: 0, said: 0 };
   }
   get here() {
     let n = 0;
@@ -651,7 +704,7 @@ var Room = class {
     this.out.save("room", this.r);
   }
   keep(x) {
-    this.out.save("r" + x.id, { id: x.id, pass: x.pass, name: x.name, look: x.look, since: x.since, in: x.in, lane: x.lane, ready: x.ready, went: x.went, heard: x.heard, log: write(x.card.log) });
+    this.out.save("r" + x.id, { id: x.id, pass: x.pass, name: x.name, look: x.look, c: x.c, since: x.since, ready: x.ready, went: x.went, old: x.old });
   }
   tell(...what) {
     this.out.all(JSON.stringify(what));
@@ -660,12 +713,19 @@ var Room = class {
     this.out.send(id, JSON.stringify(what));
   }
   view(x) {
-    return { id: x.id, name: x.name, look: x.look, points: x.card.points, fence: x.card.fence, ms: x.card.ms, round: x.card.round, out: x.card.out, ready: x.ready, here: !x.went, in: x.in, lane: x.lane };
+    return { id: x.id, name: x.name, look: x.look, c: x.c, ready: x.ready, here: !x.went };
   }
+  colour() {
+    const used = new Set([...this.riders.values()].map((x) => x.c));
+    let c = 0;
+    while (used.has(c)) c++;
+    return c;
+  }
+  // the first balloon nobody has
   // Makes the ride. False if that code is in use.
-  open({ code, kind, rounds, maker }, now) {
+  open({ code, maker }, now) {
     if (this.r) return false;
-    this.r = { code, kind: kind === "show" ? "show" : "casual", rounds: ROUNDS.includes(rounds) ? rounds : 1, open: true, maker: PASS.test(maker) ? maker : "", host: 0, phase: "gather", show: 0, round: 0, seed: 0, at: 0, ends: 0, next: 1, empty: now, past: [], rows: null };
+    this.r = { code, open: true, maker: PASS.test(maker) ? maker : "", host: 0, next: 1, empty: now, game: null, games: 0, went: {} };
     this.fresh();
     this.save();
     return true;
@@ -675,13 +735,14 @@ var Room = class {
   hello(m, door, now) {
     const r = this.r;
     if (!r) return { bye: "gone" };
-    if (!m || m.v !== VERSION) return { bye: "old" };
+    if (!m || !(m.v >= OLDEST && m.v <= VERSION)) return { bye: "old" };
     if (!PASS.test(m.pass) || this.banned.has(m.pass)) return { bye: "shut" };
     let x = [...this.riders.values()].find((x2) => x2.pass === m.pass);
     const back = !!x;
     if (x) {
-      this.lostFor(x, now, true);
+      x.seen = now;
       x.went = 0;
+      x.old = m.v < 3;
       if (m.look) x.look = pack(unpack(words(m.look)));
     } else {
       if (!r.open && m.pass !== r.maker) return { bye: "shut" };
@@ -694,9 +755,8 @@ var Room = class {
       while (this.riders.has(r.next) || !r.next) r.next = (r.next + 1) % 250;
       const id = r.next;
       r.next = (r.next + 1) % 250;
-      const late2 = r.phase === "round" || r.phase === "countdown" && (r.round > 1 || r.at - now < LATEST);
-      x = this.rider({ id, pass: m.pass, name: "", look: pack(unpack(words(m.look))), since: now, in: r.phase === "countdown" && !late2, lane: -1, ready: false, went: 0, heard: r.at, log: "" }, now);
-      if (x.in) x.lane = 1 + Math.max(-1, ...[...this.riders.values()].map((x2) => x2.lane));
+      delete r.went[id];
+      x = this.rider({ id, pass: m.pass, name: "", look: pack(unpack(words(m.look))), c: this.colour(), since: now, ready: false, went: 0, old: m.v < 3 }, now);
       x.name = this.name(m.name, x);
       this.riders.set(id, x);
       r.empty = 0;
@@ -710,11 +770,12 @@ var Room = class {
     return { id: x.id, back, hi: () => {
       this.welcome(x, now);
       this.pace();
+      this.check(now);
     } };
   }
   welcome(x, now) {
-    const r = this.r;
-    this.say(x.id, "hi", { v: VERSION, me: x.id, code: r.code, kind: r.kind, rounds: r.rounds, open: r.open, host: r.host, phase: r.phase, show: r.show, round: r.round, seed: r.seed, left: r.at - now, every: this.every, log: x.card.log.length, mine: write(x.card.log), rows: r.phase === "over" ? r.rows : null, riders: [...this.riders.values()].map((x2) => this.view(x2)) });
+    const r = this.r, before2 = x.old ? { kind: "casual", rounds: 1, phase: "gather", show: 0, round: 0, seed: 0, left: 0, log: 0, mine: "", rows: null } : {};
+    this.say(x.id, "hi", { v: VERSION, me: x.id, code: r.code, open: r.open, host: r.host, every: this.every, game: this.state(now), riders: [...this.riders.values()].map((x2) => this.view(x2)), ...before2 });
     const last = [...this.riders.values()].filter((y) => y.wire && y !== x);
     if (last.length) this.out.send(x.id, this.frame(last.map((y) => [y.id, y.wire])));
   }
@@ -730,11 +791,6 @@ var Room = class {
     }
     return name;
   }
-  lostFor(x, now, new_) {
-    if (x.went || new_) x.lost += now - (x.went || x.seen) + 2e3;
-    x.seen = now;
-  }
-  // time without a signal, which explains news that comes late
   dropped(id, now) {
     const x = this.riders.get(id);
     if (!x || x.went) return;
@@ -744,7 +800,7 @@ var Room = class {
     this.lead(now);
   }
   back(x, now) {
-    this.lostFor(x, now);
+    x.seen = now;
     x.went = 0;
     this.keep(x);
     this.tell("here", x.id, 1);
@@ -755,20 +811,21 @@ var Room = class {
     this.riders.delete(x.id);
     this.out.drop("r" + x.id);
     const r = this.r;
-    if (x.in && ["countdown", "round"].includes(r.phase) && x.card.log.length) {
-      r.past.push({ ...this.row(x), out: x.card.out || "left", here: false });
+    if (r.game?.who[x.id]) {
+      delete r.game.who[x.id];
       this.save();
     }
     this.tell("-", x.id);
     if (why) this.out.shut(x.id, why);
     if (!this.riders.size) {
       r.empty = now;
-      r.phase = r.phase === "over" ? "over" : "gather";
+      r.game = null;
       this.save();
     } else {
       this.lead(now);
       this.pace();
-      this.settle(now);
+      this.looked = 0;
+      this.check(now);
     }
   }
   // Whoever made the ride looks after it. While they are away it is whoever has been there longest.
@@ -817,7 +874,9 @@ var Room = class {
       this.keep(x);
       this.tell("+", this.view(x));
     }
+    this.enter(x, now);
     x.wire = new Uint8Array(bytes);
+    x.at = now;
     this.queue.push([id, x.wire]);
     this.gap += (Math.min(500, now - this.last) - this.gap) * 0.08;
     this.last = now;
@@ -841,6 +900,13 @@ var Room = class {
     this.queue = [];
     this.flushed = now;
   }
+  // Where a horse has got to by now, from the last that was heard of it.
+  place(x, now) {
+    if (!x.wire) return null;
+    const w = x.wire, a = {};
+    unpackHorse(new DataView(w.buffer, w.byteOffset, w.byteLength), 0, a);
+    return carry(a, clamp((now - x.at) / 1e3, 0, 0.6), {});
+  }
   /* ---------- everything else a phone can say ---------- */
   text(id, text, now) {
     const x = this.riders.get(id), r = this.r;
@@ -860,8 +926,11 @@ var Room = class {
       return;
     }
     if (!Array.isArray(m)) return;
-    const [what, a, b] = m, host = id === r.host, no2 = (say) => this.say(id, "no", say);
-    if (what === "f") return this.fence(x, m, now);
+    const [what, a] = m, host = id === r.host, no2 = (say) => this.say(id, "no", say);
+    if (what === "got") {
+      if (Number.isInteger(a)) this.got(x, a, now);
+      return this.tick(now);
+    }
     if (what === "say") {
       if (Number.isInteger(a) && CALLS[a] && now - x.said > 900) {
         x.said = now;
@@ -871,7 +940,7 @@ var Room = class {
     }
     if (what === "me" && a && typeof a === "object") {
       if (a.look) x.look = pack(unpack(words(a.look)));
-      if (a.name && (!x.in || ["gather", "over"].includes(r.phase))) x.name = this.name(a.name, x);
+      if (a.name) x.name = this.name(a.name, x);
       if ("ready" in a) x.ready = !!a.ready;
       this.keep(x);
       this.tell("+", this.view(x));
@@ -885,7 +954,7 @@ var Room = class {
       this.remove(x, now, "left");
       return;
     }
-    if (what === "start" || what === "set" || what === "out") {
+    if (["play", "stop", "set", "out", "start"].includes(what)) {
       if (!host) return no2("Only the host can do that.");
       if (what === "out") {
         const y = this.riders.get(a);
@@ -899,146 +968,158 @@ var Room = class {
       }
       if (what === "set" && a && typeof a === "object") {
         if ("open" in a) r.open = !!a.open;
-        if (["gather", "over"].includes(r.phase)) {
-          if (["casual", "show"].includes(a.kind)) r.kind = a.kind;
-          if (ROUNDS.includes(a.rounds)) r.rounds = a.rounds;
-        }
         this.save();
-        this.tell("set", { kind: r.kind, rounds: r.rounds, open: r.open });
+        this.tell("set", { open: r.open });
         return;
       }
-      if (what === "start") {
-        if (!["gather", "over"].includes(r.phase)) return;
-        if (r.kind !== "show") return no2("This is a casual ride.");
-        if (this.here < 2) return no2("You need at least two riders.");
-        this.start(now);
+      if (what === "start") return no2("Shows have gone. Refresh the page for the new games.");
+      if (what === "stop") this.finish("stop", now);
+      if (what === "play" && Object.keys(GAMES).includes(a) && !this.on) {
+        const who = this.players;
+        if (who.length < 2) return no2("You need at least two riders.");
+        this.begin(a, who, now);
       }
     }
     this.tick(now);
   }
-  /* ---------- a show ---------- */
-  parOf(round) {
-    const k = this.r.seed + ":" + round;
-    if (!this.pars.has(k)) this.pars.set(k, par(this.out.course(this.r.seed, round)));
-    return this.pars.get(k);
+  /* ---------- games ---------- */
+  // r.game: { kind, n, phase: 'ready' | 'play' | 'over', at: when it's on, ends, why: what ended it, rows, who: { rider: { on, since, time, got, times, found, first, late } } }
+  //   on: chasing, or looking    since: when they began to    time: how long they have chased for    got: how many they have caught    times: how often they have been
+  //   caught    found: how long they stayed hidden    first: started by looking    late: came in the middle
+  get on() {
+    return !!this.r?.game && this.r.game.phase !== "over";
   }
-  get inIt() {
-    return [...this.riders.values()].filter((x) => x.in && !x.card.out);
+  get players() {
+    return [...this.riders.values()].filter((x) => x.ready && !x.went && !x.old);
   }
-  // still riding for it
-  start(now) {
-    const r = this.r;
-    r.show++;
-    r.seed = 1 + Math.floor(this.out.dice() * 2147483646);
-    r.past = [];
-    r.rows = null;
-    this.pars.clear();
-    for (const x of this.riders.values()) {
-      x.in = !x.went;
-      x.sheet = new Sheet();
-      x.wrongs = 0;
+  begin(kind, who, now) {
+    const r = this.r, G = GAMES[kind], g = r.game = { kind, n: ++r.games, phase: "ready", at: now + G.ready, ends: now + G.ready + G.lasts, why: "", rows: null, who: {} };
+    for (const x of who) g.who[x.id] = { on: 0, since: g.at, time: 0, got: 0, times: 0, found: 0, first: 0, late: 0 };
+    for (const [, , x] of who.map((x2) => [r.went[x2.id] || 0, this.out.dice(), x2]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, chasers(who.length))) {
+      Object.assign(g.who[x.id], { on: 1, first: 1 });
+      r.went[x.id] = g.n;
     }
-    this.count(1, now);
+    this.changed("start", now);
+    for (const x of this.riders.values()) if (x.old && !x.went) this.say(x.id, "no", "Refresh the page to play. Clear Round has new games.");
   }
-  count(round, now) {
-    const r = this.r;
-    r.phase = "countdown";
-    r.round = round;
-    r.at = now + COUNT;
-    let lane = 0;
-    for (const x of [...this.riders.values()].sort((a, b) => a.since - b.since)) {
-      x.lane = x.in && !x.card.out ? lane++ : -1;
-      x.lost = 0;
-      x.heard = r.at;
-      this.keep(x);
-    }
+  // Somebody who arrives in the middle. In hide and seek there's nowhere left to hide once the looking has begun, so they help to look.
+  enter(x, now) {
+    const g = this.r.game;
+    if (!this.on || g.who[x.id] || x.old) return;
+    const play = g.phase === "play";
+    g.who[x.id] = { on: play && g.kind === "hide" ? 1 : 0, since: now, time: 0, got: 0, times: 0, found: 0, first: 0, late: play ? 1 : 0 };
+    this.changed("in", now, { who: x.id });
+  }
+  state(now) {
+    const g = this.r.game;
+    return g && { kind: g.kind, n: g.n, phase: g.phase, left: g.at - now, ends: g.ends - now, why: g.why, rows: g.rows, who: Object.entries(g.who).map(([id, a]) => [+id, a.on, now - a.since, a.got, a.found, a.first, a.late]) };
+  }
+  changed(what, now, more = {}) {
     this.save();
-    this.tell("go", { show: r.show, round, rounds: r.rounds, seed: r.seed, left: COUNT, riders: [...this.riders.values()].map((x) => this.view(x)) });
-    this.out.soon(() => {
-      if (this.r?.round === round) this.parOf(round);
-    });
+    this.tell("game", this.state(now), { what, ...more });
   }
-  // Something happened at a fence: ['f', show, which one this is, what, ms, seconds over]. The server adds up the points itself and tells everyone.
-  fence(x, [, show, i, what, ms, over = 0], now) {
-    const r = this.r, sheet = x.sheet;
-    if (r.phase === "countdown" && now >= r.at) this.tick(now, true);
-    if (show !== r.show || r.phase !== "round" || !x.in || x.card.out || x.card.round > r.round || i !== x.card.log.length) return;
-    const p = this.parOf(r.round), gone = now - r.at;
-    if (!sheet.fits(what, ms, p) || sheet.ms + ms > gone + 1500) return this.wrong(x, now);
-    const short = Math.round(gone - sheet.ms - ms - x.lost - LAG);
-    if (short > 0) ms += short;
-    this.add(x, what, ms, what === "e" ? overTime(sheet.ms + ms, p.allowed, over) : 0, now);
+  // A phone says its rider has caught somebody. Chasing is done by what the chaser sees, and this makes sure that it could be so.
+  got(x, id, now) {
+    this.turn(now);
+    const g = this.r.game, y = this.riders.get(id), a = g?.who[x.id], b = g?.who[id];
+    if (!this.on || g.phase !== "play" || !y || !a?.on || !b || b.on) return;
+    const G = GAMES[g.kind], tag = g.kind === "tag";
+    if (tag && (a.times && now - a.since < G.held * 0.8 || now < (b.safe || 0))) return;
+    const p = this.place(x, now), q = this.place(y, now);
+    if (p && q && Math.hypot(p.x - q.x, p.z - q.z) > G.reach + SLACK) return;
+    a.got++;
+    b.on = 1;
+    b.since = now;
+    if (tag) {
+      a.on = 0;
+      a.time += now - a.since;
+      a.safe = now + G.safe * 0.8;
+      b.times++;
+    } else b.found = Math.max(1, now - g.at);
+    this.looked = now;
+    if (!tag && !this.hidden(now).length) return this.finish("all", now, { by: x.id, who: id });
+    this.changed("got", now, { by: x.id, who: id });
   }
-  add(x, what, ms, over, now) {
-    const was = x.card.points;
-    x.sheet.put(what, ms, over);
-    x.heard = now;
-    this.keep(x);
-    const c = x.card;
-    this.tell("f", x.id, c.log.length, what, c.points, c.fence, c.ms, c.round, c.out, c.points - was, ms);
-    this.settle(now);
+  still(id, now) {
+    const x = this.riders.get(+id);
+    return !!x && (!x.went || now - x.went < MISSED);
   }
-  wrong(x, now) {
-    if (++x.wrongs >= 5) this.rule(x, "q", now);
-    else this.say(x.id, "again", x.card.log.length);
+  // here, or only just gone
+  hidden(now) {
+    const g = this.r.game;
+    return Object.keys(g.who).filter((id) => !g.who[id].on && this.still(id, now));
   }
-  // asks the phone to send again from there
-  rule(x, what, now) {
-    this.add(x, what, Math.max(0, Math.round(now - x.heard)), 0, now);
-  }
-  // the server's own ruling: out of time, or retired
-  row(x) {
-    const c = x.card;
-    return { id: x.id, name: x.name, look: x.look, points: c.points, ms: c.ms, fence: c.fence, round: c.round, out: c.out, here: !x.went };
-  }
-  rows() {
-    const last = this.r.rounds === "last", list = [...[...this.riders.values()].filter((x) => x.in).map((x) => this.row(x)), ...this.r.past].sort((a, b) => (last ? b.round - a.round : 0) || order(a, b));
-    list.forEach((v, i) => {
-      const u = list[i - 1];
-      v.place = u && u.points === v.points && u.ms === v.ms && (!last || u.round === v.round) ? u.place : i + 1;
-    });
-    return list;
-  }
-  // Is the round over? If so, on to the next one, or to the result.
-  settle(now) {
-    const r = this.r;
-    if (r.phase !== "round") return;
-    const left = this.inIt;
-    if (now < r.ends && left.some((x) => x.card.round <= r.round)) return;
-    for (const x of left) if (x.card.round <= r.round) {
-      r.phase = "closing";
-      this.rule(x, "t", now);
-      r.phase = "round";
+  turn(now) {
+    const g = this.r.game;
+    if (this.on && g.phase === "ready" && now >= g.at) {
+      g.phase = "play";
+      for (const a of Object.values(g.who)) a.since = Math.max(a.since, g.at);
+      this.changed("go", now);
     }
-    const on = this.inIt, more = r.rounds === "last" ? on.length > 1 && r.round < LONGEST : on.length > 0 && r.round < r.rounds, rows = this.rows();
-    this.tell("end", { show: r.show, round: r.round, rows, more });
-    if (more) this.count(r.round + 1, now);
-    else {
-      r.phase = "over";
-      r.rows = rows;
-      this.save();
-      this.tell("over", { show: r.show, rows });
+  }
+  // Is it over? Is there still somebody to chase, and somebody chasing?
+  check(now) {
+    if (!this.on) return;
+    this.turn(now);
+    const g = this.r.game;
+    if (g.phase === "play" && now >= g.ends) return this.finish("time", now);
+    if (now - this.looked < 250) return;
+    this.looked = now;
+    const here = Object.keys(g.who).filter((id2) => this.still(id2, now));
+    if (here.length < 2) return this.finish("few", now);
+    const free = here.filter((id2) => !g.who[id2].on);
+    if (!free.length && g.kind === "hide") return this.finish(g.phase === "play" ? "all" : "few", now);
+    if (!free.length) {
+      const [id2, a2] = here.map((id3) => [id3, g.who[id3]]).sort((p, q) => p[1].since - q[1].since)[0];
+      a2.on = 0;
+      a2.time += Math.max(0, now - a2.since);
+      return this.changed("swap", now, { who: +id2 });
     }
+    const awake = (id2) => {
+      const a2 = g.who[id2], x = this.riders.get(+id2);
+      return g.phase !== "play" || now - Math.max(a2.since, x.at) < DOZING[g.kind];
+    }, on = here.filter((id2) => g.who[id2].on);
+    if (on.some(awake)) return;
+    const pick2 = free.filter((id2) => g.kind === "hide" || g.phase !== "play" || now - this.riders.get(+id2).at < 1e4), list = pick2.length ? pick2 : on.length ? [] : free;
+    if (!list.length) return;
+    const id = list[Math.floor(this.out.dice() * list.length)], a = g.who[id];
+    if (g.kind === "tag") for (const k of on) {
+      const b = g.who[k];
+      b.on = 0;
+      b.time += now - b.since;
+      b.safe = now + GAMES.tag.safe;
+    }
+    a.on = 1;
+    a.since = Math.max(now, g.at);
+    if (g.kind === "hide") a.first = 1;
+    this.changed("swap", now, { who: +id });
+  }
+  finish(why, now, more) {
+    const g = this.r.game;
+    if (!this.on) return;
+    if (g.phase === "play") {
+      for (const a of Object.values(g.who)) if (a.on) a.time += now - a.since;
+    }
+    g.phase = "over";
+    g.why = why;
+    g.ends = now;
+    if (why === "time" || why === "all") {
+      const list = Object.entries(g.who).map(([id, a]) => ({ ...a, x: this.riders.get(+id) })).filter((a) => a.x), tag = g.kind === "tag", last = (a) => a.late || !tag && a.first ? 1 : 0, score = (a) => tag ? a.time : a.found ? -a.found : -1e9;
+      list.sort((a, b) => last(a) - last(b) || score(a) - score(b) || a.times - b.times || b.got - a.got);
+      g.rows = list.map((a) => ({ id: a.x.id, name: a.x.name, c: a.x.c, time: Math.round(a.time), got: a.got, times: a.times, found: Math.round(a.found), first: a.first, late: a.late }));
+      g.rows.forEach((v, i) => {
+        const u = g.rows[i - 1];
+        v.place = last(v) ? 0 : u && !last(u) && score(u) === score(v) ? u.place : i + 1;
+      });
+    }
+    this.changed("over", now, more);
   }
   /* ---------- the clock ---------- */
   // Called with every message, and by the alarm for when nobody is sending anything.
   tick(now, all) {
     const r = this.r;
     if (!r) return;
-    if (r.phase === "countdown" && now >= r.at) {
-      const on = this.inIt;
-      if (r.round === 1 && on.length < 2) {
-        r.phase = "gather";
-        this.save();
-        this.tell("off", "Everyone else has gone.");
-      } else {
-        r.phase = "round";
-        r.ends = r.at + Math.max(9e4, 2 * this.parOf(r.round).allowed) + SPARE;
-        for (const x of on) x.heard = r.at;
-        this.save();
-        this.tell("on", r.show, r.round, now - r.at);
-      }
-    }
+    this.check(now);
     if (!all && now - this.ticked < 500) return;
     this.ticked = now;
     for (const x of [...this.riders.values()]) {
@@ -1047,34 +1128,30 @@ var Room = class {
         if (a > x.seen) x.seen = a;
         if (now - x.seen > QUIET) this.dropped(x.id, x.seen);
       }
-      if (x.went && now - x.went >= GRACE) {
-        this.remove(x, now, "away");
-        continue;
-      }
-      if (r.phase === "round" && x.in && !x.went && !x.card.out && x.card.round <= r.round && now - x.heard > NEXT_FENCE + SPARE) this.rule(x, "t", now);
+      if (x.went && now - x.went >= GRACE) this.remove(x, now, "away");
     }
-    if (this.riders.size) {
-      this.lead(now);
-      this.settle(now);
-    } else if (r.empty && now - r.empty >= KEEP) {
+    if (this.riders.size) this.lead(now);
+    else if (r.empty && now - r.empty >= KEEP) {
       this.r = null;
       this.out.clear();
     }
   }
   // When the alarm should go, in case nobody sends anything before then.
   due(now) {
-    const r = this.r;
+    const r = this.r, g = r?.game;
     if (!r) return 0;
     if (!this.riders.size) return r.empty + KEEP;
     let t = now + 6e5;
-    if (r.phase === "countdown") t = r.at;
-    if (r.phase === "round") t = r.ends;
-    for (const x of this.riders.values()) if (x.went) t = Math.min(t, x.went + GRACE);
+    if (this.on) t = g.phase === "ready" ? g.at : g.ends;
+    for (const x of this.riders.values()) if (x.went) {
+      t = Math.min(t, x.went + GRACE);
+      if (this.on && g.who[x.id] && x.went + MISSED > now) t = Math.min(t, x.went + MISSED + 20);
+    }
     return Math.max(now + 20, t);
   }
 };
 
-// ../out/net/server/words.js
+// parts/net/server/words.js
 var ANY2 = new Set("10748qe 10vvp7m 10w411u 10xihbf 11chyib 11sx6ip 122v6pi 12gd0o3 12puiis 12rsac5 12u3rrp 132vazu 135k5d 13li222 13plhte 13yl14k 1457wh4 14fkbtf 14h9oi0 14oshhs 1523hgc 155h3b9 15fvo3p 15mz6y3 16cyylz 16hao27 16ics0w 16jf6u5 16op402 16tu8qi 17rns84 17vzceh 185li1t 1867rv3 18mdytq 192aknu 19mj789 19o6l49 19v7bqx 19x3vw8 1a2g22p 1a6eaj9 1acumks 1aisa62 1apfjp2 1aphvlf 1b9ei9x 1binbgb 1bq7o9k 1bttyyw 1c9fh6a 1cien0s 1cnrk16 1d1vnt 1dgkyk4 1dldqgc 1eo29j1 1ewyjyb 1f6803z 1fe2xht 1fhzz46 1g854dz 1gmfyi2 1gqyp30 1h486qh 1htcpx1 1im1d8p 1iuunlx 1j8db50 1jrirfg 1jtls70 1jv0kp9 1keefks 1ld3dlm 1liyc50 1lzueg3 1m24kth 1mh66ym 1mnte35 1mov0o5 1mtzxqz 1n0vedo 1ne5s7q 1o2jgop 1o3wg8m 1ob5fz3 1ogqgnx 1owt4rq 1p1uv49 1ps55si 1q43yf6 1r0q734 1r8k3b 1revru5 1ry26ve 1s6uih8 1saxuls 1smf5ui 1snrtdf 1t7cbmx 1tu6jz6 1ubmu64 1ujn2g7 1ull9h3 1uyoy81 1vgj9iw 1vtioe1 1vucnvd 1wf51x4 1wktobu 1wqvgzk 1wuhlyc 1x0ftvd 1xivx62 1xvlao3 1xvmuu4 1y1pk5v 1y2hwt9 1y8fxld 1yawuzt 1ycbij3 1yjgybl 24pvx1 2ifzen 2r1dho 3c8qnm 40fdvk 4cloyi 4vw3ei 5zn972 63iiu2 6i2x4p 6ilkeh 6kw50h 7sm2f6 94e4qo 9cniv8 aff9i0 asl7el b85hk5 bnvb0f brtuq5 cvreka cy3lwm dfzkl0 dn85c5 e8zyog e91xab eb3vxx eqyc6t eze0q0 f79hgw fee1dy fh8483 gc2aul h4g14m huimf6 i091c0 io2faw ivwrkk j426f4 khi14r kqad62 lqohx5 m2iur4 ma7p1v mbg6m9 mfjkdy mhxtt3 mqhidl mrmald mt40h7 mw5ahn n057al ngd4e0 of67m2 oiynjz oq1ll pbhlmq pdfa6d pehdlk q7celv qb5o80 qmad7q qusyl6 r0bb7x ra21ld ryqn9k rzbhca s2vhx0 sj5aik tp9kdf u74m7v ugx6jf uinu1r uqygrm v5w3dm v7s6it vi8muy vri8fk w1l9s4 wpm3td x68qpc ykn8e7 yvi33c yzgqu6 z75u5u zk9ty6 zoniap zwanhs".split(" "));
 var ALONE = new Set("1032mzp 1051mqh 10uwxrl 10yzs8e 11hi33s 11ulj2p 120hcjv 139yxdt 13ig1zx 13kvcww 13ukwqt 150zfe1 15jdodu 15wv286 16dnyit 16hn6os 16yqbm2 16z6v31 178w8xt 18f92hz 18yxyyv 1973omt 19dmk05 19o7sz0 19x2mwg 1aa0xqj 1axoqs0 1b08wvy 1b111oc 1b1tk5q 1b2ubtf 1ddoja5 1doppeb 1dx1jgv 1egjov3 1esczzy 1extm4i 1fcbu2d 1fo8x9s 1frp2cz 1g2gkbe 1g4wmwe 1gge2th 1j1d1vs 1kmcocs 1kp1lsp 1ks3thr 1mazmcr 1mb5nmv 1npkzk5 1nqu4as 1nwvla7 1on0gnc 1os2wyf 1pcg33z 1py54ae 1q5twaw 1q9hs5f 1qe90v8 1rd07dn 1rzpjqy 1sm6vk3 1t2mg9e 1tagl0t 1tuoqs8 1tykozq 1v7p2w2 1vhn6s4 1w2cd05 1xfgh2i 1y9t1r4 1yv8fki 1z9oui 20ekfr 2f6qh2 4iaw 5kl94a 6e8dxu 7i1t5t 7xq180 981yl8 9chorx 9qwfiv 9y1fov a1c0q6 a9xyrl aawr7v as9771 bfys50 ccykyw dikqxq dk39oj dzx596 egxquc fw7bk g9da5x gngj42 hbll45 hl3vp6 hwkbox iaifv6 id0657 iq6mrg l0zz4 l3qun lyntj1 n0oi0u nzn55j o5pdfr qf58z7 rglo6i rod1py rzttli s1z7ky s31e38 ue8jlk uf6j42 vy81mf wmjpjg wn47zj wq7c6b x1gwtw z4446r zf706j zmlmab zpgo8q zsp2h0".split(" "));
 var scramble = (word) => {
@@ -1095,14 +1172,14 @@ function rude(name, more = "") {
   return false;
 }
 
-// ../out/net/server/ranking.js
+// parts/net/server/ranking.js
 var enc = new TextEncoder();
 var HOUR = 36e5;
 var DAY2 = 24 * HOUR;
 var TICKET = 9 * DAY2;
 var SLOW = 2e4;
 var HORSES = 12;
-var LONGEST2 = 50;
+var LONGEST = 50;
 var LIST2 = 10;
 var Say = class extends Error {
   constructor(text, status = 400, about, more) {
@@ -1242,7 +1319,7 @@ async function finish(env, me, b) {
   if (!same(await sign(env, `ride|${me}|${text}`), all.slice(cut + 1))) throw no();
   if (now - began > TICKET) throw new Say("That ride was too long ago to go on the ranking.", 403);
   const log = readLog(b.log), ends2 = log ? log.filter((e) => e[0] === "e").length : 0, rounds = ends2 + 1, took = log ? log.reduce((n, e) => n + e[1], 0) : 0;
-  if (!log?.length || ends2 > LONGEST2) throw no();
+  if (!log?.length || ends2 > LONGEST) throw no();
   const early = took - SLOW - (now - began);
   if (early > 0) throw new Say("That ride can\u2019t go on the ranking just yet.", 429, "soon", { wait: early });
   const pars = await parsFor(env, seed, rounds), j = judge(log, pars) || judge(log, () => ANY, true), star = j && j.any ? "*" : "";
@@ -1300,7 +1377,7 @@ async function rank(req, env, what, b) {
   return DOES[what](env, (await sha("clear round key " + b.key)).slice(0, 32), b, req);
 }
 
-// ../out/net/server/worker.js
+// parts/net/server/worker.js
 var SITE = /^https:\/\/((www\.)?raafays\.(com|co\.uk)|raafays\.vercel\.app)$/;
 var HERE = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 var DAY3 = 864e5;
@@ -1337,11 +1414,9 @@ var Ride = class extends DurableObject {
         const ws = this.sockets.get(id);
         return ws ? +(ctx.getWebSocketAutoResponseTimestamp(ws) || 0) : 0;
       },
-      course,
       house: +env.HOUSE || 0,
       rude: (name) => rude(name, env.RUDE),
-      dice: () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296,
-      soon: (fn) => setTimeout(fn, 60)
+      dice: () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296
     }, room2 ? { room: room2, riders: [...kv.list({ prefix: "r" })].filter(([k]) => k !== "room").map(([, v]) => v) } : {}, now);
     for (const ws of ctx.getWebSockets()) {
       const a = ws.deserializeAttachment(), x = this.room.riders.get(a?.id);
@@ -1484,19 +1559,18 @@ var spare = (e) => {
   console.error(e.message);
 };
 async function make(req, env, b) {
-  if (b.kind !== "casual" && b.kind !== "show") throw new Say("Not understood.");
   await often(env, "ride " + await address(env, req), 400).catch(spare);
   const used = await env.DB.prepare("SELECT messages FROM usage WHERE day = ?1").bind(today(Date.now())).first("messages").catch(spare);
   if (used > +(env.ALLOWED || ALLOWED) * 0.85) throw spent({ message: "limit" });
   try {
     for (let i = 0; i < 6; i++) {
       const code = pick();
-      if (await env.RIDE.getByName(code).make({ code, kind: b.kind, rounds: ROUNDS.includes(b.rounds) ? b.rounds : 1, maker: words(b.pass) })) return { code };
+      if (await env.RIDE.getByName(code).make({ code, maker: words(b.pass) })) return { code };
     }
   } catch (e) {
     throw spent(e);
   }
-  throw new Say("Couldn\u2019t make a ride. Try again.", 503);
+  throw new Say("Couldn\u2019t start a lobby. Try again.", 503);
 }
 var WRONG = 300;
 async function join(req, env, code) {

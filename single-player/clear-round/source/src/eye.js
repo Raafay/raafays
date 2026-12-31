@@ -1,4 +1,5 @@
-// The camera. From the saddle, from behind, from the side of the ring, or walking round the horse.
+// The camera. From the saddle, from behind, from the side of the ring, or walking round the horse. When you're only riding about you can look
+// round from the saddle or from behind while the horse carries on, and the view comes back by itself.
 import { MathUtils, Vector3 } from 'three'
 import { wrap } from './track.js'
 const { clamp, lerp } = MathUtils, ease = (t, dt) => 1 - Math.exp(-dt / t)
@@ -6,28 +7,35 @@ const still = tall => clamp(2 * Math.atan(.26 / Math.min(tall, 1.35)) * 57.296, 
 export class Eye {
   constructor(camera, ground) {
     this.c = camera; camera.rotation.order = 'YXZ'; this.ground = ground; this.view = 'turn'; this.yaw = this.pitch = 0; this.spin = 0; this.back = 0; this.fresh = true; this.shift = [0, 0]; this.fit = 1; this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches
-    this.turn = { a: .9, up: .1, far: 6, at: new Vector3(0, 1.25, .15), drift: 0 }; this.now = { a: .9, up: .1, far: 6, at: new Vector3(0, 1.25, .15) }; this.stand = new Vector3(); this.look = new Vector3(); this.p = new Vector3()
+    this.turn = { a: .9, up: .1, far: 6, at: new Vector3(0, 1.25, .15), drift: 0 }; this.now = { a: .9, up: .1, far: 6, at: new Vector3(0, 1.25, .15) }; this.stand = new Vector3(); this.look = new Vector3(); this.p = new Vector3(); this.peek = { yaw: 0, up: 0, rest: 9 }; this.room = 9; this.solid = () => false // solid(x, z): is there something as tall as a tent there?
   }
   set(view) { if (this.view !== view) { this.view = view; this.fresh = true } }
+  // Looks round, by so many parts of the screen's shorter side. Slide right to look right.
+  glance(dx, dy) { const p = this.peek; p.yaw = wrap(p.yaw - dx * 3.3); p.up = clamp(p.up + dy * 1.1, -.35, 1); p.rest = 0 }
+  // `held`: a finger is still looking. Once it lets go, the view comes back as soon as the horse is on the move. Standing still, it stays where you left it.
+  settle(dt, s, held) { const p = this.peek; if (held) { p.rest = 0; return } p.rest += dt; if (s.speed < .5 || p.rest < .45) return; const k = ease(.28, dt); p.yaw -= p.yaw * k; p.up -= p.up * k; if (Math.abs(p.yaw) < .002) p.yaw = p.up = 0 }
+  ahead() { this.peek.yaw = this.peek.up = 0; this.peek.rest = 9 }
   // Stands somebody by the ring, ahead of the horse and off to one side, to watch it come past.
   watch(s, ahead = 11, side = 7, up = 1.55, edge = [46, 28.5]) {
     const f = [Math.sin(s.heading), Math.cos(s.heading)], best = [1, -1].map(k => { const x = s.x + f[0] * ahead + f[1] * side * k, z = s.z + f[1] * ahead - f[0] * side * k, out = edge ? Math.max(0, Math.abs(x) - edge[0]) + Math.max(0, Math.abs(z) - edge[1]) : 0; return [out, x, z] }).sort((a, b) => a[0] - b[0])[0]
     const x = edge ? clamp(best[1], -edge[0], edge[0]) : best[1], z = edge ? clamp(best[2], -edge[1], edge[1]) : best[2]; this.stand.set(x, this.ground(x, z) + up, z); this.set('side'); this.fresh = true
   }
   fills(tall) { return .47 / (2 * Math.tan(still(tall) / 114.592)) } // how much of the screen's height a horse and rider take up, with a little to spare
-  update(dt, s, mover, aim, w, h) {
-    const c = this.c, tall = w / h, wide = clamp(2 * Math.atan(Math.tan(.44) / tall) * 57.296, 56, 84); let fov = wide
+  update(dt, s, mover, aim, w, h, held) {
+    this.settle(dt, s, held); const c = this.c, peek = this.peek, tall = w / h, wide = clamp(2 * Math.atan(Math.tan(.44) / tall) * 57.296, 56, 84); let fov = wide
     if (this.view === 'saddle') {
       const e = mover.eye, si = Math.sin(s.heading), co = Math.cos(s.heading), k = this.calm ? .15 : 1, ez = e.z - .3; c.position.set(s.x + si * ez + co * e.x, s.y + e.y + .06, s.z + co * ez - si * e.x) // a little behind the rider's eyes, so your hands and the reins are in the picture
       const tilt = -.0029 * wide, side = Math.min(.95, Math.atan(Math.tan(wide / 114.592) * tall) + .03); let want = 0, down = tilt
       // `side` is how far you can look round and still see an ear. When the fence is almost straight behind, the head doesn't swap shoulders
       if (aim) { const a = wrap(Math.atan2(aim.x - c.position.x, aim.z - c.position.z) - s.heading), far = Math.hypot(aim.x - c.position.x, aim.z - c.position.z); want = clamp(a * .92, -side, side) * clamp((far - 2.5) / 6, 0, 1); if (Math.abs(a) > 1.9 && this.yaw * a < 0) want = Math.sign(this.yaw) * side; down = tilt + clamp(Math.atan2(aim.y - e.y - s.y, Math.max(far, 6)) * .5 + .02, -.09, .04) }
       want = clamp(want + clamp(s.turn * .16, -.16, .16), -side, side); if (this.fresh) { this.yaw = want; this.pitch = down }
-      this.yaw += (want - this.yaw) * ease(.24, dt); this.pitch += (down - this.pitch) * ease(.35, dt); c.rotation.set(this.pitch - e.pitch * .32 * k, s.heading + Math.PI + this.yaw, e.roll * .4 * k); fov = wide + clamp((s.speed - 7) * 1.1, 0, 4)
+      this.yaw += (want - this.yaw) * ease(.24, dt); this.pitch += (down - this.pitch) * ease(.35, dt); c.rotation.set(this.pitch - e.pitch * .32 * k - peek.up * .5, s.heading + Math.PI + this.yaw + peek.yaw, e.roll * .4 * k * Math.cos(peek.yaw)); fov = wide + clamp((s.speed - 7) * 1.1, 0, 4)
     } else if (this.view === 'out') {
       let want = s.heading; if (aim) { const a = wrap(Math.atan2(aim.x - s.x, aim.z - s.z) - s.heading), far = Math.hypot(aim.x - s.x, aim.z - s.z); want += clamp(a, -1.1, 1.1) * .5 * clamp((far - 3) / 9, 0, 1) }
       if (this.fresh) { this.back = want; this.lag = s.y } this.back += wrap(want - this.back) * ease(.42, dt); this.lag += (s.y - this.lag) * ease(.2, dt)
-      const far = tall < 1 ? 6.6 : 5.6, x = s.x - Math.sin(this.back) * far, z = s.z - Math.cos(this.back) * far; c.position.set(x, Math.max(this.lag + 2.75, this.ground(x, z) + 1), z); this.look.set(s.x + Math.sin(this.back) * 2.2, this.lag + 1.45, s.z + Math.cos(this.back) * 2.2); c.lookAt(this.look); fov = clamp(wide * .8, 48, 66)
+      const most = tall < 1 ? 6.6 : 5.6, a = this.back + peek.yaw, si = Math.sin(a), co = Math.cos(a); let free = most; for (let d = 1; d <= most + .4; d += .35) if (this.solid(s.x - si * d, s.z - co * d)) { free = Math.max(.45, d - .55); break } // never from inside a tent or a lorry: with no room behind, it looks over the rider's head
+      this.room = this.fresh ? free : free < this.room ? free : this.room + (free - this.room) * ease(.35, dt); const far = this.room, x = s.x - si * far, z = s.z - co * far, near = most - far
+      c.position.set(x, Math.max(this.lag + 2.75 + peek.up * 5 + near * .22, this.ground(x, z) + 1), z); this.look.set(s.x + si * 2.2, this.lag + 1.45 + near * .12, s.z + co * 2.2); c.lookAt(this.look); fov = clamp(wide * .8, 48, 66)
     } else if (this.view === 'side') {
       this.p.set(s.x, s.y + 1.45 + (s.air ? .3 : 0), s.z); if (this.fresh) this.look.copy(this.p); this.look.lerp(this.p, ease(.09, dt)); c.position.copy(this.stand); c.lookAt(this.look); const d = this.stand.distanceTo(this.look); fov = clamp(2 * Math.atan((tall < 1 ? 2.5 / tall : 2.6) / Math.max(d, 3)) * 57.296, 16, 74)
     } else {

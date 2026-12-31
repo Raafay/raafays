@@ -1,1 +1,1 @@
-export * from '../../game/src/look.js'
+export * from '../../src/look.js'

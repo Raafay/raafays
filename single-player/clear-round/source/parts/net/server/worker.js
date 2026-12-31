@@ -2,8 +2,8 @@
 // The front door is here, and so is the Durable Object that holds each ride. The rules of a ride are in room.js and the ranking is in ranking.js.
 // SECRET (signs the tickets) and RUDE (names it won't take) live in Cloudflare, not here.
 import { DurableObject } from 'cloudflare:workers'
-import { CODE, LETTERS, ROUNDS, cleanCode, par, still, words } from '../both.js'
-import { course } from '../../../game/src/course.js'
+import { CODE, LETTERS, cleanCode, par, still, words } from '../both.js'
+import { course } from '../../../src/course.js'
 import { Room } from './room.js'
 import { Say, rank, rude, sign, often, address } from './ranking.js'
 
@@ -23,7 +23,7 @@ export class Ride extends DurableObject {
       shut: (id, why) => { const ws = this.sockets.get(id); this.sockets.delete(id); if (ws) this.bye(ws, why) },
       save: (k, v) => ctx.storage.put(k, v, SOON), drop: k => ctx.storage.delete(k, SOON), clear: () => { this.report(true); ctx.storage.deleteAlarm(); ctx.storage.deleteAll() },
       alive: id => { const ws = this.sockets.get(id); return ws ? +(ctx.getWebSocketAutoResponseTimestamp(ws) || 0) : 0 },
-      course, house: +env.HOUSE || 0, rude: name => rude(name, env.RUDE), dice: () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, soon: fn => setTimeout(fn, 60)
+      house: +env.HOUSE || 0, rude: name => rude(name, env.RUDE), dice: () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296
     }, room ? { room, riders: [...kv.list({ prefix: 'r' })].filter(([k]) => k !== 'room').map(([, v]) => v) } : {}, now)
     // The lines stay open while this sleeps. What it needs to know about each one is kept with the line.
     for (const ws of ctx.getWebSockets()) { const a = ws.deserializeAttachment(), x = this.room.riders.get(a?.id); if (x) { this.sockets.set(a.id, ws); x.door = a.door; if (a.wire) x.wire = new Uint8Array(a.wire) } }
@@ -69,10 +69,10 @@ function refuse(why) { const [client, server] = Object.values(new WebSocketPair(
 const spent = e => /exceeded|free tier|limit/i.test(e.message) ? new Say('That\u2019s all the riding with friends for today. It starts again after midnight.', 503, 'busy') : e // Cloudflare's daily allowance has gone
 const spare = e => { if (e instanceof Say) throw e; console.error(e.message) } // the counting is only a precaution, so rides go on without it if the database can't be reached
 async function make(req, env, b) {
-  if (b.kind !== 'casual' && b.kind !== 'show') throw new Say('Not understood.'); await often(env, 'ride ' + await address(env, req), 400).catch(spare)
+  await often(env, 'ride ' + await address(env, req), 400).catch(spare)
   const used = await env.DB.prepare('SELECT messages FROM usage WHERE day = ?1').bind(today(Date.now())).first('messages').catch(spare); if (used > +(env.ALLOWED || ALLOWED) * .85) throw spent({ message: 'limit' })
-  try { for (let i = 0; i < 6; i++) { const code = pick(); if (await env.RIDE.getByName(code).make({ code, kind: b.kind, rounds: ROUNDS.includes(b.rounds) ? b.rounds : 1, maker: words(b.pass) })) return { code } } } catch (e) { throw spent(e) }
-  throw new Say('Couldn\u2019t make a ride. Try again.', 503)
+  try { for (let i = 0; i < 6; i++) { const code = pick(); if (await env.RIDE.getByName(code).make({ code, maker: words(b.pass) })) return { code } } } catch (e) { throw spent(e) }
+  throw new Say('Couldn\u2019t start a lobby. Try again.', 503)
 }
 const WRONG = 300 // codes for rides that aren't there, from one address in a day. After that no code works, so nobody can go through them all looking for a ride to join
 async function join(req, env, code) {

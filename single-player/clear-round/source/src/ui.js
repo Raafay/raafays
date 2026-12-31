@@ -50,11 +50,13 @@ export function rankTable(data) { const rows = []; let last = 0; for (const r of
 
 export function help() {
   const p = t => make('p', { textContent: t }), h = t => make('h3', { textContent: t }); $('#how').replaceChildren(
-    ...(touch ? [p('Slide your thumb sideways to steer. Slide up for more pace, down for less.'), p('Tap to take off. Count the strides, three, two, one, and tap on the beat of the hooves.')] : [p('Steer with the left and right arrows, or drag with the mouse. Up for more pace, down for less.'), p('Press space to take off, or click. Count the strides, three, two, one, and jump on the beat of the hooves.')]),
+    ...(touch ? [p('Hold a finger down to ride, and let go to stop. Slide it left or right to steer, up to go faster and down to go slower.'), p('A quick tap is a jump. Your horse jumps logs and walls by itself.'), h('Looking round'), p('Slide a finger across the sky, at the top of the screen. You can do it while you ride, with your other hand. The view comes back by itself.')]
+      : [p('Hold the up arrow to ride, and let go to stop. Left and right steer. Hold Shift as well to gallop. The down arrow is a walk.'), p('Space is a jump. Your horse jumps logs and walls by itself.'), h('Looking round'), p('Hold Q or E, or drag across the sky with the mouse.')]),
+    h('With friends'), p('Everybody has a balloon of their own colour. When it\'s at the side of the screen, turn that way and you\'ll see them. Tap a balloon to go straight to that person.'),
+    h('Tag'), p('Whoever has the red balloon is it. If they get you, it\'s your turn. Whoever is it for the least time wins.'),
+    h('Hide and seek'), p('You have 25 seconds to hide. Behind a tent or a lorry is good. After that you can only walk. Now and then your horse neighs, and your balloon goes up for a moment. If you\'re found, you help to look.'),
+    h('High score'), p(touch ? 'Your horse goes by itself. Slide your thumb to steer, up for more pace and down for less. Tap to take off. Count the strides, three, two, one, and tap on the beat of the hooves.' : 'Your horse goes by itself. Left and right steer, up is more pace and down is less. Press space to take off. Count the strides, three, two, one, and jump on the beat of the hooves.'),
     p('Come in straight, to the middle of the fence. Big wide fences need more pace.'),
-    h('Scoring'), p('It\'s an Accumulator, a real showjumping competition. Fence 1 is worth 1 point, fence 2 is worth 2, and so on. A fence that comes down scores nothing.'),
-    p('Beside the last of every ten fences is a joker. It\'s bigger and pays double, but costs you double if it falls. You choose.'),
-    p('A refusal costs 4 points. A second refusal ends the ride. So does a fall, three fences down in a row, or 45 seconds between fences. Each second over the time allowed costs a point.'),
-    p('After ten fences the course goes up and starts again.'),
-    h('Just riding'), p(touch ? 'Slide up to go from walk to trot, canter and gallop, and down to slow and halt. Your horse jumps logs and walls by itself.' : 'Up and down change from walk to trot, canter and gallop. Your horse jumps logs and walls by itself.'))
+    p('It\'s an Accumulator, a real showjumping competition. Fence 1 is worth 1 point, fence 2 is worth 2, and so on. A fence that comes down scores nothing. Beside the last of every ten fences is a joker. It\'s bigger and pays double, but costs you double if it falls.'),
+    p('A refusal costs 4 points. A second refusal ends the ride. So does a fall, three fences down in a row, or 45 seconds between fences. Each second over the time allowed costs a point. After ten fences the course goes up and starts again.'))
 }

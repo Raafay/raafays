@@ -23,7 +23,6 @@ for (const [who, from] of [['horse', 'horse'], ['tack', 'tack'], ['arena', 'aren
 }
 const kit = { name: 'kit', setup(b) {
   b.onResolve({ filter: /^kit\// }, a => ({ path: find(a.path.slice(4)) }))
-  b.onResolve({ filter: /game\/src\// }, a => ({ path: join(here, 'src', a.path.split('game/src/')[1]) }))
   b.onResolve({ filter: /^three($|\/)/ }, a => a.pluginData === 'done' ? null : b.resolve(a.path, { kind: a.kind, resolveDir: here, pluginData: 'done' }))
 } }
 const w = await esbuild.build({ entryPoints: { planner: join(here, 'src/planner.js') }, bundle: true, format: 'iife', target: ['es2022', 'safari16.4', 'chrome110'], minify: !dev, outdir: dist, entryNames: dev ? '[name]' : '[name]-[hash]', metafile: true, legalComments: 'none' })

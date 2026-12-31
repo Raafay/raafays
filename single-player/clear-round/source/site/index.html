@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#26332a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Clear Round</title>
-<meta name="description" content="Showjumping on your own horse, or unicorn. Jump the week's course for a high score, hack out over the fields, or ride with friends.">
+<meta name="description" content="Ride out over the fields with friends on your own horse, or unicorn. Play tag, and hide and seek, or jump the week's course for a high score.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="raafays.com">
 <meta property="og:title" content="Clear Round">
-<meta property="og:description" content="Showjumping on your own horse, or unicorn. Chase the high score, hack out over the fields, or ride with friends.">
+<meta property="og:description" content="Ride out over the fields with friends on your own horse, or unicorn. Play tag, and hide and seek.">
 <meta property="og:image" content="https://raafays.com/single-player/clear-round/preview.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -27,13 +27,15 @@
 <body data-at="load">
 <canvas id="view" aria-label="A horse and rider at a country show"></canvas>
 <div id="pad"></div>
+<div id="tags" aria-hidden="true"></div>
+<div id="cover" hidden><p>Eyes shut</p><b></b><p>Everybody's hiding</p></div>
 <div id="dip"></div>
 
-<div id="tags" aria-hidden="true"></div>
 <div id="ride" aria-live="off">
   <div id="tally"><b id="points">0</b><span id="fence">Fence 1</span><em id="goal"></em></div>
   <div id="lobby" hidden></div>
-  <div id="corner"><div class="row"><div id="deck" hidden><button id="call" class="round" aria-label="Call out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.500h16v10.500h-8.500L7 20v-4H4z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/></svg></button><div id="calls" hidden></div></div><button id="look" class="round" aria-label="Change the view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></button><button id="hold" class="round" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"/></svg></button></div><canvas id="plan" aria-hidden="true"></canvas><p id="clock"></p></div>
+  <div id="game" class="chip" hidden></div>
+  <div id="corner"><div class="row"><button id="look" class="round" aria-label="Change the view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></button><button id="hold" class="round" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"/></svg></button></div><canvas id="plan" aria-hidden="true"></canvas><p id="clock"></p></div>
   <div id="mark" class="mark" hidden><b></b></div><div id="mark2" class="mark joker" hidden><b></b></div>
   <p id="count" aria-hidden="true"></p>
   <p id="said" role="status"></p>
@@ -49,9 +51,9 @@
   <div class="who"><button id="mine"><b id="name"></b><span id="kind"></span></button><button id="dress" class="small">Change horse</button></div>
   <div id="bar" role="progressbar" aria-label="Loading"><i></i></div>
   <div id="modes" hidden>
-    <button class="main" id="high"><span>High score</span><small></small></button>
-    <div class="pair"><button class="plain" id="hack">Just ride</button><button class="plain" id="friends">With friends</button></div>
-    <div class="links"><button data-go="ranks">Ranking</button><button data-go="help">How to ride</button><button class="mute" aria-pressed="false">Sound on</button></div>
+    <button class="main" id="first"><span></span></button>
+    <button class="plain wide" id="hack">Just ride</button>
+    <div class="links"><button id="high">High score</button><button data-go="ranks">Ranking</button><button data-go="help">How to ride</button><button class="mute" aria-pressed="false">Sound on</button></div>
   </div>
 </main>
 
