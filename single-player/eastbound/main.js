@@ -102,7 +102,7 @@ function steer(dt) { // the arrows push the bars over and let them back. The thu
   bars = push ? clamp(bars + push * dt * 4.2, -.86, .86) : bars * Math.exp(-dt * 15); rider.stick = push || Math.abs(bars) > .02 ? bars : tilt.on ? t : hand.stick
   const held_ = tilt.on ? [...press.values()] : []
   rider.brake = Math.max(keys.has('brake') ? 1 : 0, hand.brake, held_.includes('brake') ? 1 : 0); rider.gas = rider.brake > .04 ? 0 : Math.max(keys.has('gas') ? 1 : 0, hand.gas, held_.includes('gas') ? 1 : 0)
-  if (!rider.easy && !(rider.led > 0)) return; const q = rider.stick, w = rider.here, lane = w ? w.right - w.lw * (clamp(Math.round((w.right - rider.x) / w.lw - .5), 0, w.lanes - 1) + .5) : rider.x // chilled, and for the first few seconds of any ride: the thumb says where to go, not how hard to lean, and with no thumb he settles in the middle of the lane
+  if (!rider.easy && !(rider.led > 0)) return; const q = rider.stick, w = rider.here, mid = w ? w.right - w.lw * (clamp(Math.round((w.right - rider.x) / w.lw - .5), 0, w.lanes - 1) + .5) : rider.x, lane = crew ? mid + (rider.x < mid ? -.88 : .88) : mid // chilled, and for the first few seconds of any ride: the thumb says where to go, not how hard to lean, and with no thumb he settles in the middle of the lane. With friends it is whichever half of the lane he is in, so that two of them don't end up inside each other
   if (Math.abs(q) > .05) { rider.aim = rider.x + rider.u * .08 + Math.sign(q) * (.3 * Math.abs(q) + .7 * q * q) * 1.7; idle = 0 } else { if (!idle) rider.aim = rider.x + rider.u * .13; idle += dt; if (idle > 1.2 && rider.v > 9) rider.aim = toward(rider.aim, lane, Math.min(1, dt * .8)) }
 }
 let idle = 0
