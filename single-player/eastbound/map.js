@@ -58,16 +58,17 @@ export class LiveMap {
   // Called every frame while riding. It redraws about twenty times a second, which is plenty for a map.
   tick(dt, me, traffic, ms) {
     this.clock += dt; this.think += dt; this.pace = mix(this.pace, Math.max(me.v, 9), 1 - Math.exp(-dt / 45)); if (!this.on || !this.road) return
-    if (this.think > .25) { this.think = 0; this.list = ahead(this.road, traffic, me); this.words(me) }
+    if (this.think > .25) { this.think = 0; this.list = ahead(this.road, traffic, me); this.words(me, traffic) }
     if (this.clock < .048) return; this.draw(Math.min(this.clock, .2), me, traffic); this.clock = 0
   }
   put(el, key, text) { if (this.shown[key] !== text) { this.shown[key] = text; el.textContent = text } }
-  words(me) {
+  words(me, traffic) {
     const R = this.road, w = this.list.find(q => q.kind !== 'stop') || this.list[0], j = R.junctions.find(j => (j.off ? j.off[0] : j.s) > me.s + 30 && (j.ref || j.name)), end = R.length - me.s, look = w && (w.d < Math.max(700, me.v * 11) || w.kind === 'police') ? w : null, k = look ? look.kind : ''
     if (this.shown.kind !== k + (look?.flip || '')) { this.shown.kind = k + (look?.flip || ''); this.top.className = 'next' + (k ? ' warn' : ''); this.top.style.background = k ? KINDS[k][0] : ''; this.pic.setAttribute('d', k ? KINDS[k][1] : 'M10.200 20.500v-9H6L12 3.500l6 8h-4.200v9z'); this.pic.setAttribute('transform', look?.flip ? 'matrix(-1 0 0 1 24 0)' : '') }
     const d = look ? look.d : j ? (j.off ? j.off[0] : j.s) - me.s : end; this.put(this.where, 'where', far(d)); this.put(this.name, 'name', look ? look.name : j ? [j.ref, j.name].filter(Boolean).join(' ') : 'Finish')
     const m = Math.max(1, Math.round(end / this.pace / 60)); this.put(this.left, 'left', `${m > 59 ? `${Math.floor(m / 60)} h ` : ''}${m % 60 ? `${m % 60} min` : ''}  \u00b7  ${(end / MILE).toFixed(end < 16000 ? 1 : 0)} mi`)
-    const n = R.at(me.s, {}).limit; this.put(this.limit, 'limit', String(n)); this.fast.parentNode.classList.toggle('over', me.v / MPH > n * 1.1 + 2)
+    const sign = traffic.advice?.(me.s, 9), n = Math.min(R.at(me.s, {}).limit, sign > 0 ? sign : 999); // roadworks and rain can lower it
+    this.put(this.limit, 'limit', String(n)); this.fast.parentNode.classList.toggle('over', me.v / MPH > n * 1.1 + 2)
   }
 
   draw(dt, me, traffic) {
