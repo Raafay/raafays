@@ -17,7 +17,7 @@ const hash = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.
 
 export class Film {
   constructor(engine) { this.engine = engine; this.clear() }
-  clear() { this.tape = []; this.gaze = null; this.spare = this.spare || []; this.clock = 0; this.last = -1; this.sim = null; this.scene = null; this.start = 0; this.without = null }
+  clear() { this.tape = []; this.gaze = null; this.spare = this.spare || []; this.clock = 0; this.last = -1; this.sim = null; this.scene = null; this.start = 0; this.without = null; this.tail = null }
 
   // ---------- keeping the tape ----------
   frame(t, me) {
@@ -67,6 +67,21 @@ export class Film {
   beside(st, dt, r, road, eye) {
     this.at = r.s; this.road = road; this.bike = r.bike.id; const m = this.riding({ s: r.s, x: r.x, u: r.u, v: r.v, lean: r.lean, push: r.push || 0 }), w = road.at(r.s, {}), side = x => clamp(x, w.outer + .3, w.right + (w.gap < 1.5 ? 2 : .5)), t = st.time
     this.shoot(st, { ...eye, s: eye.z, x: side(r.x + eye.x), to: [r.x + eye.to[0], eye.to[1], eye.to[2]] }, dt); this.fill(st, m); st.sparks = null; st.time = t; st.dt = dt; st.shutter = .02; this.light(st, m); return m
+  }
+  // Riding, seen from behind: near enough to know your own bike, and high enough to see the road over the traffic.
+  // `line` is how far down the picture the horizon comes. If a lorry comes up right behind, the camera moves in a little. One that is closer still isn't drawn (see traffic.js).
+  tailing(v, dt, x, s) {
+    const a = innerWidth / innerHeight, thin = a < 1, fast = clamp(v / 70, 0, 1.3), T = this.tail ||= { x, roll: 0, far: 0 }, high = thin ? 3.1 : 2.3, fov = 1.6 + fast * .12, f = .5 / Math.tan(fov / 2) * Math.pow(a / .46, .38); let far = (thin ? 4.3 : 4.9) + fast * .5
+    if (Math.abs(T.x - x) > 4) T.x = x; T.x += (x - T.x) * Math.min(1, dt * 8); for (const c of this.engine.traffic.all) if (c.tall > high - .5 && Math.abs(c.x - T.x) < c.wide / 2 + .2) { const g = s - c.s - c.long / 2; if (g > 0 && g < far + .7) far = Math.max(3.4, g - .7) }
+    T.far = T.far ? T.far + (far - T.far) * Math.min(1, dt * (far < T.far ? 12 : 2)) : far; return { T, high, fov, drop: -Math.atan((.5 - (thin ? .33 : .36)) / f) }
+  }
+  behind(st, dt, r, road) {
+    const beam = Math.max(st.beam, road.now?.tunnel ? .7 : 0); this.at = r.s; const { T, high, fov, drop } = this.tailing(r.v, dt, r.x, r.s); T.roll += (r.lean * .14 - T.roll) * Math.min(1, dt * 5); this.beside(st, dt, r, road, { x: T.x - r.x, y: high, z: -T.far, to: [(T.x - r.x) * .5, high, 30], v: r.v, fov, roll: T.roll, drop }); st.crisp = true; st.shutter = .016; st.beam = beam; st.lamp = { x: r.x + Math.sin(r.lean) * .8, d: T.far + .7 }
+  }
+  // A fall, from the same place: the camera slows down with the bike and watches where it goes.
+  fall(t, dt, st) {
+    const p = this.pose(t), z = this.ease_(t), v = Math.max(0, (this.ease_(t + .03) - this.ease_(t - .03)) / .06), { T, high, fov, drop } = this.tailing(v, dt, p.bike.p[0] * .5 + p.rider[0][0] * .5, this.at + z), w = this.road.at(this.at + z, {}); T.x = clamp(T.x, w.outer + .3, w.right + (w.gap < 1.5 ? 2 : .5)); T.roll *= Math.exp(-dt * 4)
+    this.shoot(st, { s: z - T.far, x: T.x, y: high, to: [T.x, high, z + 30], v, fov, roll: T.roll, drop }, dt); this.fill(st, { ...p, flung: true, t }); st.sparks = this.sparks(t, st.s); this.light(st, p); st.crisp = true; st.lamp = { x: T.x, d: 0 }; st.shutter = .016; st.dt = dt; st.black = ease(t, 1.8, 2)
   }
   // After dark the bike's own headlight falls on whatever is in front of it, and there is a little light by the camera so the bike can be made out.
   light(st, m) {
@@ -148,7 +163,7 @@ export class Film {
     const e = this.engine, s = this.at + c.s, D = e.table.data; st.s = s; st.v = c.v; this.road.send(D, s); const a = [c.x, c.y, 0], b = e.where(c.to[0], c.to[1], this.at + (c.abs ? 0 : 0) + c.to[2] - s), d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = sky(this.road, this.at)
     st.cam = { pos: a, yaw: Math.atan2(d[0], -d[2]), pitch: Math.atan2(d[1], Math.hypot(d[0], d[2])) + (c.drop || 0), roll: c.roll || 0, fov: c.fov }
     const was = this.was; if (was && was.shot === c.run && dt > 0) { } this.was = st.cam
-    Object.assign(st, { x: c.x, lean: 0, rush: 0, night: w.night, wet: w.wet, rain: w.rain, amb: w.amb, fog: w.fog, haze: w.haze, sun: w.sun, sunset: w.sunset, beam: 0, lamps: ease(w.night, .15, .5), exposure: (.72 + w.night * 1.1) * 1.18, crash: 0, mist: 0, spin: [0, 0, 0], shakeR: 0, nod: 0, gaze: 0, yaw: 0, dive: 0, lift: 0, headX: 0, headY: 0, headZ: 0, gone: true, still: false, glows: null, dark: null })
+    Object.assign(st, { x: c.x, lean: 0, rush: 0, night: w.night, wet: w.wet, rain: w.rain, amb: w.amb, fog: w.fog, haze: w.haze, sun: w.sun, sunset: w.sunset, beam: 0, lamps: ease(w.night, .15, .5), exposure: (.72 + w.night * 1.1) * 1.18, crash: 0, mist: 0, spin: [0, 0, 0], shakeR: 0, nod: 0, gaze: 0, yaw: 0, dive: 0, lift: 0, headX: 0, headY: 0, headZ: 0, gone: true, still: false, glows: null, dark: null, crisp: false })
   }
 
   // ---------- afterwards ----------

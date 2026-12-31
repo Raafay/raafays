@@ -15,7 +15,7 @@ layout(std140) uniform Frame {
   vec4 uPass;   // 0 picture, 1 movement, 2 wet reflection, 3 mirrors | 1 or -1 | lane width | how wet
   vec4 uAmb;    // light from the sky, and how dark it is
   vec4 uFog;    // haze colour and thickness
-  vec4 uBeam;   // headlight x, height, brightness | lamps on
+  vec4 uBeam;   // headlight x, how far in front of us it is, brightness | lamps on
   vec4 uMisc;   // rain, compass heading, how many emergency lights are on, middle of the reservation
   vec4 uView;   // size of the picture, and one over it
   vec4 uShade[6];
@@ -77,9 +77,9 @@ float outside(float d, float y) { // for grass, trees and houses, which are neve
 // The rider's own headlight, and the lamps down the middle of the motorway.
 vec3 lamps(vec3 p, vec3 n) {
   vec3 o = vec3(0.);
-  if (uBeam.z > 0. && p.z > -1.) {
-    vec3 L = vec3(uBeam.x, uBeam.y, .4) - p; float r2 = dot(L, L); vec3 l = L * inversesqrt(r2);
-    float a = atan(p.x - uBeam.x, max(p.z, .1)), e = (p.y - uBeam.y) / max(p.z, 1.);
+  if (uBeam.z > 0. && p.z - uBeam.y > -1.) {
+    float z = p.z - uBeam.y; vec3 L = vec3(uBeam.x, .82, uBeam.y + .4) - p; float r2 = dot(L, L); vec3 l = L * inversesqrt(r2);
+    float a = atan(p.x - uBeam.x, max(z, .1)), e = (p.y - .82) / max(z, 1.);
     o += vec3(1., .95, .87) * uBeam.z * (exp(-a * a * 14.) * .75 + exp(-a * a * 2.6) * .25) * smoothstep(.13, -.012, e) * (max(dot(n, l), 0.) * .9 + .10) * 760. / (r2 * .5 + 200.);
   }
   if (uSunset.w > .01) { float a = uSun.x - uMisc.y; o += uSunset.rgb * uSunset.w * max(dot(n, vec3(sin(a) * cos(uSun.y), sin(uSun.y), cos(a) * cos(uSun.y))), 0.); }
@@ -219,7 +219,7 @@ void main() {
   vec3 P = vec3(vP.x, 0., vP.z), lit = uAmb.rgb * dim + lamps(P, vec3(0., 1., 0.)) + street(P, vL);
   vec3 c = alb * lit * (1. - F) + refl * F * mix(1., dim, .5);
   // paint and studs throw the headlight straight back
-  float back = uBeam.z * exp(-pow(atan(vP.x - uBeam.x, max(vP.z, .1)), 2.) * 14.) * step(1., vP.z) / (1. + dist * .035);
+  float back = uBeam.z * exp(-pow(atan(vP.x - uBeam.x, max(vP.z - uBeam.y, .1)), 2.) * 14.) * step(1., vP.z - uBeam.y) / (1. + dist * .035);
   c += vec3(.5) * w * wear * back * .55 + studC * stud * back * 26.;
   o = vec4(haze(c, vW), 1.);
 }` }
@@ -360,7 +360,7 @@ void main() {
   float F = mix(.04, .6, metal) + .4 * pow(1. - clamp(dot(N, V), 0., 1.), 5.) * (1. - rough);
   vec3 c = alb * lit * (1. - metal * .6) + envMap(reflect(-V, N), 1.5 + rough * 5.) * uAmb.rgb * dim * F * mix(vec3(1.), alb * 2., metal) * (metal > .5 ? .8 : 1. - rough);
   if (uSigns > .5) {
-    float r = length(vW - uCam.xyz), a = exp(-pow(atan(vP.x - uBeam.x, max(vP.z, .1)), 2.) * 9.) * smoothstep(.35, .02, (vP.y - uBeam.y) / max(vP.z, 1.));
+    float r = length(vW - uCam.xyz), a = exp(-pow(atan(vP.x - uBeam.x, max(vP.z - uBeam.y, .1)), 2.) * 9.) * smoothstep(.35, .02, (vP.y - .82) / max(vP.z - uBeam.y, 1.));
     c += alb * uBeam.z * a * 1.5 / (1. + r * .012);                       // signs bounce the headlight back
     c = mix(c, alb * mix(2.2, 5., uAmb.w * .3), glow);                    // lit figures on the gantries
   }

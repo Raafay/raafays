@@ -34,6 +34,7 @@ body[data-at=ride] #ride{opacity:1}
 .round svg{width:26px;height:26px;display:block}
 .round:active{background:#ffffff40}
 #hold{top:calc(var(--safe-t) + 10px);right:calc(var(--safe-r) + 12px)}
+#lens{top:calc(var(--safe-t) + 70px);right:calc(var(--safe-r) + 12px)}
 .low{width:64px;height:64px;bottom:calc(var(--safe-b) + 22px)}
 .low svg{width:32px;height:32px}
 #horn{left:calc(var(--safe-l) + 16px)}
@@ -184,21 +185,40 @@ body:not([data-at=load]):not([data-at=menu]) #menu,.lobbied #menu{opacity:0;visi
 #toast.on{opacity:1;transform:translate(-50%,0)}
 /* The others on the road: a small plate over each, and a tile that says how you are doing. */
 #tags{position:fixed;inset:0;overflow:hidden;pointer-events:none}
-.tag{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;padding:4px 5px 4px 7px;border-radius:9px;background:#0d1013b8;font-size:.875rem;line-height:1;white-space:nowrap;transform-origin:50% 100%;opacity:0;will-change:transform}
-.tag i{width:10px;height:10px;border-radius:50%;background:var(--coat);box-shadow:inset 0 0 0 1px #ffffff80}
-.tag .reg{width:58px}
+.tag{position:absolute;left:0;top:0;transform-origin:50% 100%;opacity:0;will-change:transform}
+.tag i{display:block;width:10px;height:10px;border-radius:50%;background:var(--coat);box-shadow:0 0 0 1.5px #fff,0 1px 5px #000a}
+.tag b{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font-size:.9375rem;line-height:1;white-space:nowrap;text-shadow:0 0 4px #000c,0 1px 6px #000c;opacity:0;transition:opacity .35s}
+.tag.named b{opacity:1}
+.tag .reg{width:58px;filter:drop-shadow(0 1px 4px #000a)}
 #place,#next{position:absolute;left:calc(var(--safe-l) + 10px);top:calc(var(--safe-t) + 20px + var(--h));min-width:var(--w);padding:8px 11px 8px;border-radius:13px;background:#0f1622d9;box-shadow:inset 0 0 0 1px #ffffff2e;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.1}
 #place b,#next b{display:block;font-size:1.25rem}
 #place>span,#next>span{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:.875rem}
 #place>span:empty,#next>span:empty{display:none}
 #place .reg,#next .reg{width:54px}
+#place>span i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--coat);box-shadow:0 0 0 1px #ffffffb3}
 .nomap #place,.nomap #next{top:calc(var(--safe-t) + 98px)}
+/* Seen from behind there are no dials to read, so the speed goes at the bottom. With friends the clock goes too, and all that is left at the top is your place. */
+#pace{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-b) + 14px);padding:14px 34px;text-align:center;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000c;background:radial-gradient(closest-side,#0d10138c,#0d101300)}
+#pace b{font-size:2.375rem;letter-spacing:-.02em}
+#pace i{font-style:normal;font-size:1.0625rem;margin-left:.2em}
+#pace em{display:inline-block;min-width:1.5em;margin-left:.5em;padding:.18em .3em .14em;border-radius:.35em;background:#0d1013a6;font-style:normal;font-size:1.25rem;vertical-align:.12em}
+#pace em:empty{display:none}
+#pace .amber{background:var(--yellow);color:var(--ink);text-shadow:none}
+#pace .red{background:#ff3b30}
+#pace span{display:none;margin-top:6px;font-size:.9375rem}
+.crew #pace span{display:block}
+@media (orientation:landscape) and (max-height:520px){#pace{bottom:calc(var(--safe-b) + 2px);padding:10px 30px}#pace b{font-size:1.75rem}#pace span{display:none}.crew #pace span{display:inline-block;margin:0 0 0 1em}#rejoin{bottom:calc(var(--safe-b) + 58px)}}
+[data-view=saddle] #pace>:not(span),[data-view=saddle]:not(.crew) #pace{display:none}
+.crew.nomap .clock{display:none}
+.crew.nomap #place{top:calc(var(--safe-t) + 12px);left:calc(var(--safe-l) + 12px)}
+.crew.nomap #say{top:calc(var(--safe-t) + 84px)!important;left:72px;right:72px}
+@media (orientation:portrait){.crew #sign{top:calc(var(--safe-t) + 132px)}}
 #count{position:absolute;left:0;right:0;top:calc(var(--safe-t) + 128px + var(--h));text-align:center;font-size:clamp(6rem,34vmin,13rem);line-height:1;letter-spacing:-.04em;text-shadow:0 4px 34px #000a}
 #count.go{animation:count .9s forwards}
 .nomap #count{top:33%}
 @media(orientation:landscape){#count{top:26%!important}}
 @keyframes count{0%{opacity:0;transform:scale(1.5)}18%{opacity:1;transform:none}72%{opacity:1}to{opacity:0;transform:scale(.92)}}
-#rejoin{pointer-events:auto;position:absolute;left:50%;bottom:calc(var(--safe-b) + 32px);transform:translateX(-50%);min-height:46px;padding:0 20px;border-radius:14px;background:var(--yellow);color:var(--ink);font-size:1.0625rem}
+#rejoin{pointer-events:auto;position:absolute;left:50%;bottom:calc(var(--safe-b) + 106px);transform:translateX(-50%);min-height:46px;padding:0 20px;border-radius:14px;background:var(--yellow);color:var(--ink);font-size:1.0625rem}
 .pack{background:none;padding:0;margin-top:2px}
 .pack ol{max-height:min(31vh,260px);overflow-y:auto;touch-action:pan-y}
 .pack li{grid-template-columns:1.2em 15px 6.2rem 1fr!important;padding:5px 6px!important;gap:0 8px!important}
@@ -263,7 +283,7 @@ dialog .note{margin-top:14px}
 @media(min-width:760px) and (orientation:landscape){
  #menu,#lobby{background:linear-gradient(90deg,#0d1013d9 0,#0d1013a6 34%,#0d101300 62%);justify-content:flex-start;padding:34px max(48px,calc(var(--safe-r) + 16px)) 34px max(48px,calc(var(--safe-l) + 16px))}
  #menu header,#lobby header{margin-top:auto;max-width:25rem;gap:8px}#menu h1{font-size:2.6rem}#lobby h1{font-size:1.9rem}#lobby #howmany{text-align:left}#riders{justify-content:flex-start}#lobby .go{padding-bottom:0}.go{margin-top:20px;margin-bottom:auto;max-width:25rem}.links{justify-content:flex-start}
- #sign{top:28px}#say{top:104px}.low{bottom:34px}#horn{left:34px}#flash{right:34px}
+ #sign{top:28px}#say{top:104px}.low{bottom:34px}#horn{left:34px}#flash{right:34px}#down{right:calc(var(--safe-r) + 112px)}#up{right:calc(var(--safe-r) + 178px)}
  #over{flex-direction:row;padding:40px 6vw;background:linear-gradient(90deg,#0d1013c8,#0d101330 45%,#0d101366)}#over .card{margin:auto 0 auto auto;max-width:23rem}#quote{margin:auto auto auto 0;text-align:left;max-width:32rem}
 }
 /* A phone on its side: the choices on the left, and the paint, Ride and the links on the right, under the bike. */

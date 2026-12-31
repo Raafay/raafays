@@ -31,7 +31,8 @@ export const ROADS = {
 const memory = scores.mine, keep = scores.keep, time = scores.clock, number = n => Math.floor(n).toLocaleString('en-GB'), dare = read(location.search) // dare: the score in the link they opened, if there was one
 const engine = new Engine($('#view')), rider = new Rider(), sound = new Sound(), film = new Film(engine), live = new LiveMap($('#map'))
 let at = 'load', held = false, last = 0, clockNow = 0, frozen = false, road = null, run = null, hit = 0, watched = 0, which = dare?.road || (ROADS[memory.road] ? memory.road : 'a406'), bike = BIKES[memory.bike] ? memory.bike : 'sport'
-const go = where => { at = where; document.body.dataset.at = where }
+let rear = false // seen from behind the bike just now
+const go = where => { at = where; rear = behind(); Object.assign(document.body.dataset, { at: where, view: rear ? 'behind' : 'saddle' }); document.body.classList.toggle('crew', !!crew) }
 const from_ = () => mode === 'easy' || mode === 'race' // rides from one place to another
 const miles = m => (m / 1609.344 < 10 ? (m / 1609.344).toFixed(1) : Math.round(m / 1609.344)) + ''
 
@@ -79,7 +80,7 @@ for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEve
 const NAMES = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowDown: 'brake', KeyS: 'brake', Space: 'brake', ArrowUp: 'gas', KeyW: 'gas' }
 addEventListener('keydown', e => {
   if (e.target.matches('input') || e.metaKey || e.ctrlKey || e.altKey) return
-  if (at === 'ride') { const k = NAMES[e.code]; if (k) { keys.add(k); e.preventDefault() } if (e.code === 'KeyP' || e.code === 'Escape') { e.preventDefault(); held ? carryOn() : hold() } if (!e.repeat && !held) { if (e.code === 'KeyH') signal('horn'); if (e.code === 'KeyF') signal('flash'); if (rider.manual && (e.code === 'KeyE' || e.code === 'KeyQ')) gear(e.code === 'KeyE' ? 1 : -1) } }
+  if (at === 'ride') { const k = NAMES[e.code]; if (k) { keys.add(k); e.preventDefault() } if (e.code === 'KeyP' || e.code === 'Escape') { e.preventDefault(); held ? carryOn() : hold() } if (!e.repeat && !held) { if (e.code === 'KeyH') signal('horn'); if (e.code === 'KeyF') signal('flash'); if (e.code === 'KeyV') swap(); if (rider.manual && (e.code === 'KeyE' || e.code === 'KeyQ')) gear(e.code === 'KeyE' ? 1 : -1) } }
   else if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat && !document.querySelector('dialog[open]') && (e.target === document.body || e.target === document.documentElement)) { e.preventDefault(); if (at === 'menu') (friends.open ? $('#setoff') : pals ? $('#create') : $('#start')).click(); else if (at === 'done' || card) $('#again').click(); else skip() }
   if (e.code === 'KeyM') quiet(sound.on)
 })
@@ -118,7 +119,7 @@ function look(dt) {
   const j = fast * fast, sh = .0011 + .0030 * Math.min(j, 2) + .011 * r.buffet * Math.min(fast, 1.3) + .010 * r.wobble, main = flashed > 0 && (flashed * 7) % 1 > .35 ? 1.5 : 0
   Object.assign(st, {
     s: r.s, x: r.x, v: r.v, lean: r.lean, yaw: cam.yaw, dive: cam.dive, gaze: cam.gaze + buzz(t, 31, 47, 71) * sh * .5, nod: cam.nod + buzz(t, 43, 67, 97) * sh, shakeR: buzz(t, 23, 37, 59) * sh * 1.6, headX: cam.x, headY: cam.y + buzz(t, 53, 79, 101) * .0012 * j, headZ: cam.z,
-    bodies: null, glows: null, sparks: null, dark: null, black: 0, rush: clamp(fast * 1.05, 0, 1.4), time: t, dt, night: n, wet, rain: w.rain, mist: engine.traffic.mist || 0, amb: w.amb, fog: w.fog, haze: w.haze, sun: w.sun, sunset: w.sunset, beam: Math.max(ease(n, .12, .55), main), lamps: ease(n, .15, .5), exposure: (.72 + n * 1.1) * (1 + caught * 1.6), rev: r.rpm / 15000, gear: r.gear, lift: 0, crash: 0, gone: false, still: false, cam: null,
+    bodies: null, glows: null, sparks: null, dark: null, black: 0, rush: clamp(fast * 1.05, 0, 1.4), time: t, dt, night: n, wet, rain: w.rain, mist: engine.traffic.mist || 0, amb: w.amb, fog: w.fog, haze: w.haze, sun: w.sun, sunset: w.sunset, beam: Math.max(ease(n, .12, .55), main), lamps: ease(n, .15, .5), exposure: (.72 + n * 1.1) * (1 + caught * 1.6), rev: r.rpm / 15000, gear: r.gear, lift: 0, crash: 0, gone: false, still: false, cam: null, crisp: false,
     clock: w.clock, placeShort: road.area(r.s), trip: miles(mode === 'high' && at === 'ride' ? pts.metres : Math.max(0, (from_() ? way.to.s : road.length) - r.s)) + ' mi'
   })
   const turn = [st.yaw * .7 + st.gaze, st.nod, st.lean * .6 + st.shakeR]; for (let i = 0; i < 3; i++) { const rate = clamp((turn[i] - cam.was[i]) / Math.max(dt, .004), -9, 9); st.spin[i] = clamp((i ? rate : -rate) * st.shutter * .45, -.07, .07) } cam.was = turn
@@ -147,7 +148,7 @@ function news() {
 }
 let called = 0
 function hud() {
-  const put = (t, l, far) => { if (t !== shownTime) $('#time').textContent = shownTime = t; if (l !== shownLeft) $('#togo').textContent = shownLeft = l; const w = Math.round(clamp(far, 0, 1) * 400) / 4; if (w !== shownFar) $('#line i').style.width = (shownFar = w) + '%' }
+  const put = (t, l, far) => { if (t !== shownTime) $('#time').textContent = shownTime = t; if (l !== shownLeft) $('#togo').textContent = shownLeft = l; if (crew || rear) dial(mode === 'easy' ? `${t} ${l}` : l); const w = Math.round(clamp(far, 0, 1) * 400) / 4; if (w !== shownFar) $('#line i').style.width = (shownFar = w) + '%' }
   if (mode === 'time') return put(time(run.ms, 1), live.on && live.left || miles(Math.max(0, road.length - rider.s)) + ' miles to go', road.progress(rider.s))
   const gone = (rider.s - way.from.s) / (way.to.s - way.from.s); if (mode === 'race') { put(time(Math.max(0, crew.t) * 1000, 1), miles(Math.max(0, way.to.s - rider.s)) + ' miles to go', gone); return standing() }
   if (mode === 'easy') { put(miles(Math.max(0, way.to.s - rider.s)) + ' miles', `to ${way.to.name}`, gone); return crew ? company() : void 0 }
@@ -156,7 +157,11 @@ function hud() {
   // who is next: a friend from a link, your own best, or whoever is above you on the ranking
   const q = hunt.next(pts.total); if (q !== prey) { if (prey && pts.total > prey.points) { say(prey.mine ? 'Your best yet' : prey.plate ? `Past ${letters(prey.plate).text}` : 'You beat it', 'long good'); sound.tick(true) } prey = q; quarry() } if (prey) { const n = number(Math.ceil(prey.points - pts.total)); if (n !== shownGap) $('#next b').textContent = (shownGap = n) + ' more' }
 }
-let shownTimes = 1, shownGap = '', shownFar = -1
+let shownTimes = 1, shownGap = '', shownFar = -1, shownDial = ''
+function dial(left) { // how fast, how far to go, and which gear if they change it themselves. From the saddle, the dials on the bike say how fast
+  const v = Math.round(rider.v / MPH), g = rider.manual ? rider.gear : '', r = rider.rpm / 15000, k = `${v}|${g}|${r > .86 ? 2 : r > .72 ? 1 : 0}|${left}`; if (k === shownDial) return; shownDial = k
+  const box = $('#pace'), [b, , e, s] = box.children; b.textContent = v; e.textContent = g; e.className = r > .86 ? 'red' : r > .72 ? 'amber' : ''; s.textContent = left
+}
 function quarry() { // the little sign that says how many more points it takes, and whose score that beats. It has to say so, or their plate looks like yours
   const box = $('#next'); box.hidden = mode !== 'high' || !prey && !hunt.all.length && !hunt.dare; if (box.hidden) return; shownGap = ''
   box.classList.toggle('won', !prey); if (!prey) $('#next b').textContent = 'You\u2019re in front'; $('#next span').replaceChildren(...!prey ? [] : prey.mine ? ['to beat your best'] : prey.plate ? ['to beat', plate(prey.plate, { small: true })] : ['to beat your friend'])
@@ -199,8 +204,13 @@ function tick(dt) { // everything that moves in one frame
     if (at === 'ride') live.tick(dt, rider, engine.traffic); if (at === 'ride' || at === 'menu') look(dt)
   } else if (at === 'done') { step(dt); rider.news.length = 0; look(dt) } else filming(dt)
   if (at === 'menu' && engine.dressed) { outside(dt); if (lobby) { pack.parade(clockNow, rider, road, flank || 1); pack.show(st) } } else if (at === 'done' && engine.dressed) arrived(dt)
-  if (crew && at !== 'menu') { pack.move(crew.t, dt, rider); pack.show(st, at === 'ride' ? rider : null); live.mates = [...pack.mates.values()].filter(m => m.on && !m.done).map(m => ({ s: m.s, css: PAINTS[m.coat].css })); report(dt); if (at === 'done' && (crew.look = (crew.look || 0) - dt) < 0) { crew.look = 1; standings() } }
+  if (at === 'ride' && behind() !== rear) go('ride') // the bike to look at has only just loaded
+  if (at === 'ride' && rear) { film.behind(st, dt, rider, road); st.exposure *= 1 + caught * 1.6 }
+  if (crew && at !== 'menu') { pack.move(crew.t, dt, rider); pack.show(st, at === 'ride' && !st.cam ? rider : null); live.mates = [...pack.mates.values()].filter(m => m.on && !m.done).map(m => ({ s: m.s, css: PAINTS[m.coat].css })); report(dt); if (at === 'done' && (crew.look = (crew.look || 0) - dt) < 0) { crew.look = 1; standings() } }
 }
+// Where a ride is seen from. With friends that is behind the bike, so that there is room to see the road and them. The button under Pause swaps it, and riding alone and riding together each remember their own.
+const behind = () => !!engine.dressed && (crew ? memory.view !== 'saddle' : memory.solo === 'behind')
+function swap() { if (at !== 'ride' || held || !engine.dressed) return; const b = !rear; keep({ [crew ? 'view' : 'solo']: b ? 'behind' : 'saddle' }); film.tail = null; go('ride'); hud() }
 // The start screen and the finish are seen from outside, once the bikes have loaded.
 let shown = 0, stand = null, clear_ = null
 const edge = q => { const e = $(q); return e.offsetParent ? e.getBoundingClientRect() : null }
@@ -222,7 +232,7 @@ function arrived(dt) {
   shown += dt; const q = framed(dt, .74, 1.86, 4.9), k = ease(shown, 0, 7), far = q.far * (1.5 - .5 * k), a = .30 - .12 * k
   const x = Math.sin(a) * far, z = Math.cos(a) * far; film.beside(st, dt, rider, road, { x, y: .9, z, to: aimed(x, z, .80, .5, q.turn), v: rider.v, fov: .74, drop: q.drop }); st.black = 1 - ease(shown, 0, .5); st.exposure *= 1.45; st.glows = [...st.glows || [], { x: st.cam.pos[0], y: 2.2, d: .4, on: .55, colour: [1, .96, .90] }] // he is facing us with the light behind him
 }
-const show_ = () => { engine.render(st); if (lobby) pack.tags(st, at === 'over' || at === 'done', at === 'menu' ? Math.max(0, clear_?.t || 0) : 0); $('#view').style.opacity = 1 - (st.black || 0) }
+const show_ = () => { engine.render(st); if (lobby) pack.tags(st, at === 'menu' ? { all: true, top: Math.max(0, clear_?.t || 0) } : { hide: at !== 'ride', me: rider, now: crew?.t || 0 }); $('#view').style.opacity = 1 - (st.black || 0) }
 function frame(now) {
   requestAnimationFrame(frame); const ms = now - last; last = now; if (held || frozen || at === 'load' || document.hidden) return
   const dt = clamp(ms / 1000, .001, at === 'ride' ? .25 : .05) // the riding clock is real time, so the bike has to keep up with it
@@ -235,7 +245,7 @@ function frame(now) {
 let since = 0, card = false, said = false
 function filming(dt) {
   since += dt
-  if (at === 'over') { film.after(dt, since, level()); film.eyes(since, dt, st); film.work(3); sound.slide?.(film.now.grind, film.now.speed); if (crew) { if (since > 2) backOn(); return } if (since > 3) { film.direct(); if (!engine.dressed) return closed(); go('replay'); $('#replay').hidden = false; $('#impact').textContent = `${hit} mph`; since = 0 } }
+  if (at === 'over') { film.after(dt, since, level()); rear ? film.fall(since, dt, st) : film.eyes(since, dt, st); film.work(3); sound.slide?.(film.now.grind, film.now.speed); if (crew) { if (since > 2) backOn(); return } if (since > 3) { film.direct(); if (!engine.dressed) return closed(); go('replay'); $('#replay').hidden = false; $('#impact').textContent = `${hit} mph`; since = 0 } }
   else if (at === 'replay') { if (film.play(dt, st)) sound.film?.(film.heard); else closed() }
   else if (at === 'closed') { film.wait(dt, st, innerHeight > innerWidth); if (since > 150) frozen = true }
 }
@@ -260,7 +270,7 @@ function start(over = false) {
 function begin(o) { // o: where to be and how fast, when it isn't simply the start
   sound.on = !memory.mute; sound.start(); sound.wake(); sound.closed?.(false); sound.fade(sound.on ? .85 : 0); tilt.zero = null; tilt.now = 0
   const s = o?.s ?? run.from.s + 4, w = road.at(s, {}); ready(mode === 'easy'); rider.auto = false; rider.easy = mode === 'easy'; rider.manual = memory.gears === 'manual' && !rider.easy; rider.reset(s, { bike: BIKES[run.bike], v: o?.v ?? (rider.easy ? w.limit * MPH * .9 : run.leg ? 22 : 14) }); idle = 9; called = s; bars = hand.stick = 0; live.open(road, from_() ? way.to : null); live.mates = null; rider.x = rider.aim = o?.x ?? w.right - w.lw * (rider.easy ? Math.max(0, w.lanes - 2) + .5 : w.lanes - .5); engine.traffic.reset(s); road.send(engine.table.data, s)
-  film.clear(); $('#replay').hidden = true; $('#view').style.opacity = 1; watched = s; nextJ = road.junctions.findIndex(j => j.s > s); if (nextJ < 0) nextJ = 1e9; clockNow = Math.max(clockNow, 1); frozen = held = false; hand.id = null; hand.brake = hand.gas = 0; press.clear(); keys.clear(); shownTime = shownLeft = ''; shownTimes = 1; $('#times').textContent = ''; $('#next').hidden = $('#place').hidden = $('#rejoin').hidden = true; if (mode === 'high') { prey = hunt.next(0); quarry() } hud(); $('#say').textContent = ''; $('#over').hidden = $('#pause').hidden = true; go('ride'); document.activeElement?.blur()
+  film.clear(); $('#replay').hidden = true; $('#view').style.opacity = 1; watched = s; nextJ = road.junctions.findIndex(j => j.s > s); if (nextJ < 0) nextJ = 1e9; clockNow = Math.max(clockNow, 1); frozen = held = false; hand.id = null; hand.brake = hand.gas = 0; press.clear(); keys.clear(); shownTime = shownLeft = shownDial = ''; shownTimes = 1; $('#lens').hidden = !engine.dressed; mapped(); $('#times').textContent = ''; $('#next').hidden = $('#place').hidden = $('#rejoin').hidden = true; if (mode === 'high') { prey = hunt.next(0); quarry() } hud(); $('#say').textContent = ''; $('#over').hidden = $('#pause').hidden = true; go('ride'); document.activeElement?.blur()
   const told = mode === 'easy' ? 'eased' : 'alone'; if (!memory[told]) setTimeout(() => at === 'ride' && say(guide(), 'long'), crew ? 1500 : 500); keep({ rode: (memory.rode || 0) + 1, [told]: true }); awake()
 }
 function awake() { try { navigator.wakeLock?.request('screen').catch(() => { }) } catch { } } // keep the screen on while riding
@@ -320,10 +330,11 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { if 
 const guide = () => mode === 'easy' ? tilt.on ? 'Tilt to change lane. Let go and it cruises' : touch ? 'Slide to change lane. Let go and it cruises' : 'Arrow keys change lane. Let go and it cruises' : tilt.on ? 'Tilt to lean. Hold the right side to go, the left to brake' : touch ? 'Slide to lean. Push up to go, pull back to brake' : 'Arrow keys lean, go and brake'
 function quiet(off) { keep({ mute: off }); sound.toggle(!off); for (const b of [$('#mute'), $('#mute2'), $('#mute3')]) { b.textContent = off ? 'Sound off' : 'Sound on'; b.setAttribute('aria-pressed', off) } }
 function howTo() {
-  const rows = tilt.on ? [['Lean', 'Tilt the phone'], ['Go', 'Hold the right side'], ['Brake', 'Hold the left side'], ['Let go', 'You slow down']] : touch ? [['Lean', 'Slide your thumb left and right'], ['Go', 'Push it up and hold it there'], ['Brake', 'Pull it back'], ['Let go', 'You slow down']] : [['Lean', 'Left and right arrows'], ['Go', 'Up arrow'], ['Brake', 'Down arrow'], ...memory.gears === 'manual' ? [['Gear up, down', 'E and Q']] : [], ['Horn, lights', 'H and F'], ['Pause', 'P']]
+  const rows = tilt.on ? [['Lean', 'Tilt the phone'], ['Go', 'Hold the right side'], ['Brake', 'Hold the left side'], ['Let go', 'You slow down']] : touch ? [['Lean', 'Slide your thumb left and right'], ['Go', 'Push it up and hold it there'], ['Brake', 'Pull it back'], ['Let go', 'You slow down']] : [['Lean', 'Left and right arrows'], ['Go', 'Up arrow'], ['Brake', 'Down arrow'], ...memory.gears === 'manual' ? [['Gear up, down', 'E and Q']] : [], ['Horn, lights', 'H and F'], ['View', 'V'], ['Pause', 'P']]
   $('#how').replaceChildren(...rows.map(([a, b]) => { const p = document.createElement('p'), i = document.createElement('b'); i.textContent = a; p.append(i, b); return p })); for (const b of document.querySelectorAll('[data-steer]')) b.setAttribute('aria-pressed', (b.dataset.steer === 'tilt') === tilt.on)
-  for (const b of document.querySelectorAll('[data-gears]')) b.setAttribute('aria-pressed', (b.dataset.gears === 'manual') === (memory.gears === 'manual')); for (const b of document.querySelectorAll('[data-map]')) b.setAttribute('aria-pressed', (b.dataset.map === 'off') === !!memory.nomap); document.body.classList.toggle('manual', memory.gears === 'manual'); document.body.classList.toggle('nomap', !!memory.nomap); live.on = !memory.nomap
+  for (const b of document.querySelectorAll('[data-gears]')) b.setAttribute('aria-pressed', (b.dataset.gears === 'manual') === (memory.gears === 'manual')); document.body.classList.toggle('manual', memory.gears === 'manual'); mapped()
 }
+function mapped() { const on = lobby ? !!memory.withmap : !memory.nomap; live.on = on; document.body.classList.toggle('nomap', !on); for (const b of document.querySelectorAll('[data-map]')) b.setAttribute('aria-pressed', (b.dataset.map === 'on') === on) } // with friends there is no map, unless they ask for one
 async function setTilt(on) {
   if (on) { try { if (window.DeviceOrientationEvent?.requestPermission && await DeviceOrientationEvent.requestPermission() !== 'granted') throw 0 } catch { tilt.on = false; keep({ tilt: false }); howTo(); const p = document.createElement('p'); p.textContent = 'Your phone didn\u2019t allow tilting, so use your thumb.'; $('#how').prepend(p); return } }
   tilt.on = on; keep({ tilt: on }); howTo()
@@ -350,10 +361,10 @@ function menu() { // what the start screen offers for the ride and the road that
 }
 function dressed() { menu(); const p = memory.plate || ''; lobby?.say('look', { plate: p || null, key: memory.key }); if (engine.wears !== p && engine.own) { engine.wears = p; engine.wear(picture(p, { bike: true, width: 512 })) } } // the bike in the replay carries the same plate
 $('#start').addEventListener('click', async () => { if (tilt.on && !tilt.seen) await setTilt(true); start() }); $('#anew').addEventListener('click', () => { scores.drop(which); menu() }); $('#reg').addEventListener('click', async () => { await platesScreen(); dressed() }); for (const b of ['#ranks', '#allranks']) $(b).addEventListener('click', () => rankingScreen(which, mode === 'time' ? 'time' : 'high')); const settled = () => performance.now() - came > 350 // so a tap meant for the replay doesn't land on a button that has only just appeared
-$('#again').addEventListener('click', () => settled() && next && next()); $('#share').addEventListener('click', async () => { if (!settled() || !pass) return; const how = await share(...pass); if (how === 'copied') { $('#share span').textContent = 'Link copied'; setTimeout(() => { $('#share span').textContent = 'Share' }, 2500) } }); $('#hold').addEventListener('click', hold); $('#carry').addEventListener('click', carryOn); $('#help .real').append(HELP.text + ' ', Object.assign(document.createElement('a'), { href: HELP.tel, textContent: `${HELP.name.split(',')[0]}, ${HELP.number}` })); $('#skip').addEventListener('click', skip); $('#watch').addEventListener('click', () => { card = false; $('#over').hidden = true; film.t = 0; go('replay'); $('#replay').hidden = false })
+$('#again').addEventListener('click', () => settled() && next && next()); $('#share').addEventListener('click', async () => { if (!settled() || !pass) return; const how = await share(...pass); if (how === 'copied') { $('#share span').textContent = 'Link copied'; setTimeout(() => { $('#share span').textContent = 'Share' }, 2500) } }); $('#hold').addEventListener('click', hold); $('#lens').addEventListener('click', swap); $('#carry').addEventListener('click', carryOn); $('#help .real').append(HELP.text + ' ', Object.assign(document.createElement('a'), { href: HELP.tel, textContent: `${HELP.name.split(',')[0]}, ${HELP.number}` })); $('#skip').addEventListener('click', skip); $('#watch').addEventListener('click', () => { card = false; $('#over').hidden = true; film.t = 0; go('replay'); $('#replay').hidden = false })
 $('#quit').addEventListener('click', () => { held = false; $('#pause').hidden = true; if (mode === 'high') bank(); toMenu() }); $('#home').addEventListener('click', toMenu); for (const q of ['#controls', '#lobbycontrols']) $(q).addEventListener('click', () => { howTo(); $('#help').showModal() })
 for (const q of ['#mute', '#mute2', '#mute3']) $(q).addEventListener('click', () => quiet(!memory.mute)); for (const d of [$('#help')]) { d.querySelector('.shut').addEventListener('click', () => d.close()); d.addEventListener('click', e => { if (e.target === d) d.close() }) }
-for (const b of document.querySelectorAll('[data-steer]')) b.addEventListener('click', () => setTilt(b.dataset.steer === 'tilt')); for (const b of document.querySelectorAll('[data-gears]')) b.addEventListener('click', () => { keep({ gears: b.dataset.gears }); howTo() }); for (const b of document.querySelectorAll('[data-map]')) b.addEventListener('click', () => { keep({ nomap: b.dataset.map === 'off' }); howTo() })
+for (const b of document.querySelectorAll('[data-steer]')) b.addEventListener('click', () => setTilt(b.dataset.steer === 'tilt')); for (const b of document.querySelectorAll('[data-gears]')) b.addEventListener('click', () => { keep({ gears: b.dataset.gears }); howTo() }); for (const b of document.querySelectorAll('[data-map]')) b.addEventListener('click', () => { const on = b.dataset.map === 'on'; keep(lobby ? { withmap: on } : { nomap: !on }); mapped() })
 function toMenu() { // back to the start screen, or to the lobby if you are in one
   frozen = false; asking++; scores.leave(); $('#over').hidden = $('#replay').hidden = true; $('#view').style.opacity = 1; film.clear(); sound.closed?.(false); sound.fade(0)
   if (crew) { lobby?.say('stop'); left = { n: crew.n, ms: crew.end }; crew = null; pack.forget(); flags(road); engine.traffic.flow = live.mates = null } if (lobby?.state) { pals = true; picture_(lobby.state.set) } go('menu'); lodge(!!lobby?.state); shown = 0; stand = null; menu(); if (loaded[key()] === road) fresh(view().s); else { frozen = true; lay() }
@@ -421,7 +432,7 @@ function beside() { // just behind whoever has the most company
 $('#rejoin').addEventListener('click', () => { const o = at === 'ride' && crew && beside(); if (o) backOn(o) })
 const gap = m => m < 900 ? `${Math.max(5, Math.round(m / 4.572) * 5)} yds` : `${(m / 1609.344).toFixed(1)} mi`
 function beat(first, who, metres) { // the tile under the map
-  const box = $('#place'), text = who ? `${gap(Math.abs(metres))} ${metres > 0 ? 'ahead' : 'behind'}` : '', key = `${first}|${who?.id}|${text}`; box.hidden = !first && !who; if (box.dataset.is === key) return; box.dataset.is = key; box.firstElementChild.textContent = first; box.firstElementChild.hidden = !first; box.lastElementChild.replaceChildren(...who ? [badge(who), text] : [])
+  const box = $('#place'), text = who ? `${gap(Math.abs(metres))} ${metres > 0 ? 'ahead' : 'behind'}` : '', key = `${first}|${who?.id}|${text}`; box.hidden = !first && !who; if (box.dataset.is === key) return; box.dataset.is = key; box.firstElementChild.textContent = first; box.firstElementChild.hidden = !first; const dot = document.createElement('i'); if (who) dot.style.setProperty('--coat', (PAINTS[who.coat] || PAINTS.black).css); box.lastElementChild.replaceChildren(...who ? [dot, badge(who), text] : [])
 }
 const whose = id => lobby.state?.riders.find(r => r.id === id)
 function standing() { // in a race: your place, and how far off the next rider is
@@ -477,7 +488,7 @@ async function load() {
   engine.full = engine.budget = touch && (navigator.hardwareConcurrency || 4) <= 4 ? 1050 : 1750; tilt.on = !!memory.tilt && touch; quiet(!!memory.mute); $('#steer').hidden = !touch || !window.DeviceOrientationEvent; howTo(); coat(memory.coat); menu()
   if (CODE.test(invited)) meet(invited)
   try { const first = roadFor(which, key(), way); await engine.load('assets/', p => { $('#bar i').style.width = p * 100 + '%'; $('#bar').setAttribute('aria-valuenow', Math.round(p * 100)) }); road = await first; engine.setRoad(road) } catch (e) { console.error(e); return broken('It didn\u2019t load. Check your connection and reload the page.') }
-  await prepare(); fresh(view().s); for (let i = 0; i < 40; i++) step(.033); rider.news.length = 0; look(.016); st.still = true; engine.render(st); $('#bar').hidden = true; $('#start').hidden = false; go('menu'); dressed(); scores.send(); ours(); engine.extras('assets/').catch(e => console.warn('The replay will be plain:', e.message)); last = performance.now(); requestAnimationFrame(frame); if (later) toast(later, 9000); if (lobby?.state) heard(lobby.state)
+  await prepare(); fresh(view().s); for (let i = 0; i < 40; i++) step(.033); rider.news.length = 0; look(.016); st.still = true; engine.render(st); $('#bar').hidden = true; $('#start').hidden = false; go('menu'); dressed(); scores.send(); ours(); engine.extras('assets/').then(() => { $('#lens').hidden = false }).catch(e => console.warn('The replay will be plain:', e.message)); last = performance.now(); requestAnimationFrame(frame); if (later) toast(later, 9000); if (lobby?.state) heard(lobby.state)
 }
 export const game = { get lobby() { return lobby }, get crew() { return crew }, pack, friends, meet, backOn, set stick(v) { hand.stick = v }, set gas(v) { hand.gas = v }, set brake(v) { hand.brake = v }, engine, rider, sound, film, live, st, crashed, filming, skip, tick, set frozen(v) { frozen = v },  get road() { return road }, get run() { return run }, get at() { return at }, get pts() { return pts }, get way() { return way }, get mode() { return mode }, start, step }
 load()

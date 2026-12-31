@@ -58,12 +58,20 @@ export const smear = { vs: FULL, fs: `
 in vec2 vT; out vec4 o; uniform sampler2D tA, tMove, tNoise; uniform vec4 uWay, uSpin, uTex; uniform float uAhead; // where things stream out from, shutter, strength | turn x, turn y, roll, shape | sizes | how far that is in front of us
 void main() {
   vec2 q = uTex.xy; float k = texture(tMove, vT).r; // take the fastest thing close by, so quick shapes spread past their own edges
+#ifdef CRISP // seen from behind, your own bike keeps still in the picture while the road goes by under it, so neither is smeared into the other
+  float own = k; if (own > .03)
+#endif
   k = max(k, max(max(texture(tMove, vT + vec2(q.x, 0.)).r, texture(tMove, vT - vec2(q.x, 0.)).r), max(texture(tMove, vT + vec2(0., q.y)).r, texture(tMove, vT - vec2(0., q.y)).r)) * .92);
   k = min(6. * k / max(1. - k, .02), 90.);
   vec2 p = vT * 2. - 1., v = (p * uAhead - uWay.xy) * k * uWay.z + uSpin.xy + uSpin.z * vec2(-p.y / uSpin.w, p.x * uSpin.w);
   float l = length(v); v *= min(l, .50) / max(l, 1e-5) * uWay.w * .5;
   float j = texture(tNoise, gl_FragCoord.xy / 256.).b - .5; vec4 s = vec4(0.); const int T = TAPS;
+#ifdef CRISP
+  s = vec4(min(texture(tA, vT).rgb, vec3(24.)), 1.) * .01; float least = own * .4;
+  for (int i = 0; i < T; i++) { vec2 p = clamp(vT + v * ((float(i) + .5 + j) / float(T) - .5), .001, .999); s += vec4(min(texture(tA, p).rgb, vec3(24.)), 1.) * smoothstep(least * .6, least, texture(tMove, p).r + .0005); }
+#else
   for (int i = 0; i < T; i++) { float t = (float(i) + .5 + j) / float(T) - .5; s += vec4(min(texture(tA, clamp(vT + v * t, .001, .999)).rgb, vec3(24.)), 1.); }
+#endif
   o = vec4(s.rgb / s.a, 1.);
 }` }
 

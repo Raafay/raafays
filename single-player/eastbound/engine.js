@@ -46,7 +46,7 @@ export class Engine {
     this.models = unpack(got.models); this.world = new World(P); this.traffic = new Traffic(this.models, P); this.world.red = s => this.traffic.red?.(s)
     this.frame = G.frameBuffer(SLOT.end); this.table = G.shared.tRoad = G.table(sh.N, sh.ROWS)
     const M = this.models.bike; this.bike = G.mesh(M.parts, M.index); this.bikeInfo = M
-    this.own = { bike: G.program('bike', lens.bike.vs, lens.bike.fs), smear: G.program('smear', lens.smear.vs, lens.smear.fs, '#define TAPS 12\n'), down: G.program('down', lens.down.vs, lens.down.fs), up: G.program('up', lens.up.vs, lens.up.fs), soft: G.program('soft', lens.soft.vs, lens.soft.fs), drops: G.program('drops', lens.drops.vs, lens.drops.fs), develop: G.program('develop', lens.develop.vs, lens.develop.fs), rain: G.program('rain', sh.rain.vs, sh.rain.fs), body: G.program('body', sh.body.vs, sh.car.fs, '#define BODY\n'), spark: G.program('spark', sh.spark.vs, sh.spark.fs) }
+    this.own = { bike: G.program('bike', lens.bike.vs, lens.bike.fs), smear: G.program('smear', lens.smear.vs, lens.smear.fs, '#define TAPS 12\n'), crisp: G.program('crisp', lens.smear.vs, lens.smear.fs, '#define TAPS 12\n#define CRISP\n'), down: G.program('down', lens.down.vs, lens.down.fs), up: G.program('up', lens.up.vs, lens.up.fs), soft: G.program('soft', lens.soft.vs, lens.soft.fs), drops: G.program('drops', lens.drops.vs, lens.drops.fs), develop: G.program('develop', lens.develop.vs, lens.develop.fs), rain: G.program('rain', sh.rain.vs, sh.rain.fs), body: G.program('body', sh.body.vs, sh.car.fs, '#define BODY\n'), spark: G.program('spark', sh.spark.vs, sh.spark.fs) }
     const all = [...Object.values(this.own), ...Object.values(this.world.pr), ...Object.values(this.traffic.pr)]; all.forEach(G.finish); await new Promise(r => setTimeout(r, 30)); all.forEach(G.settle)
     // screens on the bike
     this.dash = document.createElement('canvas'); this.dash.width = 512; this.dash.height = 304; this.dg = this.dash.getContext('2d'); this.dg.fillRect(0, 0, 512, 304); P.dash = G.texture(this.dash, { mips: false }); this.dashAt = -1
@@ -120,10 +120,10 @@ export class Engine {
     const B = new Float32Array([...bx, 0, ...by, 0, ...bz, 0, st.x, st.lift, 0, 1]), at = (x, y, z) => [B[0] * x + B[4] * y + B[8] * z + B[12], B[1] * x + B[5] * y + B[9] * z + B[13], B[2] * x + B[6] * y + B[10] * z + B[14]]
     const pos = free ? free.pos : at(EYE[0] + st.headX, EYE[1] + st.headY, EYE[2] + st.headZ), ax = free ? free.axes || G.axes(yaw, tilt, look) : G.axes(yaw * .7 + st.gaze, tilt, look), V = G.view(pos, ax), VP = this.VP = G.times(G.perspective(fov, a, free ? .12 : .25, 4200), V)
     const road = this.road, now = road.send(this.table.data, st.s); G.fill(this.table); D[SLOT.road] = now.loop; D[SLOT.road + 1] = now.past
-    const night = st.night, amb = st.amb, fog = st.fog, glows = st.glows || []; D.set([...amb, night], SLOT.amb); D.set([...fog, st.haze], SLOT.fog); D.set([st.x + Math.sin(lean) * .8, .82, st.beam, st.lamps], SLOT.beam); D.set([st.rain, now.heading, Math.min(4, glows.length), now.right + now.gap / 2], SLOT.misc)
+    const night = st.night, amb = st.amb, fog = st.fog, glows = st.glows || []; D.set([...amb, night], SLOT.amb); D.set([...fog, st.haze], SLOT.fog); D.set([st.crisp ? st.lamp.x : st.x + Math.sin(lean) * .8, st.crisp ? st.lamp.d : 0, st.beam, st.lamps], SLOT.beam); D.set([st.rain, now.heading, Math.min(4, glows.length), now.right + now.gap / 2], SLOT.misc)
     const sun = st.sun || [0, 0, 0, 0]; D.set(sun, SLOT.sun); const gold = st.sunset || [0, 0, 0, 0]; D.set([gold[0], gold[1], gold[2], gold[3] * (1 - now.tunnel)], SLOT.sunset)
     for (let i = 0; i < 4; i++) { const g = glows[i]; D.set(g ? [g.x, g.y, g.d, g.on] : [0, 0, 0, 0], SLOT.glow + i * 4); D.set(g ? [...g.colour, 0] : [0, 0, 0, 0], SLOT.tint + i * 4) }
-    this.world.gather(road, st.s, st.time, night, st.limits); this.traffic.gather({ s: st.s, x: st.x, v: st.v }, st.time, st.wet, night, q)
+    this.world.gather(road, st.s, st.time, night, st.limits); this.traffic.gather({ s: st.s, x: st.x, v: st.v, eye: st.crisp ? pos[1] : 0 }, st.time, st.wet, night, q)
     const cones = this.world.kinds.cone; cones.n = 0; for (const c of this.traffic.cones) { const d = c.s - st.s; if (d > -20 && d < 520 && cones.n < cones.max) { const o = cones.n++ * 14; cones.inst.set([c.x, c.hit ? .1 : 0, d, c.hit ? c.hit : 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, c.hit || 0], o) } } if (cones.n) G.update(cones.ib, cones.inst, cones.n * 14)
     for (let i = 0; i < 6; i++) D.set(this.world.shade[i] || [0, 0, 0, 0], SLOT.shade + i * 4)
     this.traffic.under(st.dark)
@@ -154,12 +154,12 @@ export class Engine {
 
     // 6. through the lens
     gl.disable(gl.DEPTH_TEST); const O = this.own, face = free ? 0 : yaw, wx = Math.sin(face), wz = -Math.cos(face), way = [VP[0] * wx + VP[8] * wz, VP[1] * wx + VP[9] * wz, VP[3] * wx + VP[11] * wz] // everything streams along the road, wherever the camera looks
-    const sm = O.smear; G.into(T.smear); G.use(sm, { tA: T.scene, tMove: T.move, tNoise: P.noise }); gl.uniform4f(sm.u.uWay, way[0], way[1], st.shutter, 1); gl.uniform1f(sm.u.uAhead, way[2]); gl.uniform4f(sm.u.uSpin, st.spin[0] / (tanV * a), st.spin[1] / tanV, st.spin[2], a); gl.uniform4f(sm.u.uTex, 1.5 / T.move.w, 1.5 / T.move.h, 0, 0); G.screen()
+    const sm = st.crisp ? O.crisp : O.smear; G.into(T.smear); G.use(sm, { tA: T.scene, tMove: T.move, tNoise: P.noise }); gl.uniform4f(sm.u.uWay, way[0], way[1], st.shutter, 1); gl.uniform1f(sm.u.uAhead, way[2]); gl.uniform4f(sm.u.uSpin, st.spin[0] / (tanV * a), st.spin[1] / tanV, st.spin[2], a); gl.uniform4f(sm.u.uTex, 1.5 / T.move.w, 1.5 / T.move.h, 0, 0); G.screen()
     const so = O.soft, dashY = this.project(VP, at(0, .99, .62)), yokeY = this.project(VP, at(0, .90, .42)); G.into(T.soft); G.use(so, { tA: T.bike }); const span = Math.max(.05, (dashY[1] - yokeY[1]) / 2), roll = -Math.tan(look - lean) * a; gl.uniform4f(so.u.uTex, 1 / T.soft.w, 1 / T.soft.h, 0, 0); gl.uniform4f(so.u.uFocus, dashY[1] * .5 + .5 - .035, 1 / (span * 1.25), T.soft.h * .0100, clamp(roll, -.6, .6)); G.screen()
     const dn = O.down; let src = T.smear; for (const t of T.down) { G.into(t); G.use(dn, { tA: src, tB: T.soft }); gl.uniform4f(dn.u.uTex, .75 / t.w, .75 / t.h, src === T.smear ? 1 : 0, 0); G.screen(); src = t }
     const u = O.up; let low = T.down[5]; for (let i = 4; i >= 0; i--) { G.into(T.up[i]); G.use(u, { tA: low, tB: T.down[i] }); gl.uniform4f(u.u.uTex, .5 / low.w, .5 / low.h, .62, 0); G.screen(); low = T.up[i] }
-    this.drawDrops(st)
-    const de = O.develop; G.into(null); G.use(de, { tA: T.smear, tGlow: T.up[0], tBike: T.soft, tDrops: T.drops, tHaze: T.down[2], tNoise: P.noise }); gl.uniform4f(de.u.uLens, a < 1 ? .20 : .24, .0032, a, 1); gl.uniform4f(de.u.uTone, st.exposure, night, st.crash, st.time); gl.uniform4f(de.u.uPix, this.w, this.h, Math.random(), Math.random()); G.screen()
+    if (st.crisp) this.drops.length = 0; this.drawDrops(st) // no rain on the glass when nobody is looking through any
+    const de = O.develop; G.into(null); G.use(de, { tA: T.smear, tGlow: T.up[0], tBike: T.soft, tDrops: T.drops, tHaze: T.down[2], tNoise: P.noise }); gl.uniform4f(de.u.uLens, this.bend, .0032, a, 1); gl.uniform4f(de.u.uTone, st.exposure, night, st.crash, st.time); gl.uniform4f(de.u.uPix, this.w, this.h, Math.random(), Math.random()); G.screen()
   }
   // Loose things: each has a shape, and a matrix that says where it is along the road and which way up.
   bodies(st, moving) {
@@ -178,6 +178,9 @@ export class Engine {
     const D = this.table.data, N = sh.N, f = clamp((d + this.road.now.past) / sh.STEP + sh.BEHIND, 1, N - 3.001), i = Math.floor(f), t = f - i, at = c => { const a = D[(i - 1) * 4 + c], b = D[i * 4 + c], e = D[(i + 1) * 4 + c], g = D[(i + 2) * 4 + c]; return b + .5 * t * (e - a + t * (2 * a - 5 * b + 4 * e - g + t * (3 * (b - e) + g - a))) }
     const g = q => D[q * N * 4 + i * 4] * (1 - t) + D[q * N * 4 + i * 4 + 4] * t, up = x > sh.RIGHT + 1 ? g(14) * (q => q * q * (3 - 2 * q))(clamp((x - sh.RIGHT - 1) / Math.max(g(2) - 2 - sh.RIGHT, .5), 0, 1)) : 0, a = at(3); return [at(0) + x * Math.cos(a), at(1) + y + up, -(at(2) - x * Math.sin(a))]
   }
+  get bend() { return this.aspect < 1 ? .20 : .24 } // how much the lens bulges
+  // Where a point comes out on the screen after the lens has bent the picture, which `develop` in lens.js works out the other way round.
+  seen(p) { const [x, y] = this.project(this.VP, p), a = this.aspect, k = this.bend, m = a * a + 1; let u = x * (1 + k), v = y * (1 + k); for (let i = 0; i < 4; i++) { const q = (1 + k) / (1 + k * (u * u * a * a + v * v) / m); u = x * q; v = y * q } return [u, v] }
   project(m, p) { const w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15]; return [(m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12]) / w, (m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13]) / w] }
 
   // Drops land on the lens, creep outwards in the wind and dry off.

@@ -27,12 +27,13 @@ export class Traffic extends Drivers {
   }
 
   // ---------- drawing ----------
+  // me: where it is seen from. `eye` is how high up that is when it is behind the bike, and then anything the camera is inside is left out.
   gather(me, time, wet, night, quality) {
     for (const k of Object.values(this.kinds)) k.n = 0; this.sn = 0
     const add = (kind, x, tilt, d, turn, rel, on, dirt, plate, paint, livery, y) => { const k = this.kinds[kind]; if (!k || k.n >= k.max) return; const o = k.n++ * FLOATS, a = k.inst; a[o] = x; a[o + 1] = tilt; a[o + 2] = d; a[o + 3] = turn; a[o + 4] = rel; a[o + 5] = on; a[o + 6] = dirt; a[o + 7] = plate; a[o + 8] = paint[0]; a[o + 9] = paint[1]; a[o + 10] = paint[2]; a[o + 11] = livery; a[o + 12] = y || 0 }
     const blink = (time * 1.45) % 1 < .55, gloom = night > .12 || wet > .35, near = quality > 1 ? 95 : quality > 0 ? 60 : 34
     const each = (c, back) => {
-      const d = c.s - me.s; if (d > 1050 || d < -185) return; const l = c.lights || gloom || c.hazard
+      const d = c.s - me.s; if (d > 1050 || d < -185 || me.eye && c.tall > me.eye - .5 && Math.abs(d) < c.long / 2 + .25 && Math.abs(c.x - me.x) < c.wide / 2 + .12) return; const l = c.lights || gloom || c.hazard
       let on = (c.brake || (c.still && false) ? 1 : 0) | (blink && (c.hazard || c.ind < 0) ? 2 : 0) | (blink && (c.hazard || c.ind > 0) ? 4 : 0) | (l ? 8 : 0) | (c.patrol === 9 ? 16 : 0) | (c.flash ? 32 : 0)
       const kind = Math.abs(d) > near && this.kinds[c.type + '_far'] ? c.type + '_far' : c.type
       add(kind, c.x, c.lean || 0, d - (back ? -c.mid : c.mid), back ? Math.PI : c.turn || 0, back ? me.v + c.v : me.v - c.v, on, c.dirt * (.5 + .5 * wet), c.plate, c.paint, c.patrol || c.livery, c.y)

@@ -66,7 +66,7 @@ export function squeeze(models, bike, cell = .052) {
 }
 
 /* ---------- all of them ---------- */
-const NEAR = 26, MOST = 5, FAR = 640, DRAWN = 40, TAGS = 7 // how near a bike has to be to be drawn in full, how many can be at once, how far off they can be seen, how many are drawn at all, and how many plates float over them
+const NEAR = 26, MOST = 5, FAR = 640, DRAWN = 40, DOTS = 12, TAGS = 6 // how near a bike has to be to be drawn in full, how many can be at once, how far off they can be seen, how many are drawn at all, how many have a dot over them, and how many a name
 export const named = r => r.plate && !check(r.plate).say ? face(r.plate).text : `Rider ${r.id}` // somebody with no plate is Rider 2
 export class Pack {
   // box: the piece of the page the plates float in. on: { pass, horn }, for the sounds of the others.
@@ -82,7 +82,7 @@ export class Pack {
     for (const [id, m] of this.mates) if (!seen.has(id)) { this.drop(m); this.mates.delete(id) }
   }
   // A new ride: nothing heard before counts, and then everyone goes to their place on the grid.
-  forget() { this.own = null; this.seen = []; for (const m of this.mates.values()) Object.assign(m, { last: null, slot: null, es: 0, ex: 0, te: 0, lying: 0, lean: 0, side: 0, in: false, on: false, done: false }) }
+  forget() { this.own = null; this.seen = []; for (const m of this.mates.values()) Object.assign(m, { last: null, slot: null, es: 0, ex: 0, te: 0, lying: 0, lean: 0, side: 0, in: false, on: false, done: false, away: null, until: 0 }) }
   line(ride, road, from) { for (const m of this.mates.values()) { const i = ride.who.findIndex(q => q.id === m.id), q = ride.who[i]; m.slot = q && !q.late ? slot(road, from, i) : null; m.in = !!q && !q.out } }
   hear(buffer, t) { for (const q of read(buffer)) { if (q.id === this.me) { this.own = q; continue } const m = this.mates.get(q.id); if (!m) continue; m.hear(q, t); if (q.flags & HORN && t - (m.honked || -9) > .6) { m.honked = t; this.on.horn?.(m) } } }
   // Moves everybody on to time t, and notices who goes past whom.
@@ -103,13 +103,16 @@ export class Pack {
       if (far) dark.push({ x: m.x, d: m.d, turn: 0, w: .22, l: 1, k: .72 }); else dark.push(...o.dark)
     }
   }
-  // The plates that float over them, nearest first. Called once the picture has been drawn.
-  tags(st, hide, top = 0) { // hide: not just now. top: keep them below this, where something else is
+  // A dot in their own colour over each of them, so that they stand out from the traffic, and who it is for a few seconds when they come close.
+  // Called once the picture has been drawn. hide: not just now. all: everybody's name, all the time. top: keep them below this, where something else is.
+  tags(st, { hide = false, all = false, top = 0, me = null, now = 0 } = {}) {
     const E = this.engine, W = innerWidth, H = innerHeight, taken = []; let n = hide ? 99 : 0; for (const m of this.mates.values()) m.up = false
     if (this.seen && E.VP) for (const m of this.seen) {
-      if (n >= TAGS) break; if (m.d < 3.5) continue; const p = E.where(m.x, 1.86 + min(m.d, 300) * .006, m.d), q = E.project(E.VP, p), x = (q[0] * .5 + .5) * W, y = (.5 - q[1] * .5) * H; if (!(x > -40 && x < W + 40 && y > top + 26 && y < H)) continue; const k = clamp(1.02 - m.d / 420, .56, 1), w = 40 * k, h = 15 * k; if (taken.some(r => abs(r[0] - x) < r[2] + w && abs(r[1] - y) < r[3] + h)) continue
-      taken.push([x, y, w, h]); n++; m.up = true; if (!m.tag) { m.tag = document.createElement('span'); m.tag.className = 'tag'; m.tag.style.setProperty('--coat', PAINTS[m.coat].css); m.tag.append(document.createElement('i'), m.plate ? plate(m.plate, { small: true }) : m.name); this.box.append(m.tag) }
-      m.tag.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-100%) scale(${k.toFixed(3)})`; m.tag.style.opacity = (clamp((m.d - 3.5) / 4, 0, 1) * clamp((FAR - m.d) / 90, 0, 1)).toFixed(2)
+      if (me) { const d = abs(m.s - me.s); if (d > 90) m.away = true; else if (d < 50 && m.away !== false) { m.away = false; m.until = now + 3.5 } } if (n >= DOTS || m.d < 1.5) continue
+      const p = E.where(m.x, 1.62 + min(m.d, 300) * .005, m.d), q = E.seen(p), x = (q[0] * .5 + .5) * W, y = (.5 - q[1] * .5) * H; if (!(x > -30 && x < W + 30 && y > top + 26 && y < H)) continue
+      const k = clamp(1.02 - m.d / 420, .56, 1), w = 40 * k, h = 15 * k; let named_ = all || now < m.until; if (named_ && (taken.length >= TAGS || taken.some(r => abs(r[0] - x) < r[2] + w && abs(r[1] - y) < r[3] + h))) named_ = false; if (named_) taken.push([x, y, w, h]); else if (m.d < 13) continue // this near, the bike itself says who it is
+      n++; m.up = true; if (!m.tag) { m.tag = document.createElement('span'); m.tag.className = 'tag'; m.tag.style.setProperty('--coat', PAINTS[m.coat].css); const who = document.createElement('b'); who.append(m.plate ? plate(m.plate, { small: true }) : m.name); m.tag.append(document.createElement('i'), who); this.box.append(m.tag) }
+      if (m.tag.named !== named_) m.tag.classList.toggle('named', m.tag.named = named_); m.tag.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-100%) scale(${k.toFixed(3)})`; m.tag.style.opacity = (clamp((m.d - 1.5) / 3, 0, 1) * clamp((FAR - m.d) / 90, 0, 1)).toFixed(2)
     }
     for (const m of this.mates.values()) if (!m.up && m.tag) m.tag.style.opacity = 0
   }
