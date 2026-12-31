@@ -73,7 +73,7 @@ function steer(dt) { // the arrows push the bars over and let them back. The thu
 }
 function gear(by) { if (at === 'ride' && !held && !rider.down && !rider.change(by)) navigator.vibrate?.(20) }
 for (const [q, by] of [['#up', 1], ['#down', -1]]) $(q).addEventListener('pointerdown', e => { e.preventDefault(); gear(by) })
-const aside = x => { const left = x < innerWidth / 2; if (left !== document.body.classList.contains('lefty')) document.body.classList.toggle('lefty', left) } // the live map keeps out from under the thumb
+const aside = x => { const left = x < innerWidth / 2; if (left !== document.body.classList.contains('lefty')) document.body.classList.toggle('lefty', left) } // the gear buttons keep out from under the thumb
 let flashed = 0
 function signal(kind) {
   if (at !== 'ride' || held || rider.down) return; if (kind === 'horn') sound.beep?.(true); else { flashed = .42; sound.click?.() }
@@ -101,7 +101,7 @@ function look(dt) {
 // ---------- what shows on screen ----------
 const say = (text, kind) => { const box = $('#say'), s = document.createElement('span'); s.textContent = text; s.className = kind || ''; box.append(s); while (box.children.length > 2) box.firstChild.remove(); s.addEventListener('animationend', () => s.remove()) }
 let signOff = 0, shownTime = '', shownLeft = '', nextJ = 0, howled = 0
-function board_(ref, name, green) { const el = $('#sign'); el.querySelector('i').textContent = ref; el.querySelector('span').textContent = name; el.classList.toggle('green', !!green); el.classList.add('on'); clearTimeout(signOff); signOff = setTimeout(() => el.classList.remove('on'), 2600) }
+function board_(ref, name, green) { if (live.on) return live.pass(ref, name, green); const el = $('#sign'); el.querySelector('i').textContent = ref; el.querySelector('span').textContent = name; el.classList.toggle('green', !!green); el.classList.add('on'); clearTimeout(signOff); signOff = setTimeout(() => el.classList.remove('on'), 2600) }
 function news() {
   for (const n of rider.news) {
     if (n.kind === 'near') { sound.tick(false); if (!still) navigator.vibrate?.(9) }
@@ -118,7 +118,7 @@ function news() {
   for (const c of road.between(watched, rider.s)) if (c.k === 'cam' && rider.v / MPH > (c.lim || 40) * 1.1 + 2) { keep({ cams: { ...memory.cams, [which]: (memory.cams?.[which] || 0) + 1 } }); caught = 1; sound.camera?.() } watched = rider.s
 }
 function hud() {
-  const t = time(run.ms, 1), l = miles(Math.max(0, road.length - rider.s)) + ' miles to go'; if (t !== shownTime) $('#time').textContent = shownTime = t; if (l !== shownLeft) { $('#togo').textContent = shownLeft = l; $('#line i').style.width = road.progress(rider.s) * 100 + '%' }
+  const t = time(run.ms, 1), l = live.on && live.left || miles(Math.max(0, road.length - rider.s)) + ' miles to go'; if (t !== shownTime) $('#time').textContent = shownTime = t; if (l !== shownLeft) { $('#togo').textContent = shownLeft = l; $('#line i').style.width = road.progress(rider.s) * 100 + '%' }
 }
 
 // ---------- the ride ----------

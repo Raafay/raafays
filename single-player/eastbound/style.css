@@ -49,29 +49,34 @@ body[data-at=ride] #ride{opacity:1}
 #sign{position:absolute;left:50%;top:calc(var(--safe-t) + 96px);font-size:clamp(1.3rem,5.4vmin,2rem);transform:translate(-50%,-26px);opacity:0;transition:opacity .3s,transform .5s cubic-bezier(.2,.9,.2,1);white-space:nowrap}
 #sign.on{opacity:1;transform:translate(-50%,0)}
 
-/* The live map sits low on the side away from the steering thumb, over the bike's dark tank. With the phone on its side it goes top right. */
-#map{--w:min(47vw,196px);--h:min(24.5vh,204px);position:absolute;left:calc(var(--safe-l) + 12px);bottom:calc(var(--safe-b) + 94px);width:var(--w);height:var(--h);border-radius:20px;overflow:hidden;background:#1b2433;box-shadow:0 0 0 2px #ffffff30,0 10px 30px #0009;transition:left .35s,right .35s}
-.lefty #map{left:auto;right:calc(var(--safe-r) + 12px)}
+/* The clock and the live map are one small tile, top left. The clock sits over the far end of the map, which melts into the glass
+   behind it, and one strip along the bottom says what is coming up. */
+#map{--w:min(41vw,158px);--h:clamp(148px,25vh,188px);--head:48;--foot:37;position:absolute;left:calc(var(--safe-l) + 10px);top:calc(var(--safe-t) + 12px);width:var(--w);height:var(--h);border-radius:20px;overflow:hidden;background:#0f1622b8;box-shadow:0 6px 22px #0005}
+#map::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff2e}
 .nomap #map{display:none}
 #map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#map p{position:absolute;margin:0}
-#map .next{left:0;right:0;top:0;height:46px;padding:5px 10px 5px 40px;background:#141b28f2;line-height:1.12;transition:background .2s}
-#map .next svg{position:absolute;left:9px;top:10px;width:25px;height:25px}
-#map .next b{display:block;font-size:1.125rem;letter-spacing:-.01em}
-#map .next span{display:block;font-size:.8125rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#map .left{left:0;right:0;bottom:0;height:27px;line-height:28px;text-align:center;background:#fffffff2;color:#1c2330;font-size:.875rem;font-variant-numeric:tabular-nums}
-#map.dark .left{background:#141b28f2;color:#fff}
-#map .fast{left:7px;bottom:34px;width:46px;height:46px;border-radius:50%;background:#fff;color:#1c2330;display:grid;place-items:center;box-shadow:0 2px 8px #0006;font-size:1.0625rem;font-variant-numeric:tabular-nums}
-#map .fast i{position:absolute;right:-15px;top:-13px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 3.5px #d8232a,0 1px 4px #0005;display:grid;place-items:center;font-style:normal;font-size:.75rem;letter-spacing:-.03em}
-#map .over{background:#e5262d;color:#fff}
-#map .over i{color:#1c2330}
+#map .next{position:absolute;margin:0;left:0;right:0;bottom:0;height:37px;padding:3px 8px 0 33px;background:#0f1622e6;line-height:1.12;transition:background .2s}
+#map .next svg{position:absolute;left:8px;top:8px;width:20px;height:20px}
+#map .next b{display:block;font-size:.9375rem;letter-spacing:-.01em}
+#map .next span{display:block;font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#map .sign{padding-left:11px;display:flex;align-items:center;gap:6px;padding-top:0}
+#map .sign svg{display:none}
+#map .sign b{font-size:1.0625rem}
+#map .sign span{font-size:.9375rem}
+#map .limit{position:absolute;left:7px;bottom:44px;width:29px;height:29px;border-radius:50%;background:#fff;color:#1c2330;box-shadow:inset 0 0 0 3.5px #d8232a,0 1px 5px #0006;display:grid;place-items:center;font-style:normal;font-size:.8125rem;letter-spacing:-.03em;transition:background .2s,color .2s}
+#map .over{background:#d8232a;color:#fff}
+body:not(.nomap) .clock{top:calc(var(--safe-t) + 20px);left:calc(var(--safe-l) + 21px);text-shadow:0 1px 4px #0007}
+body:not(.nomap) .clock b{font-size:1.5rem}
+body:not(.nomap) .clock span{margin-top:3px;font-size:.8125rem}
+body:not(.nomap) #sign{display:none}
+body:not(.nomap) #say{top:calc(var(--safe-t) + 24px + clamp(148px,25vh,188px))}
 .shift{display:none;right:calc(var(--safe-r) + 20px);width:56px;height:56px}
 .manual .shift{display:grid}
 #up{bottom:calc(var(--safe-b) + 168px)}
 #down{bottom:calc(var(--safe-b) + 102px)}
 .lefty .shift{right:auto;left:calc(var(--safe-l) + 20px)}
-@media (orientation:landscape){#map{--w:min(24vw,208px);--h:min(44vh,176px);left:auto;right:calc(var(--safe-r) + 12px);bottom:auto;top:calc(var(--safe-t) + 72px)}.lefty #map{right:calc(var(--safe-r) + 12px)}#up{right:calc(var(--safe-r) + 154px);bottom:calc(var(--safe-b) + 26px)}#down{right:calc(var(--safe-r) + 90px);bottom:calc(var(--safe-b) + 26px)}.lefty .shift{left:auto}}
-@media (orientation:landscape) and (min-height:560px){#map{--w:260px;--h:248px}}
+@media (orientation:landscape){#map{--w:158px;--h:clamp(132px,41vh,188px)}body:not(.nomap) #say{top:62px}#up{right:calc(var(--safe-r) + 154px);bottom:calc(var(--safe-b) + 26px)}#down{right:calc(var(--safe-r) + 90px);bottom:calc(var(--safe-b) + 26px)}.lefty .shift{left:auto}}
+@media (orientation:landscape) and (min-height:560px){#map{--w:210px;--h:236px;--head:62}body:not(.nomap) .clock b{font-size:2rem}body:not(.nomap) .clock span{font-size:1rem}body:not(.nomap) #say{top:104px}}
 .pick{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:12px;font-size:1.0625rem}
 .pick span{white-space:nowrap}
 #help .pick .row{flex:0 0 58%;margin:0}
