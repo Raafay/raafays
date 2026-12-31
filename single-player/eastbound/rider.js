@@ -20,11 +20,11 @@ export class Rider {
   tell(kind, o = {}) { this.news.push({ kind, ...o }) }
 
   // One small step of time. `gas` and `brake` run from 0 to 1, and `stick` from -1 to 1 is how hard the rider leans on the bars.
-  // Whoever is playing gets no help. `auto` is the rider behind the start screen, who is kept safe and steered to `aim`.
+  // Whoever is playing gets no help, unless it is a chilled ride (`easy`). `auto` is the rider behind the start screen, who is kept safe and steered to `aim`.
   step(dt, road, traffic) {
     this.t += dt
     if (this.down) return this.fall(dt, road)
-    const wrong = this.auto || this.home ? this.helped(dt, road) : this.alone(dt, road); if (this.down) return
+    const wrong = this.auto || this.home || this.easy ? this.helped(dt, road, traffic) : this.alone(dt, road); if (this.down) return
     this.s += this.v * dt; this.wobble = Math.max(0, this.wobble - dt * 1.5); this.top = Math.max(this.top, this.v)
     this.gears(dt); if (!this.home) this.others(traffic, dt, wrong)
   }
@@ -58,23 +58,26 @@ export class Rider {
   // Down without anybody else's help: the tyres let go, or the edge of the road. `side` is which way he was going.
   lose(how, side) { const c = { id: 0, type: how, none: true, wide: .2, long: .2, tall: .5, x: this.x + side, s: this.s + 500, v: this.v, turn: 0 }; this.live = false; this.down = 1e-4; this.spill = { v: this.v, side: -side, ds: 500, headOn: false }; this.v *= .55; this.tell('crash', { car: c, how }) }
 
-  helped(dt, road) {
-    const b = this.bike, w = road.at(this.s, this.here ||= {}), wet = this.wet ?? .6, top = b.top * MPH
+  // Looked after. The bike follows the road round, eases off for bends and moves over before a lane ends. On a chilled ride, letting go also
+  // keeps it at the speed limit, sat behind whoever is in front, and it won't be steered into anyone alongside.
+  helped(dt, road, traffic) {
+    const b = this.bike, w = road.at(this.s, this.here ||= {}), wet = this.wet ?? .6, top = b.top * MPH, easy = this.easy && !this.auto && !this.home
     // how far across the rider can go
     const paint = w.gap < 1.5; let L = w.outer + (w.shoulder < 1 ? .75 : .5); if (w.outer < w.left - .15 || w.n > 1.05) for (let t = .3; t < 2.1; t += .3) { const q = road.at(this.s + this.v * t, this.soon ||= {}); L = Math.max(L, q.outer + .95 - t * 4.4) } // where the road is about to narrow, he is moved across in good time
-    const squeezed = L > w.outer + 1.05, R = paint ? w.right + w.gap + w.lw * .9 : w.right + Math.max(.35, Math.min(1.05, w.gap / 2 - .75)); this.left = L; this.right = R
+    const squeezed = L > w.outer + 1.05, R = paint && !easy ? w.right + w.gap + w.lw * .9 : w.right + Math.max(.35, Math.min(1.05, w.gap / 2 - .75)); this.left = L; this.right = R; if (easy) this.set = w.limit * MPH
     const outside = this.x < w.left - .15 && !(w.slip && w.slip.joined), strip = !paint && this.x > w.right + .18, wrong = paint && this.x > w.right + w.gap / 2 + .3
     this.shoulder = outside || strip; this.wrong = wrong; const was = this.off; this.off = this.shoulder ? this.off + dt : 0; if (this.off > .5 && was <= .5 && w.shoulder > 1.5) this.tell('off')
     // speed: twist to go, squeeze to stop, otherwise hold. Nobody can take a bend quicker than the tyres allow, so the rider eases off for those
     const bendy = road.quickest(this.s + this.v * .25) * (wet > .5 ? .95 : 1), most = Math.min(top, bendy, this.off > .35 ? 60 * MPH : 1e9), can = pull(b, this.v) * (this.cut > 0 ? .15 : 1); let acc
     if (this.brake > .04) { acc = -(wet > .5 ? 8.8 : 10) * this.brake; this.set = Math.max(12, this.v) }
+    else if (easy && !(this.gas > .04)) acc = Math.min(clamp((this.set - this.v) * .5, -2.4, Math.min(2.2, Math.max(.05, can * .8))), this.behind(traffic))
     else if (this.gas > .04) { acc = Math.max(-1, can) * clamp(this.gas * 1.15, .15, 1); this.set = Math.max(this.v, 14) }
     else acc = clamp((this.set - this.v) * 1.4, -1.6, Math.max(.05, can * .8))
     if (this.v > most) { const over = this.v - most; acc = Math.min(acc, -Math.min(7.5, over * 1.8 + .3)); if (bendy < top && this.v > bendy && over > 1.5) { if (!this.eased) this.tell('ease'); this.eased = 2 } } this.eased = Math.max(0, this.eased - dt)
-    if (this.v < 13 && this.brake < .04) acc = Math.max(acc, 2)
-    this.push = acc; this.v = Math.max(this.home ? 0 : this.brake > .5 ? 4 : 10, this.v + acc * dt); if (this.home && this.v < .05) this.push = 0
+    if (this.v < 13 && this.brake < .04 && !easy) acc = Math.max(acc, 2)
+    this.push = acc; this.v = Math.max(this.home || easy ? 0 : this.brake > .5 ? 4 : 10, this.v + acc * dt); if ((this.home || easy) && this.v < .05) this.push = 0
     // steering: a quick flick over and back, with less of it to give at low speed
-    const aim = clamp(this.aim, L, R), q = 8, quick = clamp(this.v * .28, 3, 13)
+    const aim = clamp(easy ? this.clear(traffic, clamp(this.aim, L, R)) : this.aim, L, R), q = 8, quick = clamp(this.v * .28, easy ? 1 : 3, 13)
     let a = clamp(q * q * (aim - this.x) - 2 * q * .92 * this.u, -40, 40); if (this.wobble > 0) a += Math.sin(this.t * 24) * 7 * this.wobble
     this.a += (a - this.a) * Math.min(1, dt * 26); this.u = clamp(this.u + this.a * dt, -quick, quick); this.x += this.u * dt
     if (this.x < L) { const gone = L - this.x; if (gone > .6) { this.x += Math.min(gone, 7 * dt); this.v *= 1 - .5 * dt; this.leaving = 1 } else { this.x = L; if (this.u < -1.5 && !squeezed) this.scrape() } this.u = Math.max(0, this.u) } else if (this.leaving > 1) this.leaving = 0 // the lane has gone its own way, so come back
@@ -83,6 +86,19 @@ export class Rider {
     // leaning: into the bend, and into every change of line
     this.bend += (Math.atan(this.v * this.v * road.now.bend / G) * .86 - this.bend) * Math.min(1, dt * 3.4)
     const lean = clamp(this.u * .058 + this.a * .0095, -.70, .70) + this.bend + Math.sin(this.t * 24) * .10 * this.wobble; this.lean += (clamp(lean, -.90, .90) - this.lean) * Math.min(1, dt * 11); return wrong
+  }
+  // Chilled: how hard to pull or brake so as to sit a comfortable way behind whoever is in front.
+  behind(traffic) {
+    let acc = 9; for (const c of traffic.all) {
+      const gap = c.s - c.long / 2 - this.s - NOSE; if (gap < -1 || gap > 170) continue; const free = c.wide / 2 + HALF + .15, soon = c.x + (c.u || 0) * .9; if (Math.abs(c.x - this.aim) > free && Math.abs(c.x - this.x) > free && Math.abs(soon - this.aim) > free) continue
+      const want = Math.max(3, 3 + this.v * 1.15 + this.v * (this.v - c.v) / 5.4); acc = Math.min(acc, 1.8 * (1 - (want / Math.max(gap, .4)) ** 2))
+    }
+    return Math.max(acc, -9.5)
+  }
+  // Chilled: as near to `aim` as he can go without touching anyone alongside.
+  clear(traffic, aim) {
+    let lo = -99, hi = 99; for (const c of traffic.all) { if (Math.abs(c.s - this.s) > c.long / 2 + NOSE + .8 + Math.max(0, c.s < this.s ? c.v - this.v : this.v - c.v) * .5) continue; const free = c.wide / 2 + HALF + .14; if (Math.abs(c.x - this.x) < free - .3) continue; if (c.x > this.x) hi = Math.min(hi, c.x - free); else lo = Math.max(lo, c.x + free) }
+    return lo > hi ? (lo + hi) / 2 : clamp(aim, lo, hi)
   }
   // How much of its power the engine gives at this many revs. With the gearbox working by itself it is always in the right gear.
   power() { if (!this.manual || this.auto) return 1; const r = this.v / MPH / this.bike.tops[this.gear - 1]; return r > 1 ? -.6 : r > .97 ? (1 - r) / .03 : clamp(.16 + 1.25 * r - .38 * r * r, .16, 1) }

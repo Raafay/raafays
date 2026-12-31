@@ -7,6 +7,12 @@ import { dress, seat, J, sub, add, cross, one } from './cast.js'
 const HZ = 30, KEEP = 4, AFTER = 6.4, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, ease = (x, a, b) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 const F = 7, MOST = 72 // numbers kept for each vehicle, and how many vehicles
 const PAINT = { sport: [.012, .020, .052], super: [.020, .021, .024] }
+// The colours a bike can be. `css` is the button on the start screen and `coat` the paint itself, which the light still has to fall on. Black is each bike's own.
+export const PAINTS = {
+  black: { name: 'Black', css: '#1b1e24' }, white: { name: 'White', css: '#f3f4f6', coat: [.62, .63, .65] }, red: { name: 'Red', css: '#d5161e', coat: [.50, .010, .014] },
+  orange: { name: 'Orange', css: '#ff7a12', coat: [.80, .155, .006] }, yellow: { name: 'Yellow', css: '#ffd21a', coat: [.80, .53, .010] }, green: { name: 'Green', css: '#2bab42', coat: [.030, .31, .050] },
+  blue: { name: 'Blue', css: '#1c6fe8', coat: [.010, .110, .58] }, purple: { name: 'Purple', css: '#7d3be0', coat: [.150, .030, .50] }, pink: { name: 'Pink', css: '#ff5fa9', coat: [.90, .125, .31] }
+}
 const hash = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s) }, sway = (t, k) => Math.sin(t * 1.1 + k) * .5 + Math.sin(t * 2.3 + k * 2.1) * .3 + Math.sin(t * 3.7 + k * 3.3) * .2
 
 export class Film {
@@ -125,7 +131,7 @@ export class Film {
   centre(t) { const f = q => { const m = this.moment(q), p = m.bike.p, r = m.rider ? m.rider[0] : p; return [mix(p[0], r[0], .35), 0, mix(p[2], r[2], .35)] }, a = f(t - .02), b = f(t + .02); return [(a[0] + b[0]) / 2, 0, (a[2] + b[2]) / 2, (b[2] - a[2]) / .04] }
 
   // Put the bike, the rider and the pieces into the picture.
-  fill(st, m, how = {}) { const o = { bike: this.bike, at: this.at, s: st.s, v: st.v, closing: this.sim?.closing || 0, ...how }; st.bodies = dress(m, o); st.dark = o.dark; const w = PAINT[this.bike]; for (const b of st.bodies) b.paint ||= b.name === 'rider_head' ? [.50, .50, .52] : w }
+  fill(st, m, how = {}) { const o = { bike: this.bike, at: this.at, s: st.s, v: st.v, closing: this.sim?.closing || 0, ...how }; st.bodies = dress(m, o); st.dark = o.dark; const w = this.coat || PAINT[this.bike]; for (const b of st.bodies) b.paint ||= b.name === 'rider_head' ? [.50, .50, .52] : w }
   // One picture of the replay. Says when it is over.
   play(dt, st) {
     this.t += dt; let q = this.t, shot = null, t = 0; for (const s of this.shots) { const n = (s.b - s.a) / s.rate; if (q <= n) { shot = s; t = s.a + q * s.rate; break } q -= n }

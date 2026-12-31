@@ -13,16 +13,16 @@ void main() {
   if (vK == 8 && aT.y > .02) { float f = aT.y * aT.y; p += vec3(.004 * sin(uCam.w * 47. - aT.y * 9.), .007 * sin(uCam.w * 39. - aT.y * 7.) + .012, -.010 * sin(uCam.w * 31. - aT.y * 5.)) * f * uFlap; }
   vec4 w = uBike * vec4(p, 1.); vW = w.xyz; vN = mat3(uBike) * aN; vT = aT; vAO = aD.x; gl_Position = uBikeVP * w; }`,
   fs: `${parts.FRAME}${parts.LIGHT}
-in vec3 vN; in vec3 vW; in vec2 vT; in float vAO; flat in int vK; in vec3 vL; out vec4 o; uniform sampler2D tDash, tRear, tNoise; uniform vec4 uKit; // screen brightness, wet, darkness overhead, brake light behind
+in vec3 vN; in vec3 vW; in vec2 vT; in float vAO; flat in int vK; in vec3 vL; out vec4 o; uniform sampler2D tDash, tRear, tNoise; uniform vec3 uCoat; uniform vec4 uKit; // screen brightness, wet, darkness overhead, brake light behind
 void main() {
-  vec3 N = normalize(vN), V = normalize(uCam.xyz - vW); if (dot(N, V) < 0.) N = -N;
+  vec3 N = normalize(vN), V = normalize(uCam.xyz - vW); bool inside = dot(N, V) < 0.; if (inside) N = -N;
   vec3 alb = vec3(.02); float rough = .45, metal = 0., coat = 0., a = 1.; vec3 e = vec3(0.);
   // kinds: 0 satin plastic, 1 aluminium, 2 rubber, 3 paint, 4 blue metal, 5 leather, 6 screen, 7 mirror, 8 red tag, 9 windscreen, 10 steel, 11 dark, 12 titanium, 13 carbon
   float g = texture(tNoise, vL.xz * 9. + vL.y * 5.).g, fine = texture(tNoise, vL.xy * 47. + vL.z * 31.).b;
   if (vK == 0) { alb = vec3(.017); rough = .42 + .14 * g; }
   else if (vK == 1) { alb = vec3(.27, .295, .335) * (.84 + .24 * g); metal = 1.; rough = .40 + .14 * g; }
   else if (vK == 2) { alb = vec3(.014); rough = .78; }
-  else if (vK == 3) { alb = vec3(.010, .013, .018); rough = .3; coat = 1.; }
+  else if (vK == 3) { alb = inside ? vec3(.010) : uCoat; rough = .3; coat = inside ? 0. : 1.; } // painted on the outside only
   else if (vK == 4) { alb = vec3(.012, .035, .15); metal = 1.; rough = .3; }
   else if (vK == 5) { alb = vec3(.022, .022, .023) * (.8 + .5 * fine); rough = .55; N = normalize(N + (vec3(fine, g, texture(tNoise, vL.zy * 43.).b) - .5) * .16); }
   else if (vK == 8) { alb = vec3(.44, .010, .010) * (.8 + .3 * fine); rough = .8; }

@@ -40,6 +40,9 @@ export function mood(p) {
   }
 }
 
+// A quiet morning, for the chilled ride: plenty of room, and nobody in a hurry.
+export const CALM = { ...mood(0), crowd: .5, lorries: .8, fidget: .03, late: .04, blind: 0, kind: .85, hot: 0, jam: 0, mute: 0, signal: 2.2, hug: .05, sway: .02, tail: 0 }
+
 // What the Department for Transport counted in 2025 on the stretch after each junction (on the A406, after each point in kilometres):
 // thousands of vehicles a day both ways, lorries %, vans %. From roadtraffic.dft.gov.uk, Open Government Licence v3.0.
 const COUNTS = {
@@ -133,7 +136,7 @@ export class Drivers {
     this.laid = [0, 1, 2, 3, 4, 5].map(() => s + 206 + this.rnd(0, 60)); this.laid2 = this.laid.map(() => s - 150 + this.rnd(0, 60)); this.tail = this.laid.map(() => this.rnd(20, 90)); for (const q of this.view.ons) { q.next = -1; q.newest = null }
     this.first = new Array(7).fill(null); this.last = new Array(7).fill(null); this.rear = new Array(7).fill(null); this.ahead2 = new Array(7).fill(null)
     this.nextEvent = s + this.rnd(1100, 1800); this.lastEvent = ''; this.din = 0; this.fell = -1; this.lying = []; this.seen = 1; this.was = null; this.slide = 0; this.check = 0
-    this.now = mood(this.progress(s)); this.me = { s, x: 0, v: 20, live: false }; this.fill({ s, x: 0, v: 20, live: true }, this.now); this.sort(this.all)
+    this.now = this.calm ? CALM : mood(this.progress(s)); this.me = { s, x: 0, v: 20, live: false }; this.fill({ s, x: 0, v: 20, live: true }, this.now); this.sort(this.all)
   }
   progress(s) { return this.road && this.road.progress ? this.road.progress(s) : 0 }
   sort(A) { for (let i = 1; i < A.length; i++) { const c = A[i]; let j = i - 1; while (j >= 0 && A[j].s > c.s) { A[j + 1] = A[j]; j-- } A[j + 1] = c } } // nearly in order already, so this is quick
@@ -230,7 +233,7 @@ export class Drivers {
   // me: where the rider is, { s, x, v, live }. p: how far through the ride, 0 to 1. The road works it out if it isn't given.
   step(dt, me, p = this.progress(me.s)) {
     if (this.shown) return // a replay is showing
-    const q = Math.round(clamp(p || 0, 0, 1) * 400) / 400; if (this.now.p !== q) this.now = mood(q); const M = this.now, A = this.all, V = this.view; this.fallen(me, dt)
+    const q = Math.round(clamp(p || 0, 0, 1) * 400) / 400; if (this.calm) this.now = CALM; else if (this.now.p !== q || this.now === CALM) this.now = mood(q); const M = this.now, A = this.all, V = this.view; this.fallen(me, dt)
     this.t += dt; this.ticks++; this.mine = me.s; this.me = me
     this.seen = clamp((44 - me.v + V.pace[V.i(me.s)] * .85) / 26, 0, 1) // the slower the bike comes up on them, the more people see it and make room: 1 at 80 mph on a 40 mph road, 0 at 160
     this.din -= this.din * dt / 14; if (this.was != null) this.slide += (clamp((me.x - this.was) / dt, -9, 9) - this.slide) * Math.min(1, dt * 12); this.was = me.x
@@ -607,7 +610,8 @@ export class Drivers {
   // Keep each thing going: lights change, convoys move along, and people get out of the way of blue lights.
   tend(me) {
     for (const e of this.events) {
-      if (e.red && e.s1 - me.s < e.go) { e.red = false; e.gone = true }
+      if (e.red && this.calm && me.v < 2 && e.s1 - me.s < 320) e.held ??= this.t // a chilled ride waits its turn, so the light changes after a few seconds
+      if (e.red && (e.s1 - me.s < e.go || this.t - e.held > 5)) { e.red = false; e.gone = true }
       if (e.cars && e.cars.length) { e.s0 = e.cars[0].s - 20; e.s1 = e.cars[e.cars.length - 1].s + 20 }
       if (e.kind !== 'blues') continue; if (!e.it) { if (me.s > e.due && me.live) this.sendBlues(e, me); continue }
       const b = e.it, V = this.view; e.s0 = b.s - 30; e.s1 = b.s + 200; if (b.s < me.s - 210 || b.s > me.s + 1100) { e.s1 = -1e9; continue }

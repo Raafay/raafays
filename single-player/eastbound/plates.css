@@ -68,7 +68,7 @@ dialog.pl-claim{margin-top:max(14px,env(safe-area-inset-top))}
 .pl .pl-tab.green[aria-pressed=true]{background:var(--green)}
 .pl .pl-tab[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--edge,transparent),inset 0 0 0 4.5px #fff}
 .pl-tab.blue{--edge:var(--blue)}.pl-tab.green{--edge:var(--green)}
-.pl .pl-when{display:flex;margin:0 0 14px;padding:4px;border-radius:13px;background:#ffffff24}
+.pl .pl-when{display:flex;margin:0 0 10px;padding:4px;border-radius:13px;background:#ffffff24}
 .pl .pl-when button{flex:1;min-height:44px;border-radius:10px;font-size:1.0625rem}
 .pl .pl-when button[aria-pressed=true]{background:#fff;color:var(--ink)}
 .pl-board{--blue:#0b5fae;--green:#00693e;--amber:#ffd200;display:block;width:100%;border-radius:14px;padding:16px 14px 12px;color:#fff;font:700 1rem/1.2 Signs,"Helvetica Neue",Arial,sans-serif}

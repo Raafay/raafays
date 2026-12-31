@@ -12,5 +12,8 @@ CREATE INDEX IF NOT EXISTS road_rides_owner ON road_rides (owner);
 -- The ranking: each plate's best time on each road, for all time and for each week.
 CREATE TABLE IF NOT EXISTS road_times (road TEXT NOT NULL, week TEXT NOT NULL, plate TEXT NOT NULL, bike TEXT NOT NULL, ms INTEGER NOT NULL, at INTEGER NOT NULL, ride TEXT NOT NULL, PRIMARY KEY (road, week, plate)) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS road_times_order ON road_times (road, week, ms, at, plate);
+-- High scores: each plate's best on each road, for all time and for each week.
+CREATE TABLE IF NOT EXISTS road_scores (road TEXT NOT NULL, week TEXT NOT NULL, plate TEXT NOT NULL, bike TEXT NOT NULL, points INTEGER NOT NULL, metres INTEGER NOT NULL, at INTEGER NOT NULL, ride TEXT NOT NULL, PRIMARY KEY (road, week, plate)) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS road_scores_order ON road_scores (road, week, -points, at, plate);
 -- How often something has been tried today, to slow down guessing.
 CREATE TABLE IF NOT EXISTS road_tries (who TEXT PRIMARY KEY, n INTEGER NOT NULL, since INTEGER NOT NULL) WITHOUT ROWID;

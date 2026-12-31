@@ -1,5 +1,5 @@
-// The phone's side of plates, timed rides and the ranking. What the player owns stays on this device: a secret key, the
-// plates it holds, any ride left part way, and results still waiting for a signal. NOTES.md says how to use it.
+// The phone's side of plates, timed rides, high scores and the ranking. What the player owns stays on this device: a secret key, the
+// plates it holds, any ride left part way, and results still waiting for a signal.
 import { check } from './plates.js'
 import { ROADS, BIKES, SLICE } from './stops.js'
 
@@ -9,7 +9,7 @@ const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } 
 const random = (n, from) => Array.from(crypto.getRandomValues(new Uint8Array(n)), v => from[v % from.length]).join('')
 
 // Everything this device remembers. The game can keep its own settings in here too: keep({ mute: true }).
-export const mine = { plate: null, plates: [], rides: [], best: {}, ...read() }
+export const mine = { plate: null, plates: [], rides: [], best: {}, high: {}, owed: [], ...read() }
 export function keep(o = {}) { Object.assign(mine, o); store(KEY, JSON.stringify(mine)) }
 if (!/^[0-9a-f]{32}$/.test(mine.key || '')) keep({ key: random(32, '0123456789abcdef') })
 
@@ -29,13 +29,13 @@ const holds = plate => mine.plates.find(p => p.plate === plate)
 export const plates = () => mine.plates.map(p => p.plate)
 export const code = plate => holds(plate)?.code.replace(/(?=.{4}$)/, ' ') || '' // what to type on another phone to move the plate there
 
-// The plate is now this phone's, and the one in use. A ride finished before there was a plate goes under it.
+// The plate is now this phone's, and the one in use. A ride finished before there was a plate goes under it, and so does a high score.
 function hold(plate, secret) {
-  for (const r of mine.rides) if (!r.plate) r.plate = plate
+  for (const r of [...mine.rides, ...mine.owed]) if (!r.plate) r.plate = plate; for (const [k, v] of Object.entries(mine.high)) if (k[0] === ' ') { better(plate, k.slice(1), v); delete mine.high[k] }
   keep({ plate, plates: [...mine.plates.filter(p => p.plate !== plate), { plate, code: secret }] }); navigator.storage?.persist?.().catch(() => { }); return plate
 }
 function lose(plate) { // it has gone to another phone, or been given up. Its half-done rides go with it, but a finished one can still go under another plate
-  const left = mine.plates.filter(p => p.plate !== plate), rides = mine.rides.filter(r => r.plate !== plate || r.done || r === now); for (const r of rides) if (r.plate === plate) r.plate = null
+  const left = mine.plates.filter(p => p.plate !== plate), rides = mine.rides.filter(r => r.plate !== plate || r.done || r === now); for (const r of [...rides, ...mine.owed]) if (r.plate === plate) r.plate = null
   keep({ rides, plates: left, plate: mine.plate === plate ? left[0]?.plate || null : mine.plate })
 }
 const valid = text => { const p = check(text); if (p.say) throw fault(p.say, { about: 'plate' }); return p.plate }
@@ -171,9 +171,32 @@ async function deliver(r) {
   }
 }
 
-// The ranking for a road, for 'all' time or this 'week': the ten fastest, and the riders either side of the plate in use.
-// Gives back { rows: [{ place, plate, bike, ms, me }] }.
-export const table = (road, when = 'all') => ask('top', { road, when, plate: mine.plate })
+// The ranking for a road, for 'all' time or this 'week': the ten best, and the riders either side of the plate in use.
+// `kind` is 'time' for the fastest times or 'high' for the high scores. Gives back { rows: [{ place, plate, bike, ms or points, me }] }.
+export const table = (road, when = 'all', kind = 'time') => ask('top', { road, when, kind, plate: mine.plate })
+
+/* ---------- high scores ---------- */
+// One go, as far as you can get. The server hands out a ticket at the start, along with the scores there are to beat, and wants it back
+// with the score. A score that can't go yet waits in mine.owed for a signal, or for a plate to go under.
+const better = (plate, road, points) => { const k = `${plate || ''} ${road}`; if (points > (mine.high[k] || 0)) mine.high[k] = points }
+export const high = road => mine.high[`${mine.plate || ''} ${road}`] || 0 // the best so far under the plate in use
+export function go(road, bike) { const r = { road, bike, ticket: null, rows: [] }; r.ready = ask('go', { road, bike }).then(a => { Object.assign(r, a) }, () => { }); return r }
+// The ride is over. `trace` comes from points.js. Gives back { points, place, best, better, rows }. If it can't go on the ranking yet, the
+// error says why, as it does for finish(): once there is a plate, or a signal, call pay(r) to try again.
+export async function over(r, trace) {
+  better(mine.plate, r.road, trace.points); keep(); await r.ready
+  if (!r.ticket) throw fault('There was no signal when you set off, so this score stays on your phone.', { offline: true })
+  r.owed = { id: random(8, 'abcdefghjkmnpqrstuvwxyz'), at: Date.now(), road: r.road, plate: mine.plate, ticket: r.ticket, ...trace }
+  keep({ owed: [...mine.owed.filter(o => o.road !== r.road || o.plate !== mine.plate || o.points > trace.points), r.owed] }); return pay(r) // only the best one waiting is worth sending
+}
+export const pay = r => hand(r.owed.id)
+async function hand(id) {
+  const o = mine.owed.find(o => o.id === id); if (!o) throw fault('That score has gone already.'); if (!o.plate) throw fault('Add your number plate to go on the ranking.', { about: 'plate' })
+  const done = () => keep({ owed: mine.owed.filter(q => q.id !== id) }), { plate, ticket, points, close, run, rest } = o
+  try { const a = await ask('score', { plate, ticket, points, close, run, rest }); better(plate, o.road, a.best); done(); return a }
+  catch (e) { if (e.about === 'plate') lose(plate); else if (e.status >= 400 && e.status < 500 && e.status !== 429) done(); throw e }
+}
+export async function owed() { for (const o of [...mine.owed]) if (o.plate) try { await hand(o.id) } catch (e) { if (e.offline || e.status >= 429) return } }
 
 // A time as people say it: 34:32.4 or 1:02:03.4. Pass 0 for no tenths.
 export function clock(ms, tenths = 1) {
@@ -184,8 +207,9 @@ export function clock(ms, tenths = 1) {
 /* ---------- picking up where we left off ---------- */
 // If the game was closed in the middle of a leg, the time spent on it still counts.
 try { const [id, ms] = (localStorage.getItem(RUN) || '').split(' '), r = mine.rides.find(q => q.id === id); if (r && +ms) spent(r, +ms, 0); store(RUN, '') } catch { }
-globalThis.addEventListener?.('online', () => { after = 20000; send() })
+globalThis.addEventListener?.('online', () => { after = 20000; send(); owed() })
 globalThis.addEventListener?.('pagehide', e => { if (e.persisted) beat(); else leave() })
 globalThis.addEventListener?.('storage', e => { if (e.key === KEY && !now) Object.assign(mine, read()) }) // the game is open in another window as well
 globalThis.document?.addEventListener('visibilitychange', () => { if (document.hidden) beat(); else send() })
 if (mine.rides.some(due)) send()
+if (mine.owed.length) owed()

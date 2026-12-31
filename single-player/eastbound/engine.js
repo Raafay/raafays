@@ -148,7 +148,7 @@ export class Engine {
     // 5. the bike
     if (!free && (st.time - this.dashAt > .07 || st.still)) { this.dashAt = st.time; this.paintDash(st) }
     const nearP = G.times(G.perspective(fov, a, .03, 12), V); this.into = [T.bike.w, T.bike.h]; this.setFrame(VP, pos, 0, st); G.sendFrame(this.frame); G.into(T.bike, [0, 0, 0, 0]); const b = this.own.bike; G.use(b, { tEnv: P.env, tNoise: P.noise, tDash: P.dash, tRear: T.rear })
-    gl.uniformMatrix4fv(b.u.uBike, false, B); gl.uniformMatrix4fv(b.u.uBikeVP, false, nearP); gl.uniform3fv(b.u.uSize, this.bikeInfo.sz); gl.uniform3fv(b.u.uBase, this.bikeInfo.lo); gl.uniform1f(b.u.uFlap, clamp(st.v / 30, 0, 1.4)); gl.uniform4f(b.u.uKit, mix(2.1, .85, night), st.wet, over, now.lit)
+    gl.uniformMatrix4fv(b.u.uBike, false, B); gl.uniformMatrix4fv(b.u.uBikeVP, false, nearP); gl.uniform3fv(b.u.uSize, this.bikeInfo.sz); gl.uniform3fv(b.u.uBase, this.bikeInfo.lo); gl.uniform1f(b.u.uFlap, clamp(st.v / 30, 0, 1.4)); gl.uniform4f(b.u.uKit, mix(2.1, .85, night), st.wet, over, now.lit); gl.uniform3fv(b.u.uCoat, this.coat || [.010, .013, .018])
     if (!st.gone && !free) { this.bike.start = 0; this.bike.count = this.bikeInfo.solid; G.draw(this.bike); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); this.bike.start = this.bikeInfo.solid * (this.bike.type === gl.UNSIGNED_INT ? 4 : 2); this.bike.count = this.bikeInfo.index.length - this.bikeInfo.solid; G.draw(this.bike); gl.depthMask(true); gl.disable(gl.BLEND) } G.resolve(T.bike)
 
     // 6. through the lens

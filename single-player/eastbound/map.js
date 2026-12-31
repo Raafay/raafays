@@ -44,8 +44,8 @@ export class LiveMap {
     this.data = {}; this.clock = 9; this.think = 9; this.pace = 31; this.zoom = .3; this.turn = null; this.on = true; this.stamp = 0; this.list = []; this.dark = false; this.shown = {}
   }
   // The streets come after everything else, so nobody waits for them. Until then it shows our own road.
-  async open(road) {
-    this.road = road; this.turn = null; this.pace = 31; if (this.data[road.id] !== undefined) return; this.data[road.id] = null
+  async open(road, goal = null) { // goal: where this ride ends, if that isn't the end of the road
+    this.road = road; this.goal = goal; this.turn = null; this.pace = 31; if (this.data[road.id] !== undefined) return; this.data[road.id] = null
     try {
       const r = await fetch(`roads/${road.id}.map`); if (!r.ok) throw new Error('map ' + r.status); const q = JSON.parse(new TextDecoder().decode(gunzipSync(new Uint8Array(await r.arrayBuffer())))), blocks = new Map(), all = [], laps = Math.max(1, Math.round(road.length / BLOCK))
       const take = (o, nums) => { const n = nums.length / 2, p = o.p = new Float32Array(nums.length); let e = 0, u = 0, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i < n; i++) { e += nums[i * 2]; u += nums[i * 2 + 1]; p[i * 2] = e; p[i * 2 + 1] = u; x0 = Math.min(x0, e); x1 = Math.max(x1, e); y0 = Math.min(y0, u); y1 = Math.max(y1, u) } o.e = (x0 + x1) / 2; o.n = (y0 + y1) / 2; o.r = Math.hypot(x1 - x0, y1 - y0) / 2; o.seen = 0; all.push(o); for (let b = Math.floor(o.a / BLOCK), z = Math.min(Math.floor(o.b / BLOCK), b + 24); b <= z; b++) (blocks.get(b) || blocks.set(b, []).get(b)).push(o) }
@@ -65,10 +65,10 @@ export class LiveMap {
   // A junction goes by: its sign takes over the strip for a moment.
   pass(ref, name, green) { this.passing = { kind: green ? 'green' : 'blue', d: 0, name, ref: /^\d/.test(ref) ? 'J' + ref : ref, until: performance.now() + 2600 } }
   words(me, traffic) {
-    const R = this.road, w = this.list.find(q => q.kind !== 'stop') || this.list[0], j = R.junctions.find(j => (j.off ? j.off[0] : j.s) > me.s + 30 && (j.ref || j.name)), end = Math.max(0, R.length - me.s); if (this.passing && performance.now() > this.passing.until) this.passing = null
+    const R = this.road, w = this.list.find(q => q.kind !== 'stop') || this.list[0], j = R.junctions.find(j => (j.off ? j.off[0] : j.s) > me.s + 30 && (j.ref || j.name) && !(this.goal && j.s > this.goal.s - 60)), end = Math.max(0, (this.goal?.s ?? R.length) - me.s); if (this.passing && performance.now() > this.passing.until) this.passing = null
     const look = w && (w.d < Math.max(700, me.v * 11) || w.kind === 'police') ? w : this.passing, k = look ? look.kind : '', key = k + (look?.flip ? '-' : ''), K = KINDS[k]
     if (this.shown.kind !== key) { this.shown.kind = key; this.strip.className = 'next' + (K ? ' warn' : k ? ' sign' : ''); this.strip.style.background = K ? K[0] : k === 'green' ? '#00693c' : k ? '#0b5fae' : ''; this.pic.setAttribute('d', K ? K[1] : 'M10.200 20.500v-9H6L12 3.500l6 8h-4.200v9z'); this.pic.setAttribute('transform', look?.flip ? 'matrix(-1 0 0 1 24 0)' : '') }
-    const d = look ? look.d : j ? (j.off ? j.off[0] : j.s) - me.s : end; this.put(this.where, 'where', look?.ref ?? (k && !K ? '' : far(d))); this.put(this.name, 'name', look ? look.name : j ? [j.ref, j.name].filter(Boolean).join(' ') : 'Finish')
+    const d = look ? look.d : j ? (j.off ? j.off[0] : j.s) - me.s : end; this.put(this.where, 'where', look?.ref ?? (k && !K ? '' : far(d))); this.put(this.name, 'name', look ? look.name : j ? [j.ref, j.name].filter(Boolean).join(' ') : this.goal?.name || 'Finish')
     const m = Math.max(1, Math.round(end / this.pace / 60)); this.left = `${(end / MILE).toFixed(end < 16000 ? 1 : 0)} mi \u00b7 ${m > 59 ? `${Math.floor(m / 60)} h ` : ''}${m % 60 || m < 60 ? `${m % 60} min` : ''}`.trim()
     const sign = traffic.advice?.(me.s, 9), n = Math.min(R.at(me.s, {}).limit, sign > 0 ? sign : 999); // roadworks and rain can lower it
     this.put(this.limit, 'limit', String(n)); this.limit.classList.toggle('over', me.v / MPH > n * 1.1 + 2)
@@ -97,7 +97,7 @@ export class LiveMap {
       a = clamp(a, (-39) * 16, (R.count - 42) * 16); b = clamp(b, a, (R.count - 42) * 16); if (b - a < 1) return; const l = [], r = []; for (let s = a, stop = false; !stop;) { if (s >= b) { s = b; stop = true } const q = s / 16 + 40, i = Math.min(R.count - 2, Math.floor(q)), t = q - i, T = mix(R.T[i], R.T[i + 1], t), e = mix(R.E[i], R.E[i + 1], t), n = mix(R.Q[i], R.Q[i + 1], t), z = at(e, n), m = Math.max(wide * D * .5 * (.28 + .72 * d0 * z), 1.3 * D), rel = T - this.turn, nx = Math.cos(rel), ny = Math.sin(rel) * .56; l.push(X[0] - nx * m, X[1] - ny * m); r.push(X[0] + nx * m, X[1] + ny * m); s += Math.max(16, (s - me.s) / 26) }
       g.beginPath(); g.moveTo(l[0], l[1]); for (let i = 2; i < l.length; i += 2) g.lineTo(l[i], l[i + 1]); for (let i = r.length - 2; i >= 0; i -= 2) g.lineTo(r[i], r[i + 1]); g.closePath(); g.fillStyle = colour; g.fill()
     }
-    const last = Math.min(me.s + end, R.length), w = 11; ribbon(me.s - d0 * .5, last, w + 4.5, C.deep); ribbon(me.s - d0 * .5, me.s, w, C.gone); ribbon(me.s, last, w, C.route)
+    const last = Math.min(me.s + end, this.goal?.s ?? R.length), w = 11; ribbon(me.s - d0 * .5, last, w + 4.5, C.deep); ribbon(me.s - d0 * .5, me.s, w, C.gone); ribbon(me.s, last, w, C.route)
     for (const e of traffic.events) { const how = e.kind === 'queue' && !e.gone ? 2 : e.kind === 'works' || e.kind === 'convoy' ? 1 : 0; if (how && e.s1 > me.s && e.s0 < last) ribbon(Math.max(me.s, e.s0 - (how > 1 ? 120 : 40)), Math.min(last, e.s1), w - 2, SLOW[how]) }
     const fog = g.createLinearGradient(0, TOP - 8 * D, 0, TOP + 24 * D); fog.addColorStop(0, '#000'); fog.addColorStop(1, '#0000'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = fog; g.fillRect(0, 0, W, TOP + 24 * D); g.globalCompositeOperation = 'source-over' // the far end melts into the glass behind the clock
     // names of places and roads, wherever there is room for them

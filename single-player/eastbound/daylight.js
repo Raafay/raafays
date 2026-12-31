@@ -14,7 +14,7 @@ const LIGHT = [[-12, [.052, .063, .094], [.021, .026, .040]], [-8, [.090, .108, 
 const at = (tab, x) => { let i = 0; while (i < tab.length - 2 && x > tab[i + 1][0]) i++; return [tab[i], tab[i + 1], clamp((x - tab[i][0]) / (tab[i + 1][0] - tab[i][0]), 0, 1)] }
 
 export function sky(road, s, dark, wetter) { // the last two are for looking at a place an hour later, when it is darker and raining harder
-  const [a, b, t] = at(DAYS[road.id] || DAYS.a406, road.progress(s)), v = i => a[i] + (b[i] - a[i]) * t, turn = ((b[2] - a[2] + 540) % 360) - 180, rain = wetter ?? v(5), h = v(1) % 24, clear = v(4) * (1 - rain)
+  const [a, b, t] = at(road.day || DAYS[road.id] || DAYS.a406, road.progress(s)), v = i => a[i] + (b[i] - a[i]) * t, turn = ((b[2] - a[2] + 540) % 360) - 180, rain = wetter ?? v(5), h = v(1) % 24, clear = v(4) * (1 - rain)
   let up = v(3); if (dark != null) up = Math.min(up, 3 - dark * 13); const night = dark ?? 1 - ease(up, -10, 3.5), [p, q, k] = at(LIGHT, up), grey = c => { const l = c[0] * .3 + c[1] * .5 + c[2] * .2; return mix(c, [l * .96, l, l * 1.05], rain * .8) }
   const amb = grey(mix(p[1], q[1], k)).map(x => x * (1 - rain * .22) * (1 - clear * ease(up, 4, 14) * .26)), fog = grey(mix(p[2], q[2], k)).map(x => x * (1 - rain * .15)), low = Math.exp(-(((up - 1) / 6) ** 2)) * (.25 + .75 * clear) * (1 - rain * .85), warm = ease(up, 16, 1), gold = mix([1, .95, .86], up > -1.5 ? [1.05, .52, .20] : [.72, .30, .27], warm)
   return {

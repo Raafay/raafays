@@ -1,7 +1,7 @@
 // The rankings behind Eastbound, at raafays.com/single-player.
 // The first half is the endless ride: one best score per rider, for all time and for each week. It stores the name they
 // typed, the score and a scrambled number for their phone, and nothing else about them.
-// The second half is the three real roads: number plates, timed rides and the fastest times. See further down.
+// The second half is the three real roads: number plates, timed rides, high scores and both rankings. See further down.
 // SECRET (signs the tickets) and RUDE (names it won't take) live in Cloudflare, not here.
 import { check } from '../plates.js'
 import { ROADS, BIKES, SLICE } from '../stops.js'
@@ -59,7 +59,7 @@ async function finish(env, game, me, id, b) {
   const had = await standing(env, game, 'all', me)
   try { await env.DB.batch([env.DB.prepare('INSERT INTO used (ticket, at) VALUES (?1, ?2)').bind(key, now), ...['all', monday(now)].map(w => env.DB.prepare(save).bind(game, w, me, name, r.points, now))]) }
   catch (e) { if (/UNIQUE|constraint/i.test(e.message)) throw new Say('That ride is already on the ranking.', 409); throw e }
-  if (Math.random() < .02) await env.DB.prepare('DELETE FROM used WHERE at < ?1').bind(now - 13 * HOUR).run()
+  if (Math.random() < .02) await env.DB.prepare('DELETE FROM used WHERE at < ?1').bind(now - 25 * HOUR).run() // high scores on the real roads use this list too, and their tickets last a day
   const s = await standing(env, game, 'all', me), of = await riders(env, game, 'all'), rows = await slice(env, game, 'all', me, 0, s.rank <= 5 ? 6 : 3); if (s.rank > 5) rows.push(...(await slice(env, game, 'all', me, s.rank - 2, 3)))
   return { name, points: s.points, rank: s.rank, of, better: !had || r.points > had.points, rows }
 }
@@ -90,16 +90,17 @@ async function depart(env, me, b) {
 
 // Adds up a leg. `run` is its speed trace: one byte for each slice of riding time, saying how many metres went by. `rest` is
 // how long the last slice was. So the time comes from the trace, not from the phone's word for it.
-function ridden({ run, rest }, mph, metres) {
-  const no = () => new Say('That ride could not be checked.', 403), top = mph * .44704 * 1.01; let bytes, far = 0, flat = 0, room = SPARE
+// `worth` is what the distance and the speed come to in high score points.
+const no = () => new Say('That ride could not be checked.', 403)
+function ridden({ run, rest }, mph) {
+  const top = mph * .44704 * 1.01; let bytes, far = 0, flat = 0, room = SPARE, worth = 0
   if (typeof run !== 'string' || !count(rest, SLICE) || !rest) throw no()
   try { bytes = atob(run) } catch { throw no() } if (!bytes.length) throw no()
   for (let i = 0; i < bytes.length; i++) {
-    const secs = (i < bytes.length - 1 ? SLICE : rest) / 1000, went = bytes.charCodeAt(i); far += went; if (went > top * secs * .97) flat += secs
+    const secs = (i < bytes.length - 1 ? SLICE : rest) / 1000, went = bytes.charCodeAt(i); far += went; worth += went * went / secs / .44704 / 70; if (went > top * secs * .97) flat += secs
     room = Math.min(SPARE, room + top * secs - went); if (room < 0) throw no() // quicker than the bike can go
   }
-  if (Math.abs(far - metres) > NEAR) throw no() // not the length of this leg
-  const ms = (bytes.length - 1) * SLICE + rest; return { ms, flat: Math.round(flat / ms * 1e5) }
+  const ms = (bytes.length - 1) * SLICE + rest; return { ms, far, worth, flat: Math.round(flat / ms * 1e5) }
 }
 
 // The next step. Each one can be taken once. If the answer got lost on the way back, handing in exactly the same thing again
@@ -109,7 +110,8 @@ async function step(env, me, b) {
   if (now - t.began > KEEP) throw new Say('This ride began too long ago to count.', 403)
   if (!stops?.[t.leg + 1] || !BIKES[t.bike]) throw new Say('This road has changed since the ride began.', 403)
   if (!Number.isInteger(b.held) || (!leg && !(count(b.lost, DAY) && b.lost && count(b.fell, 9999)))) throw new Say('That ride could not be checked.', 403)
-  const { ms, flat } = leg ? ridden(b, BIKES[t.bike].mph, stops[t.leg + 1].s - stops[t.leg].s) : { ms: b.lost }, total = t.ms + ms, passed = now - t.began, gone = now - t.made
+  const { ms, flat, far } = leg ? ridden(b, BIKES[t.bike].mph) : { ms: b.lost }, total = t.ms + ms, passed = now - t.began, gone = now - t.made
+  if (leg && Math.abs(far - (stops[t.leg + 1].s - stops[t.leg].s)) > NEAR) throw no() // not the length of this leg
   if (total > passed + 2000) throw wait(total - passed - 2000) // nobody can have ridden for longer than it has been
   if (!(gone - b.held < 30000 + gone / 1000)) throw Object.assign(new Say('This phone\u2019s clock ran slow, so the ride can\u2019t count.', 429), { more: { wait: 1000, slow: true } }) // slowing the phone's clock slows the traffic too. The phone may ask again, in case it was only the message that was slow
   const p = b.plate ? check(b.plate, now, env.RUDE || '') : {}
@@ -141,19 +143,42 @@ async function step(env, me, b) {
   const { rows, me: mine } = await fastest(env, t.road, 'all', p.plate); return { done: true, ms: total, best: mine.ms, place: mine.place, better: mine.ride === t.ride, rows }
 }
 
-// The ten fastest, then the riders either side of you. Whoever set a time first stays ahead of anyone who matches it.
-async function fastest(env, road, when, plate) {
-  if (!Object.hasOwn(ROADS, String(road))) throw new Say('Not understood.')
-  const week = when === 'week' ? monday(Date.now()) : 'all', from = 'FROM road_times WHERE road = ?1 AND week = ?2', q = (sql, ...a) => env.DB.prepare(sql).bind(road, week, ...a)
-  const list = (await q(`SELECT plate, bike, ms, at, ride ${from} ORDER BY ms, at, plate LIMIT 10`).all()).results.map((r, i) => ({ place: i + 1, ...r })); let me = list.find(r => r.plate === plate)
-  if (plate && !me && (me = await q(`SELECT plate, bike, ms, at, ride ${from} AND plate = ?3`, plate).first())) me = { place: (await q(`SELECT COUNT(*) AS n ${from} AND (ms, at, plate) < (?3, ?4, ?5)`, me.ms, me.at, plate).first()).n + 1, ...me }
+// The ten best, then the riders either side of you: the fastest times, or the high scores. Whoever got there first stays ahead of anyone who matches it.
+// `by` is what each table is put in order of, smallest first, so for points it is the points taken from nought.
+const TABLES = { time: { name: 'road_times', by: 'ms', what: 'ms' }, high: { name: 'road_scores', by: '-points', what: 'points' } }
+async function fastest(env, road, when, plate, kind = 'time') {
+  if (!Object.hasOwn(ROADS, String(road)) || !Object.hasOwn(TABLES, String(kind))) throw new Say('Not understood.')
+  const { name, by, what } = TABLES[kind], week = when === 'week' ? monday(Date.now()) : 'all', from = `FROM ${name} WHERE road = ?1 AND week = ?2`, cols = `plate, bike, ${what}, at, ride, ${by} AS rank`, q = (sql, ...a) => env.DB.prepare(sql).bind(road, week, ...a)
+  const list = (await q(`SELECT ${cols} ${from} ORDER BY ${by}, at, plate LIMIT 10`).all()).results.map((r, i) => ({ place: i + 1, ...r })); let me = list.find(r => r.plate === plate)
+  if (plate && !me && (me = await q(`SELECT ${cols} ${from} AND plate = ?3`, plate).first())) me = { place: (await q(`SELECT COUNT(*) AS n ${from} AND (${by}, at, plate) < (?3, ?4, ?5)`, me.rank, me.at, plate).first()).n + 1, ...me }
   if (me?.place > 9) {
-    const next = async (side, order, place) => { const r = await q(`SELECT plate, bike, ms, at ${from} AND (ms, at, plate) ${side} (?3, ?4, ?5) ORDER BY ms ${order}, at ${order}, plate ${order} LIMIT 1`, me.ms, me.at, plate).first(); if (r) list.push({ place, ...r }) }
+    const next = async (side, order, place) => { const r = await q(`SELECT ${cols} ${from} AND (${by}, at, plate) ${side} (?3, ?4, ?5) ORDER BY ${by} ${order}, at ${order}, plate ${order} LIMIT 1`, me.rank, me.at, plate).first(); if (r) list.push({ place, ...r }) }
     if (me.place > 11) await next('<', 'DESC', me.place - 1)
     if (me.place > 10) list.push(me)
     await next('>', 'ASC', me.place + 1)
   }
-  return { me, rows: list.map(({ place, plate: p, bike, ms }) => ({ place, plate: p, bike, ms, ...(p === plate ? { me: true } : {}) })) }
+  return { me, rows: list.map(({ place, plate: p, bike, [what]: v }) => ({ place, plate: p, bike, [what]: v, ...(p === plate ? { me: true } : {}) })) }
+}
+
+/* ---------- high scores: one go, as far as you can get ---------- */
+// The ticket says which road and bike it is for and when the ride began, and is signed along with the rider's key. It comes with the
+// scores there are to beat, highest first, so the game can show who is next.
+async function go(env, me, b) {
+  if (!Object.hasOwn(ROADS, String(b.road)) || !Object.hasOwn(BIKES, String(b.bike))) throw new Say('Not understood.')
+  const text = [hex(crypto.getRandomValues(new Uint8Array(8))), b.road, b.bike, Date.now()].join('.'), top = await env.DB.prepare("SELECT plate, points FROM road_scores WHERE road = ?1 AND week = 'all' ORDER BY -points, at, plate LIMIT 100").bind(b.road).all()
+  return { ticket: `${text}.${await sign(env, `roads high|${me}|${text}`)}`, rows: top.results }
+}
+// Distance and speed are added up again here from the speed trace. Close passes can't be, but there is only so much traffic to pass.
+async function scored(env, me, b) {
+  const all = String(b.ticket || ''), cut = all.lastIndexOf('.'), text = all.slice(0, cut), [ride, road, bike, began] = text.split('.'), now = Date.now()
+  if (!same(await sign(env, `roads high|${me}|${text}`), all.slice(cut + 1)) || !ROADS[road] || !BIKES[bike]) throw no(); if (now - began > DAY) throw new Say('That ride was too long ago to go on the ranking.', 403)
+  const r = ridden(b, BIKES[bike].mph); if (r.ms > now - began + 2000 || r.far > ROADS[road].stops.at(-1).s + 200 || !count(b.points, 1e8) || !count(b.close, 1e5) || b.close > r.far / 30 + 5 || b.points > r.worth * 1.03 + 100 + b.close * 750) throw no()
+  const p = check(b.plate, now, env.RUDE || ''), own = p.plate && await env.DB.prepare('SELECT owner FROM road_plates WHERE plate = ?1').bind(p.plate).first(); if (own?.owner !== me) throw new Say('Choose a plate for this ride.', 403, 'plate')
+  const best = week => env.DB.prepare(`INSERT INTO road_scores (road, week, plate, bike, points, metres, at, ride) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+    ON CONFLICT (road, week, plate) DO UPDATE SET bike = excluded.bike, points = excluded.points, metres = excluded.metres, at = excluded.at, ride = excluded.ride WHERE excluded.points > road_scores.points`).bind(road, week, p.plate, bike, b.points, r.far, now, ride)
+  try { await env.DB.batch([env.DB.prepare('INSERT INTO used (ticket, at) VALUES (?1, ?2)').bind(ride, now), best('all'), best(monday(now))]) } catch (e) { if (!/UNIQUE|constraint/i.test(e.message)) throw e } // handed in twice, because the first answer got lost. It only counts once
+  if (Math.random() < .02) await env.DB.batch([env.DB.prepare("DELETE FROM road_scores WHERE week <> 'all' AND week < ?1").bind(monday(now - 8 * DAY)), env.DB.prepare('DELETE FROM used WHERE at < ?1').bind(now - DAY - HOUR)])
+  const { rows, me: mine } = await fastest(env, road, 'all', p.plate, 'high'); return { points: b.points, best: mine.points, place: mine.place, better: mine.ride === ride, rows }
 }
 
 /* ---------- who owns which plate ---------- */
@@ -198,18 +223,18 @@ async function bring(env, me, b, req) {
 }
 async function giveUp(env, me, b) { // the plate and all its times go. Its rides only forget the plate, or their tickets could be used again
   const plate = String(b.plate); if ((await owner(env, plate))?.owner !== me) throw new Say('That plate isn\u2019t on this phone.', 403, 'plate')
-  await env.DB.batch(['DELETE FROM road_plates WHERE plate = ?1', 'DELETE FROM road_times WHERE plate = ?1', 'UPDATE road_rides SET plate = NULL WHERE plate = ?1'].map(q => env.DB.prepare(q).bind(plate))); return { plate }
+  await env.DB.batch(['DELETE FROM road_plates WHERE plate = ?1', 'DELETE FROM road_times WHERE plate = ?1', 'DELETE FROM road_scores WHERE plate = ?1', 'UPDATE road_rides SET plate = NULL WHERE plate = ?1'].map(q => env.DB.prepare(q).bind(plate))); return { plate }
 }
 const holding = async (env, me) => ({ plates: (await env.DB.prepare('SELECT plate FROM road_plates WHERE owner = ?1').bind(me).all()).results.map(r => r.plate) })
 
 async function roads(req, env, what, ours, u) {
   const from = req.headers.get('CF-Connecting-IP') || 'none'; if (env.LIMIT && !(await env.LIMIT.limit({ key: 'roads ' + from })).success) throw new Say('Too many tries. Wait a minute.', 429)
-  if (req.method === 'GET' && what === 'top') return { rows: (await fastest(env, u.searchParams.get('road'), u.searchParams.get('when'))).rows }
+  if (req.method === 'GET' && what === 'top') return { rows: (await fastest(env, u.searchParams.get('road'), u.searchParams.get('when'), '', u.searchParams.get('kind') || 'time')).rows }
   if (req.method !== 'POST' || !ours) throw new Say('Not found.', 404)
   const text = await req.text(); if (text.length > 24000) throw new Say('Too long.', 413); let b; try { b = JSON.parse(text) } catch { throw new Say('Not understood.') } if (!b || !/^[0-9a-f]{32}$/.test(b.key)) throw new Say('Not understood.')
   const me = (await sha('roads key ' + b.key)).slice(0, 32)
-  if (what === 'top') return { rows: (await fastest(env, b.road, b.when, b.plate ? String(b.plate) : '')).rows }
-  if (what === 'start') return depart(env, me, b); if (what === 'step') return step(env, me, b); if (what === 'claim') return claim(env, me, b, req)
+  if (what === 'top') return { rows: (await fastest(env, b.road, b.when, b.plate ? String(b.plate) : '', b.kind || 'time')).rows }
+  if (what === 'start') return depart(env, me, b); if (what === 'step') return step(env, me, b); if (what === 'go') return go(env, me, b); if (what === 'score') return scored(env, me, b); if (what === 'claim') return claim(env, me, b, req)
   if (what === 'bring') return bring(env, me, b, req); if (what === 'giveup') return giveUp(env, me, b); if (what === 'plates') return holding(env, me); throw new Say('Not found.', 404)
 }
 

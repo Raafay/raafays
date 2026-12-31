@@ -1,4 +1,4 @@
-// The screens for plates and the ranking: typing in a plate, choosing whose plate to ride under, and the fastest times.
+// The screens for plates and the ranking: typing in a plate, choosing whose plate to ride under, the high scores and the fastest times.
 // Each is one function that opens a dialog. What it gives back can be awaited, and comes when the dialog closes. Styles are in plates.css.
 import { check, face, plate } from './plates.js'
 import { ROADS, BIKES } from './stops.js'
@@ -86,7 +86,7 @@ export async function platesScreen() {
       }))
     }
     function details(p) {
-      const el = h('div', { className: 'pl-more' }), give = h('button', { className: 'pl-small', type: 'button', onclick: () => el.replaceChildren(h('p', {}, 'Its times come off the ranking, and anyone can claim it.'), h('p', { className: 'pl-pair' },
+      const el = h('div', { className: 'pl-more' }), give = h('button', { className: 'pl-small', type: 'button', onclick: () => el.replaceChildren(h('p', {}, 'Its scores and times come off the ranking, and anyone can claim it.'), h('p', { className: 'pl-pair' },
         h('button', { className: 'pl-small', type: 'button', onclick: async () => { try { await scores.giveUp(p); shown = null; if (scores.plates().length) fill(); else close(null) } catch (e) { hint.textContent = e.say } } }, 'Give it up'), h('button', { className: 'pl-small', type: 'button', onclick: fill }, 'Keep it'))) }, 'Give it up')
       const swap = h('button', { className: 'pl-small', type: 'button', onclick: async () => { try { await scores.newCode(p); fill() } catch (e) { hint.textContent = e.say } } }, 'New code')
       el.append(codeCard(p, 'To move this plate to another phone, type this code there. It works once. Keep it private.'), h('p', { className: 'pl-pair' }, swap, give)); return el
@@ -102,23 +102,24 @@ const line = text => h('p', { className: 'pl-line' }, text)
 export const miles = road => { const m = ROADS[road].stops.at(-1).s / 1609.344; return m < 30 ? m.toFixed(1) : String(Math.round(m)) }
 const way = road => { const s = ROADS[road].stops, a = s[0].name, b = s.at(-1).name; return a === b ? `One lap from ${a}` : `${a} to ${b}` }
 
-// The table itself, as a road sign: green for an A road, blue for a motorway. Also for the results screen: board(result.rows, 'm62').
+// The table itself, as a road sign: green for an A road, blue for a motorway. The rows have either times or points. Also for the results screen: board(result.rows, 'm62').
 export function board(rows, road, empty = 'No one has finished this road yet. Be the first.', bare) { // bare: without the name of the road at the top
   const list = h('ol'); let was = 0
   for (const r of rows || []) {
     if (r.place > was + 1 && was) list.append(h('li', { className: 'gap', role: 'presentation' })); was = r.place
-    list.append(h('li', { className: r.me ? 'me' : '' }, h('span', { className: 'place' }, String(r.place)), plate(r.plate, { small: true }), h('span', { className: 'time' }, h('b', {}, scores.clock(r.ms)), h('small', {}, BIKES[r.bike]?.name || ''))))
+    list.append(h('li', { className: r.me ? 'me' : '' }, h('span', { className: 'place' }, String(r.place)), plate(r.plate, { small: true }), h('span', { className: 'time' }, h('b', {}, r.points != null ? r.points.toLocaleString('en-GB') : scores.clock(r.ms)), h('small', {}, BIKES[r.bike]?.name || ''))))
   }
   return h('div', { className: `pl-board ${ROADS[road].label[0] === 'M' ? 'blue' : 'green'}` }, bare ? '' : h('p', { className: 'pl-way' }, h('span', {}, way(road)), h('span', { 'aria-label': `${miles(road)} miles` }, `${miles(road)} m`)), rows?.length ? list : line(empty))
 }
 
-export const rankingScreen = (road = scores.mine.lookedAt || 'a406') => open('pl-ranking', 'Ranking', box => {
-  let when = 'all', turn = 0; const hold = h('div', { className: 'pl-hold' })
+export const rankingScreen = (road = scores.mine.lookedAt || 'a406', kind = 'high') => open('pl-ranking', 'Ranking', box => {
+  let when = 'all', turn = 0; const hold = h('div', { className: 'pl-hold' }), NONE = { high: ['No one has a score on this road yet. Be the first.', 'No one has scored on this road this week.'], time: ['No one has finished this road yet. Be the first.', 'No one has finished this road this week.'] }
+  const kinds = [['high', 'High score'], ['time', 'Time trial']].map(([k, t]) => h('button', { type: 'button', onclick: () => { kind = k; show(road, when) } }, t))
   const tabs = Object.entries(ROADS).map(([id, r]) => h('button', { className: `pl-tab ${r.label[0] === 'M' ? 'blue' : 'green'}`, type: 'button', onclick: () => show(id, when) }, r.label)), whens = [['all', 'All time'], ['week', 'This week']].map(([w, t]) => h('button', { type: 'button', onclick: () => show(road, w) }, t))
   async function show(id, w) {
-    const mine = ++turn; road = id; when = w; scores.keep({ lookedAt: id }); Object.keys(ROADS).forEach((k, i) => tabs[i].setAttribute('aria-pressed', String(k === id))); whens.forEach((b, i) => b.setAttribute('aria-pressed', String((i ? 'week' : 'all') === w)))
+    const mine = ++turn; road = id; when = w; scores.keep({ lookedAt: id }); Object.keys(ROADS).forEach((k, i) => tabs[i].setAttribute('aria-pressed', String(k === id))); whens.forEach((b, i) => b.setAttribute('aria-pressed', String((i ? 'week' : 'all') === w))); kinds.forEach((b, i) => b.setAttribute('aria-pressed', String((i ? 'time' : 'high') === kind)))
     const slow = setTimeout(() => { if (mine === turn) hold.replaceChildren(board(null, id, 'Loading')) }, hold.children.length ? 350 : 0)
-    try { const { rows } = await scores.table(id, w); if (mine === turn) hold.replaceChildren(board(rows, id, w === 'week' ? 'No one has finished this road this week.' : undefined)) } catch (e) { if (mine === turn) hold.replaceChildren(board(null, id, e.say)) } finally { clearTimeout(slow) }
+    try { const { rows } = await scores.table(id, w, kind); if (mine === turn) hold.replaceChildren(board(rows, id, NONE[kind][w === 'week' ? 1 : 0])) } catch (e) { if (mine === turn) hold.replaceChildren(board(null, id, e.say)) } finally { clearTimeout(slow) }
   }
-  box.append(h('div', { className: 'pl-tabs', role: 'group', 'aria-label': 'Road' }, tabs), h('div', { className: 'pl-when', role: 'group', 'aria-label': 'Which times' }, whens), hold); show(road, when)
+  box.append(h('div', { className: 'pl-tabs', role: 'group', 'aria-label': 'Road' }, tabs), h('div', { className: 'pl-when', role: 'group', 'aria-label': 'Kind of ride' }, kinds), h('div', { className: 'pl-when', role: 'group', 'aria-label': 'Since when' }, whens), hold); show(road, when)
 })
