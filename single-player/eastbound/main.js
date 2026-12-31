@@ -2,7 +2,7 @@
 import { Engine } from './engine.js'
 import { Road } from './road.js'
 import { furnish, flags } from './signage.js'
-import { Rider, BIKES } from './rider.js'
+import { Rider, BIKES, startAt } from './rider.js'
 import { MPH } from './traffic.js'
 import { Sound, prepare } from './sound.js'
 import { sky } from './daylight.js'
@@ -282,7 +282,7 @@ function start(over = false) {
 }
 function begin(o) { // o: where to be and how fast, when it isn't simply the start
   sound.on = !memory.mute; sound.start(); sound.wake(); sound.closed?.(false); sound.fade(sound.on ? .85 : 0); tilt.zero = null; tilt.now = 0
-  const s = o?.s ?? run.from.s + 4, w = road.at(s, {}); if (!crew) flags(road, ...mode === 'time' && way ? [way.from.s + 50, way.to.s] : []); ready(mode === 'easy'); rider.auto = false; rider.easy = mode === 'easy'; rider.manual = memory.gears === 'manual' && !rider.easy; rider.reset(s, { bike: BIKES[run.bike], v: o?.v ?? (rider.easy ? w.limit * MPH * .9 : run.leg ? 22 : 14) }); if (!rider.easy && !crew) Object.assign(rider, { led: LED, set: rider.v }); idle = 9; called = s; warned = -1e9; bars = 0; live.open(road, mode === 'high' ? null : way?.to); live.mates = null; rider.x = rider.aim = o?.x ?? w.right - w.lw * (rider.easy ? Math.max(0, w.lanes - 2) + .5 : w.lanes - .5); engine.traffic.reset(s); road.send(engine.table.data, s)
+  const s = o?.s ?? run.from.s + 4, w = road.at(s, {}); if (!crew) flags(road, ...mode === 'time' && way ? [way.from.s + 50, way.to.s] : []); ready(mode === 'easy'); rider.auto = false; rider.easy = mode === 'easy'; rider.manual = memory.gears === 'manual' && !rider.easy; rider.reset(s, { bike: BIKES[run.bike], v: o?.v ?? (rider.easy ? w.limit * MPH * .9 : run.leg ? 22 : 14) }); if (!rider.easy && !crew) Object.assign(rider, { led: LED, set: rider.v }); idle = 9; called = s; warned = -1e9; bars = 0; live.open(road, mode === 'high' ? null : way?.to); live.mates = null; rider.x = rider.aim = o?.x ?? startAt(w, rider.easy); engine.traffic.reset(s); road.send(engine.table.data, s)
   film.clear(); $('#replay').hidden = true; $('#view').style.opacity = 1; watched = s; nextJ = road.junctions.findIndex(j => j.s > s); if (nextJ < 0) nextJ = 1e9; clockNow = Math.max(clockNow, 1); frozen = held = false; letGo(); keys.clear(); seated(); shownTime = shownLeft = shownDial = ''; shownTimes = 1; $('#lens').hidden = !engine.dressed; mapped(); $('#times').textContent = ''; $('#next').hidden = $('#place').hidden = $('#rejoin').hidden = true; if (mode === 'high') { prey = hunt.next(0); quarry() } hud(); $('#say').textContent = ''; $('#over').hidden = $('#pause').hidden = true; go('ride'); document.activeElement?.blur()
   const told = mode === 'easy' ? 'eased' : 'alone'; if (!memory[told]) setTimeout(() => at === 'ride' && say(guide(), 'long'), crew ? 1500 : 500); keep({ rode: (memory.rode || 0) + 1, [told]: true }); awake()
 }
