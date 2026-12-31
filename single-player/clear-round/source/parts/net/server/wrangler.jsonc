@@ -1,0 +1,16 @@
+{
+  // The server behind Clear Round (raafays.com/single-player/clear-round): rides with friends, and the ranking.
+  // SECRET (signs the tickets) and RUDE (names it won't take) are set in Cloudflare and kept there on every deploy, so they are not written here.
+  // To update it after changing anything here or in ../src, run from this folder:  npx wrangler deploy --keep-vars
+  "name": "raafays-clear-round",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  // Only problems are written down. Without the second line every message from every phone would be, with its address.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
+  "durable_objects": { "bindings": [{ "name": "RIDE", "class_name": "Ride" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Ride"] }],
+  "d1_databases": [{ "binding": "DB", "database_name": "raafays-clear-round", "database_id": "a685f114-eea8-49dd-a98a-20266c8f1e94" }],
+  "version_metadata": { "binding": "VERSION" }, // so that what it has worked out about the courses is worked out again after every change
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "620027", "simple": { "limit": 150, "period": 60 } }]
+}

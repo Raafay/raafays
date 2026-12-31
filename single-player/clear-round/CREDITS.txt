@@ -1,0 +1,164 @@
+CLEAR ROUND
+raafays.com/single-player/clear-round
+
+A showjumping game made for raafays.com. The program, the riding, the course designer, the fences, the showground, the saddles and tack,
+the trees, walls, sheep and hills were made for this game. The showground, the riders and the horses are invented.
+The scoring follows the Accumulator in the 2027 jumping rules of the sport's international federation, which has no part in this game.
+
+THE HORSE
+This work is based on "1801005 - Ping Pong" (https://sketchfab.com/3d-models/1801005-ping-pong-f753ec2a20c24063ac0b9bccd04329b2)
+by Arty Lobster (https://sketchfab.com/artylobster), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Changes: mane and tail taken off and made again, skin mended and mirrored, made lighter, recoloured, given a skeleton, eyes, horn and coats.
+The horses waiting by the ring come from the same sculpt.
+
+HOW IT MOVES
+The angles and timing of the walk, the trot and part of the gallop were measured from "Horse Walk", "Horse Trot" and "Horse Run Cycle On Place"
+by Amitesh Nandan (https://sketchfab.com/creatureanimator), licensed under CC BY 4.0. The models themselves are not used.
+
+THE RIDER AND THE CROWD
+MakeHuman base mesh, faces, bodies, clothes and hair (http://www.makehumancommunity.org), CC0.
+Jacket, shirt and tie: "Female Suit 2" by Margaret Toigo, CC0. All taken in, recoloured and reshaped.
+
+SKY, SAND, GRASS, STONE AND WOOD
+Poly Haven (https://polyhaven.com), CC0: Kloppenheim 06 and Sunflowers skies by Greg Zaal, Jarod Guest and Sergej Majboroda; Broken Wall, Castle Wall
+Varriation, Castle Wall Slates, Grey Roof Tiles 02, Rough Wood, Bark Brown 02 and Brown Mud Leaves 01 by Rob Tuytel; Leafy Grass by Charlotte Baglioni; Playground Sand.
+ambientCG by Lennart Demes (https://ambientcg.com), CC0: painted wood, wood, planks, bark, fabric, corrugated steel, grass, ground, asphalt and gravel.
+
+LEAVES
+Oak, ash and spruce sprigs from EZ-Tree by Daniel Greenheck (https://github.com/dgreenheck/ez-tree), MIT licence.
+Copyright (c) 2024 Daniel Greenheck
+
+LETTERS
+Besley by Owen Earl and Libre Franklin by Impallari Type, SIL Open Font Licence 1.1 (https://openfontlicense.org).
+The boards and signs in the ring are lettered with Cabin by Pablo Impallari, SIL Open Font Licence 1.1.
+
+THE PROGRAM
+three.js (https://threejs.org), MIT licence. Copyright (c) 2010-2026 three.js authors
+meshoptimizer (https://github.com/zeux/meshoptimizer), MIT licence. Copyright (c) 2016-2026 Arseny Kapoulkine
+Names it won't take come partly from the List of Dirty, Naughty, Obscene, and Otherwise Bad Words (LDNOOBW, https://github.com/LDNOOBW), CC BY 4.0.
+
+The MIT licence, for the parts above that use it:
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to
+the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of
+the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+SOUND
+Real recordings from Freesound (https://freesound.org), by way of the FSD50K set by Eduardo Fonseca, Xavier Favory, Jordi Pons, Frederic Font and
+Xavier Serra, CC BY 4.0 (https://zenodo.org/record/4060432). They were cut into single sounds, cleaned, evened out and laid together.
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/    CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+
+hooves.mp3: the feet. Single footfalls cut out, the hiss behind them taken away, their balance nudged, their level evened. In the game two or three are laid together. The person's footsteps in water are played lower and slower, for a heavier animal.
+- "Paardengetrappel.001(13).wav" by kupper, https://freesound.org/s/23500/, CC0 1.0
+- "20070918.galloping.horse.wav" by dobroide, https://freesound.org/s/41180/, CC BY 3.0
+- "footstepswetgrass.WAV" by stomachache, https://freesound.org/s/48248/, CC0 1.0
+- "Footsteps-Stairs-Wooden-Hollow-08.wav" by D W, https://freesound.org/s/152785/, CC BY 3.0
+- "Running through grass" by Slave2theLight, https://freesound.org/s/157037/, CC BY 3.0
+- "Horse Clip Clopping Downhill (stereo)" by swiftoid, https://freesound.org/s/182504/, CC0 1.0
+- "Caball galop passa i frena.wav" by Crater RF, https://freesound.org/s/189737/, CC BY 3.0
+- "Footsteps_Water_Light_002.wav" by duckduckpony, https://freesound.org/s/204013/, CC BY 3.0
+- "Footsteps_Water_Light_001.wav" by duckduckpony, https://freesound.org/s/204014/, CC BY 3.0
+- "Footsteps_Water_Light_004.wav" by duckduckpony, https://freesound.org/s/204017/, CC BY 3.0
+- "Footsteps_Water_Light_003_9624.wav" by duckduckpony, https://freesound.org/s/204018/, CC BY 3.0
+- "Footsteps_Water_Light_005.wav" by duckduckpony, https://freesound.org/s/204032/, CC BY 3.0
+- "Footsteps_Water_Light_006.wav" by duckduckpony, https://freesound.org/s/204033/, CC BY 3.0
+- "Footsteps_Water_Light_007.wav" by duckduckpony, https://freesound.org/s/204034/, CC BY 3.0
+- "Footsteps_Water_Light_008.wav" by duckduckpony, https://freesound.org/s/204035/, CC BY 3.0
+- "Cabalgando.wav" by nmarciniegasm, https://freesound.org/s/237309/, CC0 1.0
+- "Footsteps_In_Sand 01.wav" by n_audioman, https://freesound.org/s/321841/, CC BY 3.0
+- "Footsteps_In_Dirt 02.wav" by n_audioman, https://freesound.org/s/321848/, CC BY 3.0
+- "Horse Running By In Dirt 02.WAV" by n_audioman, https://freesound.org/s/321941/, CC BY 3.0
+- "Horse_Spinning_In_Dirt 08.WAV" by n_audioman, https://freesound.org/s/321974/, CC BY 3.0
+- "Horse_Spinning_In_Dirt 07.wav" by n_audioman, https://freesound.org/s/321975/, CC BY 3.0
+- "Horse walk with shoes" by saeho90, https://freesound.org/s/345656/, CC0 1.0
+- "Footsteps_6_Dirt_shoe.wav" by monte32, https://freesound.org/s/353799/, CC0 1.0
+- "Running in forest/grass.MP3" by SoundsForHim, https://freesound.org/s/395564/, CC0 1.0
+- "Footsteps_Dirt_02.wav" by IPaddeh, https://freesound.org/s/422854/, CC0 1.0
+
+fence.mp3: poles, planks, blocks, splashes, bell, marimba. Single knocks, clatters and splashes cut out and evened. Most are layered with the worked-out ring of a 3.5 m pole. The bells are only trimmed. The marimba notes are moved up and down to make a scale.
+- "20070918.galloping.horse.wav" by dobroide, https://freesound.org/s/41180/, CC BY 3.0
+- "Ploppy_1.wav" by digifishmusic, https://freesound.org/s/53684/, CC BY 3.0
+- "wood_hit.wav" by j1987, https://freesound.org/s/79391/, CC0 1.0
+- "Ringing a Hand Bell.wav" by Tewkesound, https://freesound.org/s/140150/, CC BY 3.0
+- "Water splash 6.wav" by Adam_N, https://freesound.org/s/164595/, CC0 1.0
+- "Hit on wood - 5" by Aiwha, https://freesound.org/s/190025/, CC BY 3.0
+- "Hits on wood" by Aiwha, https://freesound.org/s/190027/, CC BY 3.0
+- "Footsteps_In_Sand 01.wav" by n_audioman, https://freesound.org/s/321841/, CC BY 3.0
+- "Footsteps_In_Dirt 02.wav" by n_audioman, https://freesound.org/s/321848/, CC BY 3.0
+- "Hollow_Thuds_Many.wav" by mickyman5000, https://freesound.org/s/340567/, CC0 1.0
+- "Body fall_04.wav" by Adam_N, https://freesound.org/s/346692/, CC0 1.0
+- "Clatter wood_04.wav" by Adam_N, https://freesound.org/s/349263/, CC0 1.0
+- "Clatter wood_03.wav" by Adam_N, https://freesound.org/s/349264/, CC0 1.0
+- "Clatter wood_02.wav" by Adam_N, https://freesound.org/s/349265/, CC0 1.0
+- "Clatter wood_01.wav" by Adam_N, https://freesound.org/s/349266/, CC0 1.0
+- "Clatter wood_08.wav" by Adam_N, https://freesound.org/s/349267/, CC0 1.0
+- "Clatter wood_07.wav" by Adam_N, https://freesound.org/s/349268/, CC0 1.0
+- "Clatter wood_06.wav" by Adam_N, https://freesound.org/s/349269/, CC0 1.0
+- "Clatter wood_05.wav" by Adam_N, https://freesound.org/s/349270/, CC0 1.0
+- "Clatter wood_10.wav" by Adam_N, https://freesound.org/s/349271/, CC0 1.0
+- "Clatter wood_09.wav" by Adam_N, https://freesound.org/s/349272/, CC0 1.0
+- "Ship Bell Single Ring" by Sojan, https://freesound.org/s/353233/, CC0 1.0
+- "Marimba - B5 (Marimba_hit_Outrigger_B4_loud_01.wav)" by Samulis, https://freesound.org/s/373578/, CC0 1.0
+- "Marimba - C5 (Marimba_hit_Outrigger_C4_loud_01.wav)" by Samulis, https://freesound.org/s/373580/, CC0 1.0
+- "Marimba - E#4 (Marimba_hit_Outrigger_F3_loud_01.wav)" by Samulis, https://freesound.org/s/373583/, CC0 1.0
+- "Marimba - F#5 (Marimba_hit_Outrigger_G4_loud_01.wav)" by Samulis, https://freesound.org/s/373586/, CC0 1.0
+- "Water splash" by nilbul, https://freesound.org/s/404829/, CC0 1.0
+- "Grassy thud" by Coolshows101sound, https://freesound.org/s/412125/, CC BY 3.0
+
+crowd.mp3: the people. Trimmed, laid over one another, softened as if heard across a field, two groans slid down in pitch. The murmur is two crowds mixed and joined into a loop.
+- "Crowd Talking.wav" by barrigan, https://freesound.org/s/60688/, CC BY 3.0
+- "aww.wav" by phmiller42, https://freesound.org/s/124996/, CC0 1.0
+- "Audience_Gasping" by unchaz, https://freesound.org/s/150964/, CC BY 3.0
+- "People  02.wav" by VKProduktion, https://freesound.org/s/244947/, CC0 1.0
+- "BerlinGameScene.com Crowd Cheer 3" by BerlinGameScene, https://freesound.org/s/267247/, CC0 1.0
+- "BerlinGameScene.com Crowd Cheer 2" by BerlinGameScene, https://freesound.org/s/267248/, CC0 1.0
+- "Crowd gasp.wav" by Adam_N, https://freesound.org/s/324895/, CC0 1.0
+- "Group of people - Cheering - Outside - 04.wav" by Sirderf, https://freesound.org/s/332300/, CC BY 3.0
+- "Group of people - Screaming Yeaaaah - Outside - 02.wav" by Sirderf, https://freesound.org/s/332316/, CC BY 3.0
+- "Gasp 4.wav" by jayfrosting, https://freesound.org/s/333396/, CC0 1.0
+- "Gasp 2 with wonder.wav" by jayfrosting, https://freesound.org/s/333398/, CC0 1.0
+- "Gasp 5.wav" by jayfrosting, https://freesound.org/s/333402/, CC0 1.0
+- "Gasp 1 with surprise.wav" by jayfrosting, https://freesound.org/s/333412/, CC0 1.0
+- "Woo 3.wav" by jayfrosting, https://freesound.org/s/333420/, CC0 1.0
+- "Crowd cheering at parade" by SoundsAreGr8, https://freesound.org/s/340965/, CC0 1.0
+- "Light Applause" by ojosdedurazno, https://freesound.org/s/391326/, CC0 1.0
+- "Medium Crowd Clapping 4" by jentlemen, https://freesound.org/s/432327/, CC0 1.0
+- "Medium Crowd Clapping 2" by jentlemen, https://freesound.org/s/432329/, CC0 1.0
+- "Medium Crowd Clapping 1" by jentlemen, https://freesound.org/s/432330/, CC0 1.0
+
+horse.mp3: breath, voice, leather, buckles. Single breaths, snorts, whinnies, creaks and jingles cut out, evened, some with their low rumble turned down.
+- "horse snort 2.wav" by ERH, https://freesound.org/s/32043/, CC BY 3.0
+- "Effect-LeatherSqueak-003.wav" by D W, https://freesound.org/s/145032/, CC BY 3.0
+- "Effect-LeatherSqueak-001.wav" by D W, https://freesound.org/s/145034/, CC BY 3.0
+- "Horse_Whinny.wav" by foxen10, https://freesound.org/s/149024/, CC0 1.0
+- "Metal_BeltBuckle_Jingle_003.wav" by duckduckpony, https://freesound.org/s/204045/, CC BY 3.0
+- "Horse Breathing.wav" by metaepitome, https://freesound.org/s/275388/, CC0 1.0
+- "Hevonen hörähtelee / Horse guffaws, a close sound" by YleArkisto, https://freesound.org/s/319330/, CC BY 3.0
+- "Horse Breathing CU.wav" by n_audioman, https://freesound.org/s/321849/, CC BY 3.0
+- "Horse Nicker 2.wav" by GoodListener, https://freesound.org/s/322449/, CC BY 3.0
+- "horse's whinny" by Kubuzz, https://freesound.org/s/347036/, CC0 1.0
+- "20170507_horse.snort.wav" by dobroide, https://freesound.org/s/392307/, CC BY 3.0
+- "Horse Snort.wav" by black_trillium, https://freesound.org/s/397236/, CC0 1.0
+- "Horse Whinny, Close, A.wav" by InspectorJ, https://freesound.org/s/419231/, CC BY 3.0
+
+places.mp3: birds, sheep, water, leaves. Single calls cut out with the background taken from behind them. The skylark is cut into seven phrases. Stream and leaves are made level and joined into loops.
+- "wren 1.wav" by ERH, https://freesound.org/s/31909/, CC BY 3.0
+- "Nice to meet you Chaffinch.WAV" by inchadney, https://freesound.org/s/44526/, CC BY 3.0
+- "Lapwing.wav" by juskiddink, https://freesound.org/s/72560/, CC BY 3.0
+- "Curlew .wav" by Benboncan, https://freesound.org/s/72892/, CC BY 3.0
+- "sheep 1 (C).wav" by confusion_music, https://freesound.org/s/103440/, CC BY 3.0
+- "sheep 2 (B).wav" by confusion_music, https://freesound.org/s/103441/, CC BY 3.0
+- "sheep 4 (B).wav" by confusion_music, https://freesound.org/s/103443/, CC BY 3.0
+- "woodpigeon.wav" by soundbytez, https://freesound.org/s/108776/, CC BY 3.0
+- "2012_6_14_1070_skylark.wav" by reinsamba, https://freesound.org/s/159374/, CC BY 3.0
+- "Turdus_merula_25.wav" by tinga, https://freesound.org/s/189540/, CC0 1.0
+- "Turdus_merula_31.wav" by tinga, https://freesound.org/s/189551/, CC0 1.0
+- "Bird Whistling, A.wav" by InspectorJ, https://freesound.org/s/339326/, CC BY 3.0
+- "Tree in the wind" by martin12ha, https://freesound.org/s/361120/, CC BY 3.0
+- "Bubble, murmur of small stream in Sweden, Spring (01)" by dankri2, https://freesound.org/s/394304/, CC0 1.0
+- "Sheep Baa" by emilyws, https://freesound.org/s/414541/, CC0 1.0
+- "hors bristling - crow calling 170917_1223.wav" by klankbeeld, https://freesound.org/s/417386/, CC BY 3.0

@@ -1,0 +1,11 @@
+// Horses let loose in the fields: does anything ever go wrong with the ground, the walls or the numbers?
+import { makeLand } from '../parts/country/land.js'
+import { Horse } from '../src/ride.js'
+import { dice } from '../src/track.js'
+const L = makeLand(), natural = j => { const s = Math.sin(j.heading), c = Math.cos(j.heading), at = (m, more) => ({ kind: j.kind, x: j.x + s * m, z: j.z + c * m, heading: j.heading, h: j.h, spread: j.spread, width: j.width || 3.5, both: true, ...more }); return j.kind === 'bank' ? [at(-j.spread / 2, { spread: .2 }), at(j.spread / 2 - .2, { spread: .2 })] : [at(-j.spread / 2)] }, all = L.jumps.flatMap(natural), o = {}
+let far = 0, stuck = 0, wet = 0, worst = 0, jumps = 0, inside = 0, bad = 0; const seen = {}
+for (let k = 0; k < 24; k++) {
+  const rng = dice(900 + k), h = new Horse({ ground: L.ground, surface: L.surface, blocks: L.blocks }), p = L.places[k % L.places.length]; h.free = true; h.on = (w, d) => { if (w === 'land') jumps++; if (w === 'balk' || w === 'blocked') h.in.gait = 2 }; h.put(p, 1); h.in.gait = 3; let steer = 0, near = 0, y = h.s.y, hx = h.s.x, hz = h.s.z, still = 0
+  for (let i = 0; i < 60 * 240; i++) { if (i % 90 === 0) { steer = (rng() - .5) * 1.6 * (rng() < .5 ? 0 : 1); h.in.gait = 1 + Math.floor(rng() * 4) } if (i % 24 === 0) h.targets = all.filter(f => Math.abs(f.x - h.s.x) < 45 && Math.abs(f.z - h.s.z) < 45); h.in.steer = steer; h.step(1 / 60); const s = h.s; if (![s.x, s.z, s.y, s.heading, s.speed].every(Number.isFinite)) { bad++; break } const step = Math.abs(s.y - y); if (step > worst) { worst = step; seen.step = [s.x.toFixed(1), s.z.toFixed(1), s.speed.toFixed(1), !!s.air] } y = s.y; if (!s.air && L.blocks(s.x, s.z, .3, o) && Math.hypot(o.x - s.x, o.z - s.z) > .35) { inside++; seen.inside = [s.x.toFixed(1), s.z.toFixed(1)] } if (L.surface(s.x, s.z) === 'water') wet++; far = Math.max(far, Math.abs(s.x), Math.abs(s.z)); if (i % 600 === 599) { if (Math.hypot(s.x - hx, s.z - hz) < 1.2) { stuck++; seen.stuck = [s.x.toFixed(1), s.z.toFixed(1)] } hx = s.x; hz = s.z } }
+}
+console.log('96 minutes of riding: jumps', jumps, 'furthest', far.toFixed(0), 'biggest step in height', worst.toFixed(2), 'ten seconds without getting anywhere', stuck, 'inside something', inside, 'broken numbers', bad, JSON.stringify(seen))
