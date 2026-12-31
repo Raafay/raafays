@@ -1,0 +1,12 @@
+{
+  // The lobbies behind riding Eastbound together (raafays.com/single-player/eastbound).
+  // To update it after changing worker.js, rules.js, places.js or stops.js, run from this folder:  npx wrangler deploy
+  "name": "raafays-lobby",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "observability": { "enabled": false }, // it would write a line for every message, and there are thousands of those in a race
+  "durable_objects": { "bindings": [{ "name": "LOBBY", "class_name": "Lobby" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Lobby"] }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "620019", "simple": { "limit": 240, "period": 60 } }]
+}

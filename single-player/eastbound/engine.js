@@ -19,7 +19,7 @@ function unpack(bytes) {
     wide(i16, 0); wide(i16, 1); wide(i16, 2); wide(u16, 6); wide(u16, 7); thin(i8, 8); thin(i8, 9); thin(i8, 10); for (let j = 0; j < 4; j++) thin(u8, 16 + j)
     const ix = k > 65535 ? new Uint32Array(m.i) : new Uint16Array(m.i), c = m.i; let q = 0; for (let i = 0; i < c; i++) { const z = body[at + i] | body[at + c + i] << 8 | body[at + 2 * c + i] << 16; q += z >>> 1 ^ -(z & 1); ix[i] = q }
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW)
-    out[name] = { parts: [{ loc: 0, size: 3, type: gl.SHORT, norm: true, buffer: b, stride: 20, offset: 0 }, { loc: 1, size: 3, type: gl.BYTE, norm: true, buffer: b, stride: 20, offset: 8 }, { loc: 2, size: 2, type: gl.UNSIGNED_SHORT, norm: true, buffer: b, stride: 20, offset: 12 }, { loc: 3, size: 4, type: gl.UNSIGNED_BYTE, norm: true, buffer: b, stride: 20, offset: 16 }], index: ix, lo: m.lo, sz: m.sz, solid: m.solid }
+    out[name] = { parts: [{ loc: 0, size: 3, type: gl.SHORT, norm: true, buffer: b, stride: 20, offset: 0 }, { loc: 1, size: 3, type: gl.BYTE, norm: true, buffer: b, stride: 20, offset: 8 }, { loc: 2, size: 2, type: gl.UNSIGNED_SHORT, norm: true, buffer: b, stride: 20, offset: 12 }, { loc: 3, size: 4, type: gl.UNSIGNED_BYTE, norm: true, buffer: b, stride: 20, offset: 16 }], index: ix, lo: m.lo, sz: m.sz, solid: m.solid, raw: /^(bike|rider)_/.test(name) ? v : null }
   }
   return out
 }
@@ -59,8 +59,9 @@ export class Engine {
   }
 
   // The bikes, the rider and the emergency vehicles. They are only needed after a crash, so they come once the ride has begun.
-  async extras(base) {
-    if (this.asked) return; this.asked = true; const get = async f => { const r = await fetch(base + f); if (!r.ok) throw new Error(f + ' ' + r.status); return new Uint8Array(await r.arrayBuffer()) }
+  extras(base) { return this.asked ||= this.dressing(base).catch(e => { this.asked = null; throw e }) }
+  async dressing(base) {
+    const get = async f => { const r = await fetch(base + f); if (!r.ok) throw new Error(f + ' ' + r.status); return new Uint8Array(await r.arrayBuffer()) }
     const [a, c, p] = await Promise.all([get('crash.bin'), get('crash.webp'), fetch(base + 'pose.json').then(r => r.json())]), im = new Image(); im.src = URL.createObjectURL(new Blob([c], { type: 'image/webp' })); await im.decode(); this.pics.crash = G.texture(im, { srgb: true, aniso: 8 }); URL.revokeObjectURL(im.src); Object.assign(this.models, unpack(a)); learn(p); this.dressed = true
   }
 
@@ -117,7 +118,7 @@ export class Engine {
     // bike space to world: lean, then dive, then turn
     const X = [cl, -sl, 0], Y = [sl, cl, 0], Zz = [0, 0, -1], turn = v => { const y1 = v[1] * cp - v[2] * -sp, z1 = v[2] * cp + v[1] * -sp; return [v[0] * cy - z1 * sy, y1, z1 * cy + v[0] * sy] }, [bx, by, bz] = [turn(X), turn(Y), turn(Zz)]
     const B = new Float32Array([...bx, 0, ...by, 0, ...bz, 0, st.x, st.lift, 0, 1]), at = (x, y, z) => [B[0] * x + B[4] * y + B[8] * z + B[12], B[1] * x + B[5] * y + B[9] * z + B[13], B[2] * x + B[6] * y + B[10] * z + B[14]]
-    const pos = free ? free.pos : at(EYE[0] + st.headX, EYE[1] + st.headY, EYE[2] + st.headZ), ax = free ? free.axes || G.axes(yaw, tilt, look) : G.axes(yaw * .7 + st.gaze, tilt, look), V = G.view(pos, ax), VP = G.times(G.perspective(fov, a, free ? .12 : .25, 4200), V)
+    const pos = free ? free.pos : at(EYE[0] + st.headX, EYE[1] + st.headY, EYE[2] + st.headZ), ax = free ? free.axes || G.axes(yaw, tilt, look) : G.axes(yaw * .7 + st.gaze, tilt, look), V = G.view(pos, ax), VP = this.VP = G.times(G.perspective(fov, a, free ? .12 : .25, 4200), V)
     const road = this.road, now = road.send(this.table.data, st.s); G.fill(this.table); D[SLOT.road] = now.loop; D[SLOT.road + 1] = now.past
     const night = st.night, amb = st.amb, fog = st.fog, glows = st.glows || []; D.set([...amb, night], SLOT.amb); D.set([...fog, st.haze], SLOT.fog); D.set([st.x + Math.sin(lean) * .8, .82, st.beam, st.lamps], SLOT.beam); D.set([st.rain, now.heading, Math.min(4, glows.length), now.right + now.gap / 2], SLOT.misc)
     const sun = st.sun || [0, 0, 0, 0]; D.set(sun, SLOT.sun); const gold = st.sunset || [0, 0, 0, 0]; D.set([gold[0], gold[1], gold[2], gold[3] * (1 - now.tunnel)], SLOT.sunset)
@@ -135,7 +136,7 @@ export class Engine {
     if (!free && (this.tick % (q > 1 ? 2 : 3) === 1 || st.still)) {
       const p = at(0, 1.10, .7), ra = G.axes(Math.PI + yaw, -.035, -lean * .8), pr = G.perspective(2 * Math.atan(Math.tan(.61) * T.rear.h / T.rear.w), T.rear.w / T.rear.h, .5, 1200); pr[0] *= -1
       this.into = [T.rear.w, T.rear.h]; this.setFrame(G.times(pr, G.view(p, ra)), p, 3, st); G.sendFrame(this.frame); G.into(T.rear, horizon); const th = Math.tan(.61), tv = th * T.rear.h / T.rear.w
-      this.world.draw({ pass: 3, right: ra.r.map(v => -v * th), up: ra.u.map(v => v * tv), ahead: ra.f, hills, samples: 1 }, null); this.traffic.draw(3); G.resolve(T.rear)
+      this.world.draw({ pass: 3, right: ra.r.map(v => -v * th), up: ra.u.map(v => v * tv), ahead: ra.f, hills, samples: 1 }, null); this.traffic.draw(3); this.bodies(st); G.resolve(T.rear)
     }
     // 2. what the wet road reflects: the same view with the world turned upside down
     const wetOn = st.wet > .04; if (wetOn) { this.into = [T.wet.w, T.wet.h]; this.setFrame(VP, pos, 2, st); G.sendFrame(this.frame); G.into(T.wet, horizon); this.world.draw({ ...view, pass: 2, samples: 1 }, null); this.traffic.draw(2); this.bodies(st); G.resolve(T.wet) }
@@ -163,7 +164,8 @@ export class Engine {
   // Loose things: each has a shape, and a matrix that says where it is along the road and which way up.
   bodies(st, moving) {
     const L = st.bodies; if (!L || !L.length) return; const gl = G.gl, P = this.pics, o = this.own.body, u = o.u; G.use(o, { tEnv: P.env, tNoise: P.noise, tCars: P.cars, tParts: P.parts, tCrash: P.crash || P.parts, tOwn: P.own || P.parts })
-    const late = [], put = (b, m) => { gl.uniform3fv(u.uSize, m.sz); gl.uniform3fv(u.uBase, m.lo); gl.uniformMatrix4fv(u.uAt, false, b.at); gl.uniform4f(u.uI, b.rel || 0, b.on || 0, b.dirt || 0, b.plate || 0); gl.uniform3fv(u.uPaint, b.paint || [.02, .02, .022]); gl.uniform1f(u.uKind, b.kind || 0); G.draw(m.m) }
+    let worn = null; const wear = t => { if (t === worn) return; worn = t; gl.activeTexture(gl.TEXTURE0 + o.slots.tOwn); gl.bindTexture(gl.TEXTURE_2D, (t || P.own || P.parts).tex) } // each rider's own number plate
+    const late = [], put = (b, m) => { wear(b.own || null); gl.uniform3fv(u.uSize, m.sz); gl.uniform3fv(u.uBase, m.lo); gl.uniformMatrix4fv(u.uAt, false, b.at); gl.uniform4f(u.uI, b.rel || 0, b.on || 0, b.dirt || 0, b.plate || 0); gl.uniform3fv(u.uPaint, b.paint || [.02, .02, .022]); gl.uniform1f(u.uKind, b.kind || 0); G.draw(m.m) }
     gl.uniform1f(u.uClear, 0); for (const b of L) { const m = this.shape(b.name); if (!m) continue; m.m.start = 0; m.m.count = m.solid || m.all; if (m.solid) late.push([b, m]); put(b, m) }
     if (!late.length || moving) return; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1f(u.uClear, 1); for (const [b, m] of late) { m.m.start = m.solid * (m.m.type === gl.UNSIGNED_INT ? 4 : 2); m.m.count = m.all - m.solid; put(b, m) } gl.depthMask(true); gl.disable(gl.BLEND) // the bike's screen goes on last
   }

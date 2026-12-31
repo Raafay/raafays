@@ -127,6 +127,7 @@ export function plan(R, { exact = false } = {}) {
   // Everything gathered so far, as shapes and places. Call finish() at the end of extras() and bake(Build) from shapes().
   const MOST = 720 // flat pieces in one shape, so that none has more than 1,440 triangles
   function finish(into) { if (fixes.length || extra.length) rehouse(); for (const kind of [LONG, SHORT]) for (const [i, t] of kind.all) for (let k = 0; k * MOST < t.q.length; k++) places.push({ shape: kind.name + i + '_' + k, s: t.end, x: 0, y: 0, turn: 0, follow: 0, far: kind.size + kind.far }); places.sort((a, b) => a.s - b.s); into.length = 0; into.push(...places) }
-  function bake(Build, o = {}) { for (const kind of [LONG, SHORT]) for (const [i, t] of kind.all) for (let k = 0; k * MOST < t.q.length; k++) { const b = new Build(); for (const [v, n, c, m, uv] of t.q.slice(k * MOST, (k + 1) * MOST)) b.quad(v.map(p => [p[0], p[1], p[2] - t.end]), n, c, m, uv || undefined); o[kind.name + i + '_' + k] = b.done(1) } return o }
+  // `turn` is for the way back (back.js): it is given each piece in the road's own terms and says where its corners go and which way it faces.
+  function bake(Build, o = {}, turn = (kind, end, v, n) => [v.map(p => [p[0], p[1], p[2] - end]), n]) { for (const kind of [LONG, SHORT]) for (const [i, t] of kind.all) for (let k = 0; k * MOST < t.q.length; k++) { const b = new Build(); for (const [v, n, c, m, uv] of t.q.slice(k * MOST, (k + 1) * MOST)) b.quad(...turn(kind.name, t.end, v, n), c, m, uv || undefined); o[kind.name + i + '_' + k] = b.done(1) } return o }
   return { R, places, fit, spot, heading, height, level, cross, ground, LONG, SHORT, flat, site, homes, put, wires, finish, bake }
 }

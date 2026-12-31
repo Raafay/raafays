@@ -493,6 +493,7 @@ export function shapes(Build) {
   for (const g of GROUPS.values()) for (let k = 0; k * PIECES < g.q.length; k++) { const b = new Build(); for (const [v, n, c, m, uv] of g.q.slice(k * PIECES, (k + 1) * PIECES)) b.quad(v, n, c, m, uv || undefined); out[`g_${g.name}_${k}`] = b.done(1) }
   return K.bake(Build, out)
 }
+export const strips = (Build, turn) => K.bake(Build, {}, turn) // the long pieces again, for the way back
 
 // ---------- from the open map (OpenStreetMap contributors, ODbL 1.0), in metres east and north of the start line ----------
 const DATA = {

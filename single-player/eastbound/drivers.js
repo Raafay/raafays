@@ -93,9 +93,9 @@ export class Survey {
   }
   // Real traffic counts where we have them.
   count_(road) {
-    const rows = COUNTS[road.id], J = road.junctions || []; if (!rows) return
-    const name = q => String(q).toLowerCase().replace(/^j/, ''), told = new Map(rows.split(',').map(r => { const [k, ...v] = r.split(' '); return [k, v.map(Number)] })), set = (a, b, v) => { for (let i = this.i(a); i <= this.i(b); i++) { this.busy[i] = v[0] * .0271 / this.lanes[i]; this.big[i] = v[1] / 100; this.vans[i] = v[2] / 100 } }
-    let was = -BACK, v = told.values().next().value; if (!J.some(j => told.has(name(j.ref)))) { for (const [km, w] of told) { const s = +km * 1000; if (!(s > 0)) continue; set(was, s, v); was = s; v = w } set(was, 1e9, v); return } for (const j of J) { const w = told.get(name(j.ref)); if (!w) continue; set(was, j.s, v); was = j.s; v = w } set(was, 1e9, v)
+    const rows = COUNTS[road.id]; if (!rows) return; const name = q => String(q).toLowerCase().replace(/^j/, ''), told = new Map(rows.split(',').map(r => { const [k, ...v] = r.split(' '); return [k, v.map(Number)] })), home = road.home || (s => s) // counts go by the road file, whichever way round we are riding it
+    const J = (road.junctions || []).filter(j => told.has(name(j.ref))).map(j => [home(j.s), told.get(name(j.ref))]), list = (J.length ? J : [...told].map(([km, v]) => [+km * 1000, v])).sort((a, b) => a[0] - b[0]), first = told.values().next().value
+    for (let i = 0; i < this.count; i++) { const s = home(this.at(i)) + G; let v = first; for (const q of list) if (q[0] < s && q[0] > 0) v = q[1]; else if (q[0] >= s) break; this.busy[i] = v[0] * .0271 / this.lanes[i]; this.big[i] = v[1] / 100; this.vans[i] = v[2] / 100 }
   }
   // Busier round junctions and lights, with slow ebbs and flows that always fall in the same places.
   crowds() {
@@ -132,7 +132,7 @@ export class Drivers {
   // Start afresh at s, with nothing at all on the first 200 metres.
   reset(s) {
     const road = this.road || PLAIN; if (!this.view || this.view.road !== road) this.view = new Survey(road)
-    this.all = []; this.other = []; this.events = []; this.cones = []; this.shown = null; this.live = null
+    if (this.flow) return this.flow.reset(this, s); this.all = []; this.other = []; this.events = []; this.cones = []; this.shown = null; this.live = null
     this.laid = [0, 1, 2, 3, 4, 5].map(() => s + 206 + this.rnd(0, 60)); this.laid2 = this.laid.map(() => s - 150 + this.rnd(0, 60)); this.tail = this.laid.map(() => this.rnd(20, 90)); for (const q of this.view.ons) { q.next = -1; q.newest = null }
     this.first = new Array(7).fill(null); this.last = new Array(7).fill(null); this.rear = new Array(7).fill(null); this.ahead2 = new Array(7).fill(null)
     this.nextEvent = s + this.rnd(1100, 1800); this.lastEvent = ''; this.din = 0; this.fell = -1; this.lying = []; this.seen = 1; this.was = null; this.slide = 0; this.check = 0
@@ -233,6 +233,7 @@ export class Drivers {
   // me: where the rider is, { s, x, v, live }. p: how far through the ride, 0 to 1. The road works it out if it isn't given.
   step(dt, me, p = this.progress(me.s)) {
     if (this.shown) return // a replay is showing
+    if (this.flow) { this.t += dt; this.me = me; this.mine = me.s; return this.flow.move(this, dt, me) } // riding with others: flow.js has the same traffic for everyone
     const q = Math.round(clamp(p || 0, 0, 1) * 400) / 400; if (this.calm) this.now = CALM; else if (this.now.p !== q || this.now === CALM) this.now = mood(q); const M = this.now, A = this.all, V = this.view; this.fallen(me, dt)
     this.t += dt; this.ticks++; this.mine = me.s; this.me = me
     this.seen = clamp((44 - me.v + V.pace[V.i(me.s)] * .85) / 26, 0, 1) // the slower the bike comes up on them, the more people see it and make room: 1 at 80 mph on a 40 mph road, 0 at 160
@@ -509,7 +510,7 @@ export class Drivers {
   // The rider has pressed the horn or flashed the headlight. Who notices, and what do they make of it?
   // Returns what each of them is going to do, nearest first: { id, did: 'moved' | 'sped' | 'braked' | 'ignored', side: -1 left, 1 right, 0 neither, wait: seconds until they do it }.
   signal(kind, me) {
-    const horn = kind === 'horn', V = this.view, A = this.all, out = [], seen = []; if (!me.live || this.shown) return out
+    const horn = kind === 'horn', V = this.view, A = this.all, out = [], seen = []; if (!me.live || this.shown || this.flow) return out
     this.din = Math.min(6, this.din + 1) // fades away over half a minute
     for (let i = 0; i < A.length && out.length < 6; i++) {
       const c = A[i], d = c.s - c.long / 2 - me.s, dx = c.x - me.x, off = Math.abs(dx), line = off < c.wide / 2 + .8; if (d < -c.long - 16 || d > (this.dark ? 340 : 260) || c.lane === SLIP && off > 6) continue
@@ -559,7 +560,7 @@ export class Drivers {
   steady(a, b, clear) { const V = this.view, n = V.lanes[V.i(a)]; for (let i = V.i(a); i <= V.i(b); i++) if (V.lanes[i] !== n || clear && V.kind[i]) return 0; return n }
   // Something to deal with further up the road, chosen to suit the place. Returns it when there is a new one.
   plan(s, p = this.progress(s)) {
-    if (this.shown || s + 1900 < this.nextEvent) return null
+    if (this.shown || this.flow || s + 1900 < this.nextEvent) return null
     const V = this.view, k = clamp(p || 0, 0, 1), from = this.nextEvent, end = this.road && this.road.length || 1e12, ideas = []; if (from > end - 900) { this.nextEvent = 1e12; return null } // nothing new right before the finish
     // the first spot in the next kilometre where it could happen
     const where = test => { for (let at = from; at < Math.min(from + 1000, end - 700); at += 48) if (test(at, V.i(at))) return at; return -1 }, idea = (kind, odds, at, o) => { if (at >= 0 && odds > 0) ideas.push({ kind, odds: kind === this.lastEvent ? odds * .15 : odds, at, o }) }

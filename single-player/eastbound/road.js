@@ -9,17 +9,21 @@ const BEFORE = 40, AFTER = 160 // spare points, so there is road in view behind 
 const LIT = 1, TUNNEL = 2, BRIDGE = 4, WALL_L = 8, WALL_R = 16, ROUND = 32, TOWN = 64
 
 export class Road {
-  constructor(bytes) {
+  // From the bytes of a road file, or from parts already worked out: back.js makes the way back out of those.
+  constructor(from) { this.lay(from instanceof Uint8Array ? this.read(from) : from) }
+  read(bytes) {
     let raw = gunzipSync(bytes); if (raw.byteOffset % 8) raw = raw.slice()
     const n = new DataView(raw.buffer, raw.byteOffset).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(raw.subarray(4, 4 + n))), base = raw.byteOffset + 4 + n
     const file = k => { const a = head.arrays[k]; if (!a) return null; const v = new TYPES[a.t](raw.buffer, base + a.at, a.len), f = new Float32Array(a.len), m = a.k ?? 1; for (let i = 0; i < a.len; i++) f[i] = v[i] * m; return f }
-    const { id, label, name, from, to, length, lw, h0 = 0, junctions = [], stops = [], areas = [], things = [] } = head
+    const dx = file('dx'), dn = file('dn'), h = file('h'), P = dx.length, E = new Float64Array(P), Q = new Float64Array(P); for (let i = 0, e = 0, q = 0; i < P; i++) { E[i] = e += dx[i]; Q[i] = q += dn[i]; h[i] += head.h0 || 0 }
+    return { head, file, E, Q, H: h }
+  }
+  lay({ head, file, E: e_, Q: q_, H: h_ }) {
+    const { id, label, name, from, to, length, lw, junctions = [], stops = [], areas = [], things = [] } = head
     Object.assign(this, { id, label, name, from, to, length, lw, junctions, stops, areas, credits: head.credits, head }); this.near = {}
 
     // the line on the map
-    const dx = file('dx'), dn = file('dn'), h = file('h'), P = dx.length, all = this.count = P + BEFORE + AFTER; let e = 0, q = 0
-    const E = this.E = new Float64Array(all), Q = this.Q = new Float64Array(all), H = this.H = new Float32Array(all)
-    for (let i = 0; i < P; i++) { e += dx[i]; q += dn[i]; E[i + BEFORE] = e; Q[i + BEFORE] = q; H[i + BEFORE] = h[i] + h0 }
+    const P = e_.length, all = this.count = P + BEFORE + AFTER, E = this.E = new Float64Array(all), Q = this.Q = new Float64Array(all), H = this.H = new Float32Array(all); E.set(e_, BEFORE); Q.set(q_, BEFORE); H.set(h_, BEFORE)
     this.loop = Math.hypot(E[BEFORE + P - 1] - E[BEFORE], Q[BEFORE + P - 1] - Q[BEFORE]) < 60 // a full lap ends where it began
     const L = BEFORE + P - 1, laps = Math.round(length / STEP)
     this.from_ = i => i < BEFORE ? this.loop ? i + laps : BEFORE : i > L ? this.loop ? i - laps : L : i // which real point stands in for a spare one

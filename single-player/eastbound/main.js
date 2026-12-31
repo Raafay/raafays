@@ -1,7 +1,7 @@
-// Runs the game: the start screen, the three kinds of ride, the controls, the camera, and what happens at the finish or after a crash.
+// Runs the game: the start screen, the kinds of ride, the controls, the camera, riding with friends, and what happens at the finish or after a crash.
 import { Engine } from './engine.js'
 import { Road } from './road.js'
-import { furnish } from './signage.js'
+import { furnish, flags } from './signage.js'
 import { Rider, BIKES } from './rider.js'
 import { MPH } from './traffic.js'
 import { Sound, prepare } from './sound.js'
@@ -13,8 +13,13 @@ import { picture, plate, face as letters } from './plates.js'
 import { platesScreen, rankingScreen, board, miles as long } from './screens.js'
 import * as scores from './scores.js'
 import { Points, chase } from './points.js'
-import { places, starts, ends, trip } from './places.js'
-import { link, read, share } from './share.js'
+import { trip } from './places.js'
+import { another } from './back.js'
+import { link, read, share, door } from './share.js'
+import { Lobby, make, seat, token, tidy, CODE } from './lobby.js'
+import { Pack, slot, write, order, named, LINE, BRAKE, DOWN, DONE, AWAY, HORN } from './pack.js'
+import { Flow } from './flow.js'
+import { Friends, LEAST, MOST, roadButtons, placeLists, results, badge } from './friends.js'
 
 const $ = q => document.querySelector(q), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), ease = (x, a, b) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, toward = (a, b, k) => a + (b - a) * k
 const touch = matchMedia('(pointer: coarse)').matches, still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -27,18 +32,21 @@ const memory = scores.mine, keep = scores.keep, time = scores.clock, number = n 
 const engine = new Engine($('#view')), rider = new Rider(), sound = new Sound(), film = new Film(engine), live = new LiveMap($('#map'))
 let at = 'load', held = false, last = 0, clockNow = 0, frozen = false, road = null, run = null, hit = 0, watched = 0, which = dare?.road || (ROADS[memory.road] ? memory.road : 'a406'), bike = BIKES[memory.bike] ? memory.bike : 'sport'
 const go = where => { at = where; document.body.dataset.at = where }
+const from_ = () => mode === 'easy' || mode === 'race' // rides from one place to another
 const miles = m => (m / 1609.344 < 10 ? (m / 1609.344).toFixed(1) : Math.round(m / 1609.344)) + ''
 
 // ---------- three kinds of ride ----------
 // high: one go for points, until you crash. time: from end to end against the clock, with save points. easy: from one place to another, with nothing to beat.
+// With friends it is either `easy` as well, or `race`: from one place to another, first there wins.
 const MODES = ['high', 'time', 'easy'], HIGH = { a406: 4688, m62: 0, m25: 0 } // where a high score ride sets off. The first miles of the A406 are all traffic lights, so there it is Hanger Lane
 let mode = dare?.mode || (MODES.includes(memory.mode) ? memory.mode : memory.rides.some(r => r.leg && !r.done) ? 'time' : 'high'), way = null, pts = null, hunt = null, prey = null
-const pickWay = (road, a, b) => { way = trip(road, a, b) }; if (dare?.from) pickWay(which, dare.from.id, dare.to.id); else pickWay(which, ...memory.ways?.[which] || [])
-const dared = () => dare && dare.road === which && dare.mode === mode && (mode !== 'easy' || dare.from === way.from && dare.to === way.to) ? dare : null
-const level = () => mode === 'high' ? at === 'menu' ? 0 : 1 - Math.exp(-(pts?.metres || 0) / 14000) : mode === 'easy' ? 0 : road.progress(rider.s) // how hard the traffic makes it, from 0 to 1
-// A chilled ride sets off just after sunrise, and the morning brightens as you go. On the others every mile has its own time of day.
+const pickWay = (road, a, b) => { way = trip(road, a, b) }; if (dare?.from) pickWay(which, dare.from, dare.to); else pickWay(which, ...memory.ways?.[which] || [])
+const dared = () => dare && dare.road === which && dare.mode === mode && (mode !== 'easy' || dare.from === way.from.id && dare.to === way.to.id) ? dare : null
+const level = () => mode === 'high' ? at === 'menu' ? 0 : 1 - Math.exp(-(pts?.metres || 0) / 14000) : from_() ? 0 : road.progress(rider.s) // how hard the traffic makes it, from 0 to 1
+// A chilled ride sets off just after sunrise, and the morning brightens as you go. A race sets off in the late afternoon and heads for sunset. On the others every mile has its own time of day.
 const morning = s => [[0, 7.1, 104, 5], [25e3, 8.3, 118, 15], [70e3, 10.3, 142, 30], [160e3, 13, 190, 42]].map(([d, hour, sun, up]) => [(s + d) / road.length, hour, sun, up, .85, 0])
-function ready(calm) { road.day = mode === 'easy' ? morning(way.from.s) : null; engine.traffic.calm = calm }
+const evening = s => [[0, 16.6, 246, 27], [30e3, 17.9, 262, 17], [80e3, 19.3, 278, 7], [160e3, 20.4, 291, .5]].map(([d, hour, sun, up]) => [(s + d) / road.length, hour, sun, up, .8, 0])
+function ready(calm) { road.day = mode === 'easy' ? morning(way.from.s) : mode === 'race' ? evening(way.from.s) : null; engine.traffic.calm = calm }
 
 // ---------- the big signs over the road ----------
 const BLANK = { type: 'limit', n: 0 }, SHUT = { type: 'shut' }, L60 = { type: 'limit', n: 60 }
@@ -65,13 +73,14 @@ pad.addEventListener('pointermove', e => {
   hand.x = clamp(hand.x, e.clientX - hand.reach, e.clientX + hand.reach); hand.stick = (e.clientX - hand.x) / hand.reach // the further it slides, the harder he leans, and turning back always answers at once
   hand.y = clamp(hand.y, e.clientY - 118, e.clientY + 96); const d = e.clientY - hand.y; hand.brake = clamp((d - 38) / 66, 0, 1); hand.gas = clamp((-d - 22) / 56, 0, 1)
 })
+for (const k of ['pointerup', 'touchend', 'keydown']) addEventListener(k, () => { if (at !== 'load' && !held && !document.hidden) sound.wake() }, { passive: true }) // a phone only lets sound start after a touch, and a friend's ride can begin without one
 const lift = e => { press.delete(e.pointerId); if (e.pointerId === hand.id) { hand.id = null; hand.stick = hand.brake = hand.gas = 0 } }
 for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(k, lift)
 const NAMES = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowDown: 'brake', KeyS: 'brake', Space: 'brake', ArrowUp: 'gas', KeyW: 'gas' }
 addEventListener('keydown', e => {
   if (e.target.matches('input') || e.metaKey || e.ctrlKey || e.altKey) return
   if (at === 'ride') { const k = NAMES[e.code]; if (k) { keys.add(k); e.preventDefault() } if (e.code === 'KeyP' || e.code === 'Escape') { e.preventDefault(); held ? carryOn() : hold() } if (!e.repeat && !held) { if (e.code === 'KeyH') signal('horn'); if (e.code === 'KeyF') signal('flash'); if (rider.manual && (e.code === 'KeyE' || e.code === 'KeyQ')) gear(e.code === 'KeyE' ? 1 : -1) } }
-  else if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat && !document.querySelector('dialog[open]') && (e.target === document.body || e.target === document.documentElement)) { e.preventDefault(); if (at === 'menu') $('#start').click(); else if (at === 'done' || card) $('#again').click(); else skip() }
+  else if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat && !document.querySelector('dialog[open]') && (e.target === document.body || e.target === document.documentElement)) { e.preventDefault(); if (at === 'menu') (friends.open ? $('#setoff') : pals ? $('#create') : $('#start')).click(); else if (at === 'done' || card) $('#again').click(); else skip() }
   if (e.code === 'KeyM') quiet(sound.on)
 })
 addEventListener('keyup', e => { const k = NAMES[e.code]; if (k) keys.delete(k); if (e.code === 'KeyH') sound.beep?.(false) }); addEventListener('blur', () => keys.clear())
@@ -93,7 +102,7 @@ for (const [q, by] of [['#up', 1], ['#down', -1]]) $(q).addEventListener('pointe
 const aside = x => { const left = x < innerWidth / 2; if (left !== document.body.classList.contains('lefty')) document.body.classList.toggle('lefty', left) } // the gear buttons keep out from under the thumb
 let flashed = 0
 function signal(kind) {
-  if (at !== 'ride' || held || rider.down) return; if (kind === 'horn') sound.beep?.(true); else { flashed = .42; sound.click?.() }
+  if (at !== 'ride' || held || rider.down) return; if (kind === 'horn') { sound.beep?.(true); if (crew) crew.honk = true } else { flashed = .42; sound.click?.() }
   const did = engine.traffic.signal?.(kind, { s: rider.s, x: rider.x, v: rider.v, t: clockNow, live: rider.live }) || []; for (const d of did) if (d.did === 'braked' && Math.random() < .3) setTimeout(() => sound.horn(d.side || 1, false), 500)
 }
 
@@ -110,7 +119,7 @@ function look(dt) {
   Object.assign(st, {
     s: r.s, x: r.x, v: r.v, lean: r.lean, yaw: cam.yaw, dive: cam.dive, gaze: cam.gaze + buzz(t, 31, 47, 71) * sh * .5, nod: cam.nod + buzz(t, 43, 67, 97) * sh, shakeR: buzz(t, 23, 37, 59) * sh * 1.6, headX: cam.x, headY: cam.y + buzz(t, 53, 79, 101) * .0012 * j, headZ: cam.z,
     bodies: null, glows: null, sparks: null, dark: null, black: 0, rush: clamp(fast * 1.05, 0, 1.4), time: t, dt, night: n, wet, rain: w.rain, mist: engine.traffic.mist || 0, amb: w.amb, fog: w.fog, haze: w.haze, sun: w.sun, sunset: w.sunset, beam: Math.max(ease(n, .12, .55), main), lamps: ease(n, .15, .5), exposure: (.72 + n * 1.1) * (1 + caught * 1.6), rev: r.rpm / 15000, gear: r.gear, lift: 0, crash: 0, gone: false, still: false, cam: null,
-    clock: w.clock, placeShort: road.area(r.s), trip: miles(mode === 'high' && at === 'ride' ? pts.metres : Math.max(0, (mode === 'easy' ? way.to.s : road.length) - r.s)) + ' mi'
+    clock: w.clock, placeShort: road.area(r.s), trip: miles(mode === 'high' && at === 'ride' ? pts.metres : Math.max(0, (from_() ? way.to.s : road.length) - r.s)) + ' mi'
   })
   const turn = [st.yaw * .7 + st.gaze, st.nod, st.lean * .6 + st.shakeR]; for (let i = 0; i < 3; i++) { const rate = clamp((turn[i] - cam.was[i]) / Math.max(dt, .004), -9, 9); st.spin[i] = clamp((i ? rate : -rate) * st.shutter * .45, -.07, .07) } cam.was = turn
 }
@@ -140,7 +149,8 @@ let called = 0
 function hud() {
   const put = (t, l, far) => { if (t !== shownTime) $('#time').textContent = shownTime = t; if (l !== shownLeft) $('#togo').textContent = shownLeft = l; const w = Math.round(clamp(far, 0, 1) * 400) / 4; if (w !== shownFar) $('#line i').style.width = (shownFar = w) + '%' }
   if (mode === 'time') return put(time(run.ms, 1), live.on && live.left || miles(Math.max(0, road.length - rider.s)) + ' miles to go', road.progress(rider.s))
-  if (mode === 'easy') return put(miles(Math.max(0, way.to.s - rider.s)) + ' miles', `to ${way.to.name}`, (rider.s - way.from.s) / (way.to.s - way.from.s))
+  const gone = (rider.s - way.from.s) / (way.to.s - way.from.s); if (mode === 'race') { put(time(Math.max(0, crew.t) * 1000, 1), miles(Math.max(0, way.to.s - rider.s)) + ' miles to go', gone); return standing() }
+  if (mode === 'easy') { put(miles(Math.max(0, way.to.s - rider.s)) + ' miles', `to ${way.to.name}`, gone); return crew ? company() : void 0 }
   put(number(pts.total), miles(pts.metres) + ' miles', prey ? pts.total / prey.points : 1)
   if (pts.times !== shownTimes) { const el = $('#times'); el.textContent = pts.times > 1 ? '\u00d7' + pts.times : ''; if (pts.times > shownTimes) { el.classList.remove('up'); void el.offsetWidth; el.classList.add('up') } shownTimes = pts.times }
   // who is next: a friend from a link, your own best, or whoever is above you on the ranking
@@ -157,42 +167,45 @@ function quarry() { // the little sign that says who you are chasing
 function lead() {
   const T = engine.traffic, w = rider.here || road.at(rider.s, {}); let near = 999, v = 0; for (const c of T.all) { const d = c.s - c.long / 2 - rider.s; if (d > -2 && d < near) { near = d; v = c.v } }
   rider.stick = rider.gas = 0; rider.brake = near < 40 && rider.v > v - 1 && (near < 15 || rider.v > 11) ? clamp((40 - near) / 60 + (rider.v - v) * .06, 0, 1) : 0; rider.aim = w.right - w.lw * (Math.min(1, w.lanes - 1) + .5); rider.live = true
-  T.all = T.all.filter(c => c.s > rider.s + 3 || c.s < rider.s - 45)
+  const clear = lobby && pack.mates.size ? 36 : 3; T.all = T.all.filter(c => c.s > rider.s + clear || c.s < rider.s - 45)
 }
 function step(dt) {
-  clockNow += dt
-  if (at === 'ride') steer(dt)
+  clockNow += dt; if (crew && engine.traffic.flow) engine.traffic.flow.t = crew.t; const rolling = at === 'ride' && crew && crew.t < 0
+  if (rolling) { rider.stick = rider.gas = rider.brake = 0; rider.auto = true; rider.set = crew.slot.v; rider.aim = crew.slot.x }
+  else if (at === 'ride') steer(dt)
   else if (at === 'done') pullOver()
   else lead()
-  rider.step(dt, road, engine.traffic)
+  rider.step(dt, road, engine.traffic); if (rolling) Object.assign(rider, { s: crew.slot.s + crew.slot.v * crew.t, x: crew.slot.x, v: crew.slot.v, u: 0 }) // up to the line together, all at the same speed
   if (at === 'menu' && (rider.down || rider.s > view().s + 2200)) fresh(rider.down ? rider.s : view().s) // the start screen never crashes, and goes round and round
   const p = level(), e = at !== 'menu' && at !== 'load' && engine.traffic.plan(rider.s, p); if (e) warn(e)
-  engine.traffic.step(dt, { s: rider.s, x: rider.x, v: rider.v, t: clockNow, live: rider.live }, p)
+  engine.traffic.step(dt, { s: rider.s, x: rider.x, v: rider.v, t: clockNow, live: rider.live, free: rolling || rider.ghost > 0 }, p)
 }
 function pullOver() { // past the finish: over to the side when nothing is there, and stop
   const w = rider.here, side = w.shoulder > 2.4 ? w.left - w.shoulder / 2 : w.left + w.lw / 2, to = rider.x + clamp(side - rider.x, -2.4, 2.4); rider.home = true; rider.gas = 0; rider.brake = clamp(rider.v / 30, .30, .62)
   if (!engine.traffic.all.some(c => Math.abs(c.s - rider.s) < c.long / 2 + 8 && c.x < rider.x + .5 && c.x > to - 2.1)) rider.aim = to
 }
-const view = () => mode === 'easy' ? { s: Math.min(way.from.s + 280, road.length - 3000) } : road.head.view || { s: VIEW[which] } // where the start screen looks from. For a chilled ride, that is the place they have picked
+const view = () => from_() ? { s: Math.min(way.from.s + 280, road.length - 3000) } : road.head.view || { s: VIEW[which] } // where the start screen looks from. For a chilled ride, that is the place they have picked
 const VIEW = { a406: 5600, m62: 1200, m25: 1200 }
 function fresh(s) { ready(true); rider.auto = rider.manual = false; rider.easy = true; rider.reset(s, { bike: BIKES[bike], v: 27, gear: 4 }); const w = road.at(s, {}); rider.x = rider.aim = w.right - w.lw * (Math.min(1, w.lanes - 1) + .5); engine.traffic.reset(s); road.send(engine.table.data, s) }
 
 function tick(dt) { // everything that moves in one frame
+  if (crew) { crew.t = (lobby.now() - crew.go) / 1000; if (at === 'ride') countdown() }
   if (at === 'ride' || at === 'menu') {
-    const n = Math.ceil(dt / .0168), s0 = rider.s; for (let i = 0; i < n; i++) { step(dt / n); if (at === 'ride') news(); if (at !== 'ride' && at !== 'menu') break }
+    const n = Math.ceil(dt / .0168), s0 = rider.s, end = crew?.t; for (let i = 0; i < n; i++) { if (crew) crew.t = end - dt * (n - 1 - i) / n; step(dt / n); if (at === 'ride') news(); if (at !== 'ride' && at !== 'menu') break }
     if (at === 'ride') { 
       film.watch(dt, rider); if (mode === 'time') { const r = scores.tick({ s: rider.s, live: true }); if (r) { run = r; hud(); if (r.saved) r.done ? finished() : saved(r.saved) } }
-      else { run.ms += dt * 1000; if (mode === 'high') pts.ride(dt, rider.s - s0, rider.shoulder); hud(); if (rider.s >= run.to) finished() }
+      else { run.ms = crew ? Math.max(0, crew.t * 1000) : run.ms + dt * 1000; if (mode === 'high') pts.ride(dt, rider.s - s0, rider.shoulder); hud(); if (rider.s >= run.to) finished() }
     } else rider.news.length = 0
     if (at === 'ride') live.tick(dt, rider, engine.traffic); if (at === 'ride' || at === 'menu') look(dt)
   } else if (at === 'done') { step(dt); rider.news.length = 0; look(dt) } else filming(dt)
-  if (at === 'menu' && engine.dressed) outside(dt); else if (at === 'done' && engine.dressed) arrived(dt)
+  if (at === 'menu' && engine.dressed) { outside(dt); if (lobby) { pack.parade(clockNow, rider, road, flank || 1); pack.show(st) } } else if (at === 'done' && engine.dressed) arrived(dt)
+  if (crew && at !== 'menu') { pack.move(crew.t, dt, rider); pack.show(st, at === 'ride' ? rider : null); live.mates = [...pack.mates.values()].filter(m => m.on && !m.done).map(m => ({ s: m.s, css: PAINTS[m.coat].css })); report(dt); if (at === 'done' && (crew.look = (crew.look || 0) - dt) < 0) { crew.look = 1; standings() } }
 }
 // The start screen and the finish are seen from outside, once the bikes have loaded.
 let shown = 0, stand = null, clear_ = null
 const edge = q => { const e = $(q); return e.offsetParent ? e.getBoundingClientRect() : null }
 function room() { // the part of the screen that nothing covers
-  const W = innerWidth, H = innerHeight, thin = H > W; if (at === 'menu') { const a = edge('#menu h1'), b = edge('#coats'), c = edge('#modes'); clear_ = thin ? { l: 0, r: W, t: a ? a.bottom + H * .012 : 0, b: b ? b.top - H * .012 : H * .5 } : { l: c ? c.right : 0, r: W, t: H * .04, b: b && c && b.left >= c.right ? b.top : H * .97 } }
+  const W = innerWidth, H = innerHeight, thin = H > W; if (at === 'menu') { const a = edge(friends.open ? '#lobby h1' : '#menu h1'), b = edge('#coats'), c = edge(friends.open ? '#plan' : '#modes'); clear_ = thin ? { l: 0, r: W, t: a ? a.bottom + H * .012 : 0, b: b ? b.top - H * .012 : H * .5 } : { l: c ? c.right : 0, r: W, t: H * .04, b: b && c && b.left >= c.right ? b.top : H * .97 } }
   else { const c = edge('#result'); clear_ = thin ? { l: 0, r: W, t: H * .015, b: c ? c.top : H * .6 } : { l: 0, r: c ? c.left : W * .6, t: H * .05, b: H * .97 } }
 }
 function framed(dt, fov, tall, near, wide = 1.25) { // how far off to stand and which way to point, so that the bike fills that part
@@ -202,14 +215,14 @@ function framed(dt, fov, tall, near, wide = 1.25) { // how far off to stand and 
 const aimed = (x, z, h, mid, turn) => { const d = Math.hypot(x, mid - z), w = Math.atan2(-x, mid - z) - turn; return [x + Math.sin(w) * d, h, z + Math.cos(w) * d] } // point so that the bike, whose middle is at `mid`, comes out that far to the right
 let flank = 0, orbit = 0
 function outside(dt) { // behind him and off to whichever side has more room, where the plate and the paint both show, drifting slowly
-  shown += dt; const q = framed(dt, .74, 1.7, 4.6, 1.95), w = road.at(rider.s, {}), l = rider.x - w.outer - .3, r = w.right + (w.gap < 1.5 ? -.3 : .5) - rider.x; if (!flank || (flank < 0 ? r > l + 1.5 : l > r + 1.5)) { if (!flank) orbit = r > l ? .6 : -.6; flank = r > l ? 1 : -1 }
-  orbit = toward(orbit, flank * Math.min(.8 + Math.sin(shown * .15) * .2, Math.asin(clamp((flank < 0 ? l : r) / q.far, .1, .95))), Math.min(1, dt * .9)); const x = Math.sin(orbit) * q.far, z = -q.far * Math.cos(orbit); film.beside(st, dt, rider, road, { x, y: 1.0, z, to: aimed(x, z, .72, -.1, q.turn), v: rider.v, fov: .74, drop: q.drop }); st.black = 1 - ease(shown, 0, .7)
+  const band = lobby && pack.mates.size ? 1 : 0; shown += dt; const q = framed(dt, .74, 1.7 + band * .15, 4.6, 1.95 + band * .85), w = road.at(rider.s, {}), l = rider.x - w.outer - .3, r = w.right + (w.gap < 1.5 ? -.3 : .5) - rider.x; if (!flank || (flank < 0 ? r > l + 1.5 : l > r + 1.5)) { if (!flank) orbit = r > l ? .6 : -.6; flank = r > l ? 1 : -1 }
+  orbit = toward(orbit, flank * Math.min(.8 + Math.sin(shown * .15) * .2, Math.asin(clamp((flank < 0 ? l : r) / q.far, .1, .95))), Math.min(1, dt * .9)); const x = Math.sin(orbit) * q.far, z = -q.far * Math.cos(orbit); film.beside(st, dt, rider, road, { x, y: 1.0, z, to: aimed(x, z, .72, -.1 + band * .75, q.turn), v: rider.v, fov: .74, drop: q.drop }); st.black = 1 - ease(shown, 0, .7)
 }
 function arrived(dt) {
   shown += dt; const q = framed(dt, .74, 1.86, 4.9), k = ease(shown, 0, 7), far = q.far * (1.5 - .5 * k), a = .30 - .12 * k
   const x = Math.sin(a) * far, z = Math.cos(a) * far; film.beside(st, dt, rider, road, { x, y: .9, z, to: aimed(x, z, .80, .5, q.turn), v: rider.v, fov: .74, drop: q.drop }); st.black = 1 - ease(shown, 0, .5); st.exposure *= 1.45; st.glows = [...st.glows || [], { x: st.cam.pos[0], y: 2.2, d: .4, on: .55, colour: [1, .96, .90] }] // he is facing us with the light behind him
 }
-const show_ = () => { engine.render(st); $('#view').style.opacity = 1 - (st.black || 0) }
+const show_ = () => { engine.render(st); if (lobby) pack.tags(st, at === 'over' || at === 'done', at === 'menu' ? Math.max(0, clear_?.t || 0) : 0); $('#view').style.opacity = 1 - (st.black || 0) }
 function frame(now) {
   requestAnimationFrame(frame); const ms = now - last; last = now; if (held || frozen || at === 'load' || document.hidden) return
   const dt = clamp(ms / 1000, .001, at === 'ride' ? .25 : .05) // the riding clock is real time, so the bike has to keep up with it
@@ -222,12 +235,12 @@ function frame(now) {
 let since = 0, card = false, said = false
 function filming(dt) {
   since += dt
-  if (at === 'over') { film.after(dt, since, level()); film.eyes(since, dt, st); film.work(3); sound.slide?.(film.now.grind, film.now.speed); if (since > 3) { film.direct(); if (!engine.dressed) return closed(); go('replay'); $('#replay').hidden = false; $('#impact').textContent = `${hit} mph`; since = 0 } }
+  if (at === 'over') { film.after(dt, since, level()); film.eyes(since, dt, st); film.work(3); sound.slide?.(film.now.grind, film.now.speed); if (crew) { if (since > 2) backOn(); return } if (since > 3) { film.direct(); if (!engine.dressed) return closed(); go('replay'); $('#replay').hidden = false; $('#impact').textContent = `${hit} mph`; since = 0 } }
   else if (at === 'replay') { if (film.play(dt, st)) sound.film?.(film.heard); else closed() }
   else if (at === 'closed') { film.wait(dt, st, innerHeight > innerWidth); if (since > 150) frozen = true }
 }
 function crashed(n) {
-  if (mode === 'time') run = scores.crash() || run; else if (mode === 'high') bank(); hit = Math.round(rider.spill.v / MPH); navigator.vibrate?.([90, 40, 160]); film.hit(rider, n.car, road); sound.crash({ speed: rider.spill.v, closing: n.how ? n.how === 'edge' ? 16 : 7 : film.sim.closing, big: n.car.tall > 2.8 }); since = 0; card = said = false; go('over'); $('#sign').classList.remove('on')
+  if (mode === 'time') run = scores.crash() || run; else if (mode === 'high') bank(); hit = Math.round(rider.spill.v / MPH); navigator.vibrate?.([90, 40, 160]); film.hit(rider, crew ? Object.create(n.car) : n.car, road); sound.crash({ speed: rider.spill.v, closing: n.how ? n.how === 'edge' ? 16 : 7 : film.sim.closing, big: n.car.tall > 2.8 }); since = 0; card = said = false; go('over'); $('#sign').classList.remove('on')
 }
 function closed() { // an hour later: what the road has to say, the score, and the buttons to share it and go again, all at once
   $('#replay').hidden = true; if (!film.shots) film.direct(); film.aftermath(); since = 0; go('closed'); sound.closed?.(true); if (!said) words(); said = true; result()
@@ -244,15 +257,16 @@ function start(over = false) {
     if (mode === 'high') { const r = run, me = { plate: memory.plate, best: scores.high(which), dare: dared() }; pts = new Points(); hunt = chase([], me); prey = null; run.pass = scores.go(which, bike); run.pass.ready.then(() => { if (run === r) hunt = chase(r.pass.rows, me) }) }
   } begin()
 }
-function begin() {
+function begin(o) { // o: where to be and how fast, when it isn't simply the start
   sound.on = !memory.mute; sound.start(); sound.wake(); sound.closed?.(false); sound.fade(sound.on ? .85 : 0); tilt.zero = null; tilt.now = 0
-  const s = run.from.s + 4, w = road.at(s, {}); ready(mode === 'easy'); rider.auto = false; rider.easy = mode === 'easy'; rider.manual = memory.gears === 'manual' && !rider.easy; rider.reset(s, { bike: BIKES[run.bike], v: rider.easy ? w.limit * MPH * .9 : run.leg ? 22 : 14 }); idle = 9; called = s; bars = hand.stick = 0; live.open(road, mode === 'easy' ? way.to : null); rider.x = rider.aim = w.right - w.lw * (rider.easy ? Math.max(0, w.lanes - 2) + .5 : w.lanes - .5); engine.traffic.reset(s); road.send(engine.table.data, s)
-  film.clear(); $('#replay').hidden = true; $('#view').style.opacity = 1; watched = s; nextJ = road.junctions.findIndex(j => j.s > s); if (nextJ < 0) nextJ = 1e9; clockNow = Math.max(clockNow, 1); frozen = held = false; hand.id = null; hand.brake = hand.gas = 0; press.clear(); keys.clear(); shownTime = shownLeft = ''; shownTimes = 1; $('#times').textContent = ''; $('#next').hidden = true; if (mode === 'high') { prey = hunt.next(0); quarry() } hud(); $('#say').textContent = ''; $('#over').hidden = $('#pause').hidden = true; go('ride'); document.activeElement?.blur()
-  const told = mode === 'easy' ? 'eased' : 'alone'; if (!memory[told]) setTimeout(() => at === 'ride' && say(guide(), 'long'), 500); keep({ rode: (memory.rode || 0) + 1, [told]: true }); awake()
+  const s = o?.s ?? run.from.s + 4, w = road.at(s, {}); ready(mode === 'easy'); rider.auto = false; rider.easy = mode === 'easy'; rider.manual = memory.gears === 'manual' && !rider.easy; rider.reset(s, { bike: BIKES[run.bike], v: o?.v ?? (rider.easy ? w.limit * MPH * .9 : run.leg ? 22 : 14) }); idle = 9; called = s; bars = hand.stick = 0; live.open(road, from_() ? way.to : null); live.mates = null; rider.x = rider.aim = o?.x ?? w.right - w.lw * (rider.easy ? Math.max(0, w.lanes - 2) + .5 : w.lanes - .5); engine.traffic.reset(s); road.send(engine.table.data, s)
+  film.clear(); $('#replay').hidden = true; $('#view').style.opacity = 1; watched = s; nextJ = road.junctions.findIndex(j => j.s > s); if (nextJ < 0) nextJ = 1e9; clockNow = Math.max(clockNow, 1); frozen = held = false; hand.id = null; hand.brake = hand.gas = 0; press.clear(); keys.clear(); shownTime = shownLeft = ''; shownTimes = 1; $('#times').textContent = ''; $('#next').hidden = $('#place').hidden = $('#rejoin').hidden = true; if (mode === 'high') { prey = hunt.next(0); quarry() } hud(); $('#say').textContent = ''; $('#over').hidden = $('#pause').hidden = true; go('ride'); document.activeElement?.blur()
+  const told = mode === 'easy' ? 'eased' : 'alone'; if (!memory[told]) setTimeout(() => at === 'ride' && say(guide(), 'long'), crew ? 1500 : 500); keep({ rode: (memory.rode || 0) + 1, [told]: true }); awake()
 }
 function awake() { try { navigator.wakeLock?.request('screen').catch(() => { }) } catch { } } // keep the screen on while riding
 function saved(q) { say(`Saved at ${q.name}. ${time(run.ms, 0)}`, 'long good'); sound.tick(true) }
 async function finished() {
+  if (crew) return arrivedTogether()
   rider.live = false; go('done'); shown = 0; stand = null; sound.finish?.(); sound.fade(0, 2.4)
   if (mode === 'high') { bank(); return show({ what: `The end of the ${road.label}`, total: number(run.points), up: run.points, note: verdict(), again: 'Ride again', act: () => start(), pass: scoreLink() }) }
   if (mode === 'easy') return show({ what: `You\u2019ve reached ${way.to.name}`, total: miles(run.to - way.from.s), note: `miles from ${way.from.name}, in ${minutes(run.ms / 60000)}`, again: 'Ride again', act: () => start(), pass: wayLink() })
@@ -260,7 +274,7 @@ async function finished() {
   show({ what: `${road.label} finished`, total: time(run.ms, 1), note: won || caughtBy() || (run.falls ? `${run.falls} ${run.falls > 1 ? 'crashes' : 'crash'}` : 'No crashes'), again: 'Ride again', act: () => start(true), pass: [`I rode the whole ${road.label} in ${time(run.ms, 1)}. Can you beat it?`, link({ road: which, ms: run.ms, plate: memory.plate })] }); settle(++asking)
 }
 const minutes = n => { const m = Math.max(1, Math.round(n)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60 ? `${m % 60} min` : ''}`.trim() }, who = d => d.plate ? letters(d.plate).text : 'the score you were sent'
-const scoreLink = () => [`I scored ${number(run.points)} on the ${road.label}. Can you beat it?`, link({ road: which, points: run.points, plate: memory.plate })], wayLink = () => [`I just rode the ${road.label} from ${way.from.name} to ${way.to.name}. Fancy it?`, link({ road: which, from: way.from, to: way.to, plate: memory.plate })]
+const scoreLink = () => [`I scored ${number(run.points)} on the ${road.label}. Can you beat it?`, link({ road: which, points: run.points, plate: memory.plate })], wayLink = () => [`I just rode the ${road.label} from ${way.from.name} to ${way.to.name}. Fancy it?`, link({ road: which, from: way.from.id, to: way.to.id, plate: memory.plate })]
 // High score: hands the score in the moment the ride is over, so that the place is known by the time anyone looks.
 function bank() {
   const r = run, was = scores.high(which), t = pts.trace(); r.points = t.points; r.metres = pts.metres; r.first = !was; r.up = t.points > was; if (!t.points) return
@@ -297,14 +311,14 @@ function climb(text, to) { // a score runs up to its total, quickly, while every
   const el = $('#total'), t0 = performance.now(); el.textContent = text; if (!to || still) return
   const go = t => { if ($('#over').hidden || el.dataset.run !== String(t0)) return; const k = clamp((t - t0) / 700, 0, 1); el.textContent = k < 1 ? number(to * (1 - (1 - k) ** 3)) : text; if (k < 1) requestAnimationFrame(go) }; el.dataset.run = t0; requestAnimationFrame(go)
 }
-function show(o) { $('#what').textContent = o.what; climb(o.total, o.up); $('#note').textContent = o.note; $('#again').textContent = o.again; next = o.act; pass = o.pass; came = performance.now(); $('#share span').textContent = 'Share'; if (!o.watch) $('#quote').hidden = true; $('#watch').hidden = !o.watch; $('#allranks').hidden = mode === 'easy'; $('#mini').replaceChildren(); $('#result').hidden = false; $('#over').hidden = false }
-function hold() { if (at !== 'ride' || held || rider.down) return; held = true; keys.clear(); hand.id = null; hand.stick = hand.brake = hand.gas = 0; press.clear(); sound.sleep(); scores.pause(); $('#where').textContent = mode === 'high' ? `${number(pts.total)} so far. If you leave now, that\u2019s your score.` : mode === 'easy' ? `${miles(way.to.s - rider.s)} miles to ${way.to.name}.` : `${time(run.ms, 1)} so far. ${run.leg ? `Leave now and you carry on from ${run.from.name}.` : 'Nothing is saved until the first stop.'}`; $('#pause').hidden = false; $('#carry').focus({ preventScroll: true }) }
-function carryOn() { if (!held) return; held = false; $('#pause').hidden = true; sound.wake(); awake(); tilt.zero = null; document.activeElement?.blur() }
+function show(o) { $('#what').textContent = o.what; climb(o.total, o.up); $('#note').textContent = o.note; $('#again').textContent = o.again; next = o.act; pass = o.pass; came = performance.now(); $('#share span').textContent = 'Share'; if (!o.watch) $('#quote').hidden = true; $('#watch').hidden = !o.watch; $('#allranks').hidden = from_(); $('#home').textContent = lobby?.state ? 'Back to lobby' : 'Change ride'; $('#home').hidden = false; $('#mini').replaceChildren(); $('#result').hidden = false; $('#over').hidden = false }
+function hold() { if (at !== 'ride' || held || rider.down) return; held = true; keys.clear(); hand.id = null; hand.stick = hand.brake = hand.gas = 0; press.clear(); sound.sleep(); scores.pause(); $('#where').textContent = crew ? crew.race ? 'The race goes on without you.' : 'The others are riding on. You can catch them up.' : mode === 'high' ? `${number(pts.total)} so far. If you leave now, that\u2019s your score.` : mode === 'easy' ? `${miles(way.to.s - rider.s)} miles to ${way.to.name}.` : `${time(run.ms, 1)} so far. ${run.leg ? `Leave now and you carry on from ${run.from.name}.` : 'Nothing is saved until the first stop.'}`; $('#pause').hidden = false; $('#carry').focus({ preventScroll: true }); if (crew) { crew.wait = 0; report(0) } }
+function carryOn() { if (!held) return; held = false; $('#pause').hidden = true; sound.wake(); awake(); tilt.zero = null; document.activeElement?.blur(); if (crew?.slot) { crew.t = (lobby.now() - crew.go) / 1000; if (crew.t > 0) backOn(rider.s) } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (at === 'ride') hold(); else sound.sleep() } else if (!held) sound.wake() })
 
 // ---------- buttons ----------
 const guide = () => mode === 'easy' ? tilt.on ? 'Tilt to change lane. Let go and it cruises' : touch ? 'Slide to change lane. Let go and it cruises' : 'Arrow keys change lane. Let go and it cruises' : tilt.on ? 'Tilt to lean. Hold the right side to go, the left to brake' : touch ? 'Slide to lean. Push up to go, pull back to brake' : 'Arrow keys lean, go and brake'
-function quiet(off) { keep({ mute: off }); sound.toggle(!off); for (const b of [$('#mute'), $('#mute2')]) { b.textContent = off ? 'Sound off' : 'Sound on'; b.setAttribute('aria-pressed', off) } }
+function quiet(off) { keep({ mute: off }); sound.toggle(!off); for (const b of [$('#mute'), $('#mute2'), $('#mute3')]) { b.textContent = off ? 'Sound off' : 'Sound on'; b.setAttribute('aria-pressed', off) } }
 function howTo() {
   const rows = tilt.on ? [['Lean', 'Tilt the phone'], ['Go', 'Hold the right side'], ['Brake', 'Hold the left side'], ['Let go', 'You slow down']] : touch ? [['Lean', 'Slide your thumb left and right'], ['Go', 'Push it up and hold it there'], ['Brake', 'Pull it back'], ['Let go', 'You slow down']] : [['Lean', 'Left and right arrows'], ['Go', 'Up arrow'], ['Brake', 'Down arrow'], ...memory.gears === 'manual' ? [['Gear up, down', 'E and Q']] : [], ['Horn, lights', 'H and F'], ['Pause', 'P']]
   $('#how').replaceChildren(...rows.map(([a, b]) => { const p = document.createElement('p'), i = document.createElement('b'); i.textContent = a; p.append(i, b); return p })); for (const b of document.querySelectorAll('[data-steer]')) b.setAttribute('aria-pressed', (b.dataset.steer === 'tilt') === tilt.on)
@@ -315,49 +329,143 @@ async function setTilt(on) {
   tilt.on = on; keep({ tilt: on }); howTo()
 }
 // The colour of the bike, inside and out. It is kept on this phone.
-function coat(id = 'black') { keep({ coat: id }); engine.coat = film.coat = PAINTS[id]?.coat; for (const b of $('#coats').children) b.setAttribute('aria-pressed', b.dataset.coat === id) }
+function coat(id = 'black') { keep({ coat: id }); engine.coat = film.coat = PAINTS[id]?.coat; lobby?.say('look', { coat: id }); for (const b of $('#coats').children) b.setAttribute('aria-pressed', b.dataset.coat === id) }
 $('#coats').replaceChildren(...Object.entries(PAINTS).map(([id, p]) => { const b = document.createElement('button'); b.dataset.coat = id; b.style.setProperty('--coat', p.css); b.setAttribute('aria-label', p.name); b.title = p.name; b.onclick = () => coat(id); return b }))
-function pickers() { // from and to, for a chilled ride: every place in the order you pass it
-  const fill = (box, list, on) => { const parts = new Map(); for (const p of list) (parts.get(p.part) || parts.set(p.part, []).get(p.part)).push(p); box.replaceChildren(...[...parts].map(([label, all]) => { const g = document.createElement('optgroup'); g.label = label; g.append(...all.map(p => new Option([p.ref, p.name].filter(Boolean).join(' ') + (p.also ? `, ${p.also}` : ''), p.id, false, p === on))); return g })) }
-  fill($('#from'), starts(which), way.from); fill($('#to'), ends(which, way.from), way.to)
-}
-for (const k of ['from', 'to']) $('#' + k).addEventListener('change', () => { pickWay(which, $('#from').value, $('#to').value); keep({ ways: { ...memory.ways, [which]: [way.from.id, way.to.id] } }); menu(); if (road?.id === which && k === 'from') { fresh(view().s); shown = 0; stand = null } })
+for (const k of ['from', 'to']) $('#' + k).addEventListener('change', () => { pickWay(which, $('#from').value, $('#to').value); keep({ ways: { ...memory.ways, [which]: [way.from.id, way.to.id] } }); menu(); lay() })
 function trek() { // how long a chilled ride takes at the speed limit
-  let secs = 0; if (road?.id === which) for (let s = way.from.s; s < way.to.s; s += 80) secs += 80 / (road.at(s, {}).limit * MPH); const m = way.to.s - way.from.s; return `${miles(m)} miles${secs ? `, about ${minutes(secs / 60)}` : ''}`
+  let secs = 0; if (road?.key === key()) for (let s = way.from.s; s < way.to.s; s += 80) secs += 80 / (road.at(s, {}).limit * MPH); const m = way.to.s - way.from.s; return `${miles(m)} miles${secs ? `, about ${minutes(secs / 60)}` : ''}`
 }
-function mood(m) { if (m === mode) return; mode = m; keep({ mode: m }); menu(); if (road?.id === which) { fresh(view().s); shown = 0; stand = null } }
+function mood(m) { const was = pals; pals = m === 'pals'; if (pals || m === mode) return pals !== was ? menu() : void 0; mode = m; keep({ mode: m }); menu(); lay() } // the kind of ride, or the way into a lobby
 for (const b of $('#modes').children) b.addEventListener('click', () => mood(b.dataset.mode))
 function menu() { // what the start screen offers for the ride and the road that are picked
   const old = mode === 'time' ? scores.left(which) : null, mine = memory.plate, d = dared(), about = $('#about'), what = $('#start small')
-  document.body.dataset.mode = mode; for (const b of $('#modes').children) b.setAttribute('aria-pressed', b.dataset.mode === mode); $('#way').hidden = mode !== 'easy'; if (mode === 'easy') pickers()
-  $('#roads').replaceChildren(...Object.entries(ROADS).map(([k, r]) => { const b = document.createElement('button'); b.className = r.green ? 'green' : ''; b.textContent = r.label; b.setAttribute('aria-label', `${r.label}, ${r.name}`); b.setAttribute('aria-pressed', k === which); b.onclick = () => choose(k); return b }))
+  document.body.dataset.mode = pals && !lobby ? 'pals' : mode; for (const b of $('#modes').children) b.setAttribute('aria-pressed', b.dataset.mode === (pals ? 'pals' : mode)); $('#pals').hidden = !pals; $('#way').hidden = pals || mode !== 'easy'; if (mode === 'easy' && !lobby) placeLists($('#from'), $('#to'), which, way)
+  roadButtons($('#roads'), which, choose)
   const best = memory.best?.[`${mine} ${which}`], high = scores.high(which), their = !d ? '' : d.points ? `scored ${number(d.points)}` : d.ms ? `did it in ${time(d.ms, 1)}` : d.metres ? `got ${miles(d.metres)} miles` : 'rode this one'
   about.classList.toggle('dare', !!d); if (d) about.replaceChildren(...d.plate ? [plate(d.plate, { small: true }), their] : [d.points ? `Score to beat: ${number(d.points)}` : d.ms ? `Time to beat: ${time(d.ms, 1)}` : d.metres ? `Get past ${miles(d.metres)} miles` : 'A ride somebody sent you']); else about.textContent = mode === 'high' ? high ? `Your best is ${number(high)}` : 'One go. Speed and close passes score.' : mode === 'time' ? `${ROADS[which].name}, ${long(which)} miles${best ? `. Your best is ${time(best, 0)}` : ''}` : ''
   about.hidden = !about.hasChildNodes()
-  $('#bikes').replaceChildren(...Object.values(BIKES).map(b => { const e = document.createElement('button'), s = document.createElement('small'), on = (old ? old.bike : bike) === b.id; e.textContent = b.name; s.textContent = b.top + ' mph'; e.append(s); e.setAttribute('aria-pressed', on); e.disabled = !!old && !on; e.onclick = () => { bike = b.id; keep({ bike }); rider.bike = BIKES[bike]; menu() }; return e }))
+  $('#bikes').replaceChildren(...Object.values(BIKES).map(b => { const e = document.createElement('button'), s = document.createElement('small'), on = (old ? old.bike : bike) === b.id; e.textContent = b.name; s.textContent = b.top + ' mph'; e.append(s); e.setAttribute('aria-pressed', on); e.disabled = !!old && !on; e.onclick = () => { bike = b.id; keep({ bike }); rider.bike = BIKES[bike]; lobby?.say('look', { bike }); menu() }; return e }))
   $('#reg').replaceChildren(mine ? plate(mine, { small: true }) : 'Add your plate'); $('#reg').setAttribute('aria-label', mine ? `Riding as ${letters(mine).text}. Change plate` : 'Add your number plate'); $('#reg').className = mine ? '' : 'none'
   $('#start span').textContent = old ? 'Carry on' : 'Ride'; what.textContent = old ? `from ${old.from.name}, ${time(old.ms, 0)} so far` : mode === 'easy' ? trek() : d?.points ? `Beat ${number(d.points)}` : ''; what.hidden = !what.textContent; $('#anew').hidden = !old
 }
-function dressed() { menu(); const p = memory.plate || ''; if (engine.wears !== p && engine.own) { engine.wears = p; engine.wear(picture(p, { bike: true, width: 512 })) } } // the bike in the replay carries the same plate
+function dressed() { menu(); const p = memory.plate || ''; lobby?.say('look', { plate: p || null }); if (engine.wears !== p && engine.own) { engine.wears = p; engine.wear(picture(p, { bike: true, width: 512 })) } } // the bike in the replay carries the same plate
 $('#start').addEventListener('click', async () => { if (tilt.on && !tilt.seen) await setTilt(true); start() }); $('#anew').addEventListener('click', () => { scores.drop(which); menu() }); $('#reg').addEventListener('click', async () => { await platesScreen(); dressed() }); for (const b of ['#ranks', '#allranks']) $(b).addEventListener('click', () => rankingScreen(which, mode === 'time' ? 'time' : 'high')); const settled = () => performance.now() - came > 350 // so a tap meant for the replay doesn't land on a button that has only just appeared
 $('#again').addEventListener('click', () => settled() && next && next()); $('#share').addEventListener('click', async () => { if (!settled() || !pass) return; const how = await share(...pass); if (how === 'copied') { $('#share span').textContent = 'Link copied'; setTimeout(() => { $('#share span').textContent = 'Share' }, 2500) } }); $('#hold').addEventListener('click', hold); $('#carry').addEventListener('click', carryOn); $('#help .real').append(HELP.text + ' ', Object.assign(document.createElement('a'), { href: HELP.tel, textContent: `${HELP.name.split(',')[0]}, ${HELP.number}` })); $('#skip').addEventListener('click', skip); $('#watch').addEventListener('click', () => { card = false; $('#over').hidden = true; film.t = 0; go('replay'); $('#replay').hidden = false })
-$('#quit').addEventListener('click', () => { held = false; $('#pause').hidden = true; if (mode === 'high') bank(); toMenu() }); $('#home').addEventListener('click', toMenu); $('#controls').addEventListener('click', () => { howTo(); $('#help').showModal() })
-$('#mute').addEventListener('click', () => quiet(!memory.mute)); $('#mute2').addEventListener('click', () => quiet(!memory.mute)); for (const d of [$('#help')]) { d.querySelector('.shut').addEventListener('click', () => d.close()); d.addEventListener('click', e => { if (e.target === d) d.close() }) }
+$('#quit').addEventListener('click', () => { held = false; $('#pause').hidden = true; if (mode === 'high') bank(); toMenu() }); $('#home').addEventListener('click', toMenu); for (const q of ['#controls', '#lobbycontrols']) $(q).addEventListener('click', () => { howTo(); $('#help').showModal() })
+for (const q of ['#mute', '#mute2', '#mute3']) $(q).addEventListener('click', () => quiet(!memory.mute)); for (const d of [$('#help')]) { d.querySelector('.shut').addEventListener('click', () => d.close()); d.addEventListener('click', e => { if (e.target === d) d.close() }) }
 for (const b of document.querySelectorAll('[data-steer]')) b.addEventListener('click', () => setTilt(b.dataset.steer === 'tilt')); for (const b of document.querySelectorAll('[data-gears]')) b.addEventListener('click', () => { keep({ gears: b.dataset.gears }); howTo() }); for (const b of document.querySelectorAll('[data-map]')) b.addEventListener('click', () => { keep({ nomap: b.dataset.map === 'off' }); howTo() })
-function toMenu() { frozen = false; asking++; scores.leave(); $('#over').hidden = $('#replay').hidden = true; $('#view').style.opacity = 1; film.clear(); sound.closed?.(false); sound.fade(0); fresh(view().s); go('menu'); shown = 0; stand = null; menu() }
+function toMenu() { // back to the start screen, or to the lobby if you are in one
+  frozen = false; asking++; scores.leave(); $('#over').hidden = $('#replay').hidden = true; $('#view').style.opacity = 1; film.clear(); sound.closed?.(false); sound.fade(0)
+  if (crew) { lobby?.say('stop'); left = { n: crew.n, ms: crew.end }; crew = null; pack.forget(); flags(road); engine.traffic.flow = live.mates = null } if (lobby?.state) { pals = true; picture_(lobby.state.set) } go('menu'); lodge(!!lobby?.state); shown = 0; stand = null; menu(); if (loaded[key()] === road) fresh(view().s); else { frozen = true; lay() }
+}
+
+// ---------- riding with friends ----------
+// `lobby` is the live connection, `pack` is everybody else, and `crew` is the ride everyone in the lobby is on, while there is one. crew.t is the
+// time in seconds since GO, the same on every phone, and below nought while they roll up to the line.
+let lobby = null, crew = null, pals = false, newborn = false, sent = 0, scene = '', later = '', faded = 0, counted = 0, left = null, joining = false // left: the last ride we came away from, in case the lobby didn't hear
+const invited = tidy(new URLSearchParams(location.search).get('lobby')), least = race => race ? LEAST.race : LEAST.easy, planned = S => trip(S.road, S.from, S.to, least(S.race))
+const pack = new Pack(engine, $('#tags'), { pass: (m, side, by) => sound.pass(side, false, clamp(.35 + by / 22, .3, 1.3), wet, 'bike'), horn: m => { if (Math.abs(m.s - rider.s) < 170) sound.horn(Math.sign(m.x - rider.x) || 1, false) } })
+const friends = new Friends({
+  choose: S => { clearTimeout(sent); sent = setTimeout(() => { keep({ plan: S }); lobby?.say('set', S) }, 200) }, start: () => lobby.say('start'), enter: () => { left = null; lobby.say('enter') }, leave: () => part(), remove: r => lobby.say('remove', { id: r.id }),
+  invite: async () => { const S = lobby.state.set, w = planned(S), way = `from ${w.from.name} to ${w.to.name} on the ${ROADS[S.road].label}`; if (await share(S.race ? `Race me ${way}.` : `Come for a ride ${way}.`, door(lobby.code)) === 'copied') toast('Link copied. Send it to your friends.') }
+})
+function toast(text, ms = 4200) { const t = $('#toast'); clearTimeout(faded); t.textContent = text; t.classList.toggle('on', !!text); if (text && ms) faded = setTimeout(() => t.classList.remove('on'), ms) } // 0 stays until something else is said
+function lodge(on) { // the colours, the bikes and the plate move across to the lobby's own screen, and back
+  document.body.classList.toggle('lobbied', on); if (on === friends.open) return; if (on) { $('#lobby .go').prepend($('#coats')); $('#plan').after($('#bikes')); $('#lobby header').append($('#reg')); friends.state = lobby.state; awake() } else { $('#news').after($('#coats')); $('#pals').after($('#bikes')); $('#menu header').append($('#reg')) } friends.show(on); stand = null
+}
+async function meet(code) { // into a lobby, new or somebody else's
+  if (lobby?.state || joining) return; joining = true; if (lobby) { lobby.close(); lobby.free(); lobby = null } if (!memory.seat) keep({ seat: token() }); const s = await seat(memory.seat); joining = false; left = null
+  lobby = new Lobby(code, () => ({ token: s.token, plate: memory.plate, coat: memory.coat || 'black', bike }), { state: heard, places: b => pack.hear(b, crew ? (lobby.now() - crew.go) / 1000 : 0), status: line, oops: text => toast(text), gone: parted }); lobby.free = s.free; history.replaceState(null, '', `${location.pathname}?lobby=${code}`)
+}
+function line(status) { if (status === 'lost') { if (lobby.met || lobby.fails > 1) toast(lobby.met ? 'Connection lost. Trying again\u2026' : 'Can\u2019t reach the lobby. Check your connection.', 0) } else if ($('#toast').textContent.match(/^(Connection|Can)/)) toast('') }
+// Everything the lobby says comes through here: who is in it, what the host has picked, and whether we are off.
+function heard(m) {
+  pack.know(m); if (at === 'load') return; const r = m.ride, me = r?.who.find(q => q.id === m.you), on = r && !r.over && me && !me.end && !me.out; friends.state = m
+  if (on && r.n !== crew?.n) { if (left?.n !== r.n) return rollOut(m); left.ms ? lobby.say('end', { ms: left.ms }) : lobby.say('stop') }
+  if (crew && r?.n === crew.n) { crew.ride = r; for (const q of r.who) { const mate = pack.mates.get(q.id); if (mate) mate.in = !q.out } if (on && crew.end) lobby.say('end', { ms: crew.end }); if (at === 'done') standings() }
+  if (at !== 'menu' || crew) return; lodge(true); friends.draw(m); picture_(m.set, true); if (newborn && friends.hosting) { newborn = false; friends.planning() }
+}
+function picture_(S, down) { const k = [S.race, S.road, S.from, S.to].join(); if (down && k === scene) return; scene = k; mode = S.race ? 'race' : 'easy'; which = S.road; way = planned(S); if (down) { menu(); lay() } } // the start of the ride that is picked goes behind the lobby
+async function rollOut(m) { // the host has pressed Start, or the ride was already going when we came
+  const r = m.ride; crew = { n: r.n, go: r.go, race: r.race, ride: r, id: m.you, t: (lobby.now() - r.go) / 1000, slot: null, off: false, late: false, end: 0, wait: 0, honk: false }; const mine = crew; pack.forget()
+  mode = r.race ? 'race' : 'easy'; which = r.road; way = planned(r); scene = ''; asking++; held = false; frozen = true; $('#pause').hidden = $('#over').hidden = $('#replay').hidden = true; for (const d of document.querySelectorAll('dialog[open]')) d.close(); lodge(false)
+  try { const [q] = await Promise.all([roadFor(which, key(), way), Promise.race([engine.extras('assets/').catch(() => { }), new Promise(r => setTimeout(r, 9000))])]); if (crew !== mine) return; if (road !== q) { flags(road); road = q; engine.setRoad(q) } pack.ready(); lineUp() }
+  catch (e) { console.error(e); if (crew !== mine) return; lobby.say('stop'); toMenu(); toast('That road didn\u2019t load. Check your connection.') }
+}
+function lineUp() { // on to the grid, or in among the others if the ride is already going
+  const r = crew.ride, T = engine.traffic, i = Math.max(0, r.who.findIndex(q => q.id === crew.id)), L = way.from.s, g = crew.slot = slot(road, L, i); pack.know(lobby.state); pack.line(r, road, L); counted = 0
+  run = { road: which, bike, from: way.from, to: Math.min(way.to.s, road.length), ms: 0, leg: 1 }; crew.t = (lobby.now() - crew.go) / 1000; crew.late = crew.t > 1 || !!r.who[i]?.late; if (tilt.on && !tilt.seen) tilt.on = false
+  flags(road, L + LINE, run.to); ready(mode === 'easy'); T.flow = null; T.reset(L); T.flow = new Flow(T.view, { seed: r.seed, from: L + LINE, to: run.to, crowd: r.race ? 1 : .85 }); T.flow.t = crew.t; pack.move(crew.t, 0, rider); const own = pack.own && !(pack.own.flags & DONE) ? pack.own : null
+  begin(!crew.late ? { s: g.s + g.v * crew.t, x: g.x, v: g.v } : own ? { s: own.s, v: 20 } : !r.race && beside() || { s: L + LINE, v: 18 }); if (crew.late) { crew.off = true; rider.ghost = 3 } else say(`${way.from.name} to ${way.to.name}`, 'long'); if (document.hidden) hold()
+}
+function countdown() { // 3, 2, 1, Go
+  const t = crew.t, n = crew.late || t < -3 || t > 1 ? 0 : t < 0 ? Math.ceil(-t) : -1; if (t >= 0 && !crew.off) { crew.off = true; rider.auto = false; rider.easy = !crew.race; rider.manual = memory.gears === 'manual' && crew.race; idle = 9 }
+  if (n === counted) return; counted = n; const el = $('#count'); el.className = ''; el.textContent = n > 0 ? n : n ? 'Go' : ''; if (!n) return; void el.offsetWidth; el.className = 'go'; sound.tick(n < 0)
+}
+// Tells the others where this bike is: often when somebody is near enough to see it, seldom when nobody is, and less often in a crowd.
+function report(dt) {
+  if (!crew || !crew.slot || crew.t < 0) return; crew.wait -= dt; if (crew.wait > 0 && !crew.honk) return; const still_ = at === 'done' && rider.v < .1; if (still_ && crew.parked) return; crew.parked = still_
+  crew.wait = (pack.near < 140 ? .11 : pack.near < 450 ? .22 : .8) * Math.max(1, pack.mates.size / 24); let q = rider; if (at === 'over') { const p = film.pose(since); q = { s: film.at + p.bike.p[2], x: p.bike.p[0], v: Math.hypot(p.bike.v[0], p.bike.v[2]), u: 0, lean: rider.lean, push: -6 } }
+  lobby.place(write({ ...{ s: q.s, x: q.x, v: q.v, u: q.u, lean: q.lean, push: q.push }, t: crew.t, flags: (rider.brake > .1 ? BRAKE : 0) | (at === 'over' ? DOWN : 0) | (at === 'done' ? DONE : 0) | (held ? AWAY : 0) | (crew.honk ? HORN : 0) })); crew.honk = false
+}
+// Back on the road after a fall, after answering the phone, or to catch the others up. Nothing can touch you for the first few seconds.
+function backOn(o = film.at) {
+  if (typeof o !== 'object') o = { s: o }; const w = road.at(o.s, {}), k = clamp(Math.round((w.right - rider.x) / w.lw - .5), 0, Math.max(0, Math.round(w.lanes) - 1)); film.clear()
+  rider.reset(o.s, { bike: BIKES[bike], v: o.v ?? Math.min(20, w.limit * MPH * .8), ghost: 3, easy: !crew.race, manual: memory.gears === 'manual' && crew.race, auto: false }); rider.x = rider.aim = w.right - w.lw * (k + .5); idle = 9; watched = called = o.s; nextJ = road.junctions.findIndex(j => j.s > o.s); if (nextJ < 0) nextJ = 1e9
+  hand.id = null; hand.stick = hand.brake = hand.gas = 0; bars = 0; press.clear(); keys.clear(); engine.traffic.reset(o.s); $('#view').style.opacity = 1; sound.start(); sound.closed?.(false); sound.fade(sound.on ? .85 : 0); crew.wait = 0; go('ride')
+}
+const abreast = () => [...pack.mates.values()].filter(m => m.on && !m.done && !m.lying)
+function beside() { // just behind whoever has the most company
+  const all = abreast(), pal = all.map(m => [all.filter(o => Math.abs(o.s - m.s) < 400).length, m]).sort((a, b) => b[0] - a[0] || b[1].s - a[1].s)[0]?.[1], first = way.from.s + 20; return pal ? { s: clamp(pal.s - 38, first, Math.max(first, run.to - 300)), v: Math.max(14, pal.v) } : null
+}
+$('#rejoin').addEventListener('click', () => { const o = at === 'ride' && crew && beside(); if (o) backOn(o) })
+const gap = m => m < 900 ? `${Math.max(5, Math.round(m / 4.572) * 5)} yds` : `${(m / 1609.344).toFixed(1)} mi`
+function beat(first, who, metres) { // the tile under the map
+  const box = $('#place'), text = who ? `${gap(Math.abs(metres))} ${metres > 0 ? 'ahead' : 'behind'}` : '', key = `${first}|${who?.id}|${text}`; box.hidden = !first && !who; if (box.dataset.is === key) return; box.dataset.is = key; box.firstElementChild.textContent = first; box.firstElementChild.hidden = !first; box.lastElementChild.replaceChildren(...who ? [badge(who), text] : [])
+}
+const whose = id => lobby.state?.riders.find(r => r.id === id)
+function standing() { // in a race: your place, and how far off the next rider is
+  if (crew.t < 1.2) return; const rows = order(crew.ride.who, id => id === crew.id ? rider.s : pack.mates.get(id)?.s ?? -1).filter(q => !q.out || q.end), i = rows.findIndex(q => q.id === crew.id), up = rows[i - 1], by = up && !up.end ? up : rows[i + 1]; beat(`${nth(i + 1)} of ${rows.length}`, by && whose(by.id), by ? by.s - rider.s : 0)
+}
+function company() { // on a casual ride: how far off the nearest friend is, and a way back to them
+  const all = abreast(), pal = all.sort((a, b) => Math.abs(a.s - rider.s) - Math.abs(b.s - rider.s))[0], d = pal ? pal.s - rider.s : 0, off = !!pal && Math.abs(d) > 350 && crew.t > 4; beat('', off ? whose(pal.id) : null, d); const b = $('#rejoin'); if (b.hidden === off) b.hidden = !off; const t = d > 0 ? 'Catch up' : 'Drop back'; if (b.textContent !== t) b.textContent = t
+}
+function arrivedTogether() { // over the line
+  crew.end = run.ms = Math.max(1, Math.round((crew.t - Math.max(0, rider.s - run.to) / Math.max(rider.v, 5)) * 1000)); lobby.say('end', { ms: crew.end }); rider.live = false; go('done'); shown = 0; stand = null; crew.look = 1; crew.wait = 0; sound.finish?.(); sound.fade(0, 2.4); standings(true)
+}
+function standings(first) { // the board at the end: who came where, and how far everyone else still has to go
+  const rows = order(crew.ride.who.map(q => q.id === crew.id ? { ...q, end: q.end || crew.end } : q), id => pack.mates.get(id)?.s ?? 0).map(q => ({ ...q, time: q.end ? time(q.end, 1) : '' })), i = rows.findIndex(q => q.id === crew.id), up = rows[i - 1], still = rows.filter(q => !q.end && !q.out).length, lead = lobby.state.host === crew.id && !still, trip_ = `${way.from.name} to ${way.to.name}`
+  const total = crew.race ? nth(i + 1) : miles(run.to - way.from.s), text = crew.race ? `${time(crew.end, 1)}${up ? `, ${((crew.end - up.end) / 1000).toFixed(1)} seconds behind ${named(whose(up.id) || up)}` : ''}` : `miles from ${way.from.name}, in ${minutes(crew.end / 60000)}`
+  if (first) show({ what: crew.race ? trip_ : `You\u2019ve reached ${way.to.name}`, total, note: text, again: '', act: () => lobby?.state.host === crew?.id && !standings.still ? lobby.say('start') : toMenu(), pass: [crew.race ? i ? `I came ${nth(i + 1)} of ${rows.length} from ${trip_}. Race me next time?` : `I won the race from ${trip_}. Think you can beat me?` : `I just rode from ${trip_}. Come along next time?`, door(lobby.code)] })
+  standings.still = still; $('#total').textContent = total; $('#note').textContent = text; $('#again').textContent = lead ? crew.race ? 'Race again' : 'Ride again' : 'Back to lobby'; $('#home').hidden = !lead; $('#mini').replaceChildren(results(lobby.state, rows, { race: crew.race, to: run.to }))
+}
+// Out of the lobby, and back to riding alone.
+function part(text) {
+  const l = lobby; lobby = null; l?.leave(); l?.free?.(); newborn = false; history.replaceState(null, '', location.pathname); if (at === 'load') { pals = true; later = text || ''; return } held = false; $('#pause').hidden = true; for (const d of document.querySelectorAll('dialog[open]')) d.close()
+  if (crew) { crew = null; flags(road); engine.traffic.flow = live.mates = null } pack.clear(); mode = MODES.includes(memory.mode) ? memory.mode : 'high'; which = ROADS[memory.road] ? memory.road : 'a406'; pickWay(which, ...memory.ways?.[which] || []); pals = true; toMenu(); toast(text || '')
+}
+function parted(why) { part({ removed: 'The host took you out of that lobby.', elsewhere: 'You\u2019ve opened that lobby somewhere else.', ended: 'That lobby has closed. You can create a new one.', full: `That lobby is full. It holds ${MOST} riders.` }[why] || '') }
+$('#create').addEventListener('click', async e => { const b = e.currentTarget; if (b.disabled) return; b.disabled = true; try { const code = await make(memory.plan || { race: true, road: 'm62', from: 'j12', to: 'j26', need: 2 }); newborn = true; await meet(code) } catch (e) { toast(e.message) } finally { b.disabled = false } })
+$('#joiner').addEventListener('submit', e => { e.preventDefault(); const v = $('#code').value, code = tidy(/lobby=([a-z]+)/i.exec(v)?.[1] || v); // the code, or the whole link
+  if (!CODE.test(code)) return toast('A lobby code is 4 letters, like KRTB.'); document.activeElement?.blur(); $('#code').value = ''; meet(code) })
+$('#lobby').addEventListener('click', () => { if (tilt.on && !tilt.seen) setTilt(true) }, { once: true })
 
 // ---------- getting going ----------
 const loaded = {}
 async function fetchRoad(id) {
   if (loaded[id]) return loaded[id]; const [r, marks] = await Promise.all([fetch(`roads/${id}.road`), import(`./landmarks-${id}.js`).catch(() => null)]); if (!r.ok) throw new Error('road ' + r.status)
-  const q = new Road(new Uint8Array(await r.arrayBuffer())); q.marks = marks; marks?.extras?.(q); furnish(q); return loaded[id] = q
+  const q = new Road(new Uint8Array(await r.arrayBuffer())); q.key = id; q.marks = marks; marks?.extras?.(q); q.bare = q.things.slice(); furnish(q); return loaded[id] = q
+}
+// The road for a ride: as it comes for high scores and time trials, and turned round if a chilled ride is on its way back.
+const key = () => from_() && (way.back || way.start) ? `${which} ${way.back ? 'back' : 'on'} ${way.start}` : which
+async function roadFor(id, k, w) { const base = await fetchRoad(id); if (k === id) return base; if (!loaded[k]) { const q = loaded[k] = another(base, w); q.key = k; furnish(q) } return loaded[k] }
+async function lay() { // puts down the road that the start screen is asking for
+  const k = key(); if (road?.key !== k) $('#start').disabled = true
+  try { const q = await roadFor(which, k, way); if (key() !== k || at !== 'menu') return; frozen = false; if (road !== q) { road = q; engine.setRoad(q) } fresh(view().s); shown = 0; stand = null; $('#start').disabled = false; menu() } catch (e) { console.error(e); if (key() === k) { if (lobby) toast('That road didn\u2019t load. Check your connection.'); $('#start small').textContent = 'This road didn\u2019t load. Try again.'; $('#start small').hidden = false } }
 }
 scores.news.sent = r => { if (at === 'menu') { menu(); note(`Your ${ROADS[r.road].label} time is on the ranking: ${nth(r.place)}`) } }; scores.news.refused = why => { if (at === 'menu') note(why) }
 function note(text) { const n = $('#news'); n.textContent = text; n.hidden = false; setTimeout(() => { n.hidden = true }, 7000) }
-async function choose(id) {
-  which = id; keep({ road: id }); pickWay(id, ...memory.ways?.[id] || []); menu(); $('#start').disabled = true
-  try { const q = await fetchRoad(id); if (which !== id) return; road = q; engine.setRoad(q); fresh(view().s); $('#start').disabled = false; menu() } catch (e) { console.error(e); if (which === id) { $('#start small').textContent = 'This road didn\u2019t load. Try again.'; $('#start small').hidden = false } }
-}
+function choose(id) { which = id; keep({ road: id }); pickWay(id, ...memory.ways?.[id] || []); menu(); lay() }
 let resize = 0; addEventListener('resize', () => { clearTimeout(resize); resize = setTimeout(fit, 120) }); screen.orientation?.addEventListener?.('change', () => setTimeout(fit, 450))
 function fit() { stand = null; if (engine.T && road) { engine.size(); if (held || frozen) { st.still = true; engine.render(st) } } }
 function broken(text) { $('#fault').textContent = text; $('#turn').hidden = false; $('#menu').hidden = true }
@@ -365,8 +473,9 @@ $('#view').addEventListener('webglcontextlost', e => { e.preventDefault(); froze
 async function load() {
   if (!engine.ok) return broken('This browser can\u2019t draw the game. Try an up-to-date Safari, Chrome, Edge or Firefox.')
   engine.full = engine.budget = touch && (navigator.hardwareConcurrency || 4) <= 4 ? 1050 : 1750; tilt.on = !!memory.tilt && touch; quiet(!!memory.mute); $('#steer').hidden = !touch || !window.DeviceOrientationEvent; howTo(); coat(memory.coat); menu()
-  try { const first = fetchRoad(which); await engine.load('assets/', p => { $('#bar i').style.width = p * 100 + '%'; $('#bar').setAttribute('aria-valuenow', Math.round(p * 100)) }); road = await first; engine.setRoad(road) } catch (e) { console.error(e); return broken('It didn\u2019t load. Check your connection and reload the page.') }
-  await prepare(); fresh(view().s); for (let i = 0; i < 40; i++) step(.033); rider.news.length = 0; look(.016); st.still = true; engine.render(st); $('#bar').hidden = true; $('#start').hidden = false; go('menu'); dressed(); scores.send(); engine.extras('assets/').catch(e => console.warn('The replay will be plain:', e.message)); last = performance.now(); requestAnimationFrame(frame)
+  if (CODE.test(invited)) meet(invited)
+  try { const first = roadFor(which, key(), way); await engine.load('assets/', p => { $('#bar i').style.width = p * 100 + '%'; $('#bar').setAttribute('aria-valuenow', Math.round(p * 100)) }); road = await first; engine.setRoad(road) } catch (e) { console.error(e); return broken('It didn\u2019t load. Check your connection and reload the page.') }
+  await prepare(); fresh(view().s); for (let i = 0; i < 40; i++) step(.033); rider.news.length = 0; look(.016); st.still = true; engine.render(st); $('#bar').hidden = true; $('#start').hidden = false; go('menu'); dressed(); scores.send(); engine.extras('assets/').catch(e => console.warn('The replay will be plain:', e.message)); last = performance.now(); requestAnimationFrame(frame); if (later) toast(later, 9000); if (lobby?.state) heard(lobby.state)
 }
-export const game = { engine, rider, sound, film, live, st, crashed, filming, skip, tick, set frozen(v) { frozen = v },  get road() { return road }, get run() { return run }, get at() { return at }, get pts() { return pts }, get way() { return way }, get mode() { return mode }, start, step }
+export const game = { get lobby() { return lobby }, get crew() { return crew }, pack, friends, meet, backOn, set stick(v) { hand.stick = v }, set gas(v) { hand.gas = v }, set brake(v) { hand.brake = v }, engine, rider, sound, film, live, st, crashed, filming, skip, tick, set frozen(v) { frozen = v },  get road() { return road }, get run() { return run }, get at() { return at }, get pts() { return pts }, get way() { return way }, get mode() { return mode }, start, step }
 load()

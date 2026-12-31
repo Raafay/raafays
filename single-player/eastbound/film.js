@@ -6,7 +6,7 @@ import { dress, seat, J, sub, add, cross, one } from './cast.js'
 
 const HZ = 30, KEEP = 4, AFTER = 6.4, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, ease = (x, a, b) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 const F = 7, MOST = 72 // numbers kept for each vehicle, and how many vehicles
-const PAINT = { sport: [.012, .020, .052], super: [.020, .021, .024] }
+export const PAINT = { sport: [.012, .020, .052], super: [.020, .021, .024] }
 // The colours a bike can be. `css` is the button on the start screen and `coat` the paint itself, which the light still has to fall on. Black is each bike's own.
 export const PAINTS = {
   black: { name: 'Black', css: '#1b1e24' }, white: { name: 'White', css: '#f3f4f6', coat: [.62, .63, .65] }, red: { name: 'Red', css: '#d5161e', coat: [.50, .010, .014] },

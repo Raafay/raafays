@@ -364,6 +364,7 @@ export function shapes(Build) {
   for (const [k, draw] of Object.entries(BIG)) if (used[k]) { const b = new Build(); draw(b); out[k] = b.done(min(used[k], 60)) }
   return K.bake(Build, out)
 }
+export const strips = (Build, turn) => K.bake(Build, {}, turn) // the long pieces again, for the way back
 
 // ---------- from the open map (OpenStreetMap contributors, ODbL 1.0), in tenths of a metre east and north of the start line ----------
 // sig: stop lines with lights [east, north, compass heading, whose, lanes] | ped: crossings with lights | rib: other streets [where to start looking, width, rank, one way, then the line] | bus: [east, north, has a shelter]

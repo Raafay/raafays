@@ -37,4 +37,11 @@ export function furnish(road) {
   road.add(out); for (const t of out) if (t.k === 'sign' && t.w > 1.4 && !t.right) road.guard(t.s - 26, t.s + 8)
   return out.length
 }
+// For a ride with friends: START over the line they set off from, then a mile to go, half a mile, and FINISH. The road's own come down for as long
+// as these are up, and the last ride's are taken away first.
+export function flags(road, from, to) {
+  const own = t => t.k === 'gantry' && t.art?.rows?.[0] === 'FINISH'; road.things = road.things.filter(t => !t.flag); if (road.down) road.add(road.down); road.down = null; if (from == null) return; road.down = road.things.filter(own); road.things = road.things.filter(t => !own(t)); const big = road.things.filter(t => t.k === 'over' || t.k === 'gantry'), out = []
+  const say = (s, rows) => { for (let i = 0; i < 4 && big.some(t => Math.abs(t.s - s) < 16); i++) s -= 17; const w = road.at(s, {}); out.push({ s, k: 'gantry', art: { type: 'say', rows }, w: 5.6, h: 2.15, x: (w.left + w.right) / 2, lanes: false, flag: true }) }
+  say(from, ['START']); say(to, ['FINISH']); for (const [d, t] of [[MILE, '1 MILE'], [MILE / 2, '\u00bd MILE']]) if (to - d > from + 400) say(to - d, ['FINISH', t]); road.add(out)
+}
 export { lines }

@@ -1,6 +1,7 @@
-// Where a chilled ride can start and finish: every junction, by the name people know it for, and the best known spots in between.
-// They are in the order you pass them, under the part of the country they are in. Each is [metres from the start of the road, name, junction, what else it is for].
-// The metres are the ones in the road files, and tests/eastbound/places.test.mjs checks that they still agree.
+// Where a ride can start and finish: every junction, by the name people know it for, and the best known spots in between.
+// They are in the order they come along the road, under the part of the country they are in. Each is [metres from the start of the road, name, junction, what else it is for].
+// The metres are the ones in the road files, and tests/eastbound/places.test.mjs checks that they still agree. The lobby server uses this file too.
+import { ROADS } from './stops.js'
 const PLACES = {
   a406: {
     'West London': [[0, 'Chiswick'], [560, 'Gunnersbury'], [2383, 'Ealing Common'], [4600, 'Hanger Lane'], [6160, 'Park Royal']],
@@ -26,14 +27,25 @@ const PLACES = {
 // What is picked before anyone chooses: over the Pennines, past Wembley, and round from Heathrow.
 const FIRST = { a406: ['Hanger Lane', 'Brent Cross'], m62: ['Rochdale', 'Huddersfield'], m25: ['Heathrow', 'Watford'] }
 const LEAST = 900 // no ride is shorter than this
-
 const lists = Object.fromEntries(Object.entries(PLACES).map(([road, parts]) => [road, Object.entries(parts).flatMap(([part, all]) => all.map(([s, name, ref = '', also = '']) => ({ s, name, ref, also, part, id: (ref || name).toLowerCase().replace(/[^a-z0-9]+/g, '-') })))]))
 export const places = road => lists[road]
 export const find = (road, id) => lists[road]?.find(p => p.id === String(id).toLowerCase())
-export const starts = road => lists[road].filter(p => lists[road].at(-1).s - p.s >= LEAST)
-export const ends = (road, from) => lists[road].filter(p => p.s - from.s >= LEAST)
-// The ride somebody has asked for. Anything that can't be ridden is put right: these roads only go one way.
-export function trip(road, a, b) {
-  const [x, y] = FIRST[road].map(n => lists[road].find(p => p.name === n)), asked = find(road, a), from = starts(road).includes(asked) ? asked : x, to = find(road, b), on = ends(road, from)
-  return { from, to: on.includes(to) ? to : asked && asked !== x ? on.find(p => p.s - from.s > 9000) || on.at(-1) : on.includes(y) ? y : on[0] }
+
+// The M25 goes round in a circle, so a ride goes whichever way is shorter. The other two go from one end to the other.
+export const ROUND = { m25: true }, STEP = 16
+export const size = road => Math.ceil(ROADS[road].stops.at(-1).s / STEP) * STEP
+// What a place on the road file is called on a ride: metres from where that ride's road begins. `back` is the way back, and `start` is where the start
+// line goes on a circle, so that nobody has to ride across it. `home` is the other way about.
+export function along(length, loop, { back = false, start = 0 } = {}) {
+  const L = length, wrap = s => loop ? ((s % L) + L) % L : s, turn = s => wrap(L - s + start); return { there: back ? turn : s => wrap(s - start), home: back ? turn : s => wrap(s + start) }
+}
+export function apart(road, a, b) { // how far from one place to another, and whether that is the way back
+  const L = size(road), d = b.s - a.s; if (!ROUND[road]) return { far: Math.abs(d), back: d < 0 }; const on = ((d % L) + L) % L; return on <= L / 2 ? { far: on, back: false } : { far: L - on, back: true }
+}
+export const ends = (road, from, least = LEAST) => lists[road].filter(p => apart(road, from, p).far >= least)
+// The ride somebody has asked for, either way along the road. Anything that can't be ridden is put right. `far` is how long it is.
+export function trip(road, a, b, least = LEAST) {
+  const [x, y] = FIRST[road].map(n => lists[road].find(p => p.name === n)), from = find(road, a) || x, on = ends(road, from, least), asked = find(road, b), next = on.filter(p => !apart(road, from, p).back).sort((p, q) => apart(road, from, p).far - apart(road, from, q).far)
+  const to = on.includes(asked) ? asked : from === x && on.includes(y) ? y : next.find(p => apart(road, from, p).far > 9000) || next.at(-1) || on[0], { far, back } = apart(road, from, to)
+  const L = size(road), start = ROUND[road] && (back ? from.s < to.s : from.s > to.s) ? L / 2 : 0, { there } = along(L, ROUND[road], { back, start }), put = p => ({ ...p, s: there(p.s) }); return { road, from: put(from), to: put(to), far, back, start }
 }

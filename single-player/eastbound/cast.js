@@ -40,6 +40,8 @@ function body(P, h) {
 }
 
 // ---------- everything for one picture ----------
+// Where a bike stands, which way it faces and how far over it is, for a bike drawn in one piece.
+export const stand = (m, o) => times(turned(m.bike.q, [m.bike.p[0], m.bike.p[1], m.bike.p[2] + o.at - o.s]), shift(0, -.56, 0))
 export function dress(m, o) {
   const list = [], z = o.at - o.s, S = SHAPES[o.bike] || SHAPES.sport, up = [m.bike.p[0], m.bike.p[1], m.bike.p[2] + z], B = times(turned(m.bike.q, up), shift(0, -.56, 0)), rel = o.v - (m.bike.v[2] || 0), n = 'bike_' + o.bike, dark = o.dark = []
   const bent = m.flung ? Math.min(.24, (o.closing || 0) * .007) * Math.min(1, (m.t ?? 9) / .06) : 0, bars = times(about(S.turn.u, -(m.steer || 0), S.turn.p), bent ? about([1, 0, 0], bent, [0, .95, .42]) : shift(0, 0, 0)), F = times(B, bars), on = (m.off ? 0 : 8) | (m.brake ? 1 : 0)

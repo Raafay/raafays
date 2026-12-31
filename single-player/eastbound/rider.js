@@ -15,7 +15,7 @@ export const pull = (b, v) => Math.min(9.7, b.watts / (b.mass * Math.max(v, 8)))
 export class Rider {
   constructor() { this.bike = BIKES.sport; this.reset(0) }
   reset(s, o = {}) {
-    Object.assign(this, { s, x: 0, u: 0, a: 0, v: 20, set: 31, t: 0, aim: 0, brake: 0, gas: 0, lean: 0, bend: 0, top: 0, from: s, passes: 0, close: 0, gear: 2, rpm: 7000, cut: 0, wobble: 0, buffet: 0, off: 0, eased: 0, live: true, down: 0, warned: 0, stick: 0, slip: 0, rub: 0, squeal: 0, exit: false, shoulder: false, home: false, push: 0, left: -5, right: 5, news: [] }, o)
+    Object.assign(this, { s, x: 0, u: 0, a: 0, v: 20, set: 31, t: 0, aim: 0, brake: 0, gas: 0, lean: 0, bend: 0, top: 0, from: s, passes: 0, close: 0, gear: 2, rpm: 7000, cut: 0, wobble: 0, buffet: 0, off: 0, eased: 0, live: true, down: 0, warned: 0, stick: 0, slip: 0, rub: 0, squeal: 0, exit: false, shoulder: false, home: false, ghost: 0, push: 0, left: -5, right: 5, news: [] }, o)
   }
   tell(kind, o = {}) { this.news.push({ kind, ...o }) }
 
@@ -26,7 +26,11 @@ export class Rider {
     if (this.down) return this.fall(dt, road)
     const wrong = this.auto || this.home || this.easy ? this.helped(dt, road, traffic) : this.alone(dt, road); if (this.down) return
     this.s += this.v * dt; this.wobble = Math.max(0, this.wobble - dt * 1.5); this.top = Math.max(this.top, this.v)
-    this.gears(dt); if (!this.home) this.others(traffic, dt, wrong)
+    this.gears(dt); if (!this.home && !this.ghosting(traffic, dt)) this.others(traffic, dt, wrong)
+  }
+  // Back on the road after a fall, when riding with friends: nothing can touch him for a few seconds, and then not until he is clear of everyone.
+  ghosting(traffic, dt) {
+    if (!(this.ghost > 0)) return false; this.ghost -= dt; this.buffet = 0; if (this.ghost <= 0 && traffic.all.some(c => Math.abs(c.s - this.s) < c.long / 2 + NOSE + 2 + Math.max(0, c.s > this.s ? this.v - c.v : c.v - this.v) * .5 && Math.abs(c.x - this.x) < c.wide / 2 + HALF + .3)) this.ghost = .15; return true
   }
 
   // On your own. The bike goes where it is pointed. A bend throws it outwards, harder the faster it goes, and the tyres have only so

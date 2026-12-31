@@ -687,6 +687,7 @@ export function shapes(Build) {
   for (const [k, draw] of Object.entries(BIG)) if (used[k]) { const b = new Build(); draw(b); out[k] = b.done(min(used[k], MOST[k] || 60)) }
   return K.bake(Build, out)
 }
+export const strips = (Build, turn) => K.bake(Build, {}, turn) // the long pieces again, for the way back
 
 // ---------- from the open map (OpenStreetMap contributors, ODbL 1.0) and the open height survey (Environment Agency, OGL v3.0) ----------
 // water: [height above the sea, then along, from, to, along, from, to ...] in metres, every 24 m of road | walls: [height in tenths of a metre, then east, north, east, north ...] | fields: [0 peat, 1 turf or 2 stubble, then along, from, to ...], every 32 m

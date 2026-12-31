@@ -41,7 +41,7 @@ const far = m => { const yd = m / .9144; return m < 40 ? 'now' : yd < 800 ? `${M
 export class LiveMap {
   constructor(card) {
     this.card = card; this.canvas = card.querySelector('canvas'); this.g = this.canvas.getContext('2d'); this.strip = card.querySelector('.next'); this.pic = this.strip.querySelector('path'); this.where = this.strip.querySelector('b'); this.name = this.strip.querySelector('span'); this.limit = card.querySelector('.limit'); this.left = ''; this.passing = null
-    this.data = {}; this.clock = 9; this.think = 9; this.pace = 31; this.zoom = .3; this.turn = null; this.on = true; this.stamp = 0; this.list = []; this.dark = false; this.shown = {}
+    this.data = {}; this.clock = 9; this.think = 9; this.pace = 31; this.zoom = .3; this.turn = null; this.on = true; this.stamp = 0; this.list = []; this.dark = false; this.shown = {}; this.mates = null
   }
   // The streets come after everything else, so nobody waits for them. Until then it shows our own road.
   async open(road, goal = null) { // goal: where this ride ends, if that isn't the end of the road
@@ -83,11 +83,11 @@ export class LiveMap {
     const X = [0, 0], at = (e, n) => { const x = e - E0, y = n - N0, f = Math.max(low, x * sn + y * cs), q = 1 / (f + d0); X[0] = cx + B * (x * cs - y * sn) * q; X[1] = yh + A * q; return q }
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.fillStyle = C.land; g.fillRect(0, 0, W, H); g.lineJoin = g.lineCap = 'round'
     // what is in view, sorted into kinds and into near, middling and far
-    const Z = this.data[R.id], sets = new Map(); this.stamp++; if (Z) for (let b = Math.floor((me.s - 900) / BLOCK), z = Math.floor((me.s + end * 1.15) / BLOCK); b <= z; b++) for (const o of Z.blocks.get(R.loop ? (b % Z.laps + Z.laps) % Z.laps : b) || []) {
+    const Z = this.data[R.id], sets = new Map(); this.stamp++; const home = R.home || (s => s); if (Z) for (let q = me.s - 900 - BLOCK; q < me.s + end * 1.15 + BLOCK; q += BLOCK) { const b = Math.floor(home(q) / BLOCK); for (const o of Z.blocks.get(R.loop ? (b % Z.laps + Z.laps) % Z.laps : b) || []) { // streets are kept by where they are along the road file
       if (o.seen === this.stamp) continue; o.seen = this.stamp; if (o.k === 5 && this.zoom < .19 || o.k === 4 && this.zoom < .125) continue
       const x = o.e - E0, y = o.n - N0, f = x * sn + y * cs, r = x * cs - y * sn; if (f + o.r < low || f - o.r > end) continue; const near = Math.max(f - o.r, low * .5), reach = (Math.max(f + o.r, 0) + d0) / B * cx; if (Math.abs(r) - o.r > reach) continue
       const q = d0 / (Math.max(near * .5 + f * .5, 0) + d0), band = q > .62 ? 0 : q > .32 ? 1 : 2, key = o.k * 4 + band; (sets.get(key) || sets.set(key, []).get(key)).push(o)
-    }
+    } }
     const trace = list => { g.beginPath(); for (const o of list) { const p = o.p; at(p[0], p[1]); g.moveTo(X[0], X[1]); for (let i = 2; i < p.length; i += 2) { at(p[i], p[i + 1]); g.lineTo(X[0], X[1]) } if (o.k > 9) g.closePath() } }, THIN = [1, .64, .4], u = D * clamp(this.zoom / .3, .62, 1.12)
     for (const [k, colour] of [[12, C.town], [11, C.green], [10, C.water]]) for (let b = 0; b < 3; b++) { const L = sets.get(k * 4 + b); if (L) { trace(L); g.fillStyle = colour; g.fill('evenodd') } }
     for (let b = 2; b >= 0; b--) { const L = sets.get(24 + b); if (L) { trace(L); g.strokeStyle = C.water; g.lineWidth = 5 * u * THIN[b]; g.stroke() } const Q = sets.get(28 + b); if (Q) { trace(Q); g.strokeStyle = C.rail; g.lineWidth = 1.5 * u * THIN[b]; g.stroke() } }
@@ -108,6 +108,8 @@ export class LiveMap {
       let n = 0; const said = new Set(); for (const k of [0, 2, 3]) for (let b = 0; b < 2; b++) for (const o of sets.get(k * 4 + b) || []) { if (!o.ref || n > 3 || said.has(o.ref) || o.ref === R.label) continue; const m = (o.p.length >> 2) * 2; const x = o.p[m] - E0, y = o.p[m + 1] - N0; if (x * sn + y * cs < 0) continue; at(o.p[m], o.p[m + 1]); const px = 9 * D; g.font = `700 ${px}px Signs,Arial,sans-serif`; const wide = g.measureText(o.ref).width + 8 * D; if (!fits(X[0], X[1], wide, px * 1.55)) continue; said.add(o.ref); n++; const M = o.ref[0] === 'M' || / ?\(M\)/.test(o.ref); g.fillStyle = M ? '#0b5fae' : k ? '#fff' : '#00693c'; g.beginPath(); g[g.roundRect ? 'roundRect' : 'rect'](X[0] - wide / 2, X[1] - px * .78, wide, px * 1.55, 3.5 * D); g.fill(); g.strokeStyle = k && !M ? '#3a4557' : '#fff'; g.lineWidth = 1 * D; g.stroke(); g.fillStyle = M ? '#fff' : k ? '#1c2330' : '#ffd200'; g.fillText(o.ref, X[0], X[1] + px * .06) } }
     // warnings stand up off the road like pins
     for (const { q, x, y, k } of pins.reverse()) { const [colour, d] = KINDS[q.kind], r = 12.5 * k, py = y - 21 * k; g.fillStyle = '#0004'; g.beginPath(); g.ellipse(x, y, 5 * k, 2.4 * k, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 6 * k, py + r * .8); g.lineTo(x + 6 * k, py + r * .8); g.fill(); g.beginPath(); g.arc(x, py, r + 1.8 * k, 0, 7); g.fill(); g.fillStyle = colour; g.beginPath(); g.arc(x, py, r, 0, 7); g.fill(); const z = k * .82; g.save(); g.translate(x, py); g.scale(q.flip ? -z : z, z); g.translate(-12, -12); g.fillStyle = '#fff'; g.fill(ICON[q.kind] ||= new Path2D(d), 'evenodd'); g.restore() }
+    // friends, if you are riding with any
+    for (const q of this.mates || []) { if (q.s < me.s - d0 * .42 || q.s > me.s + end * .8) continue; const f = q.s / 16 + 40, i = clamp(Math.floor(f), 0, R.count - 2), t = f - i, k = clamp(.45 + .55 * d0 * at(mix(R.E[i], R.E[i + 1], t), mix(R.Q[i], R.Q[i + 1], t)), .6, 1) * D; if (X[1] < TOP + 2 * D) continue; g.beginPath(); g.arc(X[0], X[1], 6.4 * k, 0, 7); g.fillStyle = '#fff'; g.fill(); g.beginPath(); g.arc(X[0], X[1], 4.4 * k, 0, 7); g.fillStyle = q.css; g.fill() }
     // and you
     g.save(); g.translate(cx, y0); g.fillStyle = this.dark ? '#8b74ff40' : '#6a4dff30'; g.beginPath(); g.ellipse(0, 0, 18 * D, 11 * D, 0, 0, 7); g.fill(); g.transform(1, 0, 0, .8, 0, 0); g.rotate(clamp(Math.atan2(me.u || 0, Math.max(me.v, 5)) * 3 + (me.lean || 0) * .3, -.6, .6)); const s = .88 * D; g.beginPath(); g.moveTo(0, -15 * s); g.lineTo(11 * s, 12 * s); g.quadraticCurveTo(0, 5 * s, -11 * s, 12 * s); g.closePath(); g.lineWidth = 5 * D; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = '#ff3d71'; g.fill(); g.restore()
   }
