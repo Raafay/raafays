@@ -19,6 +19,13 @@ test('a ride from end to end goes on the ranking with the time on the screen', a
   assert.equal(steps(p).length, 7); assert.ok(steps(p).every(q => q.status === 200 && JSON.stringify(q.body).length < 900)); assert.equal(p.scores.mine.rides.length, 0); assert.equal(p.scores.mine.best['AB12CDE a406'], r.ms)
   for (const [road, bike] of [['m62', 'super'], ['m25', 'super'], ['m62', 'sport']]) { const q = await whole(p, road, bike, 1); assert.equal(q.ms, p.view.ms); near(q.ms, ROADS[road].stops.at(-1).s / (BIKES[bike].mph * .44704) * 1000, 60, 'flat out all the way is allowed') }
 })
+test('a timed ride between two junctions has a ranking of its own', async () => {
+  const w = world(), id = 'm62~j20~j26', p = await owned(w), r = await whole(p, id, 'super', .6); assert.equal(r.ms, p.view.ms); assert.equal(p.view.legs, 2); assert.deepEqual([p.view.from.name, r.place, r.better], ['Bradford', 1, true]); assert.equal(p.scores.mine.best[`AB12CDE ${id}`], r.ms)
+  const q = await owned(w, 'AB12 CDF'); await begin(q, id, 'super'); await ride(q, { until: 'save' }); await ride(q, { metres: 3000 }); assert.equal(q.use().crash().from.name, 'Birch'); assert.equal(q.use().left(id).leg, 1); assert.equal(q.use().left('m62'), null); q.view = q.use().carryOn(id); await ride(q, { from: q.view.from.s, fast: .6 }); const z = await q.use().finish(); assert.equal(z.place, 2)
+  assert.deepEqual((await p.use().table(id)).rows.map(r => r.plate), ['AB12CDE', 'AB12CDF']); for (const other of ['m62', 'm62~j26~j20', 'm62~j20~j25']) assert.equal((await p.use().table(other)).rows.length, 0, other); assert.equal((await w.call('roads/top?road=m62~j20~j26')).body.rows.length, 2)
+  const key = p.scores.mine.key; for (const road of ['m62~j20', 'm62~j20~j99', 'm62~j20~j26~x', 'm62~j20~j20']) assert.equal((await w.call('roads/start', { key, road, bike: 'super' })).status, 400, road); assert.equal((await w.call('roads/go', { key, road: id, bike: 'super' })).status, 400, 'high scores are for whole roads')
+  const s = await owned(w, 'AB12 CDG'); await begin(s, id, 'super'); await ride(s, { until: 'save' }); s.use().leave(); await settle(); const c = s.use().code('AB12CDG'), t = await phone(w); await t.use().bring('AB12 CDG', c); assert.equal(t.use().left(id).leg, 1, 'and goes with the plate to another phone')
+})
 test('the same ride counts the same on a slow phone and a fast one', async () => {
   const w = world(), times = []; for (const fps of [7, 24, 60, 120]) { const p = await owned(w, `AB12 C${'DEFG'[times.length]}E`); await begin(p); await ride(p, { fps, fast: s => .7 + .25 * Math.sin(s / 900) }); times.push((await p.use().finish()).ms) }
   for (const t of times) near(t, times[2], 700)

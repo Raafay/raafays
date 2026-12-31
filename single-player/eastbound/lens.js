@@ -106,13 +106,20 @@ in vec2 vT; out vec4 o; uniform sampler2D tA, tGlow, tBike, tDrops, tHaze, tNois
 uniform vec4 uLens;  // bend, colour fringe, shape, zoom
 uniform vec4 uTone;  // brightness, darkness of the day, crash 0..1, time
 uniform vec4 uPix;   // size, grain shift
+uniform vec4 uGlass, uKnob; // the joystick, which is clear glass with a smaller piece on top: the middle and size of each, in dots, and how much of it there is
 vec2 bend(vec2 p, float k) { vec2 q = p * vec2(uLens.z, 1.); float m = uLens.z * uLens.z + 1., r = dot(q, q) / m; return p * (1. + k * r) / (1. + k); }
 vec3 film(vec3 x) { x = max(x, 0.); return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
 void main() {
-  vec2 p = vT * 2. - 1.;
+  vec2 f = gl_FragCoord.xy, fan = vec2(0.); float sheen = 0.;
+  if (uGlass.w > 0.) { // glass only shows by what it does to the road behind it: the rim squeezes the view in, and the knob makes it a little bigger
+    vec2 g = f - uGlass.xy, k = f - uKnob.xy; float r = length(g) / uGlass.z, q = length(k) / uKnob.z;
+    if (q < 1.) { float e = q * q * q; f = uKnob.xy + k * mix(1., .70 + .62 * e * q, uGlass.w); fan = k / uKnob.z * e * .0035; sheen = (.075 + .13 * e * q) * uGlass.w; }
+    else if (r < 1.) { float e = smoothstep(.60, 1., r); e *= e; f -= g * e * .46 * uGlass.w; fan = g / uGlass.z * e * .0030; sheen = (.030 + .10 * e) * uGlass.w; }
+  }
+  vec2 p = f / uPix.xy * 2. - 1.;
   if (uTone.z > 0.) { float n = texture(tNoise, vec2(floor(vT.y * 90.) / 90., uTone.w * 3.)).b; p.x += (n - .5) * .22 * uTone.z * step(.55, texture(tNoise, vec2(uTone.w * 1.7, floor(vT.y * 14.) / 14.)).b); }
   vec4 d = texture(tDrops, vT); vec2 off = d.a > .01 ? (d.rg - .5 * d.a) * -.07 : vec2(0.);
-  vec2 b = bend(p, uLens.x), e = normalize(p + 1e-5) * dot(p, p) * uLens.y; vec2 uv = b * .5 + .5 + off;
+  vec2 b = bend(p, uLens.x), e = normalize(p + 1e-5) * dot(p, p) * uLens.y + fan; vec2 uv = b * .5 + .5 + off;
   vec3 c = vec3(texture(tA, uv + e).r, texture(tA, uv).g, texture(tA, uv - e).b);
   if (d.a > .01) c = mix(c, texture(tHaze, uv).rgb * (1. + .10 * d.a), clamp(d.b, 0., 1.));
   vec4 k = texture(tBike, uv + off * .4); vec2 k2 = vec2(texture(tBike, uv + e * 1.3 + off * .4).r, texture(tBike, uv - e * 1.3 + off * .4).b); k.rgb = vec3(mix(k.r, k2.x, .8), k.g, mix(k.b, k2.y, .8));
@@ -126,5 +133,5 @@ void main() {
   c = pow(max(c, 0.), vec3(1. / 2.2));
   float n = texture(tNoise, gl_FragCoord.xy / 256. + uPix.zw).b - .5; c += n * mix(.042, .014, l) * (1. + uTone.y * .5);
   if (uTone.z > 0.) { float g = texture(tNoise, vT * 3.1 + uTone.w * 7.).b; c = mix(c, vec3(g * .35), smoothstep(.55, 1., uTone.z)); }
-  o = vec4(c, 1.);
+  o = vec4(mix(c, vec3(1.), sheen), 1.);
 }` }

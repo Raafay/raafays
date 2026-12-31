@@ -5,6 +5,7 @@
 // SECRET (signs the tickets) and RUDE (names it won't take) live in Cloudflare, not here.
 import { check, MOST as PLATES } from '../plates.js'
 import { ROADS, BIKES, SLICE } from '../stops.js'
+import { timed } from '../places.js'
 const enc = new TextEncoder(), HOUR = 3600000
 const SITE = /^https:\/\/((www\.)?raafays\.(com|co\.uk)|raafays\.vercel\.app)$/ // raafays.vercel.app is the spare copy of the site
 const hex = b => [...new Uint8Array(b)].map(v => v.toString(16).padStart(2, '0')).join('')
@@ -76,7 +77,7 @@ const wait = ms => Object.assign(new Say('Too soon.', 429), { more: { wait: Math
 // A ride is a chain of steps. A step is either a leg ridden to the next save point, or time lost on a go that didn't get
 // there. The ticket for the next step says which ride, road and bike it is for, how many steps and legs are done, the time so
 // far, when the ride began and when the ticket was made. It is signed along with the rider's key, so it can't be changed, and
-// nobody else can use it.
+// nobody else can use it. `road` is a whole road, or a stretch of one between two places, like 'm62~j20~j24'. Each has a ranking of its own.
 async function stamp(env, me, t) { const text = [t.ride, t.road, t.bike, t.step, t.leg, t.ms, t.began, Date.now()].join('.'); return `${text}.${await sign(env, `roads ticket|${me}|${text}`)}` }
 async function unstamp(env, me, ticket) {
   const all = String(ticket || ''), cut = all.lastIndexOf('.'), text = all.slice(0, cut), [ride, road, bike, step, leg, ms, began, made] = text.split('.')
@@ -84,7 +85,7 @@ async function unstamp(env, me, ticket) {
   return { ride, road, bike, step: +step, leg: +leg, ms: +ms, began: +began, made: +made }
 }
 async function depart(env, me, b) {
-  if (!Object.hasOwn(ROADS, String(b.road)) || !Object.hasOwn(BIKES, String(b.bike))) throw new Say('Not understood.')
+  if (!timed(b.road) || !Object.hasOwn(BIKES, String(b.bike))) throw new Say('Not understood.')
   return { ticket: await stamp(env, me, { ride: hex(crypto.getRandomValues(new Uint8Array(8))), road: b.road, bike: b.bike, step: 0, leg: 0, ms: 0, began: Date.now() }) }
 }
 
@@ -106,7 +107,7 @@ function ridden({ run, rest }, mph) {
 // The next step. Each one can be taken once. If the answer got lost on the way back, handing in exactly the same thing again
 // gives the same answer, so losing signal never costs anyone a ride.
 async function step(env, me, b) {
-  const now = Date.now(), t = await unstamp(env, me, b.ticket), stops = ROADS[t.road]?.stops, leg = b.run !== undefined, last = leg && t.leg === stops?.length - 2
+  const now = Date.now(), t = await unstamp(env, me, b.ticket), stops = timed(t.road)?.stops, leg = b.run !== undefined, last = leg && t.leg === stops?.length - 2
   if (now - t.began > KEEP) throw new Say('This ride began too long ago to count.', 403)
   if (!stops?.[t.leg + 1] || !BIKES[t.bike]) throw new Say('This road has changed since the ride began.', 403)
   if (!Number.isInteger(b.held) || (!leg && !(count(b.lost, DAY) && b.lost && count(b.fell, 9999)))) throw new Say('That ride could not be checked.', 403)
@@ -147,7 +148,7 @@ async function step(env, me, b) {
 // `by` is what each table is put in order of, smallest first, so for points it is the points taken from nought.
 const TABLES = { time: { name: 'road_times', by: 'ms', what: 'ms' }, high: { name: 'road_scores', by: '-points', what: 'points' } }
 async function fastest(env, road, when, plate, kind = 'time') {
-  if (!Object.hasOwn(ROADS, String(road)) || !Object.hasOwn(TABLES, String(kind))) throw new Say('Not understood.')
+  if (!Object.hasOwn(TABLES, String(kind)) || !(kind === 'time' ? timed(road) : Object.hasOwn(ROADS, String(road)))) throw new Say('Not understood.')
   const { name, by, what } = TABLES[kind], week = when === 'week' ? monday(Date.now()) : 'all', from = `FROM ${name} WHERE road = ?1 AND week = ?2`, cols = `plate, bike, ${what}, at, ride, ${by} AS rank`, q = (sql, ...a) => env.DB.prepare(sql).bind(road, week, ...a)
   const list = (await q(`SELECT ${cols} ${from} ORDER BY ${by}, at, plate LIMIT 10`).all()).results.map((r, i) => ({ place: i + 1, ...r })); let me = list.find(r => r.plate === plate)
   if (plate && !me && (me = await q(`SELECT ${cols} ${from} AND plate = ?3`, plate).first())) me = { place: (await q(`SELECT COUNT(*) AS n ${from} AND (${by}, at, plate) < (?3, ?4, ?5)`, me.rank, me.at, plate).first()).n + 1, ...me }
@@ -220,7 +221,7 @@ async function bring(env, me, b, req) {
     if ((await owner(env, plate)).owner !== me) throw new Say('That code has been used.', 403, 'code')
   } else await env.DB.prepare('UPDATE road_plates SET code = ?1 WHERE plate = ?2 AND owner = ?3').bind(next, plate, me).run() // it is here already: the answer got lost last time
   const rides = [], left = await env.DB.prepare('SELECT ride, road, bike, step, leg, ms, began FROM road_rides WHERE owner = ?1 AND plate = ?2 AND began > ?3 ORDER BY at DESC').bind(me, plate, Date.now() - KEEP).all()
-  for (const r of left.results) if (r.leg && r.leg < ROADS[r.road]?.stops.length - 1 && !rides.some(q => q.road === r.road)) rides.push({ road: r.road, bike: r.bike, leg: r.leg, ms: r.ms, ticket: await stamp(env, me, r) })
+  for (const r of left.results) if (r.leg && r.leg < timed(r.road)?.stops.length - 1 && !rides.some(q => q.road === r.road)) rides.push({ road: r.road, bike: r.bike, leg: r.leg, ms: r.ms, ticket: await stamp(env, me, r) })
   return { plate, rides }
 }
 async function giveUp(env, me, b) { // the plate and all its times go. Its rides only forget the plate, or their tickets could be used again

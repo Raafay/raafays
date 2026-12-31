@@ -75,7 +75,7 @@ function walls() { // how a road tunnel answers: a crowd of early returns, then 
 const steps = [noise, () => { made.ribs = ribs() }, () => { made.whine = whine() }, () => { made.walls = walls() }], make = () => { while (steps.length) steps.shift()() }, makeSome = () => { if (steps.length) { steps.shift()(); setTimeout(makeSome, 30) } }
 
 // Called once while the game loads. It starts everything and comes straight back.
-export async function prepare() { grab('sounds.json').catch(() => { }); for (const n of ['engine-sport', 'ride', 'engine-super', 'crash']) grab(n + '.mp3').catch(() => { }); setTimeout(makeSome, 60); setTimeout(() => { open('ride').then(() => open('crash')) }, 400) }
+export async function prepare() { grab('sounds.json').catch(() => { }); for (const n of ['engine-super', 'ride', 'crash']) grab(n + '.mp3').catch(() => { }); setTimeout(makeSome, 60); setTimeout(() => { open('ride').then(() => open('crash')) }, 400) }
 // For tests: wait until everything has arrived.
 export const all = () => Promise.all(['engine-sport', 'engine-super', 'ride', 'crash'].map(open))
 if (typeof window !== 'undefined') prepare().catch(() => { })

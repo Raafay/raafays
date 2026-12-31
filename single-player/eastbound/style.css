@@ -25,7 +25,7 @@ body:not([data-at=load]) #view{animation:show 1.1s}
 .plate.green i{background:none;color:var(--yellow);padding-inline:0}
 
 /* ---------- riding ---------- */
-#ride{--w:min(41vw,158px);--h:clamp(148px,25vh,188px);position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s}
+#ride{--w:min(41vw,158px);--h:clamp(148px,25vh,188px);--edge:16px;--low:22px;--s:clamp(112px,34vmin,134px);position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s}
 body[data-at=ride] #ride{opacity:1}
 .clock{position:absolute;top:calc(var(--safe-t) + 14px);left:calc(var(--safe-l) + 20px);font-variant-numeric:tabular-nums;text-shadow:0 1px 10px #0009}
 .clock b{display:block;font-size:clamp(2.2rem,9.4vmin,3.6rem);line-height:1;letter-spacing:-.02em}
@@ -35,10 +35,31 @@ body[data-at=ride] #ride{opacity:1}
 .round:active{background:#ffffff40}
 #hold{top:calc(var(--safe-t) + 10px);right:calc(var(--safe-r) + 12px)}
 #lens{top:calc(var(--safe-t) + 70px);right:calc(var(--safe-r) + 12px)}
-.low{width:64px;height:64px;bottom:calc(var(--safe-b) + 22px)}
+.low{width:64px;height:64px;bottom:calc(var(--safe-b) + var(--low))}
 .low svg{width:32px;height:32px}
-#horn{left:calc(var(--safe-l) + 16px)}
-#flash{right:calc(var(--safe-r) + 16px)}
+#horn{left:calc(var(--safe-l) + var(--edge))}
+#flash{right:calc(var(--safe-r) + var(--edge))}
+/* The joystick is glass. What it does to the road behind it is drawn with the picture (lens.js), and this is only its edges, its shine and its words.
+   #dock is an empty box that marks where it rests. The other buttons keep to the other side. */
+#dock{display:none;position:absolute;visibility:hidden;width:var(--s);height:var(--s);bottom:calc(var(--safe-b) + var(--low))}
+#stick{display:none;position:absolute;left:0;top:0;border-radius:50%;will-change:transform}
+[data-stick] #dock,[data-stick] #stick{display:block}
+[data-stick=right] #dock{right:calc(var(--safe-r) + var(--edge))}
+[data-stick=left] #dock{left:calc(var(--safe-l) + var(--edge))}
+#stick .rim,#stick .rim::before{position:absolute;inset:0;border-radius:50%}
+#stick .rim{box-shadow:0 8px 26px #0000004d,inset 0 0 16px #ffffff1a}
+#stick .rim::before{content:"";padding:1.6px;background:conic-gradient(from 205deg,#fff5,#fff2 14%,#fff4 28%,#fffc 40%,#fffe 46%,#fff8 54%,#fff3 68%,#fff2 82%,#fff5);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+#stick b,#stick svg{position:absolute;opacity:.8;transition:opacity .15s,color .15s;filter:drop-shadow(0 1px 2px #0009)}
+#stick b{left:0;right:0;text-align:center;font-size:.8125rem;line-height:1}
+#stick .gas{top:9.5%}
+#stick .slow{bottom:8.5%}
+#stick svg{top:50%;width:9px;height:15px;margin-top:-7.5px}
+#stick .l{left:9%}
+#stick .r{right:9%}
+#stick[data-does=go] .gas,#stick[data-does=stop] .slow{opacity:1;color:var(--yellow)}
+#stick .knob{position:absolute;left:50%;top:50%;width:43%;height:43%;border-radius:50%;will-change:transform;background:radial-gradient(circle at 33% 22%,#ffffff80 0,#ffffff2b 26%,#ffffff0d 52%,#ffffff24 100%);box-shadow:inset 0 0 0 1.2px #ffffff70,inset 0 2px 3px #ffffff80,inset 0 -4px 8px #ffffff24,0 5px 15px #0007}
+[data-stick=right] #flash{right:auto;left:calc(var(--safe-l) + var(--edge));bottom:calc(var(--safe-b) + var(--low) + 76px)}
+[data-stick=left] #horn{left:auto;right:calc(var(--safe-r) + var(--edge));bottom:calc(var(--safe-b) + var(--low) + 76px)}
 #line{position:absolute;left:0;right:0;top:0;height:calc(var(--safe-t) + 4px);display:flex;align-items:end}
 #line i{display:block;height:4px;background:var(--yellow);width:0}
 #say{position:absolute;left:14px;right:14px;text-align:center;top:calc(var(--safe-t) + 152px);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:clamp(1.25rem,5vmin,1.75rem);text-shadow:0 1px 9px #000a}
@@ -84,12 +105,18 @@ body:not(.nomap) #say{top:calc(var(--safe-t) + 24px + var(--h))}
 .manual .shift{display:grid}
 #up{bottom:calc(var(--safe-b) + 168px)}
 #down{bottom:calc(var(--safe-b) + 102px)}
-.lefty .shift{right:auto;left:calc(var(--safe-l) + 20px)}
-@media (orientation:landscape){#ride{--w:158px;--h:clamp(132px,41vh,188px)}body:not(.nomap) #say,[data-mode=high]:not(.nomap) #say,[data-mode=race]:not(.nomap) #say{top:62px}#up{right:calc(var(--safe-r) + 154px);bottom:calc(var(--safe-b) + 26px)}#down{right:calc(var(--safe-r) + 90px);bottom:calc(var(--safe-b) + 26px)}.lefty .shift{left:auto}}
+.lefty .shift{right:calc(var(--safe-r) + 20px)}
+body:not(.lefty):not([data-stick]) .shift,[data-stick=right] .shift{right:auto;left:calc(var(--safe-l) + 20px)}
+[data-stick] #down{bottom:calc(var(--safe-b) + var(--low) + 154px)}
+[data-stick] #up{bottom:calc(var(--safe-b) + var(--low) + 220px)}
+@media (orientation:landscape){#ride{--w:158px;--h:clamp(132px,41vh,188px)}body:not(.nomap) #say,[data-mode=high]:not(.nomap) #say,[data-mode=race]:not(.nomap) #say{top:62px}body #up,body #down{bottom:calc(var(--safe-b) + var(--low) + 4px)!important}
+ body:not([data-stick]) .shift{left:auto!important}body:not([data-stick]) #up{right:calc(var(--safe-r) + var(--edge) + 138px)!important}body:not([data-stick]) #down{right:calc(var(--safe-r) + var(--edge) + 74px)!important}
+ [data-stick=left] #horn{right:calc(var(--safe-r) + var(--edge) + 76px);bottom:calc(var(--safe-b) + var(--low))}[data-stick=left] #down{right:calc(var(--safe-r) + var(--edge) + 156px)}[data-stick=left] #up{right:calc(var(--safe-r) + var(--edge) + 220px)}
+ [data-stick=right] #flash{left:calc(var(--safe-l) + var(--edge) + 76px);bottom:calc(var(--safe-b) + var(--low))}[data-stick=right] #down{left:calc(var(--safe-l) + var(--edge) + 156px)}[data-stick=right] #up{left:calc(var(--safe-l) + var(--edge) + 220px)}}
 @media (orientation:landscape) and (min-height:560px){#ride{--w:210px;--h:236px}#map{--head:62}body:not(.nomap) .clock b{font-size:2rem}body:not(.nomap) .clock span{font-size:1rem}body:not(.nomap) #say,[data-mode=high]:not(.nomap) #say,[data-mode=race]:not(.nomap) #say{top:104px}}
 .pick{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:12px;font-size:1.0625rem}
 .pick span{white-space:nowrap}
-#help .pick .row{flex:0 0 58%;margin:0}
+#help .pick .row{flex:0 0 60%;margin:0}
 #help>.note{margin-top:14px;font-size:1.0625rem}
 
 /* ---------- menus ---------- */
@@ -107,19 +134,18 @@ body:not([data-at=load]):not([data-at=menu]) #menu,.lobbied #menu{opacity:0;visi
 #coats button{flex:1;max-width:48px;height:44px;display:grid;place-items:center}
 #coats button::before{content:"";width:26px;height:26px;border-radius:50%;background:var(--coat);box-shadow:inset 0 0 0 1.5px #ffffff73,0 1px 6px #0008;transition:box-shadow .15s}
 #coats [aria-pressed=true]::before{box-shadow:0 0 0 3px var(--ink),0 0 0 5.5px #fff}
-.way{border-radius:13px;background:#ffffff24}
-.way label{display:flex;align-items:center;padding-left:16px;font-size:1.0625rem}
-.way label+label{border-top:1px solid #ffffff2b}
-.way span{flex:none;width:3.3rem;color:#d3dae1}
-.way select{flex:1;min-width:0;height:48px;margin:0;padding:0 40px 0 0;border:0;border-radius:0;-webkit-appearance:none;appearance:none;font:inherit;font-size:1.125rem;color:#fff;text-overflow:ellipsis;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 13px center/20px}
-.way option,.way optgroup{color:#0d1013;background:#fff}
+.where{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:62px;padding:9px 15px 9px 16px;border-radius:13px;background:#ffffff24;text-align:left;line-height:1.2}
+.where b{display:block;font-size:1.125rem;text-wrap:balance}
+.where small{display:block;margin-top:3px;font-size:.9375rem;color:#d3dae1}
+.where em{font-style:normal;font-size:1rem;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.where:disabled{cursor:default}
 .roads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .roads button{min-height:60px;border-radius:13px;font-size:1.625rem;letter-spacing:-.02em;background:#0b5faeb8;box-shadow:inset 0 0 0 1.5px #ffffff4d;transition:background .15s,box-shadow .15s}
 .roads .green{background:#00693cb8;color:var(--yellow)}
 .roads [aria-pressed=true]{background:var(--blue);box-shadow:inset 0 0 0 1.5px var(--blue),inset 0 0 0 4px #fff}
 .roads .green[aria-pressed=true]{background:var(--green);box-shadow:inset 0 0 0 1.5px var(--green),inset 0 0 0 4px #fff}
 #about{text-wrap:balance;font-size:1.0625rem;line-height:1.25;text-align:center;text-shadow:0 1px 8px #000c;margin:0 0 2px;min-height:1.25em}
-#bikes small,.main small{display:block;font-size:.9375rem;font-weight:700;opacity:.86;margin-top:2px}
+.main small{display:block;font-size:.9375rem;font-weight:700;opacity:.86;margin-top:2px}
 .dare{display:flex;align-items:center;justify-content:center;gap:9px}
 .dare .reg{width:92px}
 #news{margin:0;padding:12px 14px;border-radius:13px;background:#ffd200;color:#0d1013;font-size:1.0625rem;text-align:center}
@@ -130,8 +156,6 @@ body:not([data-at=load]):not([data-at=menu]) #menu,.lobbied #menu{opacity:0;visi
 #share{display:flex;align-items:center;justify-content:center;gap:9px;padding:0 20px 0 17px;background:var(--yellow)}
 #share svg{flex:none;width:22px;height:22px}
 #mini{width:100%}
-#bikes button{line-height:1.15;padding:6px 4px}
-#bikes button:disabled{opacity:.4}
 .main:disabled{opacity:.55}
 .main small{font-size:1rem;opacity:.75}
 .go{margin-top:auto;display:flex;flex-direction:column;gap:10px;width:100%;max-width:26rem}
@@ -147,7 +171,7 @@ body:not([data-at=load]):not([data-at=menu]) #menu,.lobbied #menu{opacity:0;visi
 
 /* ---------- riding with friends ---------- */
 #modes button{flex:1 1 auto;padding:0 3px;white-space:nowrap;font-size:clamp(.875rem,4.3vw,1.0625rem)}
-[data-mode=pals] #roads,[data-mode=pals] #about,[data-mode=pals] #bikes,[data-mode=pals] #start,[data-mode=pals] #anew{display:none}
+[data-mode=pals] #roads,[data-mode=pals] #about,[data-mode=pals] #start,[data-mode=pals] #anew{display:none}
 #pals{display:flex;flex-direction:column;gap:10px}
 #pals p{font-size:1.0625rem;line-height:1.3;text-align:center;text-wrap:balance;text-shadow:0 1px 8px #000c}
 #joiner{display:flex;gap:8px}
@@ -166,15 +190,11 @@ body:not([data-at=load]):not([data-at=menu]) #menu,.lobbied #menu{opacity:0;visi
 #riders small{font-size:.875rem;color:#d3dae1}
 #riders .sure{color:var(--yellow)}
 #riders .away{opacity:.55}
-#plan{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:62px;padding:9px 15px 9px 16px;border-radius:13px;background:#ffffff24;text-align:left;line-height:1.2}
-#plan b{display:block;font-size:1.125rem;text-wrap:balance}
-#plan small{display:block;margin-top:3px;font-size:.9375rem;color:#d3dae1}
-#plan em{font-style:normal;font-size:1rem;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
-#plan:disabled{cursor:default}
 #invite{display:flex;align-items:center;justify-content:center;gap:9px;padding:0 20px 0 17px;background:var(--yellow)}
 #invite svg{flex:none;width:22px;height:22px}
 #setoff small{font-size:.9375rem;margin-top:0}
 #planner .roads{margin:0 0 10px}
+#planner .where{margin:0}
 #planner .pick{margin:14px 0 0}
 #planner .main{margin-top:16px;min-height:56px;font-size:1.3125rem}
 .step{display:flex;align-items:center;gap:4px;font-size:1.375rem;font-variant-numeric:tabular-nums}
@@ -207,7 +227,10 @@ body:not([data-at=load]):not([data-at=menu]) #menu,.lobbied #menu{opacity:0;visi
 #pace .red{background:#ff3b30}
 #pace span{display:none;margin-top:6px;font-size:.9375rem}
 .crew #pace span{display:block}
-@media (orientation:landscape) and (max-height:520px){#pace{bottom:calc(var(--safe-b) + 2px);padding:10px 30px}#pace b{font-size:1.75rem}#pace span{display:none}.crew #pace span{display:inline-block;margin:0 0 0 1em}#rejoin{bottom:calc(var(--safe-b) + 58px)}}
+@media (orientation:portrait){[data-stick=right] #pace{left:calc(50% - 27px)}[data-stick=left] #pace{left:calc(50% + 27px)}}
+@media (orientation:landscape) and (max-height:520px){#pace{bottom:calc(var(--safe-b) + 2px);padding:10px 30px}#pace b{font-size:1.75rem}#pace span{display:none}.crew #pace span{display:inline-block;margin:0 0 0 1em}#rejoin{bottom:calc(var(--safe-b) + 58px)}
+ body:not(.nomap) #place,body:not(.nomap) #next{left:calc(var(--safe-l) + 18px + var(--w));top:calc(var(--safe-t) + 12px);min-width:0}[data-mode=high]:not(.nomap) #say,[data-mode=race]:not(.nomap) #say{top:76px}}
+@media (orientation:landscape) and (max-width:700px){.manual[data-stick=right] #pace{left:63%}.manual[data-stick=left] #pace{left:37%}}
 [data-view=saddle] #pace>:not(span),[data-view=saddle]:not(.crew) #pace{display:none}
 .crew.nomap .clock{display:none}
 .crew.nomap #place{top:calc(var(--safe-t) + 12px);left:calc(var(--safe-l) + 12px)}
@@ -218,7 +241,7 @@ body:not([data-at=load]):not([data-at=menu]) #menu,.lobbied #menu{opacity:0;visi
 .nomap #count{top:33%}
 @media(orientation:landscape){#count{top:26%!important}}
 @keyframes count{0%{opacity:0;transform:scale(1.5)}18%{opacity:1;transform:none}72%{opacity:1}to{opacity:0;transform:scale(.92)}}
-#rejoin{pointer-events:auto;position:absolute;left:50%;bottom:calc(var(--safe-b) + 106px);transform:translateX(-50%);min-height:46px;padding:0 20px;border-radius:14px;background:var(--yellow);color:var(--ink);font-size:1.0625rem}
+#rejoin{pointer-events:auto;position:absolute;left:50%;bottom:calc(var(--safe-b) + 176px);transform:translateX(-50%);min-height:46px;padding:0 20px;border-radius:14px;background:var(--yellow);color:var(--ink);font-size:1.0625rem}
 .pack{background:none;padding:0;margin-top:2px}
 .pack ol{max-height:min(31vh,260px);overflow-y:auto;touch-action:pan-y}
 .pack li{grid-template-columns:1.2em 15px 6.2rem 1fr!important;padding:5px 6px!important;gap:0 8px!important}
@@ -259,6 +282,66 @@ form button{height:54px;padding:0 20px;border-radius:13px;background:#ffd200;col
 #namehint:empty,#swaphint:empty{display:none}
 #swap label{font-size:1.5rem;margin:4px 50px 16px 0}
 
+/* Picking where to ride: the road as a line with every junction on it, and the stretch you have picked lit up. */
+#picker{padding:0;width:min(27rem,calc(100vw - 20px));height:min(50rem,calc(100dvh - 20px));max-height:none;overflow:hidden}
+#picker[open]{display:flex;flex-direction:column}
+#picker h2{font-size:1.5rem;line-height:1.15;margin:24px 70px 14px 18px}
+.ends{display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);align-items:center;margin:0 14px}
+.end{min-height:60px;padding:8px 13px 7px;border-radius:13px;background:#ffffff1f;text-align:left;line-height:1.2;transition:background .2s,color .2s}
+.end small{display:block;font-size:.875rem;opacity:.75}
+.end b{display:block;font-size:1.125rem;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.end[aria-pressed=true]{background:#fff;color:var(--ink)}
+.swap{height:60px;display:grid;place-items:center}
+.swap svg{width:24px;height:24px;transform:rotate(90deg)}
+.swap:disabled{opacity:.25}
+#picker>.row{margin:0 14px;flex:none}
+.ends+.row{margin-top:8px!important}
+#picker>.row button:disabled{opacity:.4}
+#picker>svg{flex:none;width:calc(100% - 28px);height:clamp(58px,12.5vh,108px);margin:14px 14px 6px}
+#picker>svg path{fill:none;stroke:#ffffff4d;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#picker>svg .on{stroke:var(--yellow);stroke-width:5.5}
+#picker>svg .dot{stroke:#fff;stroke-width:15}
+#picker>svg .b{stroke:var(--yellow)}
+.sum{padding:0 18px 11px;font-size:1.0625rem;line-height:1.25;text-align:center;text-wrap:balance;color:#d3dae1}
+.stops{--line:#3f87c9;position:relative;flex:1;min-height:0;margin:0;padding:0;list-style:none;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:#ffffff12}
+.stops.green{--line:#2f9468}
+.part{display:flex;align-items:center;min-height:34px;font-size:.9375rem;color:#b9c2cb}
+.stop{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:49px;padding:0 14px 0 0;text-align:left;line-height:1.2}
+.stops .rail{position:relative;flex:none;align-self:stretch;width:46px}
+.stops .rail::before,.stops .rail::after{content:"";position:absolute;left:22px;width:6px;background:var(--line)}
+.stops .rail::before{top:0;bottom:50%}
+.stops .rail::after{top:50%;bottom:0}
+.up>.rail::before,.part.up>.rail::after,.down>.rail::after{left:21px;width:8px;background:repeating-linear-gradient(var(--yellow) 0 11px,#c99f00 11px 14px);animation:along 1.1s linear infinite}
+.rev>.rail::before,.rev>.rail::after{animation-direction:reverse}
+@keyframes along{to{background-position:0 14px}}
+.part.first>.rail::before,.part.first>.rail::after,.part.first+li .rail::before,.stops>li:last-child .stop:not(.bottom)>.rail::after{display:none}
+.top>.rail::before{-webkit-mask:linear-gradient(#0000,#000);mask:linear-gradient(#0000,#000)}
+.bottom>.rail::after{-webkit-mask:linear-gradient(#000,#0000);mask:linear-gradient(#000,#0000)}
+.stops>.part:first-child:not(.first)>.rail::before,.stops>.part:first-child:not(.first)>.rail::after{display:none}
+.stop::before{content:"";position:absolute;z-index:1;left:25px;top:50%;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--line);transform:translate(-50%,-50%);transition:width .2s,height .2s}
+.stop.in::before{box-shadow:0 0 0 3px var(--yellow)}
+.stop.start::before,.stop.finish::before{width:22px;height:22px;box-shadow:0 0 0 4px var(--yellow),0 2px 9px #000a}
+.stop.start::before{background:radial-gradient(circle,var(--ink) 0 5px,#fff 5.6px)}
+.stop.finish::before{background:conic-gradient(#fff 25%,#111 0 50%,#fff 0 75%,#111 0) 50% 50%/11px 11px}
+.stop span{flex:1;min-width:0}
+.stop b{font-size:1.125rem}
+.stop small{margin-left:8px;font-size:.9375rem;color:#b9c2cb;white-space:nowrap}
+.stop em{flex:none;font-style:normal;font-size:.9375rem;color:#b9c2cb;white-space:nowrap}
+.start em,.finish em{padding:4px 10px 3px;border-radius:99px;background:var(--yellow);color:var(--ink)}
+.stop .num{flex:none;min-width:46px;padding:5px 6px 3px;border-radius:5px;background:#000;text-align:center;font-style:normal;font-size:.9375rem;line-height:1.1}
+.stop .num.a{background:var(--green);color:var(--yellow)}
+.stop .num.m{background:var(--blue)}
+.stop.in{background:#ffd2001a}
+.stop:active{background:#ffffff26}
+.stop:disabled{cursor:default}
+.stop:disabled>span,.stop:disabled>.num{opacity:.36}
+#picker .main{flex:none;width:auto;margin:12px 14px calc(var(--safe-b) + 14px);min-height:58px;font-size:1.4375rem}
+@media(orientation:landscape) and (max-height:560px){
+ #picker{width:min(56rem,calc(100vw - 24px - var(--safe-l) - var(--safe-r)))}#picker[open]{display:grid;grid-template:"h list" auto "ends list" auto "row list" auto "map list" minmax(0,1fr) "sum list" auto "ok list" auto/minmax(0,1fr) minmax(0,1.05fr)}
+ #picker h2{grid-area:h;margin:14px 14px 9px 18px;font-size:1.25rem}.ends{grid-area:ends}.end,.swap{min-height:50px;height:50px;padding-block:5px}#picker>.row{grid-area:row}#picker>svg{grid-area:map;height:calc(100% - 14px);margin:8px 14px 6px}.sum{grid-area:sum;padding-bottom:6px;font-size:1rem}.stops{grid-area:list}#picker .main{grid-area:ok;min-height:48px;margin:2px 14px 12px;font-size:1.25rem}#picker .shut{z-index:2;top:10px;background:#0d1013d9}
+}
+@media(prefers-reduced-motion:reduce){.up>.rail::before,.part.up>.rail::after,.down>.rail::after{animation:none}}
+
 /* The ranking reads like the sign that tells you how far each town is. */
 .board{width:100%;background:var(--blue);border-radius:14px;box-shadow:inset 0 0 0 3px var(--blue),inset 0 0 0 6px #fff;padding:17px 20px 15px;font-size:1.25rem;line-height:1.2}
 .board:empty{display:none}
@@ -283,22 +366,23 @@ dialog .note{margin-top:14px}
 @media(min-width:760px) and (orientation:landscape){
  #menu,#lobby{background:linear-gradient(90deg,#0d1013d9 0,#0d1013a6 34%,#0d101300 62%);justify-content:flex-start;padding:34px max(48px,calc(var(--safe-r) + 16px)) 34px max(48px,calc(var(--safe-l) + 16px))}
  #menu header,#lobby header{margin-top:auto;max-width:25rem;gap:8px}#menu h1{font-size:2.6rem}#lobby h1{font-size:1.9rem}#lobby #howmany{text-align:left}#riders{justify-content:flex-start}#lobby .go{padding-bottom:0}.go{margin-top:20px;margin-bottom:auto;max-width:25rem}.links{justify-content:flex-start}
- #sign{top:28px}#say{top:104px}.low{bottom:34px}#horn{left:34px}#flash{right:34px}#down{right:calc(var(--safe-r) + 112px)}#up{right:calc(var(--safe-r) + 178px)}
+ #sign{top:28px}#say{top:104px}#ride{--edge:34px;--low:34px;--s:148px}
  #over{flex-direction:row;padding:40px 6vw;background:linear-gradient(90deg,#0d1013c8,#0d101330 45%,#0d101366)}#over .card{margin:auto 0 auto auto;max-width:23rem}#quote{margin:auto auto auto 0;text-align:left;max-width:32rem}
 }
 /* A phone on its side: the choices on the left, and the paint, Ride and the links on the right, under the bike. */
 @media(orientation:landscape) and (max-height:520px){
  #menu,#lobby,#over{padding:8px max(22px,calc(var(--safe-r) + 16px)) 8px max(22px,calc(var(--safe-l) + 16px))}
  #menu,#lobby{overflow-y:auto;background:linear-gradient(90deg,#0d1013d9 0,#0d1013b3 40%,#0d101300 74%),linear-gradient(#0d101300 46%,#0d1013a6)}#menu header,#lobby header{max-width:21rem;margin:0}#lobby h1{font-size:1.3rem}#menu h1{font-size:1.4rem}
- .go{display:grid;grid-template:"news news" "sent sent" "modes ." "roads coats" "way start" "bikes links"/minmax(0,min(21rem,55%)) minmax(0,1fr);gap:0 28px;max-width:none;margin:auto 0 0}
- #news{grid-area:news;justify-self:start;padding-block:8px}#modes{grid-area:modes}#roads{grid-area:roads;margin-top:7px}#way,#about{grid-area:way;align-self:center;margin:7px 0 0}[data-mode=easy] #about{grid-area:sent;justify-self:start;margin:0 0 6px}#bikes{grid-area:bikes;margin-top:7px}
- #menu #pals{grid-area:roads/roads/bikes;margin-top:7px;gap:8px;align-self:start}#pals .main{min-height:50px}#pals input,#pals form button{height:46px}
- #lobby .go{grid-template:"many ." "riders coats" "plan pair" "bikes links"/minmax(0,min(21rem,55%)) minmax(0,1fr)}#howmany{grid-area:many;text-align:left}#modes button{font-size:1rem}#riders,#riders.many{grid-area:riders;max-height:88px;margin-top:5px;justify-content:flex-start}
- #planner[open]{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;align-items:center;width:min(46rem,calc(100vw - 40px));padding:14px 20px 16px}#planner h2{grid-column:1/-1;margin:0;font-size:1.375rem}#planner .shut{top:10px;width:40px;height:40px}#planner .row,#planner .roads,#planner .pick,#planner .note{margin:0}#planner .way{grid-area:2/2/4/3}#planner .roads{grid-column:1}#planner .roads button{min-height:46px}#planner .pick,#planner .note{min-height:44px}#planner .note{display:grid;align-items:center}#planner .main{grid-column:1/-1;margin-top:2px;min-height:48px}#plan{grid-area:plan;margin-top:7px;min-height:54px}#lobby .pair{grid-area:pair;align-self:end;justify-self:center;max-width:21rem;margin-top:7px}
+ .go{display:grid;grid-template:"news news" "modes ." "roads coats" "where start" "about links"/minmax(0,min(21rem,55%)) minmax(0,1fr);gap:0 28px;max-width:none;margin:auto 0 0}
+ #news{grid-area:news;justify-self:start;padding-block:8px}#modes{grid-area:modes}#roads{grid-area:roads;margin-top:7px}#route{grid-area:where;margin-top:7px;min-height:54px}#about{grid-area:about;align-self:center;margin:0}
+ #menu #pals{grid-area:roads/roads/about;margin-top:7px;gap:8px;align-self:start}#pals .main{min-height:50px}#pals input,#pals form button{height:46px}
+ #lobby .go{grid-template:"many ." "riders coats" "plan pair" ". links"/minmax(0,min(21rem,55%)) minmax(0,1fr)}#howmany{grid-area:many;text-align:left}#modes button{font-size:1rem}#riders,#riders.many{grid-area:riders;max-height:88px;margin-top:5px;justify-content:flex-start}
+ #planner[open]{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;align-items:center;width:min(46rem,calc(100vw - 40px));padding:14px 20px 16px}#planner h2{grid-column:1/-1;margin:0;font-size:1.375rem}#planner .shut{top:10px;width:40px;height:40px}#planner .row,#planner .roads,#planner .pick{margin:0}#planner .where{grid-area:2/2}#planner .roads{grid-column:1}#planner .roads button{min-height:46px}#planner .pick{min-height:44px}#planner .main{grid-column:1/-1;margin-top:2px;min-height:48px}#plan{grid-area:plan;margin-top:7px;min-height:54px}#lobby .pair{grid-area:pair;align-self:end;justify-self:center;max-width:21rem;margin-top:7px}
  #coats{grid-area:coats;align-self:end}.bar,#start{grid-area:start;align-self:end;margin-top:7px}.links{grid-area:links;align-self:center;justify-content:center;margin-top:3px}#coats,.bar,#start{width:100%;max-width:21rem;justify-self:center}
- #roads button{min-height:44px;font-size:1.3125rem}#way select{height:39px}#coats button{height:38px}#bikes button{padding:2px}#bikes small{margin:0}.main,.bar{min-height:54px;height:auto;font-size:1.25rem}.links button{min-height:40px;font-size:1rem}
- #over{flex-direction:row;gap:20px}#over .card{padding:12px 18px 6px;gap:6px;margin:auto 0 auto auto;max-width:21rem}#quote{margin:auto 0;text-align:left}#quote blockquote{font-size:1.4rem}.big{font-size:2.6rem}#sign{top:12px}#say{top:62px}.low{bottom:14px}
+ #roads button{min-height:44px;font-size:1.3125rem}#coats button{height:38px}.main,.bar{min-height:54px;height:auto;font-size:1.25rem}.links button{min-height:40px;font-size:1rem}
+ #over{flex-direction:row;gap:20px}#over .card{padding:12px 18px 6px;gap:6px;margin:auto 0 auto auto;max-width:21rem}#quote{margin:auto 0;text-align:left}#quote blockquote{font-size:1.4rem}.big{font-size:2.6rem}#sign{top:12px}#say{top:62px}#ride{--low:14px;--s:clamp(112px,34vh,134px)}
 }
-@media(orientation:portrait) and (max-height:700px){.sheet{padding-top:calc(var(--safe-t) + 8px);padding-bottom:calc(var(--safe-b) + 6px)}.go{gap:7px}#roads button{min-height:48px;font-size:1.4375rem}#riders,#riders.many{max-height:84px;gap:5px}#riders li>*{height:36px;font-size:.9375rem}#riders .reg{width:70px}#plan{min-height:54px;padding-block:6px}#plan b{font-size:1.0625rem}.step button{width:42px}#pals{gap:8px}#pals .main{min-height:52px}#pals input,#pals form button{height:48px}#coats button{height:38px}#way select{height:42px}#bikes button{padding:2px}#bikes small{margin:0}.main,.bar{min-height:54px}.main{font-size:1.4375rem}.links button{min-height:38px}}
+@media(orientation:landscape) and (max-width:620px){#modes button{font-size:.9375rem}#picker>.row button{font-size:.9375rem}.sum{font-size:.9375rem}}
+@media(orientation:portrait) and (max-height:700px){.sheet{padding-top:calc(var(--safe-t) + 8px);padding-bottom:calc(var(--safe-b) + 6px)}.go{gap:7px}#roads button{min-height:48px;font-size:1.4375rem}#riders,#riders.many{max-height:84px;gap:5px}#riders li>*{height:36px;font-size:.9375rem}#riders .reg{width:70px}#plan b{font-size:1.0625rem}.step button{width:42px}#pals{gap:8px}#pals .main{min-height:52px}#pals input,#pals form button{height:48px}#coats button{height:38px}.where{min-height:54px;padding-block:6px}.main,.bar{min-height:54px}.main{font-size:1.4375rem}.links button{min-height:38px}}
 @media(orientation:landscape){[data-at=done] #over{background:none}}
 @media(prefers-reduced-motion:reduce){.main,#sign{transition:none}#quote,#result{animation:none}}

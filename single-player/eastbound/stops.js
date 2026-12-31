@@ -27,7 +27,7 @@ export const ROADS = {
     { s: 190768, name: 'Dartford', kind: 'finish' }] }
 }
 
-// The two bikes, and the most each can do in miles an hour.
+// The bike, and the most it can do in miles an hour. `sport` was a slower one people could pick, and is only here for timed rides that were begun on it.
 export const BIKES = { sport: { name: 'Sports', mph: 186 }, super: { name: 'Supercharged', mph: 249 } }
 
 // Riding time is cut into slices this many milliseconds long, and the phone notes how far the bike got in each.

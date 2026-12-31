@@ -20,6 +20,13 @@ export const KINDS = {
 }
 const ICON = {}
 
+// The next bend that can't be taken at this speed, if there is one within nine seconds, and the most it can be taken at.
+export function bend(road, me) {
+  const K = road.K, a = Math.floor(me.s / 16) + 40, need = me.v * me.v / 9.6; if (me.v > 20) for (let i = a + 1; i < Math.min(road.count, a + Math.ceil(me.v * 9 / 16)); i++) if (Math.abs(K[i]) * need > 1) {
+    let worst = 0; for (let j = i; j < Math.min(road.count, i + 30); j++) worst = Math.max(worst, Math.abs(K[j])); return { kind: 'bend', flip: K[i] < 0, s: (i - 40) * 16, mph: Math.max(20, Math.floor(Math.sqrt(9.6 / worst) / MPH / 5) * 5), d: Math.max(0, (i - 40) * 16 - me.s) }
+  } return null
+}
+
 // How the traffic is doing between two places, worked out from the same things the drivers go by: 0 moving, 1 slow, 2 crawling.
 export function ahead(road, traffic, me) { // what is coming up, nearest first
   const out = [], add = (kind, s, name, far = 0) => { const d = s - me.s; if (d > -40 && d < Math.max(far || KINDS[kind][2], me.v * 14)) out.push({ kind, s, name, d: Math.max(0, d) }) }
@@ -31,8 +38,7 @@ export function ahead(road, traffic, me) { // what is coming up, nearest first
     else if (e.kind === 'convoy' && e.cars?.length && me.s < e.s0 + 20) add('slow', e.s0, e.wide ? 'Wide load' : 'Slow lorries')
     else if (e.kind === 'blues' && e.it && e.s1 > 0) { const d = e.it.s - me.s; if (Math.abs(d) < 500) out.push({ kind: 'police', s: e.it.s, name: d < 0 ? 'Police behind you' : 'Police ahead', d: Math.max(0, d) }) }
   }
-  // a bend that can't be taken at this speed
-  const K = road.K, a = Math.floor(me.s / 16) + 40, need = me.v * me.v / 9.6; if (me.v > 20) for (let i = a + 1; i < Math.min(road.count, a + Math.ceil(me.v * 9 / 16)); i++) if (Math.abs(K[i]) * need > 1) { let worst = 0; for (let j = i; j < Math.min(road.count, i + 30); j++) worst = Math.max(worst, Math.abs(K[j])); out.push({ kind: 'bend', flip: K[i] < 0, s: (i - 40) * 16, name: `Bend, ${Math.max(20, Math.floor(Math.sqrt(9.6 / worst) / MPH / 5) * 5)} mph`, d: Math.max(0, (i - 40) * 16 - me.s) }); break }
+  const b = bend(road, me); if (b) out.push({ ...b, name: `Bend, ${b.mph} mph` })
   for (const q of road.stops) if (q.kind === 'services' || q.kind === 'fuel') add('stop', q.s, q.name, q.kind === 'fuel' ? 700 : 0)
   return out.sort((p, q) => p.d - q.d)
 }

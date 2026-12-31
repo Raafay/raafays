@@ -63,6 +63,14 @@ export class Signs {
       const w = 3.2, h = 3.0; panel(w, h, a.green ? GREEN : BLUE); g.strokeStyle = g.fillStyle = '#fff'; g.lineJoin = 'round'; g.lineWidth = .16; const n = a.n, gap = Math.min(.85, 2.3 / n), at = i => 1.6 + (i - (n - 1) / 2) * gap, tip = i => { g.beginPath(); g.moveTo(at(i), .22); g.lineTo(at(i) - .22, .66); g.lineTo(at(i) + .22, .66); g.fill() }
       for (let i = 1; i < n; i++) { g.beginPath(); g.moveTo(at(i), 2.28); g.lineTo(at(i), .55); g.stroke(); tip(i) } g.beginPath(); g.moveTo(at(0), 2.28); g.lineTo(at(0), 1.75); g.lineTo(at(1), 1.15); g.stroke(); text(a.dist, w / 2, 2.78, .36, '#fff', 'center'); return 0
     }
+    if (a.type === 'chevron') { // white arrows on black, pointing the way the road goes
+      const w = 2.4, h = 1; g.setTransform(CELL / w, 0, 0, CELL / h, 0, 0); g.fillStyle = '#0a0a0a'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; if (a.left) g.transform(-1, 0, 0, 1, w, 0); for (const x of [.14, .86, 1.58]) { g.beginPath(); g.moveTo(x, .06); g.lineTo(x + .34, .06); g.lineTo(x + .72, .5); g.lineTo(x + .34, .94); g.lineTo(x, .94); g.lineTo(x + .38, .5); g.fill() } return 0
+    }
+    if (a.type === 'bend') { // a sharp bend, on yellow so that it is seen from a long way back
+      const w = 2.1, h = 2.9; panel(w, h, '#ffd200', '#111'); g.lineJoin = 'round'; g.fillStyle = '#d3141a'; g.beginPath(); g.moveTo(1.05, .20); g.lineTo(1.94, 1.74); g.lineTo(.16, 1.74); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(1.05, .58); g.lineTo(1.63, 1.57); g.lineTo(.47, 1.57); g.fill()
+      g.save(); if (a.left) g.transform(-1, 0, 0, 1, w, 0); g.strokeStyle = g.fillStyle = '#111'; g.lineWidth = .15; g.beginPath(); g.moveTo(.96, 1.50); g.lineTo(.96, 1.24); g.quadraticCurveTo(.96, 1.06, 1.12, 1.06); g.stroke(); g.beginPath(); g.moveTo(1.10, .87); g.lineTo(1.36, 1.06); g.lineTo(1.10, 1.25); g.fill(); g.restore()
+      g.fillStyle = '#d3141a'; g.beginPath(); g.roundRect(.16, 1.90, 1.78, .84, .07); g.fill(); text('Reduce', w / 2, 2.27, .37, '#fff', 'center', 1.6); text('speed now', w / 2, 2.62, .37, '#fff', 'center', 1.6); return 0
+    }
     if (a.type === 'closed') { // lanes shown from above, one of them stopped
       const w = 3.2, h = 2.6; panel(w, h, '#d3141a'); g.strokeStyle = '#fff'; const n = a.n || 3, gap = Math.min(.8, 2.4 / n); for (let i = 0; i < n; i++) { const x = 1.6 + (i - (n - 1) / 2) * gap; g.lineWidth = .15; if (i === a.lane) { g.beginPath(); g.moveTo(x, 2.3); g.lineTo(x, 1.1); g.stroke(); g.lineWidth = .22; g.beginPath(); g.moveTo(x - .28, 1.05); g.lineTo(x + .28, 1.05); g.stroke() } else { g.beginPath(); g.moveTo(x, 2.3); g.lineTo(x, .55); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(x, .26); g.lineTo(x - .22, .68); g.lineTo(x + .22, .68); g.fill() } } return 0
     }

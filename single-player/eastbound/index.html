@@ -20,10 +20,10 @@
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%230b5fae'/%3E%3Cpath d='M11 35 17 5h2l-1 30zm18 0L23 5h-2l1 30zM19.300 9h1.400v5h-1.400zm-.4 9h2.200v6h-2.200zm-.5 10h3.200v7h-3.200z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/signs.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=70443c8f">
-<link rel="stylesheet" href="plates.css?v=d7e408ad">
+<link rel="stylesheet" href="style.css?v=2cbb5a0c">
+<link rel="stylesheet" href="plates.css?v=3556df2a">
 <script defer src="/count.js"></script>
-<script type="importmap">{"imports":{"./back.js":"./back.js?v=92f76b2e","./cast.js":"./cast.js?v=72de5fe3","./crash.js":"./crash.js?v=846e86bc","./daylight.js":"./daylight.js?v=580aeedf","./drivers.js":"./drivers.js?v=6003a477","./engine.js":"./engine.js?v=318c3764","./film.js":"./film.js?v=cf32513c","./flow.js":"./flow.js?v=c864dae4","./friends.js":"./friends.js?v=e2d2c973","./gl.js":"./gl.js?v=04e2c116","./landmarks-a406.js":"./landmarks-a406.js?v=c81cad41","./landmarks-common.js":"./landmarks-common.js?v=87f8be1d","./landmarks-common2.js":"./landmarks-common2.js?v=9e049bbb","./landmarks-m25.js":"./landmarks-m25.js?v=7dafbd58","./landmarks-m62.js":"./landmarks-m62.js?v=5b3c012d","./lens.js":"./lens.js?v=8b71384b","./lobby.js":"./lobby.js?v=ee4e6830","./main.js":"./main.js?v=3d49e0da","./map.js":"./map.js?v=ec1c5f61","./pack.js":"./pack.js?v=f9413658","./places.js":"./places.js?v=4fc9d3ee","./plates.js":"./plates.js?v=165e9c7e","./points.js":"./points.js?v=b03b6e20","./quotes.js":"./quotes.js?v=eecefbf1","./rider.js":"./rider.js?v=d846e39f","./road.js":"./road.js?v=c0fd0b5f","./scores.js":"./scores.js?v=02a45828","./screens.js":"./screens.js?v=5aa63853","./shaders.js":"./shaders.js?v=71f2aa50","./share.js":"./share.js?v=d069891c","./signage.js":"./signage.js?v=3a07bf9d","./signs.js":"./signs.js?v=c63f2579","./sound.js":"./sound.js?v=aa7892d3","./stops.js":"./stops.js?v=5ccf519a","./traffic.js":"./traffic.js?v=79c0297f","./unzip.js":"./unzip.js?v=4edfa6ba","./world.js":"./world.js?v=bf05d63d"}}</script>
+<script type="importmap">{"imports":{"./back.js":"./back.js?v=92f76b2e","./cast.js":"./cast.js?v=8d5dd10a","./crash.js":"./crash.js?v=846e86bc","./daylight.js":"./daylight.js?v=580aeedf","./drivers.js":"./drivers.js?v=6003a477","./engine.js":"./engine.js?v=8098ee46","./film.js":"./film.js?v=cf32513c","./flow.js":"./flow.js?v=c864dae4","./friends.js":"./friends.js?v=a5f4908a","./gl.js":"./gl.js?v=04e2c116","./landmarks-a406.js":"./landmarks-a406.js?v=c81cad41","./landmarks-common.js":"./landmarks-common.js?v=87f8be1d","./landmarks-common2.js":"./landmarks-common2.js?v=9e049bbb","./landmarks-m25.js":"./landmarks-m25.js?v=7dafbd58","./landmarks-m62.js":"./landmarks-m62.js?v=5b3c012d","./lens.js":"./lens.js?v=664d43aa","./lobby.js":"./lobby.js?v=ee4e6830","./main.js":"./main.js?v=329f1cf0","./map.js":"./map.js?v=be8193ea","./pack.js":"./pack.js?v=bd909d46","./places.js":"./places.js?v=8766667a","./plates.js":"./plates.js?v=165e9c7e","./points.js":"./points.js?v=b03b6e20","./quotes.js":"./quotes.js?v=eecefbf1","./rider.js":"./rider.js?v=5e9de897","./road.js":"./road.js?v=c0fd0b5f","./route.js":"./route.js?v=717d89e6","./scores.js":"./scores.js?v=a4ba558d","./screens.js":"./screens.js?v=48cb2ab9","./shaders.js":"./shaders.js?v=71f2aa50","./share.js":"./share.js?v=20301f1d","./signage.js":"./signage.js?v=6e42eebb","./signs.js":"./signs.js?v=5632cb35","./sound.js":"./sound.js?v=c4f126d4","./stick.js":"./stick.js?v=545716ea","./stops.js":"./stops.js?v=37891fbe","./traffic.js":"./traffic.js?v=79c0297f","./unzip.js":"./unzip.js?v=4edfa6ba","./world.js":"./world.js?v=b58800aa"}}</script>
 </head>
 <body data-at="load">
 <canvas id="view" aria-label="The road ahead, seen from a motorbike"></canvas>
@@ -31,6 +31,8 @@
 <div id="touch"></div>
 
 <div id="ride" aria-live="off">
+  <div id="dock" aria-hidden="true"></div>
+  <div id="stick" aria-hidden="true"><i class="rim"></i><b class="gas">Go</b><b class="slow">Brake</b><svg class="l" viewBox="0 0 12 20"><path d="M9.500 3 3 10l6.500 7" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="r" viewBox="0 0 12 20"><path d="m2.500 3 6.500 7-6.500 7" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg><i class="knob"></i></div>
   <button id="hold" class="round" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button>
   <button id="lens" class="round" aria-label="Change the view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.500h11.500v9H3zM14.500 11 21 7.500v9L14.500 13" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/></svg></button>
   <div id="line" aria-hidden="true"><i></i></div>
@@ -56,9 +58,8 @@
     <div class="row" id="modes" role="group" aria-label="Kind of ride"><button data-mode="high">High score</button><button data-mode="time">Time trial</button><button data-mode="easy">Chilled</button><button data-mode="pals">Friends</button></div>
     <div id="roads" class="roads" role="group" aria-label="Road"></div>
     <p id="about"></p>
-    <div id="way" class="way" hidden><label><span>From</span><select id="from"></select></label><label><span>To</span><select id="to"></select></label></div>
+    <button id="route" class="where"><span><b></b><small></small></span><em>Change</em></button>
     <div id="pals" hidden><p>Race each other, or just ride together. Create a lobby and send your friends the link.</p><button class="main" id="create">Create a lobby</button><form id="joiner"><input id="code" type="text" placeholder="Lobby code" aria-label="Lobby code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"><button>Join</button></form></div>
-    <div class="row two" id="bikes" role="group" aria-label="Bike"></div>
     <div class="bar" id="bar" role="progressbar" aria-label="Loading"><i></i></div>
     <button class="main" id="start" hidden><span>Ride</span><small></small></button>
     <div class="links"><button id="anew" hidden>Start again</button><button id="ranks">Ranking</button><button id="controls">Controls</button><button id="mute" aria-pressed="false">Sound on</button></div>
@@ -70,7 +71,7 @@
   <div class="go">
     <p id="howmany"></p>
     <ul id="riders" aria-label="Riders in the lobby"></ul>
-    <button id="plan"><span><b></b><small></small></span><em>Change</em></button>
+    <button id="plan" class="where"><span><b></b><small></small></span><em>Change</em></button>
     <div class="pair"><button class="main" id="invite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.500M7.500 7.500 12 3l4.500 4.500M5 12v7.500h14V12" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Invite</span></button><button class="main" id="setoff"><span></span><small></small></button></div>
     <div class="links"><button id="lobbycontrols">Controls</button><button id="mute3" aria-pressed="false">Sound on</button><button id="lobbyleave">Leave</button></div>
   </div>
@@ -90,12 +91,13 @@
   </div>
 </section>
 
-<section id="pause" class="sheet" hidden><div class="card"><h2>Paused</h2><p class="note" id="where"></p><button class="main" id="carry">Carry on</button><div class="links"><button id="mute2" aria-pressed="false">Sound on</button><button id="quit">Leave the ride</button></div></div></section>
+<section id="pause" class="sheet" hidden><div class="card"><h2>Paused</h2><p class="note" id="where"></p><button class="main" id="carry">Carry on</button><div class="links"><button id="mute2" aria-pressed="false">Sound on</button><button id="pausecontrols">Controls</button><button id="quit">Leave the ride</button></div></div></section>
 
 <dialog id="help"><button class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
   <h2>Controls</h2><div class="row two" id="steer" role="group" aria-label="Steering" hidden><button data-steer="thumb" aria-pressed="true">Thumb</button><button data-steer="tilt" aria-pressed="false">Tilt</button></div>
   <div id="how"></div>
   <p class="note">There are no riding aids, so brake for bends and move over before your lane ends. A chilled ride does all that for you: let go and it cruises.</p>
+  <div class="pick" id="sides"><span>Joystick</span><div class="row" role="group" aria-label="Joystick"><button data-side="left">Left</button><button data-side="right">Right</button><button data-side="off">Off</button></div></div>
   <div class="pick"><span>Gears</span><div class="row two" role="group" aria-label="Gears"><button data-gears="auto" aria-pressed="true">Auto</button><button data-gears="manual" aria-pressed="false">Manual</button></div></div>
   <div class="pick"><span>Live map</span><div class="row two" role="group" aria-label="Live map"><button data-map="on" aria-pressed="true">On</button><button data-map="off" aria-pressed="false">Off</button></div></div>
   <p class="credit real"></p>
@@ -105,14 +107,13 @@
   <h2>The ride</h2>
   <div class="row two" id="kind" role="group" aria-label="Kind of ride"><button data-kind="race">Race</button><button data-kind="easy">Casual</button></div>
   <div class="roads" id="planroads" role="group" aria-label="Road"></div>
-  <div class="way"><label><span>From</span><select id="planfrom"></select></label><label><span>To</span><select id="planto"></select></label></div>
+  <button id="planway" class="where"><span><b></b><small></small></span><em>Change</em></button>
   <div class="pick" id="needed"><span>Riders needed</span><div class="step"><button id="fewer" aria-label="Fewer">−</button><b aria-live="polite">2</b><button id="more" aria-label="More">+</button></div></div>
-  <p class="note" id="planfar"></p>
   <button class="main">Done</button></dialog>
 
 <p id="toast" role="status"></p>
 <div id="turn" class="sheet" hidden><div class="card"><p class="note" id="fault"></p><a href="../">Back to Single Player</a></div></div>
 <noscript><p class="plain">Turn on JavaScript to ride.</p></noscript>
-<script type="module" src="main.js?v=3d49e0da"></script>
+<script type="module" src="main.js?v=329f1cf0"></script>
 </body>
 </html>

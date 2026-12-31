@@ -75,6 +75,7 @@ dialog.pl-claim{margin-top:max(14px,env(safe-area-inset-top))}
 .pl-board.blue{background:var(--blue);box-shadow:inset 0 0 0 3px var(--blue),inset 0 0 0 6px #fff}
 .pl-board.green{background:var(--green);box-shadow:inset 0 0 0 3px var(--green),inset 0 0 0 6px #fff}
 .pl-board .pl-way{display:flex;justify-content:space-between;gap:12px;margin:0;padding:2px 8px 9px;font-size:1.125rem;line-height:1.2;text-align:left}
+.pl-board .pl-way span:last-child{flex:none;white-space:nowrap}
 .pl-board .pl-line{margin:0;padding:14px 8px 18px;font-size:1.0625rem;text-align:left}
 .pl-board ol{list-style:none;margin:0;padding:0}
 .pl-board li{display:grid;grid-template-columns:1.75em 7.4rem 1fr;align-items:center;gap:0 6px;padding:4px 8px;border-radius:9px;text-align:left;font-variant-numeric:tabular-nums}
@@ -82,7 +83,6 @@ dialog.pl-claim{margin-top:max(14px,env(safe-area-inset-top))}
 .pl-board .reg{width:100%}
 .pl-board .time{text-align:right;white-space:nowrap}
 .pl-board .time b{display:block;font-size:1.1875rem;line-height:1.1;font-weight:700}
-.pl-board .time small{display:block;font-size:.75rem;line-height:1.2;color:#ffffffd9}
 .pl-board .me{background:#fff;color:#0d1013}
 .pl-board .me small{color:#0d1013cc}
 .pl-board .gap{height:0;margin:7px 8px;padding:0;border-top:3px dotted #ffffff80;border-radius:0}

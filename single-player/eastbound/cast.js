@@ -8,7 +8,7 @@ const at = (m, p) => [0, 1, 2].map(i => m[i] * p[0] + m[4 + i] * p[1] + m[8 + i]
 const turned = (q, p) => frame(spin(q, [1, 0, 0]), spin(q, [0, 1, 0]), spin(q, [0, 0, 1]), p), shift = (x, y, z) => frame([1, 0, 0], [0, 1, 0], [0, 0, 1], [x, y, z])
 const about = (axis, a, p) => { const [x, y, z] = one(axis), c = Math.cos(a), s = Math.sin(a), t = 1 - c, m = frame([t * x * x + c, t * x * y + s * z, t * x * z - s * y], [t * x * y - s * z, t * y * y + c, t * y * z + s * x], [t * x * z + s * y, t * y * z - s * x, t * z * z + c], [0, 0, 0]); return p ? times(times(shift(...p), m), shift(-p[0], -p[1], -p[2])) : m }
 
-// ---------- the two bikes: where the wheels are and what the bars turn about ----------
+// ---------- the bike, and the slower one the game used to have: where the wheels are and what the bars turn about ----------
 const D = Math.PI / 180, head = (front, R, rake, trail) => { const a = rake * D, off = R * Math.sin(a) - trail * Math.cos(a); return { p: [0, front[1] - Math.sin(a) * off, front[2] - Math.cos(a) * off], u: [0, Math.cos(a), -Math.sin(a)] } }
 export const SHAPES = { sport: { front: [0, .300, .715], rear: [0, .318, -.715], turn: head([0, .300, .715], .300, 24, .100) }, super: { front: [0, .300, .735], rear: [0, .330, -.735], turn: head([0, .300, .735], .300, 24.5, .103) } }
 

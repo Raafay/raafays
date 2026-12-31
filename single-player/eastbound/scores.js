@@ -1,7 +1,8 @@
 // The phone's side of plates, timed rides, high scores and the ranking. What the player owns stays on this device: a secret key, the
 // plates it holds, any ride left part way, and results still waiting for a signal.
 import { check } from './plates.js'
-import { ROADS, BIKES, SLICE } from './stops.js'
+import { BIKES, SLICE } from './stops.js'
+import { timed } from './places.js'
 
 const SERVER = (globalThis.RANKING ?? 'https://raafays-scores.hasamzcars.workers.dev') + '/roads/', KEY = 'eastbound-roads', RUN = KEY + '-run'
 const store = (key, text) => { try { localStorage.setItem(key, text) } catch { } }
@@ -10,6 +11,7 @@ const random = (n, from) => Array.from(crypto.getRandomValues(new Uint8Array(n))
 
 // Everything this device remembers. The game can keep its own settings in here too: keep({ mute: true }).
 export const mine = { plate: null, plates: [], rides: [], best: {}, high: {}, owed: [], ...read() }
+mine.rides = mine.rides.filter(r => timed(r.road)) // in case a place has gone since
 export function keep(o = {}) { Object.assign(mine, o); store(KEY, JSON.stringify(mine)) }
 if (!/^[0-9a-f]{32}$/.test(mine.key || '')) keep({ key: random(32, '0123456789abcdef') })
 
@@ -59,6 +61,7 @@ export async function refresh() {
 }
 
 /* ---------- riding ---------- */
+// A timed ride is over a whole road, or between any two places on it. `road` says which: 'm62', or 'm62~j20~j24' (see timed() in places.js).
 // A ride is a chain of legs between save points. On each leg the phone notes how many metres went by in every two seconds
 // of riding. The server adds that up, so it can see for itself how long the leg took and that no bike went too fast.
 // Coming off, or leaving part way, is a step in the chain as well, and is sent at once: the time spent can't be taken back.
@@ -68,12 +71,12 @@ let now = null, run = null, seen = 0, asked = null // the ride under way, this g
 const fresh = (road, bike) => ({ id: random(8, 'abcdefghjkmnpqrstuvwxyz'), plate: mine.plate, road, bike, leg: 0, ms: 0, falls: 0, out: [], ticket: null, got: 0 })
 const idle = road => mine.rides.find(r => !r.done && !r.refused && r.road === road && r.plate === mine.plate)
 function view(r) { // what the screen needs to know about a ride
-  const { stops } = ROADS[r.road]; return { road: r.road, bike: r.bike, plate: r.plate, leg: r.leg, legs: stops.length - 1, from: stops[r.leg], next: stops[r.leg + 1] || null, ms: Math.floor(r.ms + (r === now && run ? run.ms : 0)), falls: r.falls, done: !!r.done, refused: r.refused || '' }
+  const { stops } = timed(r.road); return { road: r.road, bike: r.bike, plate: r.plate, leg: r.leg, legs: stops.length - 1, from: stops[r.leg], next: stops[r.leg + 1] || null, ms: Math.floor(r.ms + (r === now && run ? run.ms : 0)), falls: r.falls, done: !!r.done, refused: r.refused || '' }
 }
 
 // A new ride. It replaces any that was left part way on this road. Put the bike at `from.s` and start calling tick.
 export function begin(road, bike) {
-  if (!ROADS[road] || !BIKES[bike]) throw new Error('No such road or bike'); leave(); drop(road)
+  if (!timed(road) || !BIKES[bike]) throw new Error('No such ride or bike'); leave(); drop(road)
   now = fresh(road, bike); mine.rides.push(now); keep(); send(); return view(now)
 }
 // The ride left part way on this road by the plate in use, for the menu. Null if there isn't one with a save point to go back to.
@@ -85,10 +88,10 @@ export function drop(road) { const r = idle(road); if (r) forget(r) }
 // It gives back the state of the ride. `ms` is the riding clock to show, and `saved` is a save point (or the finish) just passed.
 export function tick(me) {
   if (!now || now.done) return null
-  const t = Date.now(), d = seen ? Math.min(GAP, Math.max(0, t - seen)) : 0, next = ROADS[now.road].stops[now.leg + 1]; seen = t
+  const t = Date.now(), d = seen ? Math.min(GAP, Math.max(0, t - seen)) : 0, S = timed(now.road).stops, next = S[now.leg + 1]; seen = t
   if (me.live === false) { crash(); return view(now) }
   if (run && me.s < run.s - 5) fail(0) // back at the save point without a crash
-  if (!run) { run = { from: ROADS[now.road].stops[now.leg].s, s: me.s, ms: 0, cut: 0, far: 0, bytes: [] }; return view(now) }
+  if (!run) { run = { from: S[now.leg].s, s: me.s, ms: 0, cut: 0, far: 0, bytes: [] }; return view(now) }
   if (me.s < next.s) { move(d, me.s); return view(now) }
   const part = d * (next.s - run.s) / Math.max(.001, me.s - run.s); move(part, next.s); leg(); if (!now.done) { run = { from: next.s, s: next.s, ms: 0, cut: 0, far: 0, bytes: [] }; move(d - part, me.s) }
   return { ...view(now), saved: next }
@@ -107,7 +110,7 @@ const beat = () => run && store(RUN, `${now.id} ${Math.round(run.ms)}`) // so cl
 function leg() {
   let rest = Math.round(run.ms - run.cut); if (rest) slice(run.s); else rest = SLICE
   now.ms += (run.bytes.length - 1) * SLICE + rest; now.out.push({ run: btoa(String.fromCharCode(...run.bytes)), rest })
-  now.leg++; now.done = now.leg + 1 === ROADS[now.road].stops.length; run = null; store(RUN, ''); keep(); send()
+  now.leg++; now.done = now.leg + 1 === timed(now.road).stops.length; run = null; store(RUN, ''); keep(); send()
 }
 function fail(fell) { const ms = Math.round(run.ms); run = null; now.falls += fell; if (ms) spent(now, ms, fell); store(RUN, ''); send() }
 function spent(r, ms, fell) { // this go is over, but its time still counts
@@ -172,7 +175,7 @@ async function deliver(r) {
   }
 }
 
-// The ranking for a road, for 'all' time or this 'week': the ten best, and the riders either side of the plate in use.
+// The ranking for a road, or for one timed ride on it, for 'all' time or this 'week': the ten best, and the riders either side of the plate in use.
 // `kind` is 'time' for the fastest times or 'high' for the high scores. Gives back { rows: [{ place, plate, bike, ms or points, me }] }.
 export const table = (road, when = 'all', kind = 'time') => ask('top', { road, when, kind, plate: mine.plate })
 

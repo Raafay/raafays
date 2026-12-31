@@ -23,6 +23,7 @@ function pulled(pts, col, a) {
   return mesh([{ loc: 0, size: 3, data: new Float32Array(p) }, { loc: 1, size: 3, data: new Float32Array(n) }, { loc: 2, size: 4, type: gl.UNSIGNED_BYTE, norm: true, data: new Uint8Array(c) }], new Uint32Array(ix))
 }
 
+const DEEP = .91 // how dark tunnels are. Anything under .9 lets grass and trees go dark as well (see `outside` in shaders.js)
 const CONCRETE = [.36, .355, .335], STEEL = [.42, .44, .45], DARK = [.035, .036, .038], LENS = [1, .86, .62], C = 0, S = .15, P = .5
 class Build {
   constructor() { this.p = []; this.n = []; this.c = []; this.t = []; this.i = [] }
@@ -132,15 +133,15 @@ export class World {
         const a = turn(t.skew), foot = t.use === 'foot', wide = Math.max(foot ? 2.4 : 5, t.w || 9), y = t.clear || 5.4, x0 = L - (foot ? 5 : 9), x1 = R + (foot ? 5 : 9), span = (x1 - x0) / Math.cos(a), cx = (x0 + x1) / 2, thick = foot ? .5 : t.use === 'rail' ? 1.7 : 1.25, zc = d + (cx - mid) * -Math.tan(a)
         if (!t.own) { put(K.deck, cx, y, zc, a, span, thick, wide); for (const z of [-1, 1]) { const ox = Math.sin(a) * z * wide / 2, oz = Math.cos(a) * z * wide / 2; put(foot ? K.truss : K.hand, cx + ox, y + thick, zc + oz, a, span, foot ? .9 : 1, 1) }
         const leg = x => put(K.leaf, x, -.3, d - (x - mid) * Math.tan(a), a, foot ? .6 : .8, y + .3, foot ? 1 : wide * .86); if (w.gap > 2.2) leg(mid); leg(L - 1.6); leg(R + 1.6); for (const x of [x0, x1]) put(K.end, x, y, d - (x - mid) * Math.tan(a), a, 1, thick, wide) }
-        shade.push([d - wide / 2 - Math.abs(Math.tan(a)) * 6, d + wide / 2 + Math.abs(Math.tan(a)) * 6, foot ? .35 : .82, y - .1])
+        shade.push([d - wide / 2 - Math.abs(Math.tan(a)) * 6, d + wide / 2 + Math.abs(Math.tan(a)) * 6, foot ? .3 : clamp(.36 + wide * .017, .45, .8), y - .1]) // a wide bridge lets less light in from the sides
       } else if (k === 'gantry') { // across our side only
         const x0 = L - 1.9, x1 = w.gap > 1.5 ? w.right + Math.min(1.7, w.gap / 2) : R + 1.9, cx = (x0 + x1) / 2; put(K.boom, cx, 6.25, d, 0, x1 - x0, 1, 1); for (const x of [x0, x1]) put(K.mastleg, x, 0, d, 0, 1, 6.3, 1)
         if (t.art && d > -4 && d < 900) { const q = this.signs.place(t.art), x = t.x ?? L + t.w / 2; put(K.face, x, 7.75 + t.h / 2 - .6, d - .75, 0, t.w, t.h, 1, 0, q.uv, q.lit); put(q.lit ? K.black : K.back, x, 7.75 + t.h / 2 - .6, d - .75, 0, t.w, t.h, 1) }
         if (t.lanes !== false) for (let i = 0; i < w.lanes; i++) { const x = w.right - w.lw * (i + .5), a = limits(t.s, i, w); if (d > -4 && d < 700) { const q = this.signs.place(a); put(K.face, x, 7.0, d - .95, 0, 1.55, 1.55, 1, 0, q.uv, 1) } put(K.black, x, 7.0, d - .95, 0, 1.75, 1.75, 1) }
       } else if (k === 'sign' || k === 'board') { // t.x: how far out from the edge of the tarmac (left is negative), or from the right-hand line if t.right
-        const small = t.w < 1.4, x = t.right ? w.right + t.x : t.x > 0 ? R + t.x + t.w / 2 : L + (t.x ?? -1.6) - t.w / 2, lift = t.lift ?? (small ? .9 : 1.7), y = lift + t.h / 2, a = small ? 0 : t.x > 0 ? -.06 : .06, fol = t.right ? 0 : 1
+        const small = t.w < 1.4, x = t.right ? w.right + t.x : t.x > 0 ? R + t.x + t.w / 2 : L + (t.x ?? -1.6) - t.w / 2, lift = t.lift ?? (small ? .9 : 1.7), y = lift + t.h / 2, a = t.a ?? (small ? 0 : t.x > 0 ? -.06 : .06), fol = t.right ? 0 : 1
         if (d > -3 && d < (small ? 300 : 900)) { const q = this.signs.place(t.art); put(K.face, x, y, d - .06, a, t.w, t.h, 1, fol, q.uv, q.lit) }
-        put(k === 'board' ? K.black : K.back, x, y, d - .05, a, t.w, t.h, 1, fol); for (const j of small ? [0] : [-.32, .32]) put(K.leg, x + j * t.w, 0, d + .1, 0, small ? .7 : 1.4, lift + t.h * .9, 1.2, fol)
+        put(k === 'board' ? K.black : K.back, x, y, d - .05, a, t.w, t.h, 1, fol); for (const j of small || t.a != null ? [0] : [-.32, .32]) put(K.leg, x + j * t.w, 0, d + .1, 0, small ? .7 : 1.4, lift + t.h * .9, 1.2, fol)
       } else if (k === 'phone') put(K.phone, L - 1.8, 0, d, 0, 1, 1, 1, 1)
       else if (k === 'pylon') put(K.pylon, t.x, -.5, d, .1, 1, (t.h || 45) / 46, 1, 1)
       else if (k === 'turbine') { const z = (t.h || 90) / 62 * .7; put(K.tower, t.x, -1, d, .2, z, z, z, 1); put(K.blades, t.x, 62.4 * z - 1, d - 2.6 * z, 0, z, z, z, 1, null, 0, time * 1.1 + t.s) }
@@ -151,7 +152,7 @@ export class World {
     const g = road.C.g; for (let p = Math.ceil((s - 20) / 3) * 3; p < s + 170; p += 3) if (g[Math.round(p / sh.STEP) + 40] > .5) { road.at(p, f); put(K.stump, f.outer - .89, 0, p - s, 0, 1, 1, 1, 1) }
     // tunnels are dark from end to end
     const mouth = i => { const p = (i - 40) * sh.STEP, d = p - s; if (d < -30 || d > 1300) return; road.at(p, w); const x0 = w.outer - 1.6, x1 = w.gap < 6 ? w.right + w.gap + w.n2 * w.lw + w.shoulder2 + 1.6 : w.right + w.gap / 2 + .6; put(K.deck, (x0 + x1) / 2, 5.32, d, 0, x1 - x0, 1.5, .9) } // a beam across each end
-    const C = road.C.fl; let i = Math.max(0, Math.floor((s - 200) / sh.STEP) + 40), start = null; for (; i < Math.min(road.count, (s + 1700) / sh.STEP + 40); i++) { const dark = C[i] & 2; if (dark && start === null) { start = i; mouth(i - .5) } if (!dark && start !== null) { mouth(i - .5); shade.push([(start - 40) * sh.STEP - s, (i - 41) * sh.STEP - s, .94, 6]); start = null } } if (start !== null) shade.push([(start - 40) * sh.STEP - s, 1700, .94, 6])
+    const C = road.C.fl; let i = Math.max(0, Math.floor((s - 200) / sh.STEP) + 40), start = null; for (; i < Math.min(road.count, (s + 1700) / sh.STEP + 40); i++) { const dark = C[i] & 2; if (dark && start === null) { start = i; mouth(i - .5) } if (!dark && start !== null) { mouth(i - .5); shade.push([(start - 40) * sh.STEP - s, (i - 41) * sh.STEP - s, DEEP, 6]); start = null } } if (start !== null) shade.push([(start - 40) * sh.STEP - s, 1700, DEEP, 6])
     this.placeTrees(road, s); this.placeHomes(road, s); this.placeMarks(s, road, time); this.shade = shade.sort((a, b) => Math.min(Math.abs(a[0]), Math.abs(a[1])) - Math.min(Math.abs(b[0]), Math.abs(b[1]))).slice(0, 6)
     for (const k of all) if (k.n) update(k.ib, k.inst, k.n * 14)
   }

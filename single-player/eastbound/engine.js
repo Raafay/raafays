@@ -75,14 +75,15 @@ export class Engine {
     const css = this.canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 3); this.need = Math.max(1, css.width * css.height * dpr * dpr / 1000)
     this.level = this.budget > 1150 ? 2 : this.budget > 600 ? 1 : 0; const k = Math.min(1, Math.sqrt(this.budget / this.need)) // the budget is in thousands of dots
     const w = Math.max(160, Math.round(css.width * dpr * k)), h = Math.max(160, Math.round(css.height * dpr * k)); if (this.w === w && this.h === h && this.built === this.level) return
-    this.w = w; this.h = h; this.built = this.level; this.canvas.width = w; this.canvas.height = h; this.aspect = w / h
+    this.w = w; this.h = h; this.built = this.level; this.tick = 0; this.canvas.width = w; this.canvas.height = h; this.aspect = w / h
     const T = this.T || {}; Object.values(T).flat().forEach(G.drop); const q = this.level, hdr = true, t = this.T = {}
     t.scene = G.target(w, h, { hdr, depth: true, samples: q > 0 ? 4 : 2 }); t.wet = G.target(w * [.28, .4, .5][q], h * [.28, .4, .5][q], { hdr, depth: true, mips: true }); t.rear = G.target([256, 384, 512][q], [96, 144, 192][q], { hdr, depth: true, samples: q > 1 ? 4 : 1 })
     t.move = G.target(w / 4, h / 4, { depth: true }); t.smear = G.target(w, h, { hdr }); const b = q > 1 ? .8 : .66; t.bike = G.target(w * b, h * b, { hdr, depth: true, samples: 4 }); t.soft = G.target(w * b * .75, h * b * .75, { hdr })
     t.down = []; t.up = []; let x = w / 2, y = h / 2; for (let i = 0; i < 6; i++) { t.down.push(G.target(x, y, { hdr })); if (i < 5) t.up.push(G.target(x, y, { hdr })); x /= 2; y /= 2 }
     t.drops = G.target(w / 3, h / 3, {}); G.gl.bindFramebuffer(G.gl.FRAMEBUFFER, null)
   }
-  // Keep it smooth: draw fewer dots if frames run late, and try for more again once there is room.
+  // Keep it smooth: draw fewer dots if frames run late, and try for more again once there is room. Changing the size wipes the picture, so this has to
+  // come before a frame is drawn and never after, or the screen goes black for a moment. `kept` hears what has worked, for next time.
   pace(ms) {
     if (this.wait > 0) { this.wait--; return } // the first few after a change don't count
     const f = this.frameTimes; f.push(ms); if (f.length < 24) return; f.sort((a, b) => a - b); const mid = f[12], slow = f[18], want = this.cap || 17, now = Math.min(this.budget, this.need); f.length = 0
@@ -90,7 +91,7 @@ export class Engine {
       if (this.last) { this.budget = this.last; this.last = 0 } // that was too much, so go back to what worked
       else if (this.before && mid > this.before.mid * .93) { this.cap = mid; this.budget = this.before.budget; this.before = null } // fewer dots changed nothing, so the phone is holding the speed down itself, as Low Power Mode does
       else { if (now <= 300) return; this.before = { mid, budget: this.budget }; this.budget = Math.max(300, now * clamp(want / mid, .5, .85)) }
-      this.good = 0; this.wait = 6; this.size()
+      this.good = 0; this.wait = 6; this.size(); this.kept?.(this.budget)
     } else { this.before = null; if (mid < want * 1.06 && this.budget < this.full && !this.tried && (this.good = (this.good || 0) + 1) > 7) { this.tried = true; this.last = this.budget; this.budget = Math.min(this.full, this.budget * 1.3); this.wait = 6; this.size() } }
   }
 
@@ -159,7 +160,8 @@ export class Engine {
     const dn = O.down; let src = T.smear; for (const t of T.down) { G.into(t); G.use(dn, { tA: src, tB: T.soft }); gl.uniform4f(dn.u.uTex, .75 / t.w, .75 / t.h, src === T.smear ? 1 : 0, 0); G.screen(); src = t }
     const u = O.up; let low = T.down[5]; for (let i = 4; i >= 0; i--) { G.into(T.up[i]); G.use(u, { tA: low, tB: T.down[i] }); gl.uniform4f(u.u.uTex, .5 / low.w, .5 / low.h, .62, 0); G.screen(); low = T.up[i] }
     if (st.crisp) this.drops.length = 0; this.drawDrops(st) // no rain on the glass when nobody is looking through any
-    const de = O.develop; G.into(null); G.use(de, { tA: T.smear, tGlow: T.up[0], tBike: T.soft, tDrops: T.drops, tHaze: T.down[2], tNoise: P.noise }); gl.uniform4f(de.u.uLens, this.bend, .0032, a, 1); gl.uniform4f(de.u.uTone, st.exposure, night, st.crash, st.time); gl.uniform4f(de.u.uPix, this.w, this.h, Math.random(), Math.random()); G.screen()
+    const de = O.develop; G.into(null); G.use(de, { tA: T.smear, tGlow: T.up[0], tBike: T.soft, tDrops: T.drops, tHaze: T.down[2], tNoise: P.noise }); gl.uniform4f(de.u.uLens, this.bend, .0032, a, 1); gl.uniform4f(de.u.uTone, st.exposure, night, st.crash, st.time); gl.uniform4f(de.u.uPix, this.w, this.h, Math.random(), Math.random())
+    const g = st.glass, m = this.w / innerWidth, n = this.h / innerHeight; gl.uniform4f(de.u.uGlass, g ? g.x * m : 0, g ? this.h - g.y * n : 0, g ? g.r * m : 1, g ? g.on : 0); gl.uniform4f(de.u.uKnob, g ? g.kx * m : 0, g ? this.h - g.ky * n : 0, g ? g.kr * m : 1, 0); G.screen() // the joystick, from dots on the page to dots in the picture
   }
   // Loose things: each has a shape, and a matrix that says where it is along the road and which way up.
   bodies(st, moving) {

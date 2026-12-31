@@ -3,8 +3,8 @@ import { MPH } from './drivers.js'
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), G = 9.81
 export const HALF = .36, NOSE = 1.0
 
-// Two bikes. Pull comes from real power against real drag, so they gather speed the way such bikes do.
-// The second matches the fastest production motorcycle: 0 to 400 km/h (249 mph) in 26 seconds.
+// Everybody rides the same bike, `super`. Pull comes from real power against real drag, so it gathers speed the way the fastest production
+// motorcycle does: 0 to 400 km/h (249 mph) in 26 seconds. `sport` is a slower one the game used to have, kept so that a timed ride begun on it can be finished.
 export const BIKES = {
   sport: { id: 'sport', name: 'Sports', top: 186, watts: 134e3, mass: 286, drag: .300, tops: [92, 118, 141, 161, 178, 196], red: 14200, up: 13700, down: 9000 },
   super: { id: 'super', name: 'Supercharged', top: 249, watts: 238e3, mass: 302, drag: .270, tops: [98, 130, 163, 196, 226, 262], red: 14000, up: 13500, down: 9200 }
@@ -13,18 +13,19 @@ export const BIKES = {
 export const pull = (b, v) => Math.min(9.7, b.watts / (b.mass * Math.max(v, 8))) - .6125 * b.drag * v * v / b.mass - .14
 
 export class Rider {
-  constructor() { this.bike = BIKES.sport; this.reset(0) }
+  constructor() { this.bike = BIKES.super; this.reset(0) }
   reset(s, o = {}) {
-    Object.assign(this, { s, x: 0, u: 0, a: 0, v: 20, set: 31, t: 0, aim: 0, brake: 0, gas: 0, lean: 0, bend: 0, top: 0, from: s, passes: 0, close: 0, gear: 2, rpm: 7000, cut: 0, wobble: 0, buffet: 0, off: 0, eased: 0, live: true, down: 0, warned: 0, stick: 0, slip: 0, rub: 0, squeal: 0, exit: false, shoulder: false, home: false, ghost: 0, push: 0, left: -5, right: 5, news: [] }, o)
+    Object.assign(this, { s, x: 0, u: 0, a: 0, v: 20, set: 31, t: 0, aim: 0, brake: 0, gas: 0, lean: 0, bend: 0, top: 0, from: s, passes: 0, close: 0, gear: 2, rpm: 7000, cut: 0, wobble: 0, buffet: 0, off: 0, eased: 0, live: true, down: 0, warned: 0, stick: 0, slip: 0, rub: 0, squeal: 0, exit: false, shoulder: false, home: false, ghost: 0, led: 0, push: 0, left: -5, right: 5, news: [] }, o)
   }
   tell(kind, o = {}) { this.news.push({ kind, ...o }) }
 
   // One small step of time. `gas` and `brake` run from 0 to 1, and `stick` from -1 to 1 is how hard the rider leans on the bars.
-  // Whoever is playing gets no help, unless it is a chilled ride (`easy`). `auto` is the rider behind the start screen, who is kept safe and steered to `aim`.
+  // Whoever is playing gets no help, unless it is a chilled ride (`easy`), or there is some of `led` left: for the first few seconds of a ride the bike
+  // follows the road by itself. `auto` is the rider behind the start screen, who is kept safe and steered to `aim`.
   step(dt, road, traffic) {
     this.t += dt
     if (this.down) return this.fall(dt, road)
-    const wrong = this.auto || this.home || this.easy ? this.helped(dt, road, traffic) : this.alone(dt, road); if (this.down) return
+    const wrong = this.auto || this.home || this.easy || this.led > 0 ? this.helped(dt, road, traffic) : this.alone(dt, road); this.led = Math.max(0, this.led - dt); if (this.down) return
     this.s += this.v * dt; this.wobble = Math.max(0, this.wobble - dt * 1.5); this.top = Math.max(this.top, this.v)
     this.gears(dt); if (!this.home && !this.ghosting(traffic, dt)) this.others(traffic, dt, wrong)
   }
@@ -72,7 +73,7 @@ export class Rider {
     const outside = this.x < w.left - .15 && !(w.slip && w.slip.joined), strip = !paint && this.x > w.right + .18, wrong = paint && this.x > w.right + w.gap / 2 + .3
     this.shoulder = outside || strip; this.wrong = wrong; const was = this.off; this.off = this.shoulder ? this.off + dt : 0; if (this.off > .5 && was <= .5 && w.shoulder > 1.5) this.tell('off')
     // speed: twist to go, squeeze to stop, otherwise hold. Nobody can take a bend quicker than the tyres allow, so the rider eases off for those
-    const bendy = road.quickest(this.s + this.v * .25) * (wet > .5 ? .95 : 1), most = Math.min(top, bendy, this.off > .35 ? 60 * MPH : 1e9), can = pull(b, this.v) * (this.cut > 0 ? .15 : 1); let acc
+    const bendy = road.quickest(this.s + this.v * .25) * (wet > .5 ? .95 : 1), most = Math.min(top, bendy, this.off > .35 ? 60 * MPH : 1e9), can = pull(b, this.v) * (this.cut > 0 ? .15 : 1) * this.power(); let acc
     if (this.brake > .04) { acc = -(wet > .5 ? 8.8 : 10) * this.brake; this.set = Math.max(12, this.v) }
     else if (easy && !(this.gas > .04)) acc = Math.min(clamp((this.set - this.v) * .5, -2.4, Math.min(2.2, Math.max(.05, can * .8))), this.behind(traffic))
     else if (this.gas > .04) { acc = Math.max(-1, can) * clamp(this.gas * 1.15, .15, 1); this.set = Math.max(this.v, 14) }

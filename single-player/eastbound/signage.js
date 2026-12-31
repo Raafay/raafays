@@ -29,12 +29,21 @@ export function furnish(road) {
     if (to < from && from < 6 && !off) for (const [d, t] of motorway ? [[800, '800 yds'], [400, '400 yds']] : [[200, '200 yds'], [100, '100 yds']]) sign(s - d * YARD, { type: 'narrows', n: from, dist: t, green: !motorway }, motorway ? 2.7 : 1.9, motorway ? 2.53 : 1.78)
     s = e; n = lanes(e)
   }
+  // Sharp bends. A board well before each says to slow down and which way it goes, then arrows stand along the outside of it, turned to face whoever is coming.
+  const K = road.K, at = i => (i - 40) * 16; let told = -1e9; for (let i = 41; i < road.count - 162; i++) {
+    if (Math.abs(K[i]) < 1 / 300) continue; const way = Math.sign(K[i]); let e = i, m = i; while (e < road.count - 162 && K[e] * way >= 1 / 300) { if (K[e] * way > K[m] * way) m = e; e++ } const r = 1 / Math.abs(K[m]), a = at(i), b = at(e); i = e; if (r > 210) continue
+    const gap = Math.min(30, Math.max(20, (b - a) / 6)); for (let s = a, n = 0; s <= b && n < 8; s += gap, n++) {
+      const w = width(s), k = K[Math.round(s / 16) + 40], l = 42 * Math.abs(k), dz = Math.abs(k) > 1e-4 ? Math.sin(l) / Math.abs(k) : 42, dx = Math.abs(k) > 1e-4 ? (1 - Math.cos(l)) / Math.abs(k) : 0, face = Math.min(.95, Math.atan2(dx + 7, dz)), wide = 2.2, own = way < 0 && w.gap >= 3
+      if (s > 60) add(s, 'sign', { art: { type: 'chevron', left: way < 0 }, w: own ? Math.min(wide, w.gap * .6) : wide, h: own ? .85 : .95, lift: .75, a: -way * face, ...own ? { x: w.gap / 2, right: true } : { x: way < 0 ? 1.1 : -1.1 } })
+    }
+    if (a - told > 420) for (const d of r < 110 ? [340, 180] : [250]) if (a - d > 40) sign(a - d, { type: 'bend', left: way < 0 }, 2.1, 2.9); told = a // one warning does for a run of bends
+  }
   // reminders of where you are: the road's own number, now and then
   let last = 0; for (const a of road.areas) if (a.s - last > 2500 && a.s > 800) { sign(a.s, { type: 'where', road: road.label, name: a.name, green: !motorway }, 3.8, 1.9); last = a.s }
   // the end, in lights: a mile to go, half a mile, and the line itself
   const say = (s, rows) => { const w = road.at(s, {}); out.push({ s, k: 'gantry', art: { type: 'say', rows }, w: 5.6, h: 2.15, x: (w.left + w.right) / 2, lanes: false }) }; say(road.length, ['FINISH']); for (const [d, t] of [[MILE, '1 MILE'], [MILE / 2, '½ MILE']]) { const q = free(road.length - d, 60); if (q !== null) say(q, ['FINISH', t]) }
   if (motorway) for (let s = 1500; s < road.length; s += 1500) add(s + 60, 'phone', {})
-  road.add(out); for (const t of out) if (t.k === 'sign' && t.w > 1.4 && !t.right) road.guard(t.s - 26, t.s + 8)
+  road.add(out); for (const t of out) if (t.k === 'sign' && t.w > 1.4 && !t.right && t.a == null) road.guard(t.s - 26, t.s + 8)
   return out.length
 }
 // For a ride with friends: START over the line they set off from, then a mile to go, half a mile, and FINISH. The road's own come down for as long

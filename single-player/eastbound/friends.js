@@ -1,20 +1,16 @@
 // The screens for riding with friends: who is in the lobby, what the host has picked, and the window where the host picks it.
 // main.js runs the ride itself, lobby.js the connection.
 import { ROADS } from './stops.js'
-import { places, ends, trip, find } from './places.js'
+import { trip } from './places.js'
+import { pickRoute, wording, far } from './route.js'
 import { PAINTS } from './film.js'
 import { plate, check } from './plates.js'
 import { named } from './pack.js'
 const $ = (q, box = document) => box.querySelector(q), el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null && k !== false)); return e }
 export const LEAST = { race: 8000, easy: 900 }, MOST = 100 // the shortest ride of each kind in metres, and riders in a lobby. server/lobby/rules.js has the same
-export const far = m => { const n = m / 1609.344; return n < 10 ? n.toFixed(1) : String(Math.round(n)) }
 
-// The three roads as a row of buttons, and two lists of places to ride from and to. The start screen uses them as well.
+// The three roads as a row of buttons. The start screen uses it as well.
 export const roadButtons = (box, on, pick) => box.replaceChildren(...Object.entries(ROADS).map(([k, r]) => { const b = el('button', { className: r.label[0] === 'M' ? '' : 'green', textContent: r.label, onclick: () => pick(k) }); b.type = 'button'; b.setAttribute('aria-label', `${r.label}, ${r.name}`); b.setAttribute('aria-pressed', k === on); return b }))
-export function placeLists(from, to, road, way, least) {
-  const fill = (box, list, on) => { const parts = new Map(); for (const p of list) (parts.get(p.part) || parts.set(p.part, []).get(p.part)).push(p); box.replaceChildren(...[...parts].map(([label, all]) => { const g = document.createElement('optgroup'); g.label = label; g.append(...all.map(p => new Option([p.ref, p.name].filter(Boolean).join(' ') + (p.also ? `, ${p.also}` : ''), p.id, false, p.id === on.id))); return g })) }
-  fill(from, places(road).filter(p => ends(road, p, least).length), way.from); fill(to, ends(road, way.from, least), way.to)
-}
 // The best thing to call somebody: their number plate if they have one.
 export const badge = r => r.plate && !check(r.plate).say ? plate(r.plate, { small: true }) : el('span', { textContent: named(r) })
 
@@ -23,7 +19,8 @@ export class Friends {
   constructor(act) {
     Object.assign(this, { act, state: null, open: false }); this.box = $('#lobby'); this.plan = $('#planner')
     $('#plan').addEventListener('click', () => this.planning()); $('#setoff').addEventListener('click', () => this.go()); $('#invite').addEventListener('click', () => act.invite()); for (const q of ['#unlobby', '#lobbyleave']) $(q).addEventListener('click', () => act.leave())
-    for (const b of $('#kind').children) b.addEventListener('click', () => this.pick({ race: b.dataset.kind === 'race' })); for (const k of ['from', 'to']) $(`#plan${k}`).addEventListener('change', e => this.pick(k === 'from' ? { from: e.target.value } : { to: e.target.value }))
+    for (const b of $('#kind').children) b.addEventListener('click', () => this.pick({ race: b.dataset.kind === 'race' }));
+    $('#planway').addEventListener('click', async () => { const s = this.set, got = await pickRoute({ road: s.road, kind: s.race ? 'race' : 'easy', way: trip(s.road, s.from, s.to, s.race ? LEAST.race : LEAST.easy) }); if (got && this.hosting && this.plan.open && this.set.road === s.road) this.pick(got) })
     $('#fewer').addEventListener('click', () => this.pick({ need: Math.max(2, this.set.need - 1) })); $('#more').addEventListener('click', () => this.pick({ need: Math.min(MOST, this.set.need + 1) }))
     for (const q of ['.shut', '.main']) $(q, this.plan).addEventListener('click', () => this.plan.close()); this.plan.addEventListener('click', e => { if (e.target === this.plan) this.plan.close() })
   }
@@ -35,8 +32,7 @@ export class Friends {
   planning() { if (!this.hosting) return; this.set = { ...this.state.set }; this.dials(); this.plan.showModal(); $('.main', this.plan).focus({ preventScroll: true }) }
   dials() {
     const s = this.set, w = trip(s.road, s.from, s.to, s.race ? LEAST.race : LEAST.easy); for (const b of $('#kind').children) b.setAttribute('aria-pressed', (b.dataset.kind === 'race') === s.race)
-    roadButtons($('#planroads'), s.road, road => this.pick({ road, from: '', to: '' })); placeLists($('#planfrom'), $('#planto'), s.road, w, s.race ? LEAST.race : LEAST.easy); $('#needed').hidden = !s.race; $('#needed b').textContent = s.need; $('#fewer').disabled = s.need <= 2; $('#more').disabled = s.need >= MOST
-    $('#planfar').textContent = s.race ? `${far(w.far)} miles. The shortest race is 5 miles.` : `${far(w.far)} miles, with nothing to win. Friends can join on the way.`
+    roadButtons($('#planroads'), s.road, road => this.pick({ road, from: '', to: '' })); const [big, small] = wording(s.race ? 'race' : 'easy', s.road, w); $('#planway b').textContent = big; $('#planway small').textContent = small; $('#needed').hidden = !s.race; $('#needed b').textContent = s.need; $('#fewer').disabled = s.need <= 2; $('#more').disabled = s.need >= MOST
   }
 
   // Everything on the lobby screen, from what the lobby last said.

@@ -28,7 +28,7 @@ test('the host picks any two places, either way round, as long as it is far enou
   assert.notEqual(set({ race: true }), 'm62 j26 j27', 'four miles is too short for a race'); assert.equal(set({ road: 'a406', from: 'beckton', to: 'wembley' }), 'a406 beckton wembley'); assert.match(set({ road: 'moon' }), /^m62/); assert.match(set({ road: '__proto__', from: {}, to: [] }), /^m62/)
 })
 test('finishing, leaving and coming back', () => {
-  const { r, who: [a, b, c] } = room(3); L.start(r, a, T, rand); const go = r.ride.go, far = r.ride.far; no(() => L.finish(r, b, 1000, go + 60000), /could not be checked/); const t = far / 60 * 1000
+  const { r, who: [a, b, c] } = room(3); L.start(r, a, T, rand); const go = r.ride.go, far = r.ride.far; no(() => L.finish(r, b, 1000, go + 60000), /could not be checked/); const t = Math.round(far / 60 * 1000)
   assert.ok(L.finish(r, b, t, go + t + 80)); assert.equal(r.ride.who.find(q => q.id === b.id).end, Math.round(t)); assert.ok(!L.finish(r, b, 5, go + t), 'once is enough'); L.finish(r, a, 5, go + t + 9000); assert.equal(r.ride.who.find(q => q.id === a.id).end, Math.round(t + 5000), 'nobody can say they were much quicker than the clock'); assert.ok(!r.ride.over); no(() => L.enter(r, c, T), /next one/)
   L.stop(r, c, T); assert.ok(r.ride.over); const q = room(3).r, [x, y, z] = q.riders; L.start(q, x, T, rand); L.finish(q, y, t, q.ride.go + t + 40000, q.ride.go + t); assert.ok(Math.abs(q.ride.who.find(w => w.id === y.id).end - t) <= 1, 'out of reach at the finish, and says so afterwards'); L.leave(q, x, T); z.on = false; z.seen = T; L.tidy(q, T + 200000); assert.ok(!q.ride.over, 'a tunnel is not the end of the race'); L.tidy(q, T + 400000); assert.ok(q.ride.over)
 })

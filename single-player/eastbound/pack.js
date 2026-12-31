@@ -77,7 +77,7 @@ export class Pack {
   know(state) {
     this.me = state.you; const seen = new Set(); for (const r of state.riders) {
       if (r.id === state.you) continue; seen.add(r.id); let m = this.mates.get(r.id); if (m && m.at !== r.at) { this.drop(m); m = null } if (!m) this.mates.set(r.id, m = new Mate(r.id)); const good = r.plate && !check(r.plate).say ? r.plate : null
-      if (m.at !== r.at || m.plate !== good || m.coat !== r.coat) this.drop(m); Object.assign(m, { at: r.at, plate: good, coat: PAINTS[r.coat] ? r.coat : 'black', bike: r.bike === 'super' ? 'super' : 'sport', name: named(r), here: r.on })
+      if (m.at !== r.at || m.plate !== good || m.coat !== r.coat) this.drop(m); Object.assign(m, { at: r.at, plate: good, coat: PAINTS[r.coat] ? r.coat : 'black', bike: 'super', name: named(r), here: r.on })
     }
     for (const [id, m] of this.mates) if (!seen.has(id)) { this.drop(m); this.mates.delete(id) }
   }
@@ -96,7 +96,7 @@ export class Pack {
 
   // Puts them in the picture. `me` is given when it is seen from the saddle, so that a bike in the very same place doesn't fill the screen.
   show(st, me) {
-    const E = this.engine; if (!E.dressed) return; if (!E.models.mate_sport) this.ready(); const bodies = st.bodies ||= [], dark = st.dark ||= [], list = this.seen = []; for (const m of this.mates.values()) { const d = m.s - st.s; if (m.on && d > -60 && d < FAR && !(me && abs(m.s - me.s) < 2 && abs(m.x - me.x) < .7)) list.push(m); m.d = d }
+    const E = this.engine; if (!E.dressed) return; if (!E.models.mate_super) this.ready(); const bodies = st.bodies ||= [], dark = st.dark ||= [], list = this.seen = []; for (const m of this.mates.values()) { const d = m.s - st.s; if (m.on && d > -60 && d < FAR && !(me && abs(m.s - me.s) < 2 && abs(m.x - me.x) < .7)) list.push(m); m.d = d }
     list.sort((a, b) => abs(a.d) - abs(b.d)); list.length = min(list.length, DRAWN); let full = 0; for (const m of list) {
       const far = !E.models['mate_' + m.bike] ? false : abs(m.d) > NEAR || full >= MOST, o = { bike: m.bike, at: m.s, s: st.s, v: st.v, rider: !far }, how = Film.prototype.riding.call({ at: m.s }, m), paint = PAINTS[m.coat].coat || PAINT[m.bike]; how.brake = m.brake; if (!far) full++
       m.tex ||= G.texture(picture(m.plate || '', { bike: true, width: 256 }), { srgb: true, aniso: 4 }); const all = far ? [{ name: 'mate_' + m.bike, at: stand(how, o), on: 8 | (m.brake ? 1 : 0), rel: st.v - m.v }] : dress(how, o); for (const b of all) { b.paint = paint; b.own = m.tex; bodies.push(b) }
@@ -116,8 +116,8 @@ export class Pack {
     }
     for (const m of this.mates.values()) if (!m.up && m.tag) m.tag.style.opacity = 0
   }
-  // The light bikes are made once, when they are first wanted.
-  ready() { const E = this.engine, M = E.models; if (!E.dressed) return false; for (const b of ['sport', 'super']) if (!M['mate_' + b]) { const q = squeeze(M, b); if (!q) return false; const gl = G.gl, buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, q.raw, gl.STATIC_DRAW); M['mate_' + b] = { parts: [{ loc: 0, size: 3, type: gl.SHORT, norm: true, buffer, stride: 20, offset: 0 }, { loc: 1, size: 3, type: gl.BYTE, norm: true, buffer, stride: 20, offset: 8 }, { loc: 2, size: 2, type: gl.UNSIGNED_SHORT, norm: true, buffer, stride: 20, offset: 12 }, { loc: 3, size: 4, type: gl.UNSIGNED_BYTE, norm: true, buffer, stride: 20, offset: 16 }], index: q.index, lo: q.lo, sz: q.sz } } return true }
+  // The light bike is made once, when it is first wanted.
+  ready() { const E = this.engine, M = E.models; if (!E.dressed) return false; for (const b of ['super']) if (!M['mate_' + b]) { const q = squeeze(M, b); if (!q) return false; const gl = G.gl, buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, q.raw, gl.STATIC_DRAW); M['mate_' + b] = { parts: [{ loc: 0, size: 3, type: gl.SHORT, norm: true, buffer, stride: 20, offset: 0 }, { loc: 1, size: 3, type: gl.BYTE, norm: true, buffer, stride: 20, offset: 8 }, { loc: 2, size: 2, type: gl.UNSIGNED_SHORT, norm: true, buffer, stride: 20, offset: 12 }, { loc: 3, size: 4, type: gl.UNSIGNED_BYTE, norm: true, buffer, stride: 20, offset: 16 }], index: q.index, lo: q.lo, sz: q.sz } } return true }
 }
 
 // Who is winning: those who have finished, quickest first, then whoever is furthest along, then anyone who has stopped.
