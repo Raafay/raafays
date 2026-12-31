@@ -1,0 +1,13 @@
+{
+  "main_module": "bundle.mjs",
+  "compatibility_date": "2026-10-01",
+  "bindings": [
+    { "type": "durable_object_namespace", "name": "RIDE", "class_name": "Ride" },
+    { "type": "d1", "name": "DB", "database_id": "a685f114-eea8-49dd-a98a-20266c8f1e94" },
+    { "type": "ratelimit", "name": "LIMIT", "namespace_id": "620027", "simple": { "limit": 150, "period": 60 } },
+    { "type": "version_metadata", "name": "VERSION" }
+  ],
+  "keep_bindings": ["secret_text"],
+  "migrations": { "new_tag": "v1", "new_sqlite_classes": ["Ride"] },
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
+}

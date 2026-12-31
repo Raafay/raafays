@@ -1,0 +1,12 @@
+// Two real browsers in one ride, on the demo page: make a show, open the link, start, ride a round each with the robot. Saves pictures.
+// usage: /home/claude/work/tools/heavy node two-phones.mjs [http://127.0.0.1:8370] [folder for the pictures] [seconds]
+import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs'
+const [,, at = 'http://127.0.0.1:8370', folder = '/tmp', secs = 40] = process.argv, wait = ms => new Promise(f => setTimeout(f, ms))
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--disable-gpu'] })
+const phone = async (who, q) => { const c = await b.newContext({ viewport: { width: 760, height: 720 } }), p = await c.newPage(); p.on('console', m => { if (m.type() === 'error') console.log(who, m.text().slice(0, 300)) }); p.on('pageerror', e => console.log(who, 'PAGE ERROR', e.message)); await p.goto(at + '/?robot=1&ms=30&name=' + who + q); return p }
+try {
+  const A = await phone('Bramble', ''); await A.selectOption('#rounds', '1'); await A.click('#show'); await A.waitForFunction(() => globalThis.room?.me); const code = await A.evaluate(() => room.code), B = await phone('Clover', '&ride=' + code); await B.waitForFunction(() => globalThis.room?.riders.size === 2); console.log('both in', code)
+  await wait(4000); await B.screenshot({ path: folder + '/gather.png' }); await B.click('#wave'); await A.click('#start'); await wait(3000); await A.screenshot({ path: folder + '/countdown.png' }); await A.waitForFunction(() => room.phase === 'round', null, { timeout: 15000 }); await wait(12000)
+  const [a, s] = await Promise.all([A.evaluate(() => ({ ...me.h.s, ground: 0, look: 0 })), B.evaluate(() => { const r = [...room.riders.keys()].find(i => i !== room.me); return { ...room.sample(r), look: 0 } })]); console.log('A is at', a.x.toFixed(2), a.z.toFixed(2), a.speed.toFixed(2), 'B draws it at', s.x.toFixed(2), s.z.toFixed(2), s.speed.toFixed(2)); await B.screenshot({ path: folder + '/round.png' })
+  const end = Date.now() + secs * 1000; while (Date.now() < end && await A.evaluate(() => room.phase) !== 'over') await wait(500); await wait(600); await B.screenshot({ path: folder + '/end.png' }); console.log(await A.evaluate(() => room.phase + '\n' + document.querySelector('#table').textContent + '\n' + document.querySelector('#log').textContent.split('\n').slice(0, 8).join('\n')))
+} catch (e) { console.log('FAILED', e.message) } await b.close()

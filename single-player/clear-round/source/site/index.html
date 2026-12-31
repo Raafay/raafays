@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#26332a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Clear Round</title>
+<meta name="description" content="Showjumping on your own horse, or unicorn. Jump the week's course for a high score, hack out over the fields, or ride with friends.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="raafays.com">
+<meta property="og:title" content="Clear Round">
+<meta property="og:description" content="Showjumping on your own horse, or unicorn. Chase the high score, hack out over the fields, or ride with friends.">
+<meta property="og:image" content="https://raafays.com/single-player/clear-round/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A horse and rider clearing a fence at a country show">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%231d3b2d'/%3E%3Cpath d='M8 9v23M32 9v23' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M8 15h24M8 23h24' stroke='%23d8323c' stroke-width='4'/%3E%3Cpath d='M16 15h8M16 23h8' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preload" href="../../fonts/besley-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/libre-franklin-600.woff2" as="font" type="font/woff2" crossorigin>
+<script defer src="/count.js"></script>
+<style>/*STYLE*/</style>
+</head>
+<body data-at="load">
+<canvas id="view" aria-label="A horse and rider at a country show"></canvas>
+<div id="pad"></div>
+<div id="dip"></div>
+
+<div id="tags" aria-hidden="true"></div>
+<div id="ride" aria-live="off">
+  <div id="tally"><b id="points">0</b><span id="fence">Fence 1</span><em id="goal"></em></div>
+  <div id="lobby" hidden></div>
+  <div id="corner"><div class="row"><div id="deck" hidden><button id="call" class="round" aria-label="Call out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.500h16v10.500h-8.500L7 20v-4H4z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/></svg></button><div id="calls" hidden></div></div><button id="look" class="round" aria-label="Change the view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></button><button id="hold" class="round" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"/></svg></button></div><canvas id="plan" aria-hidden="true"></canvas><p id="clock"></p></div>
+  <div id="mark" class="mark" hidden><b></b></div><div id="mark2" class="mark joker" hidden><b></b></div>
+  <p id="count" aria-hidden="true"></p>
+  <p id="said" role="status"></p>
+  <p id="tip"></p>
+  <p id="gait"></p>
+</div>
+
+<nav id="back"><a href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2 5 8l6 6" stroke="currentColor" fill="none" stroke-width="2.300" stroke-linecap="round"/></svg>Single Player</a></nav>
+<h1 id="title">Clear Round</h1>
+
+<main id="home" class="sheet">
+  <p id="news" hidden></p>
+  <div class="who"><button id="mine"><b id="name"></b><span id="kind"></span></button><button id="dress" class="small">Change horse</button></div>
+  <div id="bar" role="progressbar" aria-label="Loading"><i></i></div>
+  <div id="modes" hidden>
+    <button class="main" id="high"><span>High score</span><small></small></button>
+    <div class="pair"><button class="plain" id="hack">Just ride</button><button class="plain" id="friends">With friends</button></div>
+    <div class="links"><button data-go="ranks">Ranking</button><button data-go="help">How to ride</button><button class="mute" aria-pressed="false">Sound on</button></div>
+  </div>
+</main>
+
+<section id="tack" class="sheet" hidden>
+  <div class="top"><div class="tabs" role="tablist"><button data-tab="horse" role="tab">Horse</button><button data-tab="tack" role="tab">Tack</button><button data-tab="rider" role="tab">Rider</button></div><button id="done" class="small strong">Done</button></div>
+  <div id="yard"></div>
+  <div id="parts"></div>
+</section>
+
+<section id="over" class="sheet" hidden>
+  <h2 id="why"></h2>
+  <p id="total"><b></b><span></span></p>
+  <p id="note"></p>
+  <form id="naming" hidden><label for="called">Name your horse to go on the ranking</label><div class="field"><input id="called" maxlength="20" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button class="small strong">Save</button></div><p class="bad" role="alert"></p></form>
+  <div class="pair"><button class="main" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.500M7.500 7.500 12 3l4.500 4.500M5 12v7.500h14V12" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button><button class="main dark" id="again">Ride again</button></div>
+  <div class="links"><button data-go="ranks">Ranking</button><button data-go="home">Home</button></div>
+</section>
+
+<section id="pause" class="sheet" hidden>
+  <h2>Paused</h2>
+  <button class="main" id="carry">Carry on</button>
+  <div class="line"><span>View</span><div class="choice" data-set="view"><button data-v="saddle">Saddle</button><button data-v="out">Outside</button></div></div>
+  <div class="line"><span>Light</span><div class="choice" data-set="light"><button data-v="evening">Evening</button><button data-v="day">Day</button><button data-v="night">Night</button></div></div>
+  <div class="line" id="going"><span>Go to</span><div class="choice wrap" id="spots"></div></div>
+  <div class="links"><button data-go="help">How to ride</button><button class="mute" aria-pressed="false">Sound on</button><button id="leave">Leave</button></div>
+</section>
+
+<section id="gather" class="sheet" hidden></section>
+
+<dialog id="ranks"><button class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></svg></button><h2>Ranking</h2><div class="choice" id="when"><button data-v="week" aria-pressed="true">This week</button><button data-v="all">All time</button></div><ol id="table"></ol><p class="fine">Everyone rides the same course each week. A new one goes up every Monday.</p></dialog>
+
+<dialog id="named"><button class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></svg></button><h2></h2><div class="body"></div></dialog>
+
+<dialog id="help"><button class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></svg></button><h2>How to ride</h2><div id="how"></div><p class="fine"><a href="CREDITS.txt" target="_blank" rel="noopener">Credits</a></p></dialog>
+
+<div id="toast" role="status"></div>
+<noscript><p style="position:fixed;inset:0;display:grid;place-items:center;background:#1d3b2d;color:#fff;font:1.2rem sans-serif">Clear Round needs JavaScript.</p></noscript>
+<script type="module" src="MAIN_JS"></script>
+</body>
+</html>
