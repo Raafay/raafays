@@ -2,9 +2,10 @@
 import { MathUtils, Vector3 } from 'three'
 import { wrap } from './track.js'
 const { clamp, lerp } = MathUtils, ease = (t, dt) => 1 - Math.exp(-dt / t)
+const still = tall => clamp(2 * Math.atan(.26 / Math.min(tall, 1.35)) * 57.296, 31, 56) // how wide it sees when you're looking at your horse, in degrees
 export class Eye {
   constructor(camera, ground) {
-    this.c = camera; camera.rotation.order = 'YXZ'; this.ground = ground; this.view = 'turn'; this.yaw = this.pitch = 0; this.spin = 0; this.back = 0; this.fresh = true; this.shift = [0, 0]; this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+    this.c = camera; camera.rotation.order = 'YXZ'; this.ground = ground; this.view = 'turn'; this.yaw = this.pitch = 0; this.spin = 0; this.back = 0; this.fresh = true; this.shift = [0, 0]; this.fit = 1; this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches
     this.turn = { a: .9, up: .1, far: 6, at: new Vector3(0, 1.25, .15), drift: 0 }; this.now = { a: .9, up: .1, far: 6, at: new Vector3(0, 1.25, .15) }; this.stand = new Vector3(); this.look = new Vector3(); this.p = new Vector3()
   }
   set(view) { if (this.view !== view) { this.view = view; this.fresh = true } }
@@ -13,6 +14,7 @@ export class Eye {
     const f = [Math.sin(s.heading), Math.cos(s.heading)], best = [1, -1].map(k => { const x = s.x + f[0] * ahead + f[1] * side * k, z = s.z + f[1] * ahead - f[0] * side * k, out = edge ? Math.max(0, Math.abs(x) - edge[0]) + Math.max(0, Math.abs(z) - edge[1]) : 0; return [out, x, z] }).sort((a, b) => a[0] - b[0])[0]
     const x = edge ? clamp(best[1], -edge[0], edge[0]) : best[1], z = edge ? clamp(best[2], -edge[1], edge[1]) : best[2]; this.stand.set(x, this.ground(x, z) + up, z); this.set('side'); this.fresh = true
   }
+  fills(tall) { return .47 / (2 * Math.tan(still(tall) / 114.592)) } // how much of the screen's height a horse and rider take up, with a little to spare
   update(dt, s, mover, aim, w, h) {
     const c = this.c, tall = w / h, wide = clamp(2 * Math.atan(Math.tan(.44) / tall) * 57.296, 56, 84); let fov = wide
     if (this.view === 'saddle') {
@@ -29,8 +31,8 @@ export class Eye {
     } else if (this.view === 'side') {
       this.p.set(s.x, s.y + 1.45 + (s.air ? .3 : 0), s.z); if (this.fresh) this.look.copy(this.p); this.look.lerp(this.p, ease(.09, dt)); c.position.copy(this.stand); c.lookAt(this.look); const d = this.stand.distanceTo(this.look); fov = clamp(2 * Math.atan((tall < 1 ? 2.5 / tall : 2.6) / Math.max(d, 3)) * 57.296, 16, 74)
     } else {
-      const t = this.turn, n = this.now, k = this.fresh ? 1 : ease(.32, dt); t.a += t.drift * dt; n.a += (t.a - n.a) * k; n.up += (t.up - n.up) * k; n.far += (t.far - n.far) * k; n.at.lerp(t.at, k); const si = Math.sin(s.heading), co = Math.cos(s.heading), a = s.heading + n.a
-      this.look.set(s.x + si * n.at.z + co * n.at.x, s.y + n.at.y, s.z + co * n.at.z - si * n.at.x); c.position.set(this.look.x + Math.sin(a) * Math.cos(n.up) * n.far, this.look.y + Math.sin(n.up) * n.far, this.look.z + Math.cos(a) * Math.cos(n.up) * n.far); c.position.y = Math.max(c.position.y, this.ground(c.position.x, c.position.z) + .35); c.lookAt(this.look); fov = clamp(2 * Math.atan(.26 / Math.min(tall, 1.35)) * 57.296, 31, 56)
+      const t = this.turn, n = this.now, k = this.fresh ? 1 : ease(.32, dt); t.a += t.drift * dt; n.a += (t.a - n.a) * k; n.up += (t.up - n.up) * k; n.far += (t.far - n.far) * k; n.at.lerp(t.at, k); const si = Math.sin(s.heading), co = Math.cos(s.heading), a = s.heading + n.a, far = n.far * this.fit
+      this.look.set(s.x + si * n.at.z + co * n.at.x, s.y + n.at.y, s.z + co * n.at.z - si * n.at.x); c.position.set(this.look.x + Math.sin(a) * Math.cos(n.up) * far, this.look.y + Math.sin(n.up) * far, this.look.z + Math.cos(a) * Math.cos(n.up) * far); c.position.y = Math.max(c.position.y, this.ground(c.position.x, c.position.z) + .35); c.lookAt(this.look); fov = still(tall)
     }
     this.fresh = false; if (Math.abs(fov - c.fov) > .02 || c.aspect !== tall) { c.fov = fov; c.aspect = tall; c.updateProjectionMatrix() }
     const x = Math.round(-this.shift[0] * w), y = Math.round(-this.shift[1] * h), v = c.view?.enabled ? c.view : null; if ((v ? v.offsetX : 0) !== x || (v ? v.offsetY : 0) !== y || (v && (v.fullWidth !== w || v.fullHeight !== h))) { if (x || y) c.setViewOffset(w, h, x, y, w, h); else c.clearViewOffset() }

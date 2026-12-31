@@ -51,7 +51,12 @@ place.busy = () => S.at === 'ride' && !S.paused
 /* ---------- me ---------- */
 const world = { ground: place.ground, surface: place.surface, blocks: place.blocks }, horse = new Horse(world); if (stride) horse.stride = stride; let mount = null, kit = null
 const S = { at: 'load', kind: 'home', paused: false, slow: 1, clock: 0, real: 0, tab: 'horse', goals: [], ready: false } // kind: home, show, hack, gather
-const room = () => { eye.shift = ['ride', 'pause'].includes(S.at) ? [0, 0] : ui.free() } // keeps the horse in the part of the screen that isn't covered
+// Keeps the horse in the part of the screen that isn't covered. On the first screen that is below the title too. Where there's little room, it stands further off
+const room = () => {
+  eye.shift = ['ride', 'pause'].includes(S.at) ? [0, 0] : ui.free(); eye.fit = 1; const H = innerHeight, front = S.at === 'home' || S.at === 'load'; if (!front && S.at !== 'tack') return
+  const top = front ? $('#title').getBoundingClientRect().bottom : 0, end = eye.shift[1] ? $(front ? '#home' : '#tack').getBoundingClientRect().top : H, gap = end - top; if (gap < 60) return
+  eye.shift[1] = ((top + end) / 2 - H / 2) / H; eye.fit = Math.max(1, eye.fills(innerWidth / H) * H / gap)
+}
 const go = (at) => { S.at = at; screen(at); kind(); room(); hands.live = at === 'ride'; if (at !== 'ride') hands.stop() }
 const jumping = () => !!show && (S.kind === 'show' || (S.kind === 'gather' && !horse.free)), kind = () => { document.body.dataset.kind = S.kind === 'gather' && show && !S.waiting ? 'show' : S.kind; $('#plan').hidden = S.kind === 'hack' || (S.kind === 'gather' && !place.shut) }
 const hands = new Hands($('#pad'), (what, d) => {
