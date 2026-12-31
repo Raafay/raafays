@@ -1,7 +1,7 @@
 const archive = {
  "from": "2026-09-01",
- "until": "2026-12-29",
- "updated": "2026-12-30",
+ "until": "2026-12-30",
+ "updated": "2026-12-31",
  "items": [
   {
    "d": "2026-09-01",
@@ -2396,7 +2396,7 @@ const archive = {
     ]
    ],
    "p": 2,
-   "watch": "2026-12-25"
+   "watch": "2026-12-31"
   },
   {
    "d": "2026-10-26",
@@ -2766,7 +2766,7 @@ const archive = {
    "next": "If it holds, there’s always a split that stays roughly fair, however many things you need to balance.",
    "you": "In time, fairer medical trials and better schedules. Both depend on splitting things evenly.",
    "when": "far",
-   "l": "A separate pair of researchers has posted a simpler proof of the same conjecture, which adds support. That one is a preprint too, and we found no formal peer review of either.",
+   "l": "A separate pair of researchers posted a simpler proof of the same conjecture. A version of that one has since been written for a computer to check, which adds support. We found no formal peer review of either.",
    "u": "https://biostat.duke.edu/news/duke-researcher-and-collaborators-use-ai-prove-40-year-old-mathematical-conjecture",
    "e": "Research news",
    "r": 4,
@@ -2774,10 +2774,14 @@ const archive = {
     [
      "Simpler proof (preprint)",
      "https://arxiv.org/pdf/2609.20979"
+    ],
+    [
+     "Computer-checkable version",
+     "https://github.com/gdahia/Komlos"
     ]
    ],
    "p": 3,
-   "watch": "2026-12-25"
+   "watch": "2026-12-31"
   },
   {
    "d": "2026-11-04",
@@ -6686,8 +6690,7 @@ const archive = {
      "Summary on PubMed",
      "https://pubmed.ncbi.nlm.nih.gov/43250283"
     ]
-   ],
-   "p": 2
+   ]
   },
   {
    "d": "2026-12-29",
@@ -6758,6 +6761,128 @@ const archive = {
     "NdFeB",
     "rare earths",
     "permanent magnets"
+   ]
+  },
+  {
+   "d": "2026-12-29",
+   "s": "Medicine",
+   "t": "Shoulder arthritis is common on X-rays, even in shoulders that don’t hurt",
+   "b": "Researchers in Finland X-rayed both shoulders of 601 people aged 41 to 76, picked at random from the public. In 39% at least one shoulder showed osteoarthritis, the wear that can come with age. It turned up in 36% of painful shoulders and in 29% of shoulders with no problems.",
+   "w": "Most painful shoulders showed no arthritis at all. So an X-ray says little about why a shoulder hurts.",
+   "next": "Doctors could lean less on X-rays and more on how a person feels and moves when they choose a treatment.",
+   "you": "If a scan says your shoulder is worn, that may not be what’s hurting. Ask what else could explain the pain.",
+   "when": "now",
+   "l": "Everyone was X-rayed once, so nobody knows whether painless wear causes trouble later. These were members of the public, not patients who had gone to a doctor about their shoulder.",
+   "u": "https://doi.org/10.7326/ANNALS-26-02882",
+   "e": "Journal",
+   "r": 4,
+   "aliases": [
+    "osteoarthritis",
+    "glenohumeral",
+    "shoulder pain",
+    "radiograph",
+    "Helsinki"
+   ],
+   "refs": [
+    [
+     "University summary",
+     "https://www.eurekalert.org/news-releases/1157537"
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-30",
+   "s": "Physics",
+   "t": "A copper-based material shows signs of superconductivity at a record −83°C for its family",
+   "b": "Superconductors carry electricity with no loss, but only when cold. Researchers squeezed a copper-based one to about 600,000 times normal air pressure. Magnetic tests suggest it was superconducting up to −83°C. That is higher than any reported before for this family, known as cuprates.",
+   "w": "In these tests the temperature kept climbing as the pressure rose to its highest levels. That doesn’t fit the usual picture of how cuprates behave.",
+   "next": "The team suggests such high temperatures might be reached without the pressure. That would be the step towards real wires.",
+   "you": "Nothing yet. The hope behind work like this is power cables that waste almost no electricity.",
+   "when": "far",
+   "l": "The evidence is magnetic. The team’s earlier preprint describes no test of whether electrical resistance fell to zero. Samples squeezed less evenly didn’t show the rise, and other labs still need to repeat it.",
+   "u": "https://doi.org/10.1073/pnas.2635593124",
+   "e": "Journal",
+   "r": 4,
+   "tags": [
+    "Materials science"
+   ],
+   "aliases": [
+    "190 K",
+    "Bi-2223",
+    "cuprate",
+    "high-temperature superconductor",
+    "60 GPa",
+    "Meissner effect"
+   ],
+   "refs": [
+    [
+     "Free preprint, August 2026",
+     "https://arxiv.org/abs/2608.00942"
+    ],
+    [
+     "Summary on PubMed",
+     "https://pubmed.ncbi.nlm.nih.gov/43257981"
+    ]
+   ],
+   "p": 2,
+   "watch": "2026-12-31"
+  },
+  {
+   "d": "2026-12-30",
+   "s": "Medicine",
+   "t": "Diabetes prevention classes worked as well by video as in person for over-65s",
+   "b": "A trial put 234 people aged 65 and over, all with raised blood sugar and above a healthy weight, into video or in-person classes at random. Each group was offered 22 sessions over a year. After 12 months, changes in weight and in long-term blood sugar were about the same in both.",
+   "w": "Getting to a class can be hard for older people. Attendance was slightly higher by video, so going online didn’t put people off.",
+   "next": "Health services could offer video classes to people who can’t easily travel, without expecting worse results.",
+   "you": "If you or a parent is offered a class like this and getting there is a struggle, video looks like a fair swap.",
+   "when": "now",
+   "l": "The trial was small. It compared two ways of giving the same course, so it doesn’t show how well the course itself works. It tracked weight and blood sugar, not how many people went on to get diabetes.",
+   "u": "https://doi.org/10.1016/j.amepre.2026.108685",
+   "e": "Journal",
+   "r": 3,
+   "aliases": [
+    "BRIDGE",
+    "prediabetes",
+    "type 2 diabetes",
+    "telehealth",
+    "HbA1c",
+    "older adults"
+   ],
+   "refs": [
+    [
+     "Summary on PubMed",
+     "https://pubmed.ncbi.nlm.nih.gov/43258673"
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-30",
+   "s": "Engineering & robotics",
+   "t": "In the same crash, the driver from the poorer area is more likely to be badly hurt",
+   "b": "Researchers studied 7,223 US crashes between two vehicles where just one driver was killed or seriously hurt. The odds were higher for the driver from the more deprived area, and rose with the size of the gap. Where the areas differed, that driver’s vehicle was also almost a year older on average.",
+   "w": "Comparing two drivers in one crash strips out differences in roads and weather. Allowing for vehicle age and type shrank the link by about 39%.",
+   "next": "Safety rules and support could focus on how well older and cheaper vehicles protect people.",
+   "you": "When you next change your car, how well it protects you in a crash is worth checking alongside the price.",
+   "when": "now",
+   "l": "This is a link, not proof. Wealth was judged by where drivers live, not by what they earn. Vehicle age and type explain only part of the gap, and the crashes were all in the US.",
+   "u": "https://doi.org/10.1371/journal.pone.0364951",
+   "e": "Journal",
+   "r": 3,
+   "tags": [
+    "Medicine"
+   ],
+   "aliases": [
+    "road safety",
+    "car crash",
+    "deprivation",
+    "inequality",
+    "vehicle age"
+   ],
+   "refs": [
+    [
+     "Summary on PubMed",
+     "https://pubmed.ncbi.nlm.nih.gov/43257834"
+    ]
    ]
   }
  ]
