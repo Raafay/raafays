@@ -1,0 +1,14 @@
+{
+  // The server for How Much?! (raafays.com/single-player/how-much). It keeps the prices secret, runs the clock and locks in the guesses.
+  // The prices are in its database, not in this folder, because this code is public.
+  // To update it after changing worker.js, run from this folder:  npx wrangler deploy
+  "name": "raafays-how-much",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-31",
+  "workers_dev": true,
+  "observability": { "enabled": true, "traces": { "enabled": true } },
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "raafays-how-much", "database_id": "417783d0-3d05-41f3-b0ff-d6580b2bc094" }],
+  "kv_namespaces": [{ "binding": "PHOTOS", "id": "bf0072adbd8e4d1796abefafecadd4d7" }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "620024", "simple": { "limit": 600, "period": 60 } }]
+}

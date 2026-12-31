@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090e15">
 <title>Single Player · Raafays</title>
-<meta name="description" content="Eastbound is a motorbike game on the real A406, M62 and M25. Clear Round is riding out on your own horse, or unicorn. Both have friends to ride with and a high score to chase.">
+<meta name="description" content="Eastbound is a motorbike game on the real A406, M62 and M25. Clear Round is riding out on your own horse, or unicorn. Both have friends to ride with and a high score to chase. How Much?! is five things to price every day.">
 <meta property="og:image" content="https://raafays.com/single-player/eastbound/preview.jpg">
 <style>
 @font-face{font-family:Gabarito;src:url(../fonts/gabarito.woff2) format('woff2');font-weight:400 900;font-display:swap}
@@ -34,6 +34,12 @@ span{display:flex;align-items:center;gap:15px;font-size:1.19rem;font-weight:700;
 @media(min-width:860px){main{width:min(92%,1120px)}.games{grid-template-columns:1fr 1fr}article a{height:100%;align-items:start;flex-flow:column;justify-content:end}span{margin:24px 0 0}article a:after{background:linear-gradient(0deg,#050a12 1%,#071220cb 28%,transparent 73%)}}
 .show{font:700 clamp(2.1rem,4.9vw,3.2rem)/1 Besley,Georgia,serif;letter-spacing:-.035em;margin-bottom:.32em}
 .horse{object-position:33% 50%}
+@font-face{font-family:Showcard;src:url(../fonts/carter-one.woff2) format('woff2');font-display:swap}
+.star{position:relative;display:grid;place-items:center;width:min-content;padding:46px 27px;rotate:-9deg;margin:0 0 14px -12px;color:#000;font:400 2.05rem/.98 Showcard,Gabarito,sans-serif;text-align:center}
+.star:before{content:"";position:absolute;z-index:-1;inset:50% auto auto 50%;width:172px;height:172px;translate:-50% -50%;background:#ffe600;clip-path:polygon(50.0% 1.5%,57.4% 10.5%,67.4% 5.2%,71.2% 15.8%,83.2% 13.6%,82.1% 25.8%,92.9% 28.6%,88.7% 39.0%,98.7% 45.5%,90.0% 53.7%,96.7% 63.3%,86.0% 67.9%,88.2% 78.9%,77.1% 79.7%,75.7% 91.6%,64.5% 87.5%,58.8% 97.0%,50.0% 90.2%,41.0% 97.9%,35.5% 87.5%,24.8% 90.7%,22.9% 79.7%,11.7% 78.9%,14.0% 67.9%,3.2% 63.3%,10.0% 53.7%,0.6% 45.4%,11.3% 39.0%,7.0% 28.6%,17.9% 25.8%,17.5% 14.3%,28.8% 15.8%,32.2% 4.2%,42.6% 10.5%)}
+.goat{object-position:50% 16%}
+@media(min-width:860px) and (max-width:1139px){article:nth-child(3){grid-column:1/-1}}
+@media(min-width:1140px){main{width:min(92%,1380px)}.games{grid-template-columns:repeat(3,1fr)}article a{padding:clamp(24px,2.3vw,34px)}.plate{font-size:clamp(1.75rem,2.7vw,2.4rem)}.show{font-size:clamp(2.1rem,3.2vw,2.9rem)}}
 @media(prefers-reduced-motion:reduce){img{transition:none}}
 </style>
 </head>
@@ -59,6 +65,17 @@ span{display:flex;align-items:center;gap:15px;font-size:1.19rem;font-weight:700;
   <div>
    <h2 class="show">Clear Round</h2>
    <p>Ride out over the fields with friends on your own horse, or unicorn. Play tag, and hide and seek, or chase the high score.</p>
+   <small>Made by Claude Opus 5.6</small>
+  </div>
+  <span>Play <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" stroke="currentColor" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+ </a>
+</article>
+<article>
+ <a href="how-much/">
+  <img class="goat" src="how-much/goat.webp" alt="">
+  <div>
+   <h2 class="star">How Much?!</h2>
+   <p>Five things a day, twenty seconds each. Guess what they cost, then see who can beat you.</p>
    <small>Made by Claude Opus 5.6</small>
   </div>
   <span>Play <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" stroke="currentColor" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
