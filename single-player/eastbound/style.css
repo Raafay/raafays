@@ -70,24 +70,22 @@ body:not(.nomap) .clock b{font-size:1.5rem}
 body:not(.nomap) .clock span{margin-top:3px;font-size:.8125rem}
 body:not(.nomap) #sign{display:none}
 body:not(.nomap) #say{top:calc(var(--safe-t) + 24px + var(--h))}
-/* High score: how many times over close passes count, and a tile under the map with whoever is next to beat and how far off they are. */
+/* High score: how many times over close passes count, and a tile under the map with how many more points it takes to beat whoever is next. */
 .clock em{display:none;font-style:normal;color:var(--yellow);margin-left:7px;font-size:1.25rem;line-height:1;vertical-align:.08em}
 [data-mode=high] .clock b{display:inline}
 [data-mode=high] .clock em{display:inline-block}
 .clock em.up{animation:bump .3s}
 @keyframes bump{from{transform:scale(1.7)}}
-#next{position:absolute;left:calc(var(--safe-l) + 10px);top:calc(var(--safe-t) + 20px + var(--h));min-width:var(--w);height:38px;padding:0 11px 0 9px;border-radius:13px;background:#0f1622d9;box-shadow:inset 0 0 0 1px #ffffff2e;display:flex;align-items:center;justify-content:space-between;gap:9px;font-size:.9375rem;font-variant-numeric:tabular-nums;white-space:nowrap}
-#next .reg{width:70px}
-#next.won{color:var(--yellow);justify-content:center}
-.nomap #next{top:calc(var(--safe-t) + 98px)}
-[data-mode=high]:not(.nomap) #say{top:calc(var(--safe-t) + 68px + var(--h))}
+#next.won{color:var(--yellow)}
+[data-mode=high]:not(.nomap) #say,[data-mode=race]:not(.nomap) #say{top:calc(var(--safe-t) + 92px + var(--h))}
+@media (orientation:portrait){.nomap[data-mode=high] #say,.nomap[data-mode=race] #say{top:calc(var(--safe-t) + 170px)}}
 .shift{display:none;right:calc(var(--safe-r) + 20px);width:56px;height:56px}
 .manual .shift{display:grid}
 #up{bottom:calc(var(--safe-b) + 168px)}
 #down{bottom:calc(var(--safe-b) + 102px)}
 .lefty .shift{right:auto;left:calc(var(--safe-l) + 20px)}
 @media (orientation:landscape){#ride{--w:158px;--h:clamp(132px,41vh,188px)}body:not(.nomap) #say,[data-mode=high]:not(.nomap) #say,[data-mode=race]:not(.nomap) #say{top:62px}#up{right:calc(var(--safe-r) + 154px);bottom:calc(var(--safe-b) + 26px)}#down{right:calc(var(--safe-r) + 90px);bottom:calc(var(--safe-b) + 26px)}.lefty .shift{left:auto}}
-@media (orientation:landscape) and (min-height:560px){#ride{--w:210px;--h:236px}#map{--head:62}body:not(.nomap) .clock b{font-size:2rem}body:not(.nomap) .clock span{font-size:1rem}body:not(.nomap) #say,[data-mode=high]:not(.nomap) #say{top:104px}}
+@media (orientation:landscape) and (min-height:560px){#ride{--w:210px;--h:236px}#map{--head:62}body:not(.nomap) .clock b{font-size:2rem}body:not(.nomap) .clock span{font-size:1rem}body:not(.nomap) #say,[data-mode=high]:not(.nomap) #say,[data-mode=race]:not(.nomap) #say{top:104px}}
 .pick{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:12px;font-size:1.0625rem}
 .pick span{white-space:nowrap}
 #help .pick .row{flex:0 0 58%;margin:0}
@@ -189,12 +187,12 @@ body:not([data-at=load]):not([data-at=menu]) #menu,.lobbied #menu{opacity:0;visi
 .tag{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;padding:4px 5px 4px 7px;border-radius:9px;background:#0d1013b8;font-size:.875rem;line-height:1;white-space:nowrap;transform-origin:50% 100%;opacity:0;will-change:transform}
 .tag i{width:10px;height:10px;border-radius:50%;background:var(--coat);box-shadow:inset 0 0 0 1px #ffffff80}
 .tag .reg{width:58px}
-#place{position:absolute;left:calc(var(--safe-l) + 10px);top:calc(var(--safe-t) + 20px + var(--h));min-width:var(--w);padding:8px 11px 8px;border-radius:13px;background:#0f1622d9;box-shadow:inset 0 0 0 1px #ffffff2e;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.1}
-#place b{display:block;font-size:1.25rem}
-#place span{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:.875rem}
-#place span:empty{display:none}
-#place .reg{width:54px}
-.nomap #place{top:calc(var(--safe-t) + 98px)}
+#place,#next{position:absolute;left:calc(var(--safe-l) + 10px);top:calc(var(--safe-t) + 20px + var(--h));min-width:var(--w);padding:8px 11px 8px;border-radius:13px;background:#0f1622d9;box-shadow:inset 0 0 0 1px #ffffff2e;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.1}
+#place b,#next b{display:block;font-size:1.25rem}
+#place>span,#next>span{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:.875rem}
+#place>span:empty,#next>span:empty{display:none}
+#place .reg,#next .reg{width:54px}
+.nomap #place,.nomap #next{top:calc(var(--safe-t) + 98px)}
 #count{position:absolute;left:0;right:0;top:calc(var(--safe-t) + 128px + var(--h));text-align:center;font-size:clamp(6rem,34vmin,13rem);line-height:1;letter-spacing:-.04em;text-shadow:0 4px 34px #000a}
 #count.go{animation:count .9s forwards}
 .nomap #count{top:33%}
@@ -207,7 +205,6 @@ body:not([data-at=load]):not([data-at=menu]) #menu,.lobbied #menu{opacity:0;visi
 .pack li>b{font-size:1.125rem}
 .pack em{font-style:normal;text-align:right;white-space:nowrap}
 @media(max-width:350px){.pack li{grid-template-columns:.8em 13px 5.3rem 1fr!important;gap:0 6px!important;font-size:.9375rem}}
-[data-mode=race]:not(.nomap) #say,.packed:not(.nomap) #say{top:calc(var(--safe-t) + 92px + var(--h))}
 
 #pause,#turn{align-items:center;justify-content:center;background:#0d101399;overflow-y:auto}
 #over{align-items:center;justify-content:flex-end;gap:18px;background:linear-gradient(#0d101300 34%,#0d1013a8 58%,#0d1013ee);overflow-y:auto;touch-action:pan-y}

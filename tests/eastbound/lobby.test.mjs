@@ -14,6 +14,11 @@ test('a phone keeps its place, and nobody is told the number it goes by', () => 
   const { r, who: [a, b] } = room(2); b.on = false; b.seen = T; L.tidy(r, T + 60000); assert.equal(L.join(r, { token: key(1), coat: 'blue' }, T + 61000).id, b.id); b.on = false; b.seen = T; L.tidy(r, T + 95000); assert.equal(r.riders.length, 1); assert.equal(L.join(r, { token: key(5) }, T).id, 2, 'numbers are used again')
   assert.ok(!JSON.stringify(L.view(r, a, T)).includes(key(0).slice(0, 20))); const odd = L.join(r, { token: key(9), plate: '<img>', coat: 'mauve', bike: 'jet' }, T); assert.deepEqual([odd.plate, odd.coat, odd.bike], [null, 'black', 'sport'])
 })
+test('no two phones can show the same plate, and nobody is told whose phone is whose', () => {
+  const r = L.open('KRTB', T, {}), one = '1'.repeat(32), two = '2'.repeat(32), a = L.join(r, { token: key(0), plate: 'M4HAM', phone: one }, T), b = L.join(r, { token: key(1), plate: null, phone: two }, T), tab = L.join(r, { token: key(2), plate: 'M4HAM', phone: one }, T)
+  assert.deepEqual(r.riders.map(q => q.plate), ['M4HAM', null, 'M4HAM'], 'two tabs on one phone are the same person'); L.dress(r, b, { coat: 'red' }, T); assert.equal(a.plate, 'M4HAM'); L.dress(r, b, { plate: 'M4HAM', phone: two }, T); assert.deepEqual(r.riders.map(q => q.plate), [null, 'M4HAM', null], 'it has moved to the second phone')
+  L.dress(r, b, { plate: null, phone: null }, T); assert.equal(b.plate, null); assert.ok(!/1{20}|2{20}/.test(JSON.stringify(L.view(r, tab, T))))
+})
 test('a race waits for as many riders as the host asks for', () => {
   const { r, who: [a, b, c] } = room(3, { need: 4 }); no(() => L.start(r, a, T, rand), /Waiting for 1 more/); L.choose(r, a, { need: 3 }, T); c.on = false; no(() => L.start(r, a, T, rand), /Waiting for 1 more/); c.on = true; L.start(r, a, T, rand); assert.equal(r.ride.n, 1); assert.ok(r.ride.go > T + 4000); assert.deepEqual(r.ride.who.map(q => q.id).sort(), [1, 2, 3]); void b
   L.choose(r, a, { need: 1 }, T); assert.equal(r.set.need, 2, 'nobody races alone'); L.choose(r, a, { need: 1e9 }, T); assert.equal(r.set.need, L.MOST); L.choose(r, a, { race: false }, T); assert.doesNotThrow(() => L.start(room(1, { race: false }).r, { id: 1 }, T, rand), 'a casual ride can set off with one')

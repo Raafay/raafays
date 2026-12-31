@@ -4,20 +4,21 @@
 // The rules are in rules.js. While a ride is on, every phone says where its bike is a few times a second, and this passes
 // it all on to the others in one go, ten times a second. None of that is kept. The traffic isn't sent at all: see flow.js.
 //
-// What it keeps about a rider: the number plate they show, the colour and kind of their bike, and a number that stands for
-// their phone, so that they get their place back after a tunnel. It is all deleted with the lobby.
+// What it keeps about a rider: the number plate they show, the colour and kind of their bike, and two numbers that stand for
+// their phone, so that they get their place back after a tunnel and nobody else can show their plate. It is all deleted with the lobby.
 import { DurableObject } from 'cloudflare:workers'
 import * as L from './rules.js'
 
 const CODE = /^[BCDFGHJKLMNPQRSTVWXZ]{4}$/, TOKEN = /^[a-f0-9]{32}$/ // no vowels, so a code never spells anything
 const SITES = ['https://raafays.com', 'https://www.raafays.com', 'https://raafays.co.uk', 'https://www.raafays.co.uk', 'https://raafays.vercel.app']
 const SIZE = 18, BEAT = 95, SLOW = 2000 // how long one bike's place is in bytes (pack.js writes it), and how often they go out, in milliseconds: to those riding, and to those watching
+const NONE = { plate: null, phone: null }, soon = (p, ms, or) => Promise.race([p.catch(() => or), new Promise(r => setTimeout(r, ms, or))])
 const rand = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, newCode = () => Array.from({ length: 4 }, () => 'BCDFGHJKLMNPQRSTVWXZ'[Math.floor(rand() * 20)]).join('')
 
 export class Lobby extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'))
-    this.places = new Map(); this.heard = new Map(); this.fresh = new Set(); this.who = new WeakMap(); this.sent = this.told = 0; this.timer = null
+    this.places = new Map(); this.heard = new Map(); this.fresh = new Set(); this.who = new WeakMap(); this.turns = new WeakMap(); this.sent = this.told = 0; this.timer = null
     ctx.blockConcurrencyWhile(async () => { this.room = await ctx.storage.get('room') || null; if (this.room) { const live = new Set(ctx.getWebSockets().map(ws => this.id(ws))); for (const r of this.room.riders) if (r.on && !live.has(r.id)) { r.on = false; r.seen = Date.now() } } })
   }
   id(ws) { let q = this.who.get(ws); if (!q) this.who.set(ws, q = { id: ws.deserializeAttachment()?.id || 0, n: 0, from: 0 }); return q.id }
@@ -54,7 +55,11 @@ export class Lobby extends DurableObject {
   async webSocketMessage(ws, raw) {
     if (this.busy(ws)) return; if (typeof raw !== 'string') return this.place(ws, raw); if (raw.length > 2000) return; let m; try { m = JSON.parse(raw) } catch { return } if (!m || typeof m !== 'object') return
     if (m.a === 't') return this.send(ws, { t: 't', c: +m.c || 0, now: Date.now() }) // what time is it?
-    if (!this.room) return this.end(ws, 'ended'); const now = Date.now(), room = this.room
+    const turn = (this.turns.get(ws) || Promise.resolve()).then(() => this.asked(ws, m)).catch(e => console.error(e)); this.turns.set(ws, turn); return turn // each phone's in the order they came, since looking up a plate takes a moment
+  }
+  async asked(ws, { key, phone, ...m }) {
+    if (m.a === 'hello' || m.a === 'look' && 'plate' in m) Object.assign(m, m.plate ? await soon(L.vouch(this.env.DB, { plate: m.plate, key }), 2500, NONE) : NONE) // a plate only shows if the ranking says it is this phone's. The key that proves it is not kept
+    if (ws.readyState !== 1) return; if (!this.room) return this.end(ws, 'ended'); const now = Date.now(), room = this.room
     try {
       if (m.a === 'hello') {
         if (!TOKEN.test(m.token)) return; const me = L.join(room, m, now); for (const old of this.sockets()) if (old !== ws && this.id(old) === me.id) this.end(old, 'elsewhere') // the same phone, connected again

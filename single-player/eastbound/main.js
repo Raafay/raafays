@@ -10,7 +10,7 @@ import { Film, PAINTS } from './film.js'
 import { LiveMap } from './map.js'
 import { pick, HELP } from './quotes.js'
 import { picture, plate, face as letters } from './plates.js'
-import { platesScreen, rankingScreen, board, miles as long } from './screens.js'
+import { platesScreen, rankingScreen, board, moved, miles as long } from './screens.js'
 import * as scores from './scores.js'
 import { Points, chase } from './points.js'
 import { trip } from './places.js'
@@ -154,12 +154,12 @@ function hud() {
   put(number(pts.total), miles(pts.metres) + ' miles', prey ? pts.total / prey.points : 1)
   if (pts.times !== shownTimes) { const el = $('#times'); el.textContent = pts.times > 1 ? '\u00d7' + pts.times : ''; if (pts.times > shownTimes) { el.classList.remove('up'); void el.offsetWidth; el.classList.add('up') } shownTimes = pts.times }
   // who is next: a friend from a link, your own best, or whoever is above you on the ranking
-  const q = hunt.next(pts.total); if (q !== prey) { if (prey && pts.total > prey.points) { say(prey.mine ? 'Your best yet' : prey.plate ? `Past ${letters(prey.plate).text}` : 'You beat it', 'long good'); sound.tick(true) } prey = q; quarry() } if (prey) { const n = number(Math.ceil(prey.points - pts.total)); if (n !== shownGap) $('#next b').textContent = (shownGap = n) + ' to go' }
+  const q = hunt.next(pts.total); if (q !== prey) { if (prey && pts.total > prey.points) { say(prey.mine ? 'Your best yet' : prey.plate ? `Past ${letters(prey.plate).text}` : 'You beat it', 'long good'); sound.tick(true) } prey = q; quarry() } if (prey) { const n = number(Math.ceil(prey.points - pts.total)); if (n !== shownGap) $('#next b').textContent = (shownGap = n) + ' more' }
 }
 let shownTimes = 1, shownGap = '', shownFar = -1
-function quarry() { // the little sign that says who you are chasing
+function quarry() { // the little sign that says how many more points it takes, and whose score that beats. It has to say so, or their plate looks like yours
   const box = $('#next'); box.hidden = mode !== 'high' || !prey && !hunt.all.length && !hunt.dare; if (box.hidden) return; shownGap = ''
-  box.querySelector('span').replaceChildren(!prey ? 'You\u2019re in front' : prey.mine ? 'Your best' : prey.plate ? plate(prey.plate, { small: true }) : 'To beat'); box.classList.toggle('won', !prey); if (!prey) $('#next b').textContent = ''
+  box.classList.toggle('won', !prey); if (!prey) $('#next b').textContent = 'You\u2019re in front'; $('#next span').replaceChildren(...!prey ? [] : prey.mine ? ['to beat your best'] : prey.plate ? ['to beat', plate(prey.plate, { small: true })] : ['to beat your friend'])
 }
 
 // ---------- the ride ----------
@@ -348,7 +348,7 @@ function menu() { // what the start screen offers for the ride and the road that
   $('#reg').replaceChildren(mine ? plate(mine, { small: true }) : 'Add your plate'); $('#reg').setAttribute('aria-label', mine ? `Riding as ${letters(mine).text}. Change plate` : 'Add your number plate'); $('#reg').className = mine ? '' : 'none'
   $('#start span').textContent = old ? 'Carry on' : 'Ride'; what.textContent = old ? `from ${old.from.name}, ${time(old.ms, 0)} so far` : mode === 'easy' ? trek() : d?.points ? `Beat ${number(d.points)}` : ''; what.hidden = !what.textContent; $('#anew').hidden = !old
 }
-function dressed() { menu(); const p = memory.plate || ''; lobby?.say('look', { plate: p || null }); if (engine.wears !== p && engine.own) { engine.wears = p; engine.wear(picture(p, { bike: true, width: 512 })) } } // the bike in the replay carries the same plate
+function dressed() { menu(); const p = memory.plate || ''; lobby?.say('look', { plate: p || null, key: memory.key }); if (engine.wears !== p && engine.own) { engine.wears = p; engine.wear(picture(p, { bike: true, width: 512 })) } } // the bike in the replay carries the same plate
 $('#start').addEventListener('click', async () => { if (tilt.on && !tilt.seen) await setTilt(true); start() }); $('#anew').addEventListener('click', () => { scores.drop(which); menu() }); $('#reg').addEventListener('click', async () => { await platesScreen(); dressed() }); for (const b of ['#ranks', '#allranks']) $(b).addEventListener('click', () => rankingScreen(which, mode === 'time' ? 'time' : 'high')); const settled = () => performance.now() - came > 350 // so a tap meant for the replay doesn't land on a button that has only just appeared
 $('#again').addEventListener('click', () => settled() && next && next()); $('#share').addEventListener('click', async () => { if (!settled() || !pass) return; const how = await share(...pass); if (how === 'copied') { $('#share span').textContent = 'Link copied'; setTimeout(() => { $('#share span').textContent = 'Share' }, 2500) } }); $('#hold').addEventListener('click', hold); $('#carry').addEventListener('click', carryOn); $('#help .real').append(HELP.text + ' ', Object.assign(document.createElement('a'), { href: HELP.tel, textContent: `${HELP.name.split(',')[0]}, ${HELP.number}` })); $('#skip').addEventListener('click', skip); $('#watch').addEventListener('click', () => { card = false; $('#over').hidden = true; film.t = 0; go('replay'); $('#replay').hidden = false })
 $('#quit').addEventListener('click', () => { held = false; $('#pause').hidden = true; if (mode === 'high') bank(); toMenu() }); $('#home').addEventListener('click', toMenu); for (const q of ['#controls', '#lobbycontrols']) $(q).addEventListener('click', () => { howTo(); $('#help').showModal() })
@@ -375,7 +375,7 @@ function lodge(on) { // the colours, the bikes and the plate move across to the 
 }
 async function meet(code) { // into a lobby, new or somebody else's
   if (lobby?.state || joining) return; joining = true; if (lobby) { lobby.close(); lobby.free(); lobby = null } if (!memory.seat) keep({ seat: token() }); const s = await seat(memory.seat); joining = false; left = null
-  lobby = new Lobby(code, () => ({ token: s.token, plate: memory.plate, coat: memory.coat || 'black', bike }), { state: heard, places: b => pack.hear(b, crew ? (lobby.now() - crew.go) / 1000 : 0), status: line, oops: text => toast(text), gone: parted }); lobby.free = s.free; history.replaceState(null, '', `${location.pathname}?lobby=${code}`)
+  lobby = new Lobby(code, () => ({ token: s.token, key: memory.key, plate: memory.plate, coat: memory.coat || 'black', bike }), { state: heard, places: b => pack.hear(b, crew ? (lobby.now() - crew.go) / 1000 : 0), status: line, oops: text => toast(text), gone: parted }); lobby.free = s.free; history.replaceState(null, '', `${location.pathname}?lobby=${code}`)
 }
 function line(status) { if (status === 'lost') { if (lobby.met || lobby.fails > 1) toast(lobby.met ? 'Connection lost. Trying again\u2026' : 'Can\u2019t reach the lobby. Check your connection.', 0) } else if ($('#toast').textContent.match(/^(Connection|Can)/)) toast('') }
 // Everything the lobby says comes through here: who is in it, what the host has picked, and whether we are off.
@@ -463,19 +463,21 @@ async function lay() { // puts down the road that the start screen is asking for
   const k = key(); if (road?.key !== k) $('#start').disabled = true
   try { const q = await roadFor(which, k, way); if (key() !== k || at !== 'menu') return; frozen = false; if (road !== q) { road = q; engine.setRoad(q) } fresh(view().s); shown = 0; stand = null; $('#start').disabled = false; menu() } catch (e) { console.error(e); if (key() === k) { if (lobby) toast('That road didn\u2019t load. Check your connection.'); $('#start small').textContent = 'This road didn\u2019t load. Try again.'; $('#start small').hidden = false } }
 }
-scores.news.sent = r => { if (at === 'menu') { menu(); note(`Your ${ROADS[r.road].label} time is on the ranking: ${nth(r.place)}`) } }; scores.news.refused = why => { if (at === 'menu') note(why) }
+scores.news.sent = r => { if (at === 'menu') { menu(); note(`Your ${ROADS[r.road].label} time is on the ranking: ${nth(r.place)}`) } }; scores.news.refused = why => { if (at === 'menu') note(why) }; scores.news.changed = () => { if (at === 'menu') dressed() }
 function note(text) { const n = $('#news'); n.textContent = text; n.hidden = false; setTimeout(() => { n.hidden = true }, 7000) }
 function choose(id) { which = id; keep({ road: id }); pickWay(id, ...memory.ways?.[id] || []); menu(); lay() }
 let resize = 0; addEventListener('resize', () => { clearTimeout(resize); resize = setTimeout(fit, 120) }); screen.orientation?.addEventListener?.('change', () => setTimeout(fit, 450))
 function fit() { stand = null; if (engine.T && road) { engine.size(); if (held || frozen) { st.still = true; engine.render(st) } } }
 function broken(text) { $('#fault').textContent = text; $('#turn').hidden = false; $('#menu').hidden = true }
 $('#view').addEventListener('webglcontextlost', e => { e.preventDefault(); frozen = true; broken('The picture stopped. Reload the page to ride again.') })
+// A plate belongs to one phone. If one of ours has gone to another since the last time, it comes off this phone and its bike.
+function ours() { if (scores.plates().length) scores.refresh().then(gone => { if (!gone.length) return; dressed(); (lobby ? toast : note)(moved(gone)) }).catch(() => { }) }
 async function load() {
   if (!engine.ok) return broken('This browser can\u2019t draw the game. Try an up-to-date Safari, Chrome, Edge or Firefox.')
   engine.full = engine.budget = touch && (navigator.hardwareConcurrency || 4) <= 4 ? 1050 : 1750; tilt.on = !!memory.tilt && touch; quiet(!!memory.mute); $('#steer').hidden = !touch || !window.DeviceOrientationEvent; howTo(); coat(memory.coat); menu()
   if (CODE.test(invited)) meet(invited)
   try { const first = roadFor(which, key(), way); await engine.load('assets/', p => { $('#bar i').style.width = p * 100 + '%'; $('#bar').setAttribute('aria-valuenow', Math.round(p * 100)) }); road = await first; engine.setRoad(road) } catch (e) { console.error(e); return broken('It didn\u2019t load. Check your connection and reload the page.') }
-  await prepare(); fresh(view().s); for (let i = 0; i < 40; i++) step(.033); rider.news.length = 0; look(.016); st.still = true; engine.render(st); $('#bar').hidden = true; $('#start').hidden = false; go('menu'); dressed(); scores.send(); engine.extras('assets/').catch(e => console.warn('The replay will be plain:', e.message)); last = performance.now(); requestAnimationFrame(frame); if (later) toast(later, 9000); if (lobby?.state) heard(lobby.state)
+  await prepare(); fresh(view().s); for (let i = 0; i < 40; i++) step(.033); rider.news.length = 0; look(.016); st.still = true; engine.render(st); $('#bar').hidden = true; $('#start').hidden = false; go('menu'); dressed(); scores.send(); ours(); engine.extras('assets/').catch(e => console.warn('The replay will be plain:', e.message)); last = performance.now(); requestAnimationFrame(frame); if (later) toast(later, 9000); if (lobby?.state) heard(lobby.state)
 }
 export const game = { get lobby() { return lobby }, get crew() { return crew }, pack, friends, meet, backOn, set stick(v) { hand.stick = v }, set gas(v) { hand.gas = v }, set brake(v) { hand.brake = v }, engine, rider, sound, film, live, st, crashed, filming, skip, tick, set frozen(v) { frozen = v },  get road() { return road }, get run() { return run }, get at() { return at }, get pts() { return pts }, get way() { return way }, get mode() { return mode }, start, step }
 load()

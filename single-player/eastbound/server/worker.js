@@ -3,7 +3,7 @@
 // typed, the score and a scrambled number for their phone, and nothing else about them.
 // The second half is the three real roads: number plates, timed rides, high scores and both rankings. See further down.
 // SECRET (signs the tickets) and RUDE (names it won't take) live in Cloudflare, not here.
-import { check } from '../plates.js'
+import { check, MOST as PLATES } from '../plates.js'
 import { ROADS, BIKES, SLICE } from '../stops.js'
 const enc = new TextEncoder(), HOUR = 3600000
 const SITE = /^https:\/\/((www\.)?raafays\.(com|co\.uk)|raafays\.vercel\.app)$/ // raafays.vercel.app is the spare copy of the site
@@ -67,7 +67,7 @@ async function finish(env, game, me, id, b) {
 /* ---------- the real roads: plates, timed rides and the fastest times ---------- */
 // It stores each plate with a scrambled form of the secret key that owns it, how far each ride has got, and the times.
 // A phone's address is never stored with any of that. It is only used to slow down someone who keeps trying.
-const DAY = 24 * HOUR, KEEP = 45 * DAY, PLATES = 8 // a ride can take up to 45 days, and a phone can hold 8 plates
+const DAY = 24 * HOUR, KEEP = 45 * DAY // a ride can take up to 45 days
 const SPARE = 40, NEAR = 10 // metres of leeway: in a speed trace, for a phone that stutters, and in the length of a leg
 const count = (v, most) => Number.isInteger(v) && v >= 0 && v <= most
 const same = (a, b) => { let d = a.length ^ b.length; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return !d } // takes as long whether it is right or wrong
@@ -195,14 +195,16 @@ async function address(env, req) { // the part of the address that belongs to on
 const proper = (env, plate) => { const p = check(plate, Date.now(), env.RUDE || ''); if (p.say) throw new Say(p.say, 400, 'plate'); return p.plate }
 const owner = (env, plate) => env.DB.prepare('SELECT owner, code FROM road_plates WHERE plate = ?1').bind(plate).first()
 async function lock(env, plate, code) { if (!/^[CDFGHJKMNPQRTVWXY34679]{8}$/.test(code)) throw new Say('That code isn\u2019t right.', 400, 'code'); return (await sign(env, `roads code|${plate}|${code}`)).slice(0, 32) }
-async function space(env, me) { if ((await env.DB.prepare('SELECT COUNT(*) AS n FROM road_plates WHERE owner = ?1').bind(me).first()).n >= PLATES) throw new Say(`One phone can hold ${PLATES} plates. Give one up first.`, 400, 'plate') }
+const full = () => new Say(`One phone can hold ${PLATES} plates. Give one up first.`, 400, 'plate'), ROOM = `((SELECT COUNT(*) FROM road_plates WHERE owner = ?2) < ${PLATES} OR EXISTS (SELECT 1 FROM road_plates WHERE plate = ?1 AND owner = ?2))` // for plate ?1 on phone ?2
+async function space(env, me, plate) { if (!(await env.DB.prepare(`SELECT ${ROOM} AS ok`).bind(plate, me).first()).ok) throw full() }
 
-// The first to claim a plate has it. Claiming your own again only changes its code.
+// The first to claim a plate has it, and nobody else can use it. Claiming your own again only changes its code.
+// Whether there is room for another is looked at again as it is written down, so asking for a lot at once doesn't get round it.
 async function claim(env, me, b, req) {
   const plate = proper(env, b.plate), code = await lock(env, plate, b.code), taken = () => new Say('That plate is taken.', 409, 'taken'), had = await owner(env, plate)
-  if (had && had.owner !== me) throw taken(); if (!had) { await often(env, 'claim ' + await address(env, req), 60); await space(env, me) }
-  await env.DB.prepare('INSERT INTO road_plates (plate, owner, code, at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (plate) DO UPDATE SET code = excluded.code WHERE road_plates.owner = excluded.owner').bind(plate, me, code, Date.now()).run()
-  if ((await owner(env, plate)).owner !== me) throw taken(); return { plate } // someone else got there in the same moment
+  if (had && had.owner !== me) throw taken(); if (!had) { await often(env, 'claim ' + await address(env, req), 60); await space(env, me, plate) }
+  await env.DB.prepare(`INSERT INTO road_plates (plate, owner, code, at) SELECT ?1, ?2, ?3, ?4 WHERE ${ROOM} ON CONFLICT (plate) DO UPDATE SET code = excluded.code WHERE road_plates.owner = excluded.owner`).bind(plate, me, code, Date.now()).run()
+  const got = await owner(env, plate); if (!got) throw full(); if (got.owner !== me) throw taken(); return { plate } // someone else got there in the same moment
 }
 // Moves a plate to this phone with the code from the old one, along with any ride it left part way. `next` is its new code.
 async function bring(env, me, b, req) {
@@ -210,10 +212,10 @@ async function bring(env, me, b, req) {
   await often(env, 'code ' + await address(env, req), 40); await often(env, 'code ' + plate, 12)
   const had = await owner(env, plate), code = await lock(env, plate, b.code)
   if (had?.owner !== me) {
-    if (!same(had?.code || '', code)) throw new Say('That code doesn\u2019t go with that plate.', 403, 'code'); await space(env, me)
+    if (!same(had?.code || '', code)) throw new Say('That code doesn\u2019t go with that plate.', 403, 'code'); await space(env, me, plate)
     await env.DB.batch([
-      env.DB.prepare('UPDATE road_plates SET owner = ?1, code = ?2 WHERE plate = ?3 AND code = ?4').bind(me, next, plate, code),
-      env.DB.prepare('UPDATE road_rides SET owner = ?1 WHERE owner = ?2 AND plate = ?3').bind(me, had.owner, plate)
+      env.DB.prepare(`UPDATE road_plates SET owner = ?2, code = ?3 WHERE plate = ?1 AND code = ?4 AND ${ROOM}`).bind(plate, me, next, code),
+      env.DB.prepare('UPDATE road_rides SET owner = ?2 WHERE owner = ?3 AND plate = ?1 AND EXISTS (SELECT 1 FROM road_plates WHERE plate = ?1 AND owner = ?2)').bind(plate, me, had.owner)
     ])
     if ((await owner(env, plate)).owner !== me) throw new Say('That code has been used.', 403, 'code')
   } else await env.DB.prepare('UPDATE road_plates SET code = ?1 WHERE plate = ?2 AND owner = ?3').bind(next, plate, me).run() // it is here already: the answer got lost last time

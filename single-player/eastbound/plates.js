@@ -1,5 +1,6 @@
 // UK number plates: is it a real kind, where does the gap go, is it rude, and what does it look like.
 // The game and the server both use check(), so nothing here touches the page until a plate is drawn.
+export const MOST = 5 // plates one phone can hold. The server keeps to it, and the phone says so
 
 /* ---------- which plates are real ---------- */
 // The rules are DVLA's own (leaflet INF104 and its help page on styles) and the 2001 display regulations. See NOTES.md.

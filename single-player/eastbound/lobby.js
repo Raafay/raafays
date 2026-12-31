@@ -18,7 +18,7 @@ export function seat(kept) {
 }
 
 export class Lobby {
-  // me: gives { token, plate, coat, bike }. on: what to call with news: state, places, status, oops and gone.
+  // me: gives { token, key, plate, coat, bike }. The key proves the plate is this phone's, and goes no further than the lobby. on: what to call with news: state, places, status, oops and gone.
   constructor(code, me, on) {
     Object.assign(this, { code, me, on, state: null, status: 'joining', fails: 0, met: false, over: false, trips: [], asks: 0, off: null, aim: 0, was: performance.now() })
     this.wake = () => { if (document.hidden || this.over) return; this.trips = []; this.asks = 0; if (this.ws?.readyState === 1) { this.ask(); this.ping(2500) } else { this.fails = 0; this.open() } }; this.back = () => { this.drop(); this.fails = 0; this.open() }

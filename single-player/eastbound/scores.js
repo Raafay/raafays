@@ -137,7 +137,8 @@ export async function finish() {
 // through stays here and is tried again: when the signal comes back, at the next save point, and every so often.
 const results = new Map(), trouble = new Map(), taken = new WeakMap() // taken: when each ticket came, by a clock that nobody can set
 // Set these to hear about a ride that had to wait: news.sent(result) when it gets on to the ranking, news.refused(why, ride) if it can't.
-export const news = { sent: null, refused: null }
+// news.changed() is for when the game is open in another window as well, and something was changed there, such as the plate.
+export const news = { sent: null, refused: null, changed: null }
 let busy = null, more = false, timer = 0, after = 20000 // how long to leave it before trying again
 
 const due = r => !r.refused && (!r.ticket || r.out.length) && !(r.done && r.out.length < 2 && !r.plate) // the last leg waits for a plate to go under
@@ -209,7 +210,7 @@ export function clock(ms, tenths = 1) {
 try { const [id, ms] = (localStorage.getItem(RUN) || '').split(' '), r = mine.rides.find(q => q.id === id); if (r && +ms) spent(r, +ms, 0); store(RUN, '') } catch { }
 globalThis.addEventListener?.('online', () => { after = 20000; send(); owed() })
 globalThis.addEventListener?.('pagehide', e => { if (e.persisted) beat(); else leave() })
-globalThis.addEventListener?.('storage', e => { if (e.key === KEY && !now) Object.assign(mine, read()) }) // the game is open in another window as well
+globalThis.addEventListener?.('storage', e => { if (e.key === KEY && !now) { Object.assign(mine, read()); news.changed?.() } }) // the game is open in another window as well
 globalThis.document?.addEventListener('visibilitychange', () => { if (document.hidden) beat(); else send() })
 if (mine.rides.some(due)) send()
 if (mine.owed.length) owed()

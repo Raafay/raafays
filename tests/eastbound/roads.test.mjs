@@ -3,6 +3,8 @@
 import test from 'node:test'; import assert from 'node:assert/strict'
 import { world, phone, ride, begin, skip, settle, clock, ROADS, BIKES } from './pretend.mjs'
 import { SLICE } from '../../single-player/eastbound/stops.js'
+import { MOST } from '../../single-player/eastbound/plates.js'
+import { vouch } from '../../single-player/eastbound/server/lobby/rules.js'
 
 const MIN = 60000, HOUR = 60 * MIN, DAY = 24 * HOUR, near = (a, b, d, m) => assert.ok(Math.abs(a - b) <= d, `${m || ''} ${a} should be within ${d} of ${b}`)
 const caught = async p => { try { await p } catch (e) { return e } assert.fail('that should have been refused') }
@@ -161,7 +163,13 @@ test('the first to claim a plate has it, and a phone can hold several', async ()
   await p.use().claim('AB12 CDE'); await p.use().claim('R44 FAY'); assert.deepEqual(p.scores.plates().sort(), ['AB12CDE', 'R44FAY']); assert.equal(p.scores.mine.plate, 'R44FAY'); p.use().choose('AB12CDE'); assert.equal(p.scores.mine.plate, 'AB12CDE')
   assert.equal((await caught(q.use().claim('AB27 CDE'))).say, '27 plates come out in March 2027.'); assert.equal(q.sent.filter(s => s.path === 'roads/claim').length, 1, 'a bad plate is caught on the phone'); assert.equal((await w.call('roads/claim', { key: '1'.repeat(32), plate: 'AB27 CDE', code: 'CDFGHJKM' })).status, 400, 'and by the server')
   assert.equal((await w.call('roads/claim', { key: '1'.repeat(32), plate: 'RU12 RUD', code: 'CDFGHJKM' })).status, 200); assert.equal((await w.call('roads/claim', { key: '1'.repeat(32), plate: 'RUD3 WRD', code: 'CDFGHJKM' })).status, 400)
-  for (let i = 0; i < 6; i++) await p.use().claim(`AB12 CF${'ABCDEF'[i]}`); e = await caught(p.use().claim('AB12 CFG')); assert.match(e.say, /8 plates/)
+})
+test('a phone can hold five plates and no more, however it goes about it', async () => {
+  const w = world(), p = await owned(w), held = key => w.rows('SELECT plate FROM road_plates WHERE owner = (SELECT owner FROM road_plates WHERE plate = ?)', key).length; assert.equal(MOST, 5); for (let i = 1; i < MOST; i++) await p.use().claim(`AB12 CF${'ABCDEF'[i]}`); assert.equal(p.scores.plates().length, 5)
+  let e = await caught(p.use().claim('R44 FAY')); assert.equal(e.about, 'plate'); assert.equal(e.say, 'One phone can hold 5 plates. Give one up first.'); assert.equal(p.scores.plates().length, 5); assert.ok(await p.use().newCode('AB12CDE'), 'its own plates still work as before')
+  const q = await owned(w, 'K7 KTM'), code = q.use().code('K7KTM'); e = await caught(p.use().bring('K7 KTM', code)); assert.equal(e.about, 'plate', 'nor can it bring a sixth from another phone'); assert.deepEqual(await q.use().refresh(), [], 'which stays where it was')
+  await p.use().giveUp('AB12CFB'); assert.equal(await p.use().claim('R44 FAY'), 'R44FAY'); assert.equal(held('R44FAY'), 5)
+  const key = '7'.repeat(32), all = await Promise.all([...'ABCDEFGHJK'].map(c => w.call('roads/claim', { key, plate: `YK12 AB${c}`, code: 'CDFGHJKM' }))); assert.equal(all.filter(r => r.status === 200).length, 5, 'ten at the same moment'); assert.equal(held(all.find(r => r.status === 200).body.plate), 5)
 })
 test('two people sharing a phone each have their own rides and times', async () => {
   const w = world(), p = await owned(w, 'AB12 CDE'); await p.use().claim('R44 FAY'); await begin(p); await ride(p, { until: 'save' }); p.use().leave(); p.use().choose('AB12CDE'); assert.equal(p.use().left('a406'), null); const r = await whole(p); assert.equal(r.rows[0].plate, 'AB12CDE')
@@ -179,6 +187,11 @@ test('moving a plate to a new phone with its code, along with a ride left part w
 })
 test('a finished ride whose plate has moved away asks for another plate', async () => {
   const w = world(), a = await owned(w, 'AB12 CDE'), b = await phone(w), code = a.use().code('AB12CDE'); await begin(a); a.signal = false; await ride(a); await b.use().bring('AB12 CDE', code); a.use(); a.signal = true; const e = await caught(a.scores.finish()); assert.equal(e.about, 'plate'); assert.deepEqual(a.scores.plates(), []); await a.use().claim('R44 FAY'); assert.equal((await a.use().finish()).rows[0].plate, 'R44FAY')
+})
+test('a lobby shows a plate only on the phone that the ranking says it belongs to', async () => {
+  const w = world(), a = await owned(w, 'M4 HAM'), b = await phone(w), of = p => p.scores.mine.key, shows = async (plate, key) => (await vouch(w.env.DB, { plate, key })).plate; assert.equal(await shows('M4HAM', of(a)), 'M4HAM'); assert.equal(await shows('M4HAM', of(b)), null); assert.equal(await shows('R44FAY', of(a)), null, 'nobody has claimed it')
+  assert.equal((await vouch(w.env.DB, { plate: 'M4HAM', key: of(a) })).phone, w.rows('SELECT owner FROM road_plates')[0].owner, 'both servers know the phone by the same number'); for (const odd of [undefined, null, 5, '', of(a).toUpperCase(), `${of(a)}0`]) assert.equal(await shows('M4HAM', odd), null)
+  await b.use().bring('M4 HAM', a.use().code('M4HAM')); assert.deepEqual([await shows('M4HAM', of(a)), await shows('M4HAM', of(b))], [null, 'M4HAM'], 'it goes with the plate')
 })
 test('guessing a code gets nowhere', async () => {
   const w = world(), a = await owned(w, 'AB12 CDE'), key = '2'.repeat(32); let n = 0; for (let i = 0; i < 30; i++) { const r = await w.call('roads/bring', { key, plate: 'AB12 CDE', code: 'CDFGHJK' + 'CDFGHJKMNPQRTWXY34679'[i % 21], next: 'CDFGHJKM' }, { ip: `203.0.113.${i}` }); if (r.status === 403) n++; else assert.equal(r.status, 429) } assert.equal(n, 12)

@@ -20,10 +20,10 @@
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%230b5fae'/%3E%3Cpath d='M11 35 17 5h2l-1 30zm18 0L23 5h-2l1 30zM19.300 9h1.400v5h-1.400zm-.4 9h2.200v6h-2.200zm-.5 10h3.200v7h-3.200z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/signs.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=e8299127">
+<link rel="stylesheet" href="style.css?v=4dc04a6c">
 <link rel="stylesheet" href="plates.css?v=d7e408ad">
 <script defer src="/count.js"></script>
-<script type="importmap">{"imports":{"./back.js":"./back.js?v=92f76b2e","./cast.js":"./cast.js?v=72de5fe3","./crash.js":"./crash.js?v=846e86bc","./daylight.js":"./daylight.js?v=580aeedf","./drivers.js":"./drivers.js?v=6003a477","./engine.js":"./engine.js?v=f23e346b","./film.js":"./film.js?v=a30082d3","./flow.js":"./flow.js?v=c864dae4","./friends.js":"./friends.js?v=e2d2c973","./gl.js":"./gl.js?v=04e2c116","./landmarks-a406.js":"./landmarks-a406.js?v=c81cad41","./landmarks-common.js":"./landmarks-common.js?v=87f8be1d","./landmarks-common2.js":"./landmarks-common2.js?v=9e049bbb","./landmarks-m25.js":"./landmarks-m25.js?v=7dafbd58","./landmarks-m62.js":"./landmarks-m62.js?v=5b3c012d","./lens.js":"./lens.js?v=f0bba05b","./lobby.js":"./lobby.js?v=284af7d3","./main.js":"./main.js?v=8e0e4b46","./map.js":"./map.js?v=ec1c5f61","./pack.js":"./pack.js?v=41e22409","./places.js":"./places.js?v=4fc9d3ee","./plates.js":"./plates.js?v=30fe9def","./points.js":"./points.js?v=b03b6e20","./quotes.js":"./quotes.js?v=eecefbf1","./rider.js":"./rider.js?v=d846e39f","./road.js":"./road.js?v=c0fd0b5f","./scores.js":"./scores.js?v=94dd9346","./screens.js":"./screens.js?v=c5514e3b","./shaders.js":"./shaders.js?v=27330f54","./share.js":"./share.js?v=d069891c","./signage.js":"./signage.js?v=3a07bf9d","./signs.js":"./signs.js?v=c63f2579","./sound.js":"./sound.js?v=aa7892d3","./stops.js":"./stops.js?v=5ccf519a","./traffic.js":"./traffic.js?v=3003a688","./unzip.js":"./unzip.js?v=4edfa6ba","./world.js":"./world.js?v=bf05d63d"}}</script>
+<script type="importmap">{"imports":{"./back.js":"./back.js?v=92f76b2e","./cast.js":"./cast.js?v=72de5fe3","./crash.js":"./crash.js?v=846e86bc","./daylight.js":"./daylight.js?v=580aeedf","./drivers.js":"./drivers.js?v=6003a477","./engine.js":"./engine.js?v=f23e346b","./film.js":"./film.js?v=a30082d3","./flow.js":"./flow.js?v=c864dae4","./friends.js":"./friends.js?v=e2d2c973","./gl.js":"./gl.js?v=04e2c116","./landmarks-a406.js":"./landmarks-a406.js?v=c81cad41","./landmarks-common.js":"./landmarks-common.js?v=87f8be1d","./landmarks-common2.js":"./landmarks-common2.js?v=9e049bbb","./landmarks-m25.js":"./landmarks-m25.js?v=7dafbd58","./landmarks-m62.js":"./landmarks-m62.js?v=5b3c012d","./lens.js":"./lens.js?v=f0bba05b","./lobby.js":"./lobby.js?v=ee4e6830","./main.js":"./main.js?v=c839df69","./map.js":"./map.js?v=ec1c5f61","./pack.js":"./pack.js?v=41e22409","./places.js":"./places.js?v=4fc9d3ee","./plates.js":"./plates.js?v=165e9c7e","./points.js":"./points.js?v=b03b6e20","./quotes.js":"./quotes.js?v=eecefbf1","./rider.js":"./rider.js?v=d846e39f","./road.js":"./road.js?v=c0fd0b5f","./scores.js":"./scores.js?v=02a45828","./screens.js":"./screens.js?v=5aa63853","./shaders.js":"./shaders.js?v=27330f54","./share.js":"./share.js?v=d069891c","./signage.js":"./signage.js?v=3a07bf9d","./signs.js":"./signs.js?v=c63f2579","./sound.js":"./sound.js?v=aa7892d3","./stops.js":"./stops.js?v=5ccf519a","./traffic.js":"./traffic.js?v=3003a688","./unzip.js":"./unzip.js?v=4edfa6ba","./world.js":"./world.js?v=bf05d63d"}}</script>
 </head>
 <body data-at="load">
 <canvas id="view" aria-label="The road ahead, seen from a motorbike"></canvas>
@@ -35,7 +35,7 @@
   <div id="line" aria-hidden="true"><i></i></div>
   <div id="map" aria-hidden="true"><canvas></canvas><i class="limit"></i><p class="next"><svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd"/></svg><b></b><span></span></p></div>
   <div class="clock"><b id="time">0:00.0</b><em id="times"></em><span id="togo"></span></div>
-  <p id="next" hidden><span></span><b></b></p>
+  <p id="next" hidden><b></b><span></span></p>
   <p id="place" hidden><b></b><span></span></p>
   <p id="count" aria-hidden="true"></p>
   <button id="rejoin" hidden>Catch up</button>
@@ -111,6 +111,6 @@
 <p id="toast" role="status"></p>
 <div id="turn" class="sheet" hidden><div class="card"><p class="note" id="fault"></p><a href="../">Back to Single Player</a></div></div>
 <noscript><p class="plain">Turn on JavaScript to ride.</p></noscript>
-<script type="module" src="main.js?v=8e0e4b46"></script>
+<script type="module" src="main.js?v=c839df69"></script>
 </body>
 </html>

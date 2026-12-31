@@ -17,7 +17,16 @@ const least = race => race ? LEAST.race : LEAST.easy, whole = (n, a, b) => Math.
 function plan({ race, road, from, to, need } = {}) {
   road = Object.hasOwn(ROADS, String(road)) ? road : 'm62'; race = race !== false; const w = trip(road, from, to, least(race)); return { race, road, from: w.from.id, to: w.to.id, need: whole(need, 2, MOST) }
 }
-const look = ({ plate, coat, bike } = {}) => ({ plate: typeof plate === 'string' && /^[A-Z0-9]{2,7}$/.test(plate) ? plate : null, coat: COATS.includes(coat) ? coat : 'black', bike: BIKES.includes(bike) ? bike : 'sport' })
+const PLATE = /^[A-Z0-9]{2,7}$/, look = ({ plate, coat, bike } = {}) => ({ plate: typeof plate === 'string' && PLATE.test(plate) ? plate : null, coat: COATS.includes(coat) ? coat : 'black', bike: BIKES.includes(bike) ? bike : 'sport' })
+
+// A plate belongs to one phone, and the ranking keeps the list (road_plates, in ../worker.js). A phone proves which one it is with its key, which is
+// scrambled here the same way as there. Gives back the plate if it is theirs, and the scrambled key, so that no two phones can show the same plate.
+export async function vouch(db, { plate, key }) {
+  if (typeof plate !== 'string' || !PLATE.test(plate) || !/^[0-9a-f]{32}$/.test(key)) return { plate: null, phone: null }; const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('roads key ' + key)), phone = [...new Uint8Array(bytes)].map(v => v.toString(16).padStart(2, '0')).join('').slice(0, 32)
+  return { plate: await db.prepare('SELECT 1 AS ok FROM road_plates WHERE plate = ?1 AND owner = ?2').bind(plate, phone).first() ? plate : null, phone }
+}
+// If a plate has just moved to this phone, whoever was riding under it here goes on without.
+function wear(room, me, phone) { if (phone) me.phone = phone; if (me.plate) for (const r of room.riders) if (r.plate === me.plate && r.phone !== me.phone) r.plate = null }
 
 export const open = (code, now, set) => ({ code, made: now, touched: now, host: 0, founder: null, removed: [], riders: [], set: plan({ road: 'm62', from: 'j12', to: 'j26', ...set }), ride: null })
 export const find = (room, id) => room.riders.find(r => r.id === id)
@@ -32,9 +41,9 @@ export function join(room, { token, ...how }, now) {
     if (room.riders.length >= MOST) throw new Oops(`This lobby is full. It holds ${MOST} riders.`, 'full'); let id = 1; while (find(room, id)) id++
     me = { id, token, at: now }; room.riders.push(me)
   }
-  Object.assign(me, look(how), { on: true, seen: now }); room.founder ||= token; if (token === room.founder || !find(room, room.host)) room.host = me.id; room.touched = now; return me
+  Object.assign(me, look(how), { on: true, seen: now }); wear(room, me, how.phone); room.founder ||= token; if (token === room.founder || !find(room, room.host)) room.host = me.id; room.touched = now; return me
 }
-export function dress(room, me, how, now) { Object.assign(me, look({ ...me, ...how })); room.touched = now }
+export function dress(room, me, how, now) { Object.assign(me, look({ ...me, ...how })); wear(room, me, how.phone); room.touched = now }
 export function choose(room, me, set, now) { hosting(room, me); room.set = plan({ ...room.set, ...set }); room.touched = now }
 
 export function start(room, me, now, rand) {
@@ -67,7 +76,7 @@ export function tidy(room, now) {
   const h = find(room, room.host); if (h && !h.on && here(room).length) { const until = h.seen + AWAY.host; if (now >= until) pass(room); else next = Math.min(next, until) } return next
 }
 
-// What a phone is told. Nobody is ever sent anybody else's token.
+// What a phone is told. Nobody is ever sent anything that stands for somebody else's phone.
 export const view = (room, me, now) => ({
   t: 'lobby', now, code: room.code, you: me.id, host: room.host, set: room.set, riders: room.riders.map(({ id, plate, coat, bike, on, at }) => ({ id, plate, coat, bike, on, at })),
   ride: room.ride && { ...room.ride, who: room.ride.who.map(q => ({ ...q })) }

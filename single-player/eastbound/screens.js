@@ -1,6 +1,6 @@
 // The screens for plates and the ranking: typing in a plate, choosing whose plate to ride under, the high scores and the fastest times.
 // Each is one function that opens a dialog. What it gives back can be awaited, and comes when the dialog closes. Styles are in plates.css.
-import { check, face, plate } from './plates.js'
+import { check, face, plate, MOST } from './plates.js'
 import { ROADS, BIKES } from './stops.js'
 import * as scores from './scores.js'
 
@@ -73,12 +73,14 @@ function codeCard(p, words) {
 }
 
 /* ---------- whose plate ---------- */
+export const moved = gone => `${gone.map(p => face(p).text).join(' and ')} ${gone.length > 1 ? 'have' : 'has'} moved to another phone.`
 // The plates on this phone. Tap one to ride under it. Gives back the plate in use, or null if there isn't one.
 export async function platesScreen() {
   if (!scores.plates().length) return claimScreen()
   let adding = null; await open('pl-plates', 'Plates on this phone', (box, close) => {
-    const list = h('ul'), hint = h('p', { className: 'pl-hint', role: 'alert' }); let shown = null
+    const list = h('ul'), hint = h('p', { className: 'pl-hint', role: 'alert' }), room = h('p', { className: 'pl-note' }), add = h('button', { className: 'pl-main', type: 'button', onclick: () => { close(null); adding = claimScreen() } }, 'Add a plate'); let shown = null
     function fill() {
+      const n = scores.plates().length; add.hidden = n >= MOST; room.textContent = n < MOST ? `${n} of ${MOST} plates on this phone` : `That\u2019s all ${MOST} plates one phone can hold. Give one up to add another.`
       list.replaceChildren(...scores.plates().map(p => {
         const mine = p === scores.mine.plate, more = shown === p
         return h('li', { className: mine ? 'on' : '' }, h('button', { className: 'pl-pick', type: 'button', 'aria-pressed': String(mine), onclick: () => { scores.choose(p); close(p) } }, plate(p), mine && h('span', { className: 'pl-tick' }, 'Riding')),
@@ -91,8 +93,8 @@ export async function platesScreen() {
       const swap = h('button', { className: 'pl-small', type: 'button', onclick: async () => { try { await scores.newCode(p); fill() } catch (e) { hint.textContent = e.say } } }, 'New code')
       el.append(codeCard(p, 'To move this plate to another phone, type this code there. It works once. Keep it private.'), h('p', { className: 'pl-pair' }, swap, give)); return el
     }
-    fill(); box.append(h('h2', {}, 'Who\u2019s riding?'), list, hint, h('button', { className: 'pl-main', type: 'button', onclick: () => { close(null); adding = claimScreen() } }, 'Add a plate'))
-    scores.refresh().then(gone => { if (!gone.length || !box.isConnected) return; hint.textContent = `${gone.map(p => face(p).text).join(' and ')} ${gone.length > 1 ? 'have' : 'has'} moved to another phone.`; fill() }).catch(() => { })
+    fill(); box.append(h('h2', {}, 'Who\u2019s riding?'), list, hint, room, add)
+    scores.refresh().then(gone => { if (!gone.length || !box.isConnected) return; hint.textContent = moved(gone); fill() }).catch(() => { })
   })
   await adding; return scores.mine.plate
 }

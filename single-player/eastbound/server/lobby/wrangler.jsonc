@@ -6,6 +6,7 @@
   "compatibility_date": "2026-10-01",
   "workers_dev": true,
   "observability": { "enabled": false }, // it would write a line for every message, and there are thousands of those in a race
+  "d1_databases": [{ "binding": "DB", "database_name": "raafays-scores", "database_id": "663af2d3-3a34-4e9b-b38d-6eacf2f08592" }], // the ranking's, only to see whose each plate is
   "durable_objects": { "bindings": [{ "name": "LOBBY", "class_name": "Lobby" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Lobby"] }],
   "ratelimits": [{ "name": "LIMIT", "namespace_id": "620019", "simple": { "limit": 240, "period": 60 } }]
