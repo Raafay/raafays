@@ -46,6 +46,7 @@ function measure(ms, now) {
 }
 function size() { room(); W = innerWidth; H = innerHeight; ratio = clamp(ratio, .5, most()); renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); place.dust.points.material.uniforms.size.value = H * ratio * 1.1; plan.size() }
 const place = new Place(renderer, scene, quality), plan = new Plan($('#plan')), eye = new Eye(camera, place.ground), sound = new Sound(base('sound')); ratio = most()
+place.busy = () => S.at === 'ride' && !S.paused
 
 /* ---------- me ---------- */
 const world = { ground: place.ground, surface: place.surface, blocks: place.blocks }, horse = new Horse(world); if (stride) horse.stride = stride; let mount = null, kit = null
@@ -244,7 +245,7 @@ function riding(next) {
 
 /* ---------- riding with friends ---------- */
 const club = friends({ S, horse, place, eye, sound, hands, scene, quality, set, get kit() { return kit }, go, home: still => { if (still) { S.kind = 'home'; paint(); go('home') } else dip(home) }, lay, aim, tally, heard, roam, later, awake, plot, flip, view, mute, myName: () => mount0().name || '', myLook, setShow: s => { show = s; kind(); return s }, fields })
-async function fields() { if (place.country) return true; toast('Opening the gate', 60000); try { await place.fields(); await warm(); toast('', 1); return true } catch { toast('The fields wouldn\'t load. Check your signal and try again.', 3500); return false } }
+async function fields() { if (place.country) return true; toast('Opening the gate', 60000); try { await place.fields(true); await warm(); toast('', 1); return true } catch { toast('The fields wouldn\'t load. Check your signal and try again.', 3500); return false } }
 
 /* ---------- getting ready ---------- */
 async function warm() { try { await renderer.compileAsync(scene, camera) } catch { } }

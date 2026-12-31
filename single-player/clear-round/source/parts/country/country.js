@@ -1,5 +1,6 @@
 // The Yorkshire countryside round the showground.
 //   const c = await makeCountry({ renderer, base, quality }); scene.add(c.group)
+//   calm: gives back a promise that waits until there is time for a longer job
 //   c.ground(x, z)  c.surface(x, z)  c.blocks(x, z, r, out)  c.jumps  c.places   each frame: c.update(dt, time, camera, focus)
 import { Group, Mesh, Vector3 } from 'three'
 import { N, makeLandGently } from './land.js'
@@ -14,11 +15,10 @@ import { makeGrass } from './grass.js'
 import { makeStones } from './stones.js'
 import { makeLife } from './life.js'
 
-const rest = () => new Promise(r => setTimeout(r)) // lets the page draw a frame between the longer jobs
-
-export async function makeCountry({ renderer, base = '', quality = 1 }) {
+export async function makeCountry({ renderer, base = '', quality = 1, calm = async () => { } }) {
+  const rest = () => new Promise(r => setTimeout(r)).then(calm) // lets the page draw a frame between the longer jobs
   if (base && !base.endsWith('/')) base += '/'
-  const small = quality < 1, sheet = (name, colour) => layers(base + name + '.webp', colour, renderer, small)
+  const small = quality < 1, sheet = (name, colour) => layers(base + name + '.webp', colour, renderer, small, rest)
   const pictures = Promise.all([sheet('ground', true), sheet('relief', false), sheet('stone', true), sheet('stone-relief', false)])
   const L = await makeLandGently(rest), group = new Group(); group.name = 'country'
 

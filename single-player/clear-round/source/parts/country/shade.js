@@ -4,8 +4,8 @@ import { N, STEP, SIZE, X0, Z0 } from './land.js'
 
 export async function image(url) { const i = new Image(); i.crossOrigin = 'anonymous'; i.src = url; await i.decode(); return i }
 // a tall sheet of square pictures becomes a stack of layers
-export async function layers(url, color, renderer, half = false) {
-  const im = await image(url), S = half ? im.width / 2 : im.width, n = Math.round(im.height / im.width), c = document.createElement('canvas'); c.width = S; c.height = S * n
+export async function layers(url, color, renderer, half = false, rest = async () => { }) {
+  const im = await image(url); await rest(); const S = half ? im.width / 2 : im.width, n = Math.round(im.height / im.width), c = document.createElement('canvas'); c.width = S; c.height = S * n
   const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, S, S * n)
   const t = new DataArrayTexture(new Uint8Array(g.getImageData(0, 0, S, S * n).data.buffer), S, S, n)
   t.format = RGBAFormat; t.colorSpace = color ? SRGBColorSpace : NoColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true

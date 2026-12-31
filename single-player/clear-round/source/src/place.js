@@ -6,15 +6,17 @@ import { base } from './files.js'
 const SHOW = [96, 76] // the showground's half size
 
 export class Place {
-  constructor(renderer, scene, quality) { Object.assign(this, { renderer, scene, quality, country: null, fences: [], lines: null, course: null, open: [], practice: [], naturals: [], shut: true, o: {}, dust: new Dust() }); scene.add(this.dust.points) }
+  constructor(renderer, scene, quality) { Object.assign(this, { renderer, scene, quality, country: null, busy: () => false, hurry: false, fences: [], lines: null, course: null, open: [], practice: [], naturals: [], shut: true, o: {}, dust: new Dust() }); scene.add(this.dust.points) }
   async ring() {
     const { renderer, scene, quality } = this, [sky, arena, kit] = await Promise.all([makeSky({ renderer, scene, base: base('country'), quality }), makeArena({ renderer, base: base('arena'), quality }), loadFences({ renderer, base: base('arena'), quality })])
-    this.sky = sky; this.arena = arena; this.practice = (arena.practice || []).map(f => ({ ...f.spec, both: true, width: f.spec.width || 3.5, spread: f.spec.spread || 0 })); scene.add(arena.group); this.set = new Group(); scene.add(this.set); for (let i = 0; i < 11; i++) { const f = new Fence(kit); f.group.visible = false; this.fences.push(f); this.set.add(f.group) }
+    this.sky = sky; this.arena = arena; this.practice = (arena.practice || []).map(f => ({ ...f.spec, both: true, width: f.spec.width || 3.5, spread: f.spec.spread || 0 })); scene.add(arena.group); this.set = new Group(); scene.add(this.set); for (let i = 0; i < 11; i++) { const f = new Fence(kit); f.group.visible = false; this.fences.push(f); this.set.add(f.group) } this.fences[0].puffs() // one puff of dust ready from the start, so the first knock doesn't hold the picture up
     this.lines = [makeLine(kit, 'S'), makeLine(kit, 'F')]; for (const l of this.lines) { const g = l.group || l; g.visible = false; this.set.add(g) }
     this.far = new Mesh(new CircleGeometry(900, 40).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: '#56702f', roughness: 1 })); this.far.position.y = -.25; scene.add(this.far) // plain green until the fields arrive
   }
-  fields() {
-    return this.going ||= import('kit/country').then(m => m.makeCountry({ renderer: this.renderer, base: base('country'), quality: this.quality })).then(async c => { c.group.visible = false; this.scene.add(c.group); this.country = c; this.naturals = c.jumps.flatMap(natural); return c }).catch(e => { this.going = null; throw e })
+  // The fields load quietly while the menus are up, and wait whenever somebody is riding in the ring. `now`: somebody is at the gate
+  fields(now) {
+    if (now) this.hurry = true; const calm = () => new Promise(r => { const look = () => this.hurry || !this.busy() ? r() : setTimeout(look, 200); look() })
+    return this.going ||= calm().then(() => import('kit/country')).then(m => m.makeCountry({ renderer: this.renderer, base: base('country'), quality: this.quality, calm })).then(async c => { c.group.visible = false; this.scene.add(c.group); this.country = c; this.naturals = c.jumps.flatMap(natural); return c }).catch(e => { this.going = null; throw e })
   }
   showFields(on) { if (this.country) this.country.group.visible = on; if (this.far) this.far.visible = !on }
   ground = (x, z) => Math.abs(x) <= 95 && Math.abs(z) <= 75 || !this.country ? 0 : this.country.ground(x, z)
