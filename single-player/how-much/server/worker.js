@@ -8,7 +8,7 @@
 //   - A shared score is read back from here, so the link can't be edited to say something better.
 // The one thing it can't stop is a second go on another phone or in a private window. That would need people to sign in.
 const SECONDS = 20, SPARE = 12 // seconds on the page's clock, and leeway on top for a slow photo or a slow phone signal
-const FIRST = Date.UTC(2026, 11, 31), DAY = 86400000
+const FIRST = '2027-01-02', DAY = 86400000 // the two days before this had one-off things in, so they don't come round again
 const SITE = /^https:\/\/((www\.)?raafays\.(com|co\.uk)|raafays\.vercel\.app)$/ // raafays.vercel.app is the spare copy of the site
 class Say extends Error { constructor(text, status = 400) { super(text); this.status = status } }
 
@@ -19,9 +19,9 @@ const midnight = day => { const t = Date.parse(after(day)); return dayOf(t - 360
 // The five things for a day. If nobody has added any, the old ones come round again from the start.
 async function setFor(env, day) {
   const five = async d => (await env.DB.prepare('SELECT * FROM items WHERE day = ?1 ORDER BY i').bind(d).all()).results, list = await five(day); if (list.length) return list
-  const past = (await env.DB.prepare('SELECT DISTINCT day FROM items WHERE day < ?1 ORDER BY day').bind(day).all()).results
+  const past = (await env.DB.prepare('SELECT DISTINCT day FROM items WHERE day >= ?1 AND day < ?2 ORDER BY day').bind(FIRST, day).all()).results
   console.error(JSON.stringify({ problem: 'nothing new to price', day })); if (!past.length) throw new Say('There are no prices today. Try again tomorrow.', 503)
-  return five(past[Math.round((Date.parse(day) - FIRST) / DAY) % past.length].day)
+  return five(past[Math.round((Date.parse(day) - Date.parse(FIRST)) / DAY) % past.length].day)
 }
 
 /* ---------- scoring ---------- */

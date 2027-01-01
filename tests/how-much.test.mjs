@@ -63,7 +63,8 @@ test('starting just before midnight still counts, and then it\u2019s a new day',
 })
 const quietly = async f => { const e = console.error; console.error = () => {}; try { return await f() } finally { console.error = e } }
 test('goes round again if nobody has added anything for today', quiet(async () => {
-  const { player } = world(['2027-01-01', '2027-01-02']); assert.equal((await player()('now')).of, 5); assert.equal((await world([]).player()('now')).status, 503)
+  const { player } = world(['2027-01-01', '2027-01-02', '2027-01-03']), seen = []; for (const day of ['04', '05', '06', '07']) { now = Date.parse(`2027-01-${day}T12:00:00Z`); seen.push((await player()('show')).open.clue) }
+  assert.deepEqual(seen, ['clue 1.0', 'clue 2.0', 'clue 1.0', 'clue 2.0'], 'in order, and never the days before 2 January'); now = Date.parse('2027-02-03T12:00:00Z'); assert.equal((await world([]).player()('now')).status, 503)
 }))
 test('only our own pages can play', async () => {
   const { call } = world(), body = JSON.stringify({ id: 'a'.repeat(32) }), post = (Origin, path = 'show', b = body) => call(path, { method: 'POST', headers: { 'Content-Length': String(b.length), ...(Origin ? { Origin } : {}) }, body: b })

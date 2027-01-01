@@ -30,7 +30,7 @@ function money(pence) { // 7p, £1.23, £12,345, £1.234m, £1.2bn
   if (p >= 1e6) { const [n, w] = p >= 1e9 ? [p / 1e9, 'bn'] : [p / 1e6, 'm']; return `£${+n.toPrecision(4)}${w}` }
   return `£${p.toLocaleString('en-GB', { minimumFractionDigits: pence % 100 ? 2 : 0 })}`
 }
-const fit = text => Math.min(.27, 1.36 / Math.max(5, text.length)).toFixed(3) // makes longer prices smaller, so they stay inside the star
+const fit = text => Math.min(.27, 1.36 / Math.max(5, text.length + (text.endsWith('m') ? .9 : 0))).toFixed(3) // makes longer prices smaller, so they stay inside the star
 const star = (text, more = '') => `<div class="star ${more}" style="--fit:${fit(text)}"><span>${html(text)}</span></div>`
 const verdict = points => points === 100 ? 'Spot on' : points >= 90 ? 'So close' : points >= 75 ? 'Good guess' : points >= 50 ? 'Not bad' : points >= 25 ? 'Way off' : 'Miles off'
 
