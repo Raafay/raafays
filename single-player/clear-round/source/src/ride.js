@@ -36,10 +36,11 @@ export class Horse {
   // world: { ground(x, z), blocks(x, z, r, out), surface(x, z) }
   constructor(world = {}) {
     this.world = { ground: () => 0, blocks: null, surface: () => 'sand', ...world }; this.stride = (v, g) => g < 1.5 ? .9 + .52 * v : g < 2.5 ? 1.35 + .37 * v : 1.75 + .32 * v
-    this.s = { x: 0, z: 0, y: 0, heading: 0, speed: 0, turn: 0, gait: 0, phase: 0, lead: 1, collect: 0, near: null, air: null, landed: 99, trail: null, refuse: 0, fall: 0, length: 3.6, look: { yaw: 0, pitch: 0 }, idle: 0, pat: 0, wave: 0, ground: (x, z) => this.world.ground(x, z) }
-    this.in = { steer: 0, pace: 0, gait: 0 }; this.asked = -1; this.free = false; this.targets = []; this.on = () => { }; this.time = 0; this.left = 0; this.jump = null; this.stopping = null; this.falling = null; this.presented = null; this.help = .5; this.pilot = null; this.fit = 1; this.toGo = null; this.veer = this.veered = 0; this.extra = 1 // extra: how much faster than usual it goes when you're only riding about. Whoever is chasing in a game gets a little more
+    this.s = { x: 0, z: 0, y: 0, heading: 0, speed: 0, turn: 0, gait: 0, phase: 0, lead: 1, collect: 0, near: null, air: null, landed: 99, trail: null, refuse: 0, fall: 0, length: 3.6, look: { yaw: 0, pitch: 0 }, idle: 0, pat: 0, wave: 0, ground: (x, z) => this.world.ground(x, z, this.s.y),
+      fly: 0, vy: 0, pitch: 0, roll: 0, beat: 0, work: 0 } // fly: 0 on its feet, 1 in the air. beat: where the wings are in their stroke. work: how hard they are beating
+    this.in = { steer: 0, pace: 0, gait: 0, lift: 0 }; this.wings = null; this.flying = false; this.settling = false; this.rise = 0; this.held = 0; this.let = 0; this.asked = -1; this.free = false; this.targets = []; this.on = () => { }; this.time = 0; this.left = 0; this.jump = null; this.stopping = null; this.falling = null; this.presented = null; this.help = .5; this.pilot = null; this.fit = 1; this.toGo = null; this.veer = this.veered = 0; this.extra = 1 // extra: how much faster than usual it goes when you're only riding about. Whoever is chasing in a game gets a little more
   }
-  put(p, speed = 0) { const s = this.s; Object.assign(s, { x: p.x, z: p.z, heading: p.heading, speed, turn: 0, air: null, near: null, landed: 99, refuse: 0, fall: 0, trail: null, idle: 0 }); s.gait = gaitOf(speed); s.y = this.world.ground(s.x, s.z); this.jump = this.stopping = this.falling = this.presented = null; this.asked = -1; this.in.steer = this.in.pace = 0 }
+  put(p, speed = 0) { const s = this.s; Object.assign(s, { x: p.x, z: p.z, heading: p.heading, speed, turn: 0, air: null, near: null, landed: 99, refuse: 0, fall: 0, trail: null, idle: 0, fly: 0, vy: 0, pitch: 0, roll: 0, work: 0 }); this.flying = this.settling = false; s.gait = gaitOf(speed); s.y = this.world.ground(s.x, s.z, p.y ?? (p.sky ? 1e9 : -1e9)); this.jump = this.stopping = this.falling = this.presented = null; this.asked = -1; this.in.steer = this.in.pace = 0 }
   ask() { this.asked = this.time } // the tap
   unask() { const j = this.jump; this.asked = -1; if (j && j.t < 0 && !j.r?.unasked) { this.jump = null; this.s.near = null; this.on('unasked') } } // it was the start of a slide, not a tap, and its feet haven't left the ground
   get busy() { return !!(this.jump || this.stopping || this.falling) }
@@ -47,12 +48,13 @@ export class Horse {
   step(dt) { this.left += Math.min(dt, .1); while (this.left >= STEP) { this.left -= STEP; this.time += STEP; this.tick(STEP) } }
   tick(dt) {
     const s = this.s, i = this.in; if (this.pilot) this.pilot(this)
-    s.landed += dt; if (this.jump) return this.fly(dt)
+    s.landed += dt; if (this.flying) return this.soar(dt); if (s.fly > 0) { s.fly = Math.max(0, s.fly - dt * 4); s.pitch *= 1 - ease(.12, dt); s.roll *= 1 - ease(.12, dt); s.vy = 0; s.work *= 1 - ease(.1, dt) } if (this.jump) return this.fly(dt)
     if (this.falling) { const f = this.falling; f.t += dt; s.fall = clamp(f.t / 2.6, 0, 1); s.speed = Math.max(0, s.speed - (f.t < 1.1 ? .8 : 3.4) * dt); s.gait = gaitOf(s.speed); this.move(dt); if (f.t > 2.6 && !f.done) { f.done = true; this.on('fallen') } return }
     if (this.stopping) { const q = this.stopping; q.t += dt; s.refuse = clamp(q.t / .5, 0, 1) * (q.t > 1.5 ? clamp(1 - (q.t - 1.5) / .5, 0, 1) : 1); s.speed = Math.max(0, s.speed - q.slow * dt); s.gait = gaitOf(s.speed); s.turn *= 1 - ease(.12, dt); this.move(dt); if (q.t > 1.9 && !q.done) { q.done = true; s.refuse = 0; this.on('stopped'); if (this.stopping === q) this.stopping = null } return }
     // speed
     let want; if (this.free) want = GAITS[clamp(Math.round(i.gait), 0, 4)].v * this.extra; else want = i.pace >= 0 ? lerp(PACE.easy, PACE.fast, i.pace) : lerp(PACE.easy, PACE.slow, -i.pace)
-    if (this.free && this.world.surface(s.x, s.z) === 'water') want = Math.min(want, 4.4)
+    if (this.free && this.world.surface(s.x, s.z, s.y) === 'water') want = Math.min(want, 4.4)
+    if (this.free && s.speed > 1) { const steep = (this.world.ground(s.x + Math.sin(s.heading) * 2, s.z + Math.cos(s.heading) * 2, s.y + 2) - s.y) / 2; if (Math.abs(steep) > .55) want = Math.min(want, Math.max(1.7, 4.6 / Math.abs(steep))) } // it picks its way on a mountainside
     const rate = want > s.speed ? (this.free ? 2.7 : 2.6) : 3.6; s.speed += clamp(want - s.speed, -rate * dt, rate * dt); s.collect += (clamp(this.free ? 0 : -i.pace * .9, -1, 1) - s.collect) * ease(.35, dt)
     s.gait += clamp(gaitOf(want > s.speed + .2 ? Math.min(want, s.speed + .9) : s.speed) - s.gait, -3 * dt, 3 * dt)
     // turning
@@ -64,9 +66,34 @@ export class Horse {
   move(dt) {
     const s = this.s, v = s.speed; s.heading = wrap(s.heading + s.turn * dt); s.x += Math.sin(s.heading) * v * dt; s.z += Math.cos(s.heading) * v * dt
     // Up against a wall or a rail it turns along it, and keeps turning the same way until it's clear, so a corner can't trap it
-    if (this.world.blocks && !this.jump && this.world.blocks(s.x, s.z, .55, this.spare ||= {})) { this.veered = .7; const o = this.spare, nx = o.x - s.x, nz = o.z - s.z, d = Math.hypot(nx, nz) || 1; s.x = o.x; s.z = o.z; const into = -(Math.sin(s.heading) * nx + Math.cos(s.heading) * nz) / d; if (into > 0) { s.speed *= 1 - Math.min(.9, into * 3.5 * dt); if (Math.abs(this.in.steer) > .25) this.veer = Math.sign(this.in.steer); this.veer ||= Math.sign(Math.cos(s.heading) * nx - Math.sin(s.heading) * nz) || 1; s.heading = wrap(s.heading + this.veer * into * 2.4 * dt); if (into > .8 && s.speed < 1) this.on('blocked') } } else if (this.veer && (this.veered -= dt) < 0) this.veer = 0
-    s.y += (this.world.ground(s.x, s.z) - s.y) * ease(.045, dt)
+    if (this.world.blocks && !this.jump && this.world.blocks(s.x, s.z, this.wings?.wide || .55, this.spare ||= {}, s.y, !!this.wings)) { this.veered = .7; const o = this.spare, nx = o.x - s.x, nz = o.z - s.z, d = Math.hypot(nx, nz) || 1; s.x = o.x; s.z = o.z; const into = -(Math.sin(s.heading) * nx + Math.cos(s.heading) * nz) / d; if (into > 0) { s.speed *= 1 - Math.min(.9, into * 3.5 * dt); if (Math.abs(this.in.steer) > .25) this.veer = Math.sign(this.in.steer); this.veer ||= Math.sign(Math.cos(s.heading) * nx - Math.sin(s.heading) * nz) || 1; s.heading = wrap(s.heading + this.veer * into * 2.4 * dt); if (into > .8 && s.speed < 1) this.on('blocked') } } else if (this.veer && (this.veered -= dt) < 0) this.veer = 0
+    const under = this.world.ground(s.x, s.z, s.y); if (this.wings && s.y - under > 2.6) { this.flying = true; this.settling = false; this.rise = .3; this.held = 2; this.let = 0; this.on('up'); return } // rode off the edge of an island
+    s.y += (under - s.y) * ease(under > s.y + .2 ? .02 : .045, dt)
     const g = s.gait, before = s.phase; s.length = Math.max(.4, this.stride(Math.abs(v), g)) * this.fit; s.phase = (s.phase + v * dt / s.length) % 1; if (s.phase < before && g > 2.5 && Math.abs(s.turn) > .22) s.lead = Math.sign(s.turn)
+  }
+
+  /* ---------- flying ---------- */
+  // Hold on to fly along, slide to steer, slide up to climb and down to dive. Let go and it slows, sinks and lands by itself. It can't crash: it
+  // rises over whatever is ahead, and turns back at the edge of the world. Dive right down to the grass and it carries on at a gallop.
+  up() { if (!this.wings || this.flying || this.stopping || this.falling) return false; this.jump = null; this.s.air = this.s.near = null; this.flying = true; this.settling = false; this.rise = 1.5; this.held = this.let = 0; this.on('up'); return true }
+  down() { if (!this.flying) return; this.settling = !this.settling; this.rise = 0 }
+  soar(dt) {
+    const s = this.s, i = this.in, w = this.wings, W = this.world, go = i.gait > 0 && !this.settling, lift = go ? clamp(i.lift, -1, 1) : 0, here = W.ground(s.x, s.z, s.y), high = s.y - here, wet = W.surface(s.x, s.z, here) === 'water'; this.rise = Math.max(0, this.rise - dt); this.held = go ? this.held + dt : 0; this.let = go || this.rise > 0 ? 0 : this.let + dt
+    // how fast: it gathers pace the longer you hold on, and going down hill helps
+    let want = go ? lerp(w.cruise, w.top * .86, (this.held - 2) / 6) - s.vy * .55 : this.settling || this.let > .6 ? lerp(4.5, 9, high / 14) : 9; if (this.rise > 0) want = Math.max(want, 9); want = Math.min(want, w.top); s.speed += clamp(want - s.speed, -(go ? 5 : 7) * dt, 6.5 * dt)
+    // up and down
+    let vy = this.rise > 0 ? 7 : lift > 0 ? lift * w.climb : lift * w.climb * 1.5; if (!go && this.rise <= 0) vy = this.settling ? -clamp(high * .8, 1.6, 11) : this.let > .7 ? -clamp(high * .3, 1.3, 6.5) : 0
+    const diving = lift < -.22 || (!go && this.rise <= 0), si = Math.sin(s.heading), co = Math.cos(s.heading), room = wet ? 1.7 : diving ? .15 : 3.6; let least = -99; for (const t of [0, .35, .8, 1.4]) { const x = s.x + si * s.speed * t, z = s.z + co * s.speed * t, g = W.ground(x, z, s.y + 2 + 6 * t), over = (g + (t && !wet ? Math.max(room, diving && t < .5 ? .15 : 1.2) : room) - s.y) / Math.max(.3, t); if (t ? g > here + 1 || !diving : true) least = Math.max(least, over) } // what's coming up ahead
+    vy = Math.max(vy, Math.min(least, 17)); if (!wet && vy < 0) vy = Math.max(vy, -(high * 1.7 + .7)); if (s.y > 460) vy = Math.min(vy, (480 - s.y) * .3); s.vy += (vy - s.vy) * ease(.34, dt)
+    // round the corners, leaning in, and back from the edge of the world
+    const most = clamp(15 / Math.max(6, s.speed), .55, 1.35); let to = clamp(i.steer, -1, 1) * most; const e = W.brink?.(s.x, s.z); if (e && e.out > 0) { const a = wrap(Math.atan2(e.x - s.x, e.z - s.z) - s.heading); if (Math.abs(a) > .6) { this.back ||= Math.sign(a) || 1; to = lerp(to, this.back * 1.1, e.out) } else this.back = 0 } else this.back = 0
+    s.turn += (to - s.turn) * ease(.26, dt); s.heading = wrap(s.heading + s.turn * dt); s.x += Math.sin(s.heading) * s.speed * dt; s.z += Math.cos(s.heading) * s.speed * dt; s.y += s.vy * dt
+    const o = this.spare ||= {}; if (W.airborne?.(s.x, s.y, s.z, w.wide + .4, o)) { const nx = o.x - s.x, nz = o.z - s.z, d = Math.hypot(nx, nz) || 1, into = -(Math.sin(s.heading) * nx + Math.cos(s.heading) * nz) / d, part = Math.min(1, 42 * dt / d); s.x += nx * part; s.z += nz * part; if (into > 0) { this.veer ||= Math.sign(Math.cos(s.heading) * nx - Math.sin(s.heading) * nz) || 1; s.heading = wrap(s.heading + this.veer * into * 3.2 * dt); s.speed *= 1 - Math.min(.9, into * 2 * dt); this.veered = .6 } } else if (this.veer && (this.veered -= dt) < 0) this.veer = 0
+    // how it looks: nose up or down, leaning, and how hard it has to beat its wings
+    const k = Math.atan2(s.vy, Math.max(7, s.speed)); s.pitch += (clamp(k, -.75, .62) - s.pitch) * ease(.2, dt); s.roll += (clamp(-s.turn * s.speed * .042, -.72, .72) - s.roll) * ease(.2, dt); s.fly += ((high > .35 || s.vy > 1 ? 1 : .6) - s.fly) * ease(.13, dt); if (s.fly > .995) s.fly = 1
+    const need = clamp(.30 + s.vy * .09 + (want - s.speed) * .10 + (s.speed < 8 ? .45 : 0) + .22 * Math.sin(this.time * .7), 0, 1) * (s.vy < -3.5 && s.speed > 9 ? .1 : 1); s.work += (need - s.work) * ease(need > s.work ? .18 : .4, dt); const b = s.beat; s.beat = (s.beat + w.beat * (.62 + .5 * s.work) * dt) % 1; if (b < .25 && s.beat >= .25) this.on('beat', s.work)
+    s.gait += clamp(3 - s.gait, -3 * dt, 3 * dt); s.near = null; s.idle = 0; s.collect = 0; s.length = 3.4; s.phase = (s.phase + dt * 1.25) % 1
+    const now = W.ground(s.x, s.z, s.y + .5); if (s.y <= now + .12 && s.vy <= .2 && !wet) { s.y = Math.max(now, Math.min(s.y, now + .12)); this.flying = this.settling = false; s.vy = 0; s.landed = 0; s.speed = Math.min(s.speed, GAITS[4].v); s.gait = gaitOf(s.speed); this.on('down') } else if (s.y < now) s.y = now
   }
 
   /* ---------- meeting a fence ---------- */

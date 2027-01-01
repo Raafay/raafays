@@ -34,8 +34,8 @@ export class Hands {
     if (this.main?.id === e.pointerId) { this.main = null; if (!tap) this.left = performance.now() } if (tap) this.on('tap', e)
   }
   key(e, on) {
-    const k = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', Space: 'tap', KeyQ: 'q', KeyE: 'e', ShiftLeft: 'fast', ShiftRight: 'fast' }[e.code]; if (e.target?.closest?.('input')) return
-    if (on && !e.repeat && (e.code === 'Escape' || e.code === 'KeyP')) this.on('pause'); if (on && !e.repeat && e.code === 'KeyV' && this.live) this.on('view'); if (!this.live || !k || e.metaKey || e.ctrlKey) return; e.preventDefault(); if (on && !e.repeat) { if (k === 'tap') this.on('tap', e); if (k === 'l' || k === 'r') this.used = true } on ? this.keys.add(k) : this.keys.delete(k)
+    const k = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', Space: 'tap', KeyQ: 'q', KeyE: 'e', KeyF: 'fly', KeyC: 'call', ShiftLeft: 'fast', ShiftRight: 'fast' }[e.code]; if (e.target?.closest?.('input')) return
+    if (on && !e.repeat && (e.code === 'Escape' || e.code === 'KeyP')) this.on('pause'); if (on && !e.repeat && e.code === 'KeyV' && this.live) this.on('view'); if (!this.live || !k || e.metaKey || e.ctrlKey) return; e.preventDefault(); if (on && !e.repeat) { if (k === 'tap' && !this.air) this.on('tap', e); if (k === 'fly' || k === 'call') return this.on(k); if (k === 'l' || k === 'r') this.used = true } on ? this.keys.add(k) : this.keys.delete(k)
   }
   get looking() { return !!this.gaze || this.keys.has('q') || this.keys.has('e') }
   // How fast you're asking to go when you're only riding about, as one of the paces in ride.js. Holding on goes up to a canter by itself. Slide up for a gallop, down for a trot or a walk.
@@ -43,6 +43,9 @@ export class Hands {
     const K = this.keys, m = this.main; if (K.has('u')) return K.has('fast') ? 4 : 3; if (K.has('d')) return 1; if (!m) return performance.now() - this.left < SLIP ? this.was : 0; if (!this.was && performance.now() - m.when < SURE) return 0
     const up = m.y - m.up, h = Math.min(1, innerHeight / 640), w = this.was || 3; return this.was = up > (w === 4 ? 80 : 105) * h ? 4 : up < (w === 1 ? -80 : -100) * h ? 1 : up < (w < 3 ? -38 : -56) * h ? 2 : 3
   }
+  // Up or down, when you're in the air: slide up to climb, down to dive
+  get lift() { const K = this.keys, m = this.main; if (K.has('tap')) return 1; if (K.has('d')) return -1; if (!m) return 0; const y = (m.y - m.up) / (92 * Math.min(1, innerHeight / 640)), a = Math.max(0, Math.abs(y) - .24) / .76; return Math.sign(y) * Math.min(1, a) }
+  get going() { return this.gait > 0 || (this.air && (this.keys.has('tap') || this.keys.has('d'))) } // anything at all that asks it to fly on
   update(dt) {
     const K = this.keys, y = this.maybe; let to = 0, pace = 0; if (y && performance.now() - y.when > STILL) { this.maybe = null; this.main = { ...y, x: y.at, y: y.up } }
     if (this.main) {

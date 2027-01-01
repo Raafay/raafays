@@ -30,15 +30,27 @@ export const HATS = [paint('black', 'Black', '#151416'), paint('navy', 'Navy', '
 export const BREECHES = [paint('white', 'White', '#ece8df'), paint('fawn', 'Fawn', '#cdb892')] // white or fawn only (207.2.3)
 export const SKINS = [paint('1', 'Skin 1', '#f1cdb4'), paint('2', 'Skin 2', '#dca985'), paint('3', 'Skin 3', '#b97f58'), paint('4', 'Skin 4', '#8b5a3a'), paint('5', 'Skin 5', '#5a3724')]
 
+// What somebody is riding: their own horse, or one that comes when it's called. The ones that come have looks of their own. Your tack and
+// your clothes go with you. wings: the colours of the feathers. dragon: which one (see parts/dragon)
+const ride = (id, sort, name, hex, look = null, more = {}) => ({ id, sort, name, hex, look, ...more })
+export const RIDES = [
+  ride('own', 'own', 'My horse', null),
+  ride('unicorn', 'unicorn', 'Pearl', '#f6eef4', { kind: 'unicorn', coat: 'pearl', hair: 'rainbow', horn: 'gold', mane: 'long', build: 'arab', bonnet: 'none' }), ride('unicorn-pink', 'unicorn', 'Pink', '#f2a8c6', { kind: 'unicorn', coat: 'pink', hair: 'white', horn: 'crystal', mane: 'long', build: 'arab', bonnet: 'none' }), ride('unicorn-sky', 'unicorn', 'Sky blue', '#a9d3ee', { kind: 'unicorn', coat: 'sky', hair: 'rainbow', horn: 'pearl', mane: 'long', build: 'arab', bonnet: 'none' }),
+  ride('pegasus', 'pegasus', 'White', '#ffffff', { kind: 'horse', coat: 'white', hair: 'white', mane: 'long', face: 'none', bonnet: 'none' }, { wings: { top: '#fbf6ee', tip: '#ffffff', small: '#f4ead8', edge: '#ffffff' } }), ride('pegasus-gold', 'pegasus', 'Gold', '#dcae62', { kind: 'horse', coat: 'palomino', hair: 'flaxen', mane: 'long', face: 'blaze', bonnet: 'none' }, { wings: { top: '#f3dfb4', tip: '#fff6e2', small: '#d9a95c', edge: '#f7e3b8' } }), ride('pegasus-black', 'pegasus', 'Black', '#2a2a33', { kind: 'horse', coat: 'black', hair: 'own', mane: 'long', face: 'star', bonnet: 'none' }, { wings: { top: '#2b2d3a', tip: '#8f9bb8', small: '#1b1c26', edge: '#525c78' } }),
+  ride('alicorn', 'alicorn', 'Lilac', '#c3aee6', { kind: 'unicorn', coat: 'lilac', hair: 'pink', horn: 'gold', mane: 'long', bonnet: 'none' }, { wings: { top: '#cbb6f2', tip: '#ff9fd0', small: '#b79be8', edge: '#f4d9ff' } }), ride('alicorn-night', 'alicorn', 'Midnight', '#2b2f6b', { kind: 'unicorn', coat: 'midnight', hair: 'blue', horn: 'crystal', mane: 'long', bonnet: 'none' }, { wings: { top: '#23265e', tip: '#8a6bff', small: '#1b1d47', edge: '#5b62d8', stars: 1.6 } }), ride('alicorn-mint', 'alicorn', 'Mint', '#a8dfc6', { kind: 'unicorn', coat: 'mint', hair: 'white', horn: 'rose', mane: 'long', bonnet: 'none' }, { wings: { top: '#b9ecd4', tip: '#ffffff', small: '#8fd6b6', edge: '#e9fff5' } }),
+  ride('dragon-fire', 'dragon', 'Fire', '#c0341f', null, { dragon: 'fire' }), ride('dragon-ice', 'dragon', 'Ice', '#6fb4e2', null, { dragon: 'ice' }), ride('dragon-forest', 'dragon', 'Forest', '#57a341', null, { dragon: 'forest' }), ride('dragon-night', 'dragon', 'Night', '#4a3a94', null, { dragon: 'night' })
+]
+export const SORTS = [['own', 'My horse'], ['unicorn', 'Unicorn'], ['pegasus', 'Pegasus'], ['alicorn', 'Alicorn'], ['dragon', 'Dragon']]
+
 const none = { id: 'none', name: 'None', hex: null }
 // The order matters: a look is written as one character for each of these, so only ever add to the end of a list.
 export const PARTS = [
   ['kind', KINDS], ['build', BUILDS], ['coat', COATS], ['face', FACES], ['socks', SOCKS], ['mane', MANES], ['hair', HAIR], ['horn', HORNS],
   ['saddle', SADDLES], ['leather', LEATHER], ['bridle', LEATHER], ['cloth', CLOTHS], ['trim', CLOTHS], ['bonnet', [none, ...CLOTHS]], ['boots', [none, ...CLOTHS]],
-  ['jacket', JACKETS], ['hat', HATS], ['breeches', BREECHES], ['skin', SKINS]
+  ['jacket', JACKETS], ['hat', HATS], ['breeches', BREECHES], ['skin', SKINS], ['ride', RIDES]
 ]
 export const LIST = Object.fromEntries(PARTS)
-export const FIRST = { kind: 'horse', build: 'sport', coat: 'bay', face: 'blaze', socks: '0011', mane: 'natural', hair: 'own', horn: 'pearl', saddle: 'jump', leather: 'havana', bridle: 'havana', cloth: 'white', trim: 'navy', bonnet: 'navy', boots: 'black', jacket: 'navy', hat: 'navy', breeches: 'white', skin: '2' }
+export const FIRST = { kind: 'horse', build: 'sport', coat: 'bay', face: 'blaze', socks: '0011', mane: 'natural', hair: 'own', horn: 'pearl', saddle: 'jump', leather: 'havana', bridle: 'havana', cloth: 'white', trim: 'navy', bonnet: 'navy', boots: 'black', jacket: 'navy', hat: 'navy', breeches: 'white', skin: '2', ride: 'own' }
 export const get = (part, id) => LIST[part].find(o => o.id === id) || LIST[part][0]
 
 // Makes sure every part is something that exists, and that only unicorns are lilac.
@@ -51,6 +63,13 @@ export const pack = look => { const o = tidy(look); return PARTS.map(([k, list])
 export function unpack(text) { const o = {}; PARTS.forEach(([k, list], i) => { o[k] = list[CODE.indexOf(String(text)[i])]?.id }); return tidy(o) }
 export function random(rng = Math.random, kind) {
   const o = {}; for (const [k, list] of PARTS) o[k] = list[Math.floor(rng() * list.length)].id
-  o.kind = kind || (rng() < .15 ? 'unicorn' : 'horse'); const coats = COATS.filter(c => o.kind === 'unicorn' ? c.magic || c.id === 'white' : !c.magic); o.coat = coats[Math.floor(rng() * coats.length)].id
+  o.ride = 'own'; o.kind = kind || (rng() < .15 ? 'unicorn' : 'horse'); const coats = COATS.filter(c => o.kind === 'unicorn' ? c.magic || c.id === 'white' : !c.magic); o.coat = coats[Math.floor(rng() * coats.length)].id
   if (o.kind !== 'unicorn') o.hair = 'own'; o.leather = o.bridle = ['black', 'havana', 'oak'][Math.floor(rng() * 3)]; o.trim = rng() < .5 ? 'white' : o.trim; if (rng() < .6) o.bonnet = o.trim === 'white' ? o.cloth : o.trim; return tidy(o)
 }
+
+/* ---------- what you're riding ---------- */
+export const rideOf = look => get('ride', look?.ride)
+// The horse to draw for somebody: their own, or the one they called with their own tack on it
+export const riding = look => { const r = rideOf(look); return r.look ? { ...look, ...r.look } : look }
+// Can it fly? Every unicorn can, without wings. `big`: how far off the camera stands. beat: how many wingbeats a second
+export const flier = look => { const r = rideOf(look); return r.sort === 'dragon' ? { sort: 'dragon', cruise: 19, top: 31, climb: 10, beat: .78, big: 1.75, wide: 1.7 } : r.sort !== 'own' ? { sort: r.sort, cruise: 16, top: 27, climb: 9, beat: 1.3, big: 1, wide: .8 } : look?.kind === 'unicorn' ? { sort: 'unicorn', cruise: 16, top: 27, climb: 9, beat: 1.3, big: 1, wide: .8 } : null }

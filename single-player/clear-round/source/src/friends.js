@@ -1,7 +1,7 @@
 // Riding with friends: making a lobby, the list of who is in it, everybody else's horses, and finding your way back to them.
 import { make, join, codeIn, CALLS, link as linkOf } from 'kit/net'
-import { Mount } from './mount.js'
-import { tidy } from './look.js'
+import { makeMount, ready } from './mount.js'
+import { flier, rideOf, tidy } from './look.js'
 import { Balloons, picture, called, colourName } from './balloons.js'
 import { games, row, INFO, icon } from './games.js'
 import * as links from './link.js'
@@ -21,7 +21,7 @@ export function friends(g) { // g: what main.js shares (see the end of that file
   }
   async function begin_(bad) { sound.start(); sound.tap(); const all = box.querySelectorAll('button'); for (const x of all) x.disabled = true; bad.textContent = ''; try { enter(await make(), true) } catch (e) { bad.textContent = e.say || 'That didn\'t work. Try again in a moment.'; for (const x of all) x.disabled = false } }
   function enter(code, mine) {
-    sound.start(); leave(true); room = join(code, { name: g.myName(), look: g.myLook() }); room.ground = (x, z) => place.ground(x, z); const r = room, on = (what, fn) => r.on(what, d => { if (room === r) fn(d) })
+    sound.start(); leave(true); room = join(code, { name: g.myName(), look: g.rideLook() }); room.ground = place.ground; const r = room, on = (what, fn) => r.on(what, d => { if (room === r) fn(d) })
     on('riders', () => { gather(); draw() }); on('settings', () => { if (!S.room) begin(mine); draw() }); on('game', d => play.heard(d)); on('no', t => toast(t, 3000)); on('lag', d => toast(d.away ? 'Signal lost. Getting it back' : 'Back in', d.away ? 60000 : 1200))
     on('say', d => { if (d.me) return; const o = others.get(d.id); if (o) o.said = { text: d.text, until: performance.now() + 3200 }; toast(`${o ? called(o.r) : d.name}: ${d.text}`, 1800); sound.tap() })
     on('closed', d => { const had = S.room; tidyUp(); if (d.why !== 'left') toast(d.say || 'The lobby has closed.', 4000); g.home(!had) }); toast('Finding the lobby', 8000)
@@ -29,21 +29,22 @@ export function friends(g) { // g: what main.js shares (see the end of that file
   async function begin(mine) { // in, and out into the fields
     const r = S.room = room; toast('', 1); if (!(await g.fields())) { if (room === r) leave(); return } if (room !== r) return; S.ride = {}
     await ui.dip(() => {
-      S.kind = 'gather'; S.paused = false; S.slow = 1; play.ground('all'); place.showFields(true); horse.free = true; horse.pilot = null; horse.targets = []; horse.on = g.roam; horse.in.gait = 0; g.hands.free = true; S.cap = 4; horse.put(start(), 0); eye.set(g.view()); eye.ahead(); eye.fresh = true; g.go('ride')
+      S.kind = 'gather'; g.ownHorse(); S.paused = false; S.slow = 1; play.ground('all'); place.showFields(true); horse.free = true; horse.pilot = null; horse.targets = []; horse.on = g.roam; horse.in.gait = 0; g.hands.free = true; S.cap = 4; horse.put(start(), 0); eye.set(g.view()); eye.ahead(); eye.fresh = true; g.go('ride')
     }); if (room !== r) return; g.awake(true); greeted = false; if (mine) lobby(); else if (!r.playing) greet(); play.join()
   }
   // Which balloon is mine, once, before anything else
   function greet() { if (greeted || !room?.self) return; greeted = true; const c = room.self.c; say(picture(c), `You\u2019re ${colourName(c)}`, { ms: 2600 }); g.teach() }
 
   /* ---------- being together ---------- */
-  const spare = {}, free = q => !place.blocks(q.x, q.z, .9, spare) && place.surface(q.x, q.z) !== 'water' && ![...others.values()].some(o => { const s = o.s || room.sample(o.r.id); return s && Math.hypot(s.x - q.x, s.z - q.z) < 1.9 })
+  const spare = {}, free = q => !place.blocks(q.x, q.z, .9, spare, q.y, false) && place.surface(q.x, q.z, q.y) !== 'water' && ![...others.values()].some(o => { const s = o.s || room.sample(o.r.id); return s && Math.hypot(s.x - q.x, s.z - q.z) < 1.9 })
   // A place next to somebody, a little behind, so that they're the first thing you see
-  function beside(s) { const c = Math.cos(s.heading), k = Math.sin(s.heading), at = ([side, back]) => ({ x: s.x + c * side - k * back, z: s.z - k * side - c * back, heading: s.heading }); for (const o of [[2.4, 4.5], [-2.4, 4.5], [3.2, 1], [-3.2, 1], [0, 7], [4.8, 4], [-4.8, 4], [2, -5], [-2, -5]]) { const q = at(o); if (free(q)) return q } return { x: s.x, z: s.z, heading: s.heading } }
+  function beside(s) { const c = Math.cos(s.heading), k = Math.sin(s.heading), at = ([side, back]) => ({ x: s.x + c * side - k * back, z: s.z - k * side - c * back, y: s.y, heading: s.heading }); for (const o of [[2.4, 4.5], [-2.4, 4.5], [3.2, 1], [-3.2, 1], [0, 7], [4.8, 4], [-4.8, 4], [2, -5], [-2, -5]]) { const q = at(o); if (free(q)) return q } return { x: s.x, z: s.z, y: s.y, heading: s.heading } }
   const mine = () => row(Math.max(0, [...room.riders.keys()].indexOf(room.me))) // my place by the gate
   function start() { // next to the host if anybody is out already, and otherwise by the gate
     const near = others.get(room.host), o = near?.r.ready && room.sample(room.host) ? near : [...others.values()].find(o => o.r.here && o.r.ready && room.sample(o.r.id)); return o ? beside(room.sample(o.r.id)) : mine()
   }
-  function visit(id) { const o = others.get(id); if (!o?.s || play.active) return; sound.tap(); S.ride = {}; if (S.at !== 'ride') close(); ui.dip(() => { if (!room || !o.s || play.active) return; horse.put(beside(o.s), 0); eye.ahead(); eye.fresh = true }); toast(`You\u2019re with ${called(o.r)}`, 1500) }
+  function visit(id) { const o = others.get(id); if (!o?.s || play.active) return; sound.tap(); S.ride = {}; if (S.at !== 'ride') close(); ui.dip(() => { if (!room || !o.s || play.active) return; const q = beside(o.s), up = o.s.fly > .5 && horse.wings; horse.put(q, 0); if (up) { horse.s.y = o.s.y; horse.flying = true; horse.s.fly = 1; horse.s.speed = o.s.speed; horse.held = 0 } eye.ahead(); eye.fresh = true }); // somebody in the air is joined in the air, if you're on something that can fly
+    toast(`You\u2019re with ${called(o.r)}`, 1500) }
   function tap(x, y) { const id = play.active ? 0 : balloons.at(x, y); if (id) visit(id); return !!id }
 
   /* ---------- the lobby ---------- */
@@ -73,23 +74,27 @@ export function friends(g) { // g: what main.js shares (see the end of that file
 
   /* ---------- everybody else ---------- */
   function gather() { // a horse for each rider, and none for anyone who has gone
-    if (!room) return; for (const [id, o] of others) if (!room.riders.has(id)) { o.mount?.dispose(); balloons.drop(id); others.delete(id) }
-    for (const r of room.riders.values()) { if (r.id === room.me) continue; let o = others.get(r.id); if (!o) { o = { mount: null, look: '', wait: 0, s: null, far: 1e9 }; others.set(r.id, o) } o.r = r; const look = r.packed; if (o.mount && o.look !== look) o.mount.setLook(tidy(r.look)); o.look = look }
+    if (!room) return; for (const [id, o] of others) if (!room.riders.has(id)) { o.mount?.dispose(); g.magic.forget(id); balloons.drop(id); others.delete(id) }
+    for (const r of room.riders.values()) { if (r.id === room.me) continue; let o = others.get(r.id); if (!o) { o = { mount: null, look: '', wait: 0, s: null, far: 1e9 }; others.set(r.id, o) } o.r = r; const look = r.packed; if (o.mount && o.look !== look) { const t = tidy(r.look); if (o.mount.fits(t)) o.mount.setLook(t); else { o.mount.dispose(); o.mount = null; g.magic.forget(r.id); if (o.s) g.magic.burst(o.s, flier(t)?.big || 1, rideOf(t).hex, 36) } } o.look = look }
   }
   function each(dt, now, W, H, camera) {
     if (!room) return; frame++; if (S.room && S.kind === 'gather') room.send(horse.s); const cam = eye.c.position, list = []
-    for (const [id, o] of others) { const s = o.r.here ? room.sample(id) : null; o.s = s; if (!s) { if (o.mount) o.mount.group.visible = false; continue } o.far = Math.hypot(s.x - cam.x, s.z - cam.z); list.push(o) }
+    for (const [id, o] of others) { const s = o.r.here ? room.sample(id) : null; o.s = s; if (!s) { if (o.mount) o.mount.group.visible = false; continue } o.far = Math.hypot(s.x - cam.x, s.y - cam.y + 2, s.z - cam.z); list.push(o) }
     list.sort((a, b) => a.far - b.far); let made = 0
     list.forEach((o, i) => {
-      if (!o.mount) { if (made++) return; o.mount = new Mount(g.kit, tidy(o.r.look), { quality: g.quality, level: 2 }); g.scene.add(o.mount.group); o.mount.mover.onStep = (leg, x, z, k) => { if (o.far < 45 && o.s) sound.hoof(place.surface(x, z), k, leg, clamp((o.s.x - cam.x) / 20, -1, 1), o.far) } }
-      const level = o.far < 11 && i < 3 ? 1 : o.far < 34 && i < 10 ? 2 : 3, skip = i < 8 ? 1 : i < 18 ? 2 : 4; o.mount.setLevel(level); o.mount.group.visible = o.far > (eye.view === 'saddle' ? 1.7 : 1); o.wait += dt; if ((frame + i) % skip === 0) { o.mount.step(o.wait, o.s); o.wait = 0 } else o.mount.place(o.s)
+      if (!o.mount) { if (made++) return; const t = tidy(o.r.look); o.mount = makeMount(g.kit, t, { quality: g.quality, level: 2 }); o.sort = flier(t)?.sort; o.waiting = !ready(t); g.scene.add(o.mount.group); o.trail = {}; o.mount.onStep = (leg, x, z, k) => { if (o.far < 45 && o.s) sound.hoof(place.surface(x, z, o.s.y), k, leg, clamp((o.s.x - cam.x) / 20, -1, 1), o.far) } }
+      if (o.waiting && ready(tidy(o.r.look))) { o.mount.dispose(); o.mount = null; return } // the dragon has arrived
+      const big = rideOf(o.r.look).dragon ? 2 : 1, level = o.far < 11 * big && i < 3 ? 1 : o.far < 34 * big && i < 10 ? 2 : 3, skip = i < 8 ? 1 : i < 18 ? 2 : 4; o.mount.setLevel(level); o.mount.group.visible = o.far > (eye.view === 'saddle' ? 1.7 : 1); o.wait += dt; if ((frame + i) % skip === 0) { o.mount.step(o.wait, o.s); o.wait = 0 } else o.mount.place(o.s); if (o.far < 260) { if (o.s.trick && !o.tricked) trick(o); o.tricked = o.s.trick; g.magic.trail(dt, o.s, o.sort, o.trail, o.mount, o.r.id) }
+      if (o.s.fly > .5 && o.far < 60) { if (o.beat > .75 && o.s.beat < .5 && o.sort !== 'unicorn') sound.flap(o.s.work * .7, big * .9, clamp((o.s.x - cam.x) / 20, -1, 1), o.far) } o.beat = o.s.beat
     })
     if (S.kind === 'gather') play.frame(now); if (S.at !== 'ride') { if (!balloons.box.hidden) balloons.box.hidden = true; return } balloons.box.hidden = false
-    balloons.frame(list.map(o => ({ id: o.r.id, c: o.r.c, name: called(o.r), x: o.s.x, y: o.s.y + 2.75 + (o.s.air ? .5 : 0), z: o.s.z, far: o.far, said: o.said && now < o.said.until ? o.said.text : '', ...play.sight(o.r.id) })), camera, W, H, dt)
+    balloons.frame(list.map(o => ({ id: o.r.id, c: o.r.c, name: called(o.r), x: o.s.x, y: o.s.y + (o.mount?.beast ? 5.2 : 2.75) + (o.s.air ? .5 : 0), z: o.s.z, far: o.far, said: o.said && now < o.said.until ? o.said.text : '', ...play.sight(o.r.id) })), camera, W, H, dt)
   }
 
+  function trick(o) { const r = rideOf(o.r.look); if (r.sort === 'dragon') { o.trail.fire = .75; o.trail.hue = r.dragon; o.mount.breathe(.8); if (o.far < 90) sound.flame() } else g.magic.burst(o.s, 1.2, null, 40) }
+
   /* ---------- going ---------- */
-  function tidyUp() { for (const o of others.values()) o.mount?.dispose(); others.clear(); balloons.clear(); play.stop(); place.within = null; room = null; S.room = null; panel = ''; top.hidden = true; top.dataset.what = ''; g.awake(false) }
+  function tidyUp() { for (const [id, o] of others) { o.mount?.dispose(); g.magic.forget(id) } others.clear(); balloons.clear(); play.stop(); place.within = null; room = null; S.room = null; panel = ''; top.hidden = true; top.dataset.what = ''; g.awake(false) }
   function leave(quiet) { const r = room; if (!r) { if (!quiet) g.home(true); return } if (quiet) { tidyUp(); r.leave() } else r.leave() }
   return { menu, enter, lobby, each, leave, tap, visit, get room() { return room }, others, balloons, games: play }
 }

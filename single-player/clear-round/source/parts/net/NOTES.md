@@ -50,7 +50,7 @@ Afterwards, run `node server/build.mjs` to make the bundle again, and do step 3 
 To see that it's alive: `curl -d '{}' -H 'Origin: https://raafays.com' https://raafays-clear-round.hasamzcars.workers.dev/ride` gives a code.
 It only answers raafays.com, www.raafays.com, raafays.co.uk and raafays.vercel.app. `LOCAL`, which lets localhost in, is only ever set by local.mjs.
 Rides that are going on during a deploy are cut off for a moment and carry on by themselves.
-A page can stay open for days, so an old page has to get on with a new server. VERSION in both.js goes up when something changes in what they say to each other. OLDEST is the oldest page that may still come in. Pages from before the games (version 2) can ride along, and are told to refresh when a game starts.
+A page can stay open for days, so an old page has to get on with a new server. VERSION in both.js goes up when something changes in what they say to each other. OLDEST is the oldest page that may still come in. Version 4 is the one with flying: a page from before it still rides along, but sees whoever flies galloping underneath. Pages from before the games (version 2) can ride along, and are told to refresh when a game starts.
 
 ## Try it here
     npm install --no-save miniflare ws

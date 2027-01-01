@@ -19,8 +19,8 @@ vSkinUv = uv; vSkin = skin.x; vMood = 1.;
   ], [
     ['#include <common>', `#include <common>${LANDS}
 uniform highp sampler2DArray stoneTex, stoneRelief; varying vec2 vSkinUv; varying float vMood; flat varying float vSkin; vec3 sRel; vec2 sUv;`], ...FAR_FRAG,
-    ['#include <map_fragment>', `vec2 st = vSkin > 2.5 ? vec2(vSkinUv.y, vSkinUv.x) : vSkinUv; float size = vSkin < .5 ? 2.6 : vSkin < 1.5 ? 2.3 : vSkin < 2.5 ? 2.2 : vSkin < 3.5 ? 1.5 : 1.1; sUv = vec2(st.x, -st.y) / size; sRel = vec3(.5); vec3 face = vec3(.26, .215, .15);
-  if (vSkin < 4.5) { vec2 a = dFdx(sUv), b = dFdy(sUv); face = textureGrad(stoneTex, vec3(sUv, vSkin), a, b).rgb; sRel = textureGrad(stoneRelief, vec3(sUv, vSkin), a, b).rgb; }
+    ['#include <map_fragment>', `vec2 st = vSkin > 2.5 && vSkin != 6. ? vec2(vSkinUv.y, vSkinUv.x) : vSkinUv; float size = vSkin < .5 ? 2.6 : vSkin < 1.5 || vSkin == 6. ? 2.3 : vSkin < 2.5 ? 2.2 : vSkin < 3.5 ? 1.5 : 1.1; sUv = vec2(st.x, -st.y) / size; sRel = vec3(.5); vec3 face = vec3(.26, .215, .15);
+  if (vSkin < 4.5 || vSkin == 6.) { float which = vSkin == 6. ? 1. : vSkin; vec2 a = dFdx(sUv), b = dFdy(sUv); face = textureGrad(stoneTex, vec3(sUv, which), a, b).rgb; sRel = textureGrad(stoneRelief, vec3(sUv, which), a, b).rgb; if (vSkin == 6.) face = mix(vec3(dot(face, vec3(.3, .5, .2))), face, .18) * 1.5 + .16; } // 6: the castle in the clouds, nearly white
   diffuseColor.rgb *= face;`],
     ['#include <color_fragment>', 'diffuseColor.rgb *= vColor.rgb * 2. * vMood;'],
     ['#include <normal_fragment_maps>', `{ vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition); vec2 st0 = dFdx(st), st1 = dFdy(st); vec3 q1p = cross(q1, normal), q0p = cross(normal, q0), T = q1p * st0.x + q0p * st1.x, B = q1p * st0.y + q0p * st1.y; float d = max(dot(T, T), dot(B, B)), s = d == 0. ? 0. : inversesqrt(d); vec2 k = (sRel.xy * 2. - 1.) * 1.35; normal = normalize(T * s * k.x + B * s * k.y + normal); }`],

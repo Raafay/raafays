@@ -26,11 +26,12 @@ export function heightTexture(L) {
   }
   const t = new DataTexture(d, N, N, RGFormat, FloatType); t.minFilter = t.magFilter = NearestFilter; t.needsUpdate = true; return t
 }
-export const LAND_GLSL = /* glsl */`
+// g: which square of land, the one in the middle or the big one round it (wide.js)
+export const landGlsl = g => /* glsl */`
 #define LAND_N ${N}
-#define LAND_O vec2(${X0.toFixed(1)}, ${Z0.toFixed(1)})
-#define LAND_STEP ${STEP.toFixed(2)}
-#define LAND_SIZE ${SIZE.toFixed(1)}
+#define LAND_O vec2(${g.X0.toFixed(1)}, ${g.Z0.toFixed(1)})
+#define LAND_STEP ${g.STEP.toFixed(2)}
+#define LAND_SIZE ${g.SIZE.toFixed(1)}
 uniform highp sampler2D landH;
 vec2 landPick(ivec2 p) { return texelFetch(landH, clamp(p, ivec2(0), ivec2(LAND_N - 1)), 0).rg; }
 vec4 landWeights(float t) { float t2 = t * t, t3 = t2 * t; return vec4(1. - 3. * t + 3. * t2 - t3, 4. - 6. * t2 + 3. * t3, 1. + 3. * t + 3. * t2 - 3. * t3, t3) / 6.; }
@@ -43,6 +44,7 @@ float landQuick(vec2 xz) { // close enough for grass
   vec2 q = (xz - LAND_O) / LAND_STEP, f = fract(q); ivec2 b = ivec2(floor(q));
   return mix(mix(landPick(b).g, landPick(b + ivec2(1, 0)).g, f.x), mix(landPick(b + ivec2(0, 1)).g, landPick(b + ivec2(1, 1)).g, f.x), f.y);
 }`
+export const MIDDLE = { X0, Z0, STEP, SIZE }, LAND_GLSL = landGlsl(MIDDLE)
 export const HASH_GLSL = /* glsl */`
 float hash1(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 vec2 hash2(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }`
@@ -60,5 +62,5 @@ export function dress(material, name, more, vert = [], frag = []) {
 export const FAR_FRAG = [['void main() {', `uniform sampler2D farShadow; varying vec3 vPlace;
 void main() {
 #ifdef FAR_SHADE
-  farShade = texture2D(farShadow, (vPlace.xz - LAND_O) / LAND_SIZE).r;
+  vec2 farAt = (vPlace.xz - LAND_O) / LAND_SIZE; farShade = max(texture2D(farShadow, farAt).r, step(.499, max(abs(farAt.x - .5), abs(farAt.y - .5)))); // nothing is drawn beyond the edge of the picture
 #endif`]]

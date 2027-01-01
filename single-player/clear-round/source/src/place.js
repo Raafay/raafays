@@ -20,12 +20,17 @@ export class Place {
     return this.going ||= calm().then(() => import('kit/country')).then(m => m.makeCountry({ renderer: this.renderer, base: base('country'), quality: this.quality, calm })).then(async c => { c.group.visible = false; this.scene.add(c.group); this.country = c; this.naturals = c.jumps.flatMap(natural); return c }).catch(e => { this.going = null; throw e })
   }
   showFields(on) { if (this.country) this.country.group.visible = on; if (this.far) this.far.visible = !on }
-  ground = (x, z) => Math.abs(x) <= 95 && Math.abs(z) <= 75 || !this.country ? 0 : this.country.ground(x, z)
-  surface = (x, z) => Math.abs(x) < 50 && Math.abs(z) < 32 ? 'sand' : this.country ? this.country.surface(x, z) : 'grass'
+  // `y`: how high up whoever is asking is, as there can be an island in the sky over the fields
+  ground = (x, z, y) => Math.abs(x) <= 95 && Math.abs(z) <= 75 || !this.country ? 0 : this.country.ground(x, z, y)
+  surface = (x, z, y) => Math.abs(x) < 50 && Math.abs(z) < 32 ? 'sand' : this.country ? this.country.surface(x, z, y) : 'grass'
+  // In the air: pushed clear of tents, towers, trees and the islands
+  airborne = (x, y, z, r, out) => { let hit = false; out.x = x; out.z = z; if (y < 9 && Math.abs(x) < SHOW[0] + 3 && Math.abs(z) < SHOW[1] + 3) hit = this.blocks(x, z, r, out, -1e9, false); if (this.country?.airborne(out.x, y, out.z, r, this.o2 ||= {})) { out.x = this.o2.x; out.z = this.o2.z; hit = true } return hit }
+  // How near the edge of the world this is (0 to 1), and which way is back
+  brink = (x, z) => { const q = this.near2 ||= { out: 0, x: 300, z: 0 }; q.out = Math.max(0, Math.min(1, (Math.hypot(x - 300, z) - 1560) / 190)); return q }
   // Is there a tent or a lorry at this spot? And is one of them in the way between two places?
-  solid = (x, z) => { if (Math.abs(x) < SHOW[0] && Math.abs(z) < SHOW[1]) for (const b of this.tall) if (x > Math.min(b.x1, b.x2) && x < Math.max(b.x1, b.x2) && z > Math.min(b.z1, b.z2) && z < Math.max(b.z1, b.z2)) return true; return false }
+  solid = (x, z, y = 0) => { if (this.country?.wide.tower(x, z, y)) return true; if (y < 9 && Math.abs(x) < SHOW[0] && Math.abs(z) < SHOW[1]) for (const b of this.tall) if (x > Math.min(b.x1, b.x2) && x < Math.max(b.x1, b.x2) && z > Math.min(b.z1, b.z2) && z < Math.max(b.z1, b.z2)) return true; return false }
   between = (a, b) => { const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / .4); for (let i = 1; i < n; i++) if (this.solid(a.x + (b.x - a.x) * i / n, a.z + (b.z - a.z) * i / n)) return true; return false }
-  blocks = (x, z, r, out) => {
+  blocks = (x, z, r, out, y, wings) => {
     let hit = false, px = x, pz = z
     if (Math.abs(x) < SHOW[0] + 3 && Math.abs(z) < SHOW[1] + 3) {
       for (const b of this.arena.blocks) {
@@ -38,7 +43,7 @@ export class Place {
         if (t > near && t < far && au < to + r && (from === 0 || au > from - r * .4)) { const opts = [to + r - au, t - near, far - t]; if (from) opts.push(au - from + r * .4); const m = Math.min(...opts), i = opts.indexOf(m); let t2 = t; if (i === 0) u = k * (to + r); else if (i === 1) t2 = near; else if (i === 2) t2 = far; else u = k * (from - r * .4); px = f.x + s * t2 + c * u; pz = f.z + c * t2 - s * u; hit = true }
       }
     }
-    if (this.country && (Math.abs(px) > 90 || Math.abs(pz) > 70) && this.country.blocks(px, pz, r, this.o)) { px = this.o.x; pz = this.o.z; hit = true }
+    if (this.country && (Math.abs(px) > 90 || Math.abs(pz) > 70) && this.country.blocks(px, pz, r, this.o, y, wings)) { px = this.o.x; pz = this.o.z; hit = true }
     if (this.within) { const [w, d] = this.within; if (Math.abs(px) > w - r) { px = Math.sign(px) * (w - r); hit = true } if (Math.abs(pz) > d - r) { pz = Math.sign(pz) * (d - r); hit = true } } // in hide and seek nobody leaves the showground
     out.x = px; out.z = pz; return hit
   }
@@ -52,7 +57,7 @@ export class Place {
   }
   knock(f, d) { this.fences[this.all.indexOf(f)]?.knock(d) }
   update(dt, time, camera, s) {
-    this.sky.follow(s.x, s.z, s.y); this.sky.update(dt, camera); const near = Math.abs(s.x) < 420 && Math.abs(s.z) < 420; this.arena.group.visible = this.set.visible = Math.hypot(s.x, s.z) < 560; if (near) { this.arena.update(dt, time, camera, s); for (const f of this.fences) f.update(dt) } if (this.country?.group.visible) this.country.update(dt, time, camera, s); this.dust.update(dt)
+    this.sky.follow(s.x, s.z, s.y); this.sky.update(dt, camera); const near = Math.abs(s.x) < 420 && Math.abs(s.z) < 420 && s.y < 200; this.arena.group.visible = this.set.visible = Math.hypot(s.x, s.z) < 560 + s.y; if (near) { this.arena.update(dt, time, camera, s); for (const f of this.fences) f.update(dt) } if (this.country?.group.visible) this.country.update(dt, time, camera, s); this.dust.update(dt)
   }
 }
 

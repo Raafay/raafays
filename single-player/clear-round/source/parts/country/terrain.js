@@ -1,7 +1,7 @@
 // The ground: one drawing call. Square patches, small ones near the camera and big ones far off, each lifted to the right height by the graphics card.
 import { BufferAttribute, Frustum, InstancedBufferAttribute, InstancedBufferGeometry, Box3, Matrix4, Mesh, MeshStandardMaterial } from 'three'
 import { FLOCKS, N, STEP, SIZE, X0, Z0, WOOD, WALLS, ease, noise, inside, dice } from './land.js'
-import { LAND_GLSL, HASH_GLSL, FAR_FRAG, bytes, dress } from './shade.js'
+import { LAND_GLSL, MIDDLE, HASH_GLSL, FAR_FRAG, bytes, dress, landGlsl } from './shade.js'
 
 // Which kind of ground is where: red heather, green woodland floor, blue the tone of each field, alpha how long the grass is
 export function makeCover(L) {
@@ -30,9 +30,9 @@ export function makeCover(L) {
 export function makeMask(L) { // distances in tenths of a metre: track, lane, water
   const d = new Uint8Array(L.M * L.M * 4), q = v => Math.max(0, Math.min(255, 128 + v * 10)); for (let k = 0; k < L.M * L.M; k++) { d[k * 4] = q(L.toTrack[k]); d[k * 4 + 1] = q(L.toLane[k]); d[k * 4 + 2] = q(L.toWater[k]); d[k * 4 + 3] = q(L.toGreen[k]) } return d
 }
-export function makeSlopes(L) { // which way the ground tips, worked out from the finished heights
+export function makeSlopes(L, STEP = MIDDLE.STEP, steep = 106) { // which way the ground tips, worked out from the finished heights
   const d = new Uint8Array(N * N * 4), H = L.H, rng = dice(3)
-  for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) { const k = j * N + i, a = (4 * (H[k + 1] - H[k - 1]) + H[k + 1 - N] - H[k - 1 - N] + H[k + 1 + N] - H[k - 1 + N]) / (12 * STEP), b = (4 * (H[k + N] - H[k - N]) + H[k + N - 1] - H[k - N - 1] + H[k + N + 1] - H[k - N + 1]) / (12 * STEP), still = a * a + b * b < 1e-9; d[k * 4] = Math.max(0, Math.min(255, 128 - a * 106 + (still ? 0 : rng() - .5))); d[k * 4 + 1] = Math.max(0, Math.min(255, 128 - b * 106 + (still ? 0 : rng() - .5))); d[k * 4 + 2] = 128; d[k * 4 + 3] = 255 }
+  for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) { const k = j * N + i, a = (4 * (H[k + 1] - H[k - 1]) + H[k + 1 - N] - H[k - 1 - N] + H[k + 1 + N] - H[k - 1 + N]) / (12 * STEP), b = (4 * (H[k + N] - H[k - N]) + H[k + N - 1] - H[k - N - 1] + H[k + N + 1] - H[k - N + 1]) / (12 * STEP), still = a * a + b * b < 1e-9; d[k * 4] = Math.max(0, Math.min(255, 128 - a * steep + (still ? 0 : rng() - .5))); d[k * 4 + 1] = Math.max(0, Math.min(255, 128 - b * steep + (still ? 0 : rng() - .5))); d[k * 4 + 2] = 128; d[k * 4 + 3] = 255 }
   for (let i = 0; i < N; i++) for (const k of [i, (N - 1) * N + i, i * N, i * N + N - 1]) { d[k * 4] = d[k * 4 + 1] = 128; d[k * 4 + 3] = 255 }
   return d
 }
@@ -68,18 +68,26 @@ void groundLook(vec3 at, float far) {
   float damp = smoothstep(1.4, .2, m.r) * (1. - road) * smoothstep(.55, .3, n1); gCol *= 1. - .22 * damp;
 }`
 
-export function groundMaterial(shared, patches = true) {
+// `wide`: the big square round the middle one. Its slopes are steeper, and where they are it shows bare rock.
+const ROCK = /* glsl */`
+  { vec2 lean = (texture2D(landSlope, uv).rg * 255. - 128.) / 52.; float steep = length(lean), high = smoothstep(150., 260., at.y), bare = smoothstep(.72, 1.02, steep + (n1 - .5) * .5 + (fine - .5) * .25 + high * .42 + smoothstep(285., 300., at.y)) * (1. - wRoad) * (1. - .8 * bed);
+    if (bare > .004) { vec3 k = abs(vec3(lean.x, .45, lean.y)); k = k * k / dot(k, k); vec2 px = at.zy / vec2(6.5, 5.), pz = at.xy / vec2(6.5, 5.), py = at.xz / 6.;
+      vec3 stone_ = texture(groundTex, vec3(px, 6.)).rgb * k.x + texture(groundTex, vec3(pz, 6.)).rgb * k.z + texture(groundTex, vec3(py, 6.)).rgb * k.y, rel = texture(reliefTex, vec3(px * .31, 6.)).rgb * k.x + texture(reliefTex, vec3(pz * .31, 6.)).rgb * k.z + texture(reliefTex, vec3(py * .31, 6.)).rgb * k.y;
+      float layers_ = .5 + .5 * sin(at.y * .16 + n2 * 16. + n1 * 5.) * (.6 + .4 * sin(at.y * .043 + n2 * 6.)), grey = dot(stone_, vec3(.35, .45, .2)); vec3 rock = mix(vec3(grey), stone_, .35) * mix(vec3(.62, .6, .6), vec3(1.05, 1.02, .98), layers_ * .6 + rel.b * .6) * mix(1.5, 1., high);
+      gCol = mix(gCol, rock, bare); gSlope = mix(gSlope, vec3(rel.x - .5, 0., rel.y - .5) * 2.6 + vec3(lean.x, 0., lean.y) * .0, bare); gRock = bare; } }`
+export function groundMaterial(shared, patches = true, wide = null) {
+  const GLSL = wide ? landGlsl(wide) : LAND_GLSL, look = wide ? GROUND_GLSL.replace('vec3 gCol,', 'float gRock = 0.; vec3 gCol,').replace('gWet = smoothstep(.35, -.1, m.b', ROCK + '\n  gWet = smoothstep(.35, -.1, m.b') : GROUND_GLSL, lean = wide ? '52.' : '106.'
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0 })
-  return dress(m, patches ? 'country-ground' : 'country-turf', shared, !patches ? [['#include <common>', '#include <common>\nvarying vec3 vPlace;'], ['#include <begin_vertex>', '#include <begin_vertex>\nvPlace = position;']] : [
-    ['#include <common>', '#include <common>\nattribute vec3 patchAt; varying vec3 vPlace;' + LAND_GLSL],
+  return dress(m, wide ? 'country-wide' : patches ? 'country-ground' : 'country-turf', shared, !patches ? [['#include <common>', '#include <common>\nvarying vec3 vPlace;'], ['#include <begin_vertex>', '#include <begin_vertex>\nvPlace = position;']] : [
+    ['#include <common>', '#include <common>\nattribute vec3 patchAt; varying vec3 vPlace;' + GLSL],
     ['#include <begin_vertex>', `vec2 spot = patchAt.xy + position.xz * patchAt.z; float gap = patchAt.z / 16.;
   vec3 transformed = vec3(spot.x, landSmooth(spot), spot.y); vPlace = transformed; transformed.y += position.y * patchAt.z * .045;
-  if (abs(spot.x) < 94.5 - gap && abs(spot.y) < 74.5 - gap) transformed.y -= .3; // the showground lays its own floor`]
+  ${wide ? '' : 'if (abs(spot.x) < 94.5 - gap && abs(spot.y) < 74.5 - gap) transformed.y -= .3; // the showground lays its own floor'}`]
   ], [
-    ['#include <common>', '#include <common>' + LAND_GLSL.replace('uniform highp sampler2D landH;', '').split('vec2 landPick')[0] + GROUND_GLSL], ...FAR_FRAG,
+    ['#include <common>', '#include <common>' + GLSL.replace('uniform highp sampler2D landH;', '').split('vec2 landPick')[0] + look], ...FAR_FRAG,
     ['#include <map_fragment>', 'groundLook(vPlace, distance(cameraPosition, vPlace)); diffuseColor.rgb = gCol;'],
     ['#include <roughnessmap_fragment>', 'float roughnessFactor = mix(1., .45, gWet);'],
-    ['#include <normal_fragment_begin>', `vec2 tip = (texture2D(landSlope, (vPlace.xz - LAND_O) / LAND_SIZE).rg * 255. - 128.) / 106.; float faceDirection = 1.;
+    ['#include <normal_fragment_begin>', `vec2 tip = (texture2D(landSlope, (vPlace.xz - LAND_O) / LAND_SIZE)${'.rg * 255. - 128.) / ' + lean}; float faceDirection = 1.;
   vec3 normal = normalize((viewMatrix * vec4(tip.x + gSlope.x * .75, 1., tip.y + gSlope.z * .75, 0.)).xyz), nonPerturbedNormal = normal;`],
     ['#include <normal_fragment_maps>', ''], ['#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n  material.specularF90 = mix(.05, 1., gWet);'],
     ['#include <lights_fragment_begin>', `#include <lights_fragment_begin>
@@ -88,24 +96,26 @@ export function groundMaterial(shared, patches = true) {
   ])
 }
 
-export function makeTerrain(L, shared, quality) {
+// `wide`: the same for the big square, as eight squares round the middle one
+export function makeTerrain(L, shared, quality, wide = null) {
+  const { X0, Z0, STEP, SIZE } = wide || MIDDLE, TILES = wide ? 3 : 1
   const Q = 16, W = Q + 3, pos = new Float32Array(W * W * 3), idx = []
   for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) { const k = (j * W + i) * 3; pos[k] = Math.min(1, Math.max(0, (i - 1) / Q)); pos[k + 2] = Math.min(1, Math.max(0, (j - 1) / Q)); pos[k + 1] = i === 0 || j === 0 || i === W - 1 || j === W - 1 ? -1 : 0 }
   for (let j = 0; j < W - 1; j++) for (let i = 0; i < W - 1; i++) { const a = j * W + i, b = a + 1, c = a + W, d = c + 1; if (i + j & 1) idx.push(a, c, b, b, c, d); else idx.push(a, c, d, a, d, b) }
-  const g = new InstancedBufferGeometry(), MAX = 320; g.setAttribute('position', new BufferAttribute(pos, 3)); g.setAttribute('normal', new BufferAttribute(pos.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(idx)
+  const g = new InstancedBufferGeometry(), MAX = wide ? 420 : 320; g.setAttribute('position', new BufferAttribute(pos, 3)); g.setAttribute('normal', new BufferAttribute(pos.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(idx)
   const at = new InstancedBufferAttribute(new Float32Array(MAX * 3), 3); at.setUsage(35048); g.setAttribute('patchAt', at)
-  const mesh = new Mesh(g, groundMaterial(shared)); mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.name = 'ground'
+  const mesh = new Mesh(g, groundMaterial(shared, true, wide)); mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.name = wide ? 'wide ground' : 'ground'
   // lowest and highest ground in every square, so patches out of sight can be left out
-  const DEEP = 6, range = []; for (let l = DEEP; l >= 0; l--) { const n = 1 << l, r = new Float32Array(n * n * 2); range[l] = r; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let lo = 1e9, hi = -1e9; if (l === DEEP) { const s = (N - 1) / n; for (let b = Math.floor(j * s) - 1; b <= (j + 1) * s + 1; b++) for (let a = Math.floor(i * s) - 1; a <= (i + 1) * s + 1; a++) { const h = L.H[Math.min(N - 1, Math.max(0, b)) * N + Math.min(N - 1, Math.max(0, a))]; if (h < lo) lo = h; if (h > hi) hi = h } } else for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const k = ((j * 2 + b) * n * 2 + i * 2 + a) * 2; lo = Math.min(lo, range[l + 1][k]); hi = Math.max(hi, range[l + 1][k + 1]) } r[(j * n + i) * 2] = lo; r[(j * n + i) * 2 + 1] = hi } }
+  const DEEP = wide ? 4 : 6, range = []; for (let l = DEEP; l >= 0; l--) { const n = TILES << l, r = new Float32Array(n * n * 2); range[l] = r; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let lo = 1e9, hi = -1e9; if (l === DEEP) { const s = (N - 1) / n; for (let b = Math.floor(j * s) - 1; b <= (j + 1) * s + 1; b++) for (let a = Math.floor(i * s) - 1; a <= (i + 1) * s + 1; a++) { const h = L.H[Math.min(N - 1, Math.max(0, b)) * N + Math.min(N - 1, Math.max(0, a))]; if (h < lo) lo = h; if (h > hi) hi = h } } else for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const k = ((j * 2 + b) * n * 2 + i * 2 + a) * 2; lo = Math.min(lo, range[l + 1][k]); hi = Math.max(hi, range[l + 1][k + 1]) } r[(j * n + i) * 2] = lo; r[(j * n + i) * 2 + 1] = hi } }
   const box = new Box3(), fr = new Frustum(), mat = new Matrix4(), reach = [1.25, 1.6, 2.1][quality]; let count = 0
   const visit = (l, i, j, c, sure) => {
-    const n = 1 << l, s = SIZE / n, x = X0 + i * s, z = Z0 + j * s, k = (j * n + i) * 2, lo = range[l][k], hi = range[l][k + 1]
+    const n = TILES << l, s = SIZE / n, x = X0 + i * s, z = Z0 + j * s, k = (j * n + i) * 2, lo = range[l][k], hi = range[l][k + 1]
     box.min.set(x, lo - s * .05, z); box.max.set(x + s, hi, z + s); if (!fr.intersectsBox(box)) return
     const dx = Math.max(x - c.x, 0, c.x - x - s), dz = Math.max(z - c.z, 0, c.z - z - s), dy = Math.max(lo - c.y, 0, c.y - hi)
     if (l < DEEP && dx * dx + dy * dy + dz * dz < s * s * reach * reach) { visit(l + 1, i * 2, j * 2, c); visit(l + 1, i * 2 + 1, j * 2, c); visit(l + 1, i * 2, j * 2 + 1, c); visit(l + 1, i * 2 + 1, j * 2 + 1, c) }
     else if (count < MAX) { at.array[count * 3] = x; at.array[count * 3 + 1] = z; at.array[count * 3 + 2] = s; count++ }
   }
   const c = { x: 0, y: 0, z: 0 }
-  mesh.pick = camera => { camera.updateMatrixWorld(); mat.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); fr.setFromProjectionMatrix(mat); const e = camera.matrixWorld.elements; c.x = e[12]; c.y = e[13]; c.z = e[14]; count = 0; visit(0, 0, 0, c); g.instanceCount = count; at.clearUpdateRanges(); at.addUpdateRange(0, count * 3); at.needsUpdate = true; return count }
+  mesh.pick = camera => { camera.updateMatrixWorld(); mat.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); fr.setFromProjectionMatrix(mat); const e = camera.matrixWorld.elements; c.x = e[12]; c.y = e[13]; c.z = e[14]; count = 0; for (let j = 0; j < TILES; j++) for (let i = 0; i < TILES; i++) if (TILES === 1 || i !== 1 || j !== 1) visit(0, i, j, c); g.instanceCount = count; at.clearUpdateRanges(); at.addUpdateRange(0, count * 3); at.needsUpdate = true; return count }
   return mesh
 }

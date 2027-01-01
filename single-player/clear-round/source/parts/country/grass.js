@@ -1,8 +1,8 @@
 // Grass, flowers, bracken, heather and rushes round the rider. Each plant is a little upright picture. A fixed number of them are wrapped round the
 // camera, so nothing is worked out here from frame to frame: the graphics card puts each one on the ground, bends it in the wind and lights it.
 import { BufferAttribute, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, ShaderMaterial, UniformsLib, Vector2, Vector3, Vector4, Matrix4 } from 'three'
-import { dice } from './land.js'
-import { HASH_GLSL, LAND_GLSL, picture } from './shade.js'
+import { SIZE, X0, Z0, dice } from './land.js'
+import { HASH_GLSL, LAND_GLSL, landGlsl, picture } from './shade.js'
 import { SOFT } from './trees.js'
 import { CLOUDS } from './sky.js'
 
@@ -23,6 +23,7 @@ void main() {
   float open = smoothstep(-.1, .5, m.g) * smoothstep(-.25, .35, m.r + (r.x - .5) * .7) * smoothstep(.1, .8, m.b); // not on the lane, the track or in the water
   float way = smoothstep(.4, -.3, m.a + (r.x - .5) * .8);
   if (abs(at.x) < 96. && abs(at.y) < 76.) open = 0.;
+  ONLY
   float heather = smoothstep(.3, .62, c.r + (n1 - .5) * .6), wood = smoothstep(.3, .7, c.g + (n1 - .5) * .5), rough = clamp(c.a * 1.25 + (n1 - .5) * .9, 0., 1.); float kind = 0.; vec2 size; vec3 tint = vec3(1.); float foot = .92; vPlain = 0.;
 #ifdef TALL
   float verge = smoothstep(2.6, .5, min(m.r, m.g)) * .85, near = smoothstep(3.6, 1., m.b), p = max(smoothstep(.42, .8, rough), verge * .8) * .8;
@@ -69,6 +70,9 @@ void main() {
   #include <colorspace_fragment>
 }`
 
+// The same plants for the big square (wide.js), which has its own pictures of what grows where
+const INSIDE = `max(abs(at.x - ${(X0 + SIZE / 2).toFixed(1)}), abs(at.y - ${(Z0 + SIZE / 2).toFixed(1)})) ${'@'} ${(SIZE / 2).toFixed(1)}`
+const MIDDLE_ONLY = VERT.replace('ONLY', `if (${INSIDE.replace('@', '>')}) open = 0.;`), wideOnly = g => VERT.replace('ONLY', `if (${INSIDE.replace('@', '<')}) open = 0.; open *= smoothstep(.72, .5, length((textureLod(landSlope, uv, 0.).rg * 255. - 128.) / 52.)) * step(landQuick(at), 285.);`).replace(LAND_GLSL, landGlsl(g)).replaceAll('landQuick(at)', 'landSmooth(at)').replace('/ 106.', '/ 52.')
 export async function makeGrass(shared, renderer, base, quality) {
   shared.plants = { value: await picture(base + 'plants.webp', true, renderer) }
   Object.assign(shared, { sunShadow: { value: null }, sunMatrix: { value: new Matrix4() }, level: { value: new Vector3(.5, .65, .87) }, sunLight: { value: new Vector3(8.6, 6.4, 3.7) }, centre: { value: new Vector2() } })
@@ -78,11 +82,16 @@ export async function makeGrass(shared, renderer, base, quality) {
   const bed = ([R, n, from, wide], isTall, seed) => {
     const g = new InstancedBufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3])
     const r = dice(seed), a = new Float32Array(n * 4), side = Math.ceil(Math.sqrt(n)); for (let i = 0; i < n; i++) { a[i * 4] = (i % side + r()) / side; a[i * 4 + 1] = (Math.floor(i / side) + r()) / side; a[i * 4 + 2] = r(); a[i * 4 + 3] = r() } g.setAttribute('seed', new InstancedBufferAttribute(a, 4)); g.instanceCount = n
-    const centre = new Vector2(), m = new ShaderMaterial({ uniforms: { ...UniformsLib.fog, ...shared, patchy: { value: new Vector4(R, R * 1.35, from, wide) }, centre: { value: centre } }, vertexShader: VERT, fragmentShader: FRAG, defines: isTall ? { TALL: 1 } : {}, fog: true, side: 2, ...SOFT })
-    const mesh = new Mesh(g, m); mesh.frustumCulled = false; mesh.name = isTall ? 'tall plants' : 'grass'; group.add(mesh); beds.push({ R, centre, mesh })
+    const centre = new Vector2(), m = new ShaderMaterial({ uniforms: { ...UniformsLib.fog, ...shared, patchy: { value: new Vector4(R, R * 1.35, from, wide) }, centre: { value: centre } }, vertexShader: MIDDLE_ONLY, fragmentShader: FRAG, defines: isTall ? { TALL: 1 } : {}, fog: true, side: 2, ...SOFT })
+    const mesh = new Mesh(g, m); mesh.frustumCulled = false; mesh.name = isTall ? 'tall plants' : 'grass'; group.add(mesh); beds.push({ R, centre, mesh, m })
   }
   bed(turf, false, 1); bed(tufts, false, 2); bed(tall, true, 3); const look = new Vector3()
-  return { group, update(camera, sun, light) {
+  let more = null
+  return { group,
+    spread(S2, g) { more = new Group(); more.name = 'wide grass'; for (const b of beds) { const m = new ShaderMaterial({ uniforms: { ...UniformsLib.fog, ...S2, patchy: b.m.uniforms.patchy, centre: b.m.uniforms.centre }, vertexShader: wideOnly(g), fragmentShader: FRAG, defines: b.m.defines, fog: true, side: 2, ...SOFT }), o = new Mesh(b.mesh.geometry, m); o.frustumCulled = false; o.name = b.mesh.name; more.add(o) } group.parent ? group.parent.add(more) : group.add(more); return more },
+    // `high`: how far the camera is above the ground. From far up there are no single plants to be seen
+    update(camera, sun, light, high = 0) {
+    { const e = camera.matrixWorld.elements, d = Math.max(Math.abs(e[12] - X0 - SIZE / 2), Math.abs(e[14] - Z0 - SIZE / 2)) - SIZE / 2; for (const b of beds) b.mesh.visible = high < 70 && d < 80; if (more) more.visible = high < 70 && d > -80 }
     camera.getWorldDirection(look); look.y = 0; look.normalize(); const e = camera.matrixWorld.elements; for (const b of beds) b.centre.set(e[12] + look.x * b.R * .47, e[14] + look.z * b.R * .47)
     if (sun?.shadow.map) shared.sunShadow.value = sun.shadow.map.depthTexture || null; if (sun) shared.sunMatrix.value.copy(sun.shadow.matrix); if (light) { shared.level.value.set(...light.level); shared.sunLight.value.set(...light.sun) }
   } }

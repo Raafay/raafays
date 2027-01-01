@@ -69,7 +69,8 @@ export function treeMaterial(shared, name, bands) {
 uniform sampler2D leafTex; uniform highp sampler2DArray stoneTex, stoneRelief; varying vec4 vBits; varying vec2 vLeafUv; varying vec2 vMood; ${DITHER}`], ...FAR_FRAG,
     ['#include <map_fragment>', `if (vMood.y < .999 && dither() >= vMood.y) discard; ${leafSample}
   diffuseColor = leafy; if (leaf > .5) { vec3 flat_ = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))); diffuseColor.a *= smoothstep(.1, .4, abs(dot(flat_, normalize(vViewPosition)))) * smoothstep(.6, 2.6, length(vViewPosition)); } // side on, or right in your face, they melt away
-   if (leaf > .5) diffuseColor.rgb *= mix(vec3(.86, .94, .9), vec3(1.2, 1.06, .82), vMood.x); diffuseColor.rgb *= mix(.3, 1., shade);`],
+   if (leaf > .5) diffuseColor.rgb = vPlace.y > 195. ? dot(diffuseColor.rgb, vec3(.9, 1.5, .6)) * (vMood.x < .6 ? vec3(2.7, 1.25, 1.9) : vec3(1.9, 1.5, 2.9)) : diffuseColor.rgb * mix(vec3(.86, .94, .9), vec3(1.2, 1.06, .82), vMood.x); // blossom, on the islands in the sky
+   diffuseColor.rgb *= mix(.3, 1., shade);`],
     ['#include <normal_fragment_begin>', `float faceDirection = gl_FrontFacing ? 1. : -1.; vec3 normal = normalize(vNormal), nonPerturbedNormal = normal;
   float thin = 1.; if (leaf > .5) { vec2 q = vLeafUv * 46. + vBits.w * 9.; thin = clamp(1. + 2.2 * patchwork(q * .55 + 31.), .15, 2.1); float e = patchwork(q), f = patchwork(q + 17.3); normal = normalize(normal + vec3(e, f, e * -.7 + f * .7) * .8); } // every leaf looks its own way`],
     ['#include <normal_fragment_maps>', `if (leaf < .5) { vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition); vec2 st0 = dFdx(vLeafUv), st1 = dFdy(vLeafUv); vec3 q1p = cross(q1, normal), q0p = cross(normal, q0), T = q1p * st0.x + q0p * st1.x, B = q1p * st0.y + q0p * st1.y; float d = max(dot(T, T), dot(B, B)), s = d == 0. ? 0. : inversesqrt(d); vec2 k = (rough3.xy * 2. - 1.) * 1.3; normal = normalize(T * s * k.x + B * s * k.y + normal); }`],
@@ -149,7 +150,7 @@ export async function makeTrees(L, shared, renderer, base, quality) {
     ['#include <map_fragment>', `float grain = dither(); if (grain >= vFade) discard; float cell = floor((fract(grain * 7.13) < vView.z ? vView.y : vView.x) + .5);
   vec2 inCell = clamp(vFarUv, .008, .992), uvF = (vec2(mod(cell, 8.), floor(cell / 8.)) + inCell) / vec2(8., 4.), gx = dFdx(vFarUv) / vec2(8., 4.), gy = dFdy(vFarUv) / vec2(8., 4.);
   vec4 leafy = textureGrad(farColour, uvF, gx, gy); vec3 way = textureGrad(farFacing, uvF, gx, gy).rgb * 2. - 1.; float leaf = 1., shade = .7; vec2 px = vec2(length(gx * vec2(2048., 1024.)), length(gy * vec2(2048., 1024.))); leafy.a *= 1. + .3 * max(0., log2(max(px.x, px.y)));
-  diffuseColor = vec4(leafy.rgb * leafy.rgb * mix(vec3(.86, .94, .9), vec3(1.2, 1.06, .82), vView.w), leafy.a);`],
+  vec3 own = leafy.rgb * leafy.rgb; diffuseColor = vec4(vPlace.y > 195. ? dot(own, vec3(.9, 1.5, .6)) * (vView.w < .6 ? vec3(2.7, 1.25, 1.9) : vec3(1.9, 1.5, 2.9)) : own * mix(vec3(.86, .94, .9), vec3(1.2, 1.06, .82), vView.w), leafy.a);`],
     ['#include <normal_fragment_begin>', 'float faceDirection = 1.; vec3 normal = normalize((viewMatrix * vec4(vRight * way.x + vec3(0., way.y, 0.) + vTo * way.z, 0.)).xyz), nonPerturbedNormal = normal; float thin = 1.;'], ['#include <normal_fragment_maps>', ''],
     ['#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n  if (leaf > .5) material.specularF90 = .22;'], ['#include <lights_fragment_begin>', LEAF_LIGHT]
   ])

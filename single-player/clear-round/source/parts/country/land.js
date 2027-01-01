@@ -313,10 +313,6 @@ function* steps() {
           if (abs(u) < a && abs(v) < b) { if (a - abs(u) < b - abs(v)) u = u < 0 ? -a - .002 : a + .002; else v = v < 0 ? -b - .002 : b + .002; px = o.x + u * o.s + v * o.c; pz = o.z + u * o.c - v * o.s; again = hit = true }
         }
       }
-      if (!inside(EDGE, px, pz)) { // off the edge of the ride: back to the nearest place on it
-        let best = 1e9, bx = px, bz = pz; for (let i = 0; i < EDGE.length; i++) { const a = EDGE[i], b = EDGE[(i + 1) % EDGE.length], q = near([px, pz], a[0], a[1], b[0], b[1]), d = hypot(q[0] - px, q[1] - pz); if (d < best) { best = d; bx = q[0]; bz = q[1] } }
-        const cx = 300 - bx, cz = -60 - bz, l = hypot(cx, cz); px = bx + cx / l * (r + .4); pz = bz + cz / l * (r + .4); again = hit = true
-      }
       if (!again) break
     }
     if (hit && out) { out.x = px; out.z = pz }

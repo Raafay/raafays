@@ -2,7 +2,7 @@ CLEAR ROUND
 raafays.com/single-player/clear-round
 
 A showjumping game made for raafays.com. The program, the riding, the course designer, the fences, the showground, the saddles and tack,
-the trees, walls, sheep and hills were made for this game. The showground, the riders and the horses are invented.
+the trees, walls, sheep and hills were made for this game. So were the dragon, the wings, the castles, the islands in the sky and everything you hear from a dragon. The showground, the riders and the horses are invented.
 The scoring follows the Accumulator in the 2027 jumping rules of the sport's international federation, which has no part in this game.
 
 THE HORSE

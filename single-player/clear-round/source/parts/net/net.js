@@ -8,7 +8,7 @@ import { pack, unpack } from '../../src/look.js'
 export { CALLS, WAVE, MOST, GAMES, NEIGHS, cleanCode } from './both.js'
 
 export const HOME = 'https://raafays.com/single-player/clear-round/'
-const clock = () => performance.now(), page = globalThis.document, clamp = (v, a, b) => v < a ? a : v > b ? b : v
+const clock = () => performance.now(), page = globalThis.document, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t
 const hex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), v => v.toString(16).padStart(2, '0')).join('')
 const fault = (say, more) => Object.assign(new Error(say), { say, ...more })
 
@@ -134,15 +134,15 @@ export class Room {
   // jumps or changes pace, two or three while it canters on, and not at all while it stands.
   send(s) {
     const now = clock(), q = this.seen; let gone = q.at ? now - q.at : 0; if (gone < 0) gone = 0
-    if (gone > 0 && gone < 300) { const d = s.phase - q.phase, r = (d < -.5 ? d + 1 : d) * 1000 / gone; if (r >= 0 && r < 3.5 && !s.air) this.strides += (r - this.strides) * Math.min(1, gone / 90) } else if (gone) this.strides = 0
-    const jumped = !!q.at && !!s.air !== !!q.air, put = !!q.at && Math.hypot(s.x - q.x, s.z - q.z) > 2 + .016 * Math.min(gone, 1000); q.at = now; q.phase = s.phase; q.air = !!s.air; q.x = s.x; q.z = s.z; if (put) this.placed = true; if (jumped || put) this.owe = true
+    const now_ = s.fly > .3 ? s.beat : s.phase; if (gone > 0 && gone < 300 && !!q.fly === s.fly > .3) { const d = now_ - q.phase, r = (d < -.5 ? d + 1 : d) * 1000 / gone; if (r >= 0 && r < 3.5 && !s.air) this.strides += (r - this.strides) * Math.min(1, gone / 90) } else if (gone) this.strides = 0
+    const jumped = !!q.at && !!s.air !== !!q.air, put = !!q.at && Math.hypot(s.x - q.x, s.z - q.z) > 2 + (s.fly > .3 || q.fly ? .04 : .016) * Math.min(gone, 1000); q.at = now; q.phase = now_; q.air = !!s.air; q.fly = s.fly > .3; q.x = s.x; q.z = s.z; if (put) this.placed = true; if (jumped || put) this.owe = true
     if (!this.up || this.ws.bufferedAmount > (this.owe ? 4000 : 400)) return; const p = this.sent; if (p && !this.owe && (now - p.when < this.every - 6 || !this.wrong(p, s, now - p.when))) return
     this.put(this.buf.buffer.slice(0, packHorse(this.buf, s, now, s.air ? 0 : this.strides, this.placed))); this.sent ||= {}; unpackHorse(this.buf, 0, this.sent); this.sent.when = now; this.owe = this.placed = false
   }
   wrong(p, s, since) { // is what the others are drawing no longer near enough?
-    const v = Math.abs(s.speed), g = carry(p, since / 1000, this.guess), far = this.riders.size > 12 ? .16 : .09; if (since > 480 && (v > .05 || p.speed || p.jump)) return true
-    return Math.hypot(g.x - s.x, g.z - s.z) > far || Math.abs(angle(g.heading - s.heading)) > .045 || Math.abs(p.speed - s.speed) > .35 || Math.abs(p.turn - s.turn) > .3 || Math.abs(p.gait - s.gait) > .2 || Math.abs(p.collect - s.collect) > .25 || (v > .5 && !s.air && Math.abs(angle((g.phase - s.phase) * 6.28319)) > .45)
-      || Math.abs(p.refuse - (s.refuse || 0)) > .12 || Math.abs(p.fall - (s.fall || 0)) > .06 || (p.near == null) !== (s.near == null) || Math.abs(p.yaw - clamp(s.look?.yaw || 0, -2.5, 2.5)) > .3 || !!p.pat !== s.pat > .05 || !!p.wave !== s.wave > .05 || p.lead !== (s.lead > 0 ? 1 : -1)
+    const v = Math.abs(s.speed), g = carry(p, since / 1000, this.guess), far = (this.riders.size > 12 ? .16 : .09) * (p.fly ? 3 : 1); if (!!p.fly !== s.fly > .3 || !!p.trick !== !!s.trick) return true; if (p.fly && (Math.abs(g.y - s.y) > .3 || Math.abs(p.vy - s.vy) > 1.2)) return true; if (since > 480 && (v > .05 || p.speed || p.jump)) return true
+    return Math.hypot(g.x - s.x, g.z - s.z) > far || Math.abs(angle(g.heading - s.heading)) > .045 || Math.abs(p.speed - s.speed) > .35 || Math.abs(p.turn - s.turn) > .3 || Math.abs(p.gait - s.gait) > .2 || Math.abs(p.collect - s.collect) > .25 && !p.fly || (v > .5 && !s.air && Math.abs(angle((g.phase - (p.fly ? s.beat : s.phase)) * 6.28319)) > (p.fly ? .8 : .45))
+      || !p.fly && (Math.abs(p.refuse - (s.refuse || 0)) > .12 || Math.abs(p.fall - (s.fall || 0)) > .06) || (p.near == null) !== (s.near == null) || !p.fly && Math.abs(p.yaw - clamp(s.look?.yaw || 0, -2.5, 2.5)) > .3 || !!p.pat !== s.pat > .05 || !!p.wave !== s.wave > .05 || p.lead !== (s.lead > 0 ? 1 : -1)
   }
   rest() { this.slept = Date.now(); const p = this.sent, q = this.seen; if (!this.up || !p || !(p.speed || p.jump)) return; this.put(this.buf.buffer.slice(0, packHorse(this.buf, { ...p, x: q.x, z: q.z, speed: 0, turn: 0, gait: 0, near: null, air: null, look: { yaw: 0 } }, clock(), 0, false))); this.sent = null } // the page has been put away, so the horse stands still rather than cantering off
 
@@ -151,15 +151,15 @@ export class Room {
   horses(data) { const d = new DataView(data); for (let at = 0; at + 1 < d.byteLength;) { const id = d.getUint8(at++), n = sizeAt(d, at); if (at + n > d.byteLength) return; if (id !== this.me) this.track(id).take(d, at, this.news); at += n } }
   // Another rider's horse right now: the fields MOVE.md lists, ready to give to a Mover. The same object every time. Null until the first news of it.
   // Set room.ground = (x, z) => height once, and every horse stands on it.
-  sample(id, now = clock()) { const t = this.tracks.get(id); if (!t?.list.length) return null; const s = t.now(now); if (this.ground) { s.ground = this.ground; s.y = this.ground(s.x, s.z) } return s }
+  sample(id, now = clock()) { const t = this.tracks.get(id); if (!t?.list.length) return null; const s = t.now(now); if (this.ground) { s.ground = (x, z) => this.ground(x, z, s.y); if (s.fly > .5) s.y = Math.max(s.y, this.ground(s.x, s.z, s.y)); else { const g = this.ground(s.x, s.z, s.y + 1); s.y = s.fly > .02 && s.y - g > .3 ? lerp(g, s.y, Math.min(1, s.fly * 2)) : g } } return s }
 }
 
 /* ---------- one other rider ---------- */
 // Messages come unevenly, so each horse is drawn a little behind the news of it (about 150 thousandths of a second, more on a bad line), on a
 // smooth curve through what is known. If the next news is late it carries on round the same curve, and if none comes at all it slows down and stands.
-const BEHIND = 90, HOLD = 600, STOP = 1600, BLEND = 250, FIELDS = ['speed', 'turn', 'gait', 'collect', 'refuse', 'fall', 'yaw']
+const BEHIND = 90, HOLD = 600, STOP = 1600, BLEND = 250, FIELDS = ['speed', 'turn', 'gait', 'collect', 'refuse', 'fall', 'yaw', 'vy', 'work', 'fly']
 export class Track {
-  constructor() { this.list = []; this.spare = []; this.jumps = []; this.base = null; this.late = 30; this.lag = null; this.off = { x: 0, z: 0, heading: 0 }; this.waved = -1e9; this.a = {}; this.b = {}; this.from = {}; this.s = { x: 0, z: 0, y: 0, heading: 0, speed: 0, turn: 0, gait: 0, phase: 0, lead: 1, collect: 0, near: null, air: null, landed: 99, trail: null, refuse: 0, fall: 0, look: { yaw: 0, pitch: 0 }, idle: 0, pat: 0, wave: 0 }; this.air = { t: 0, dur: 0, rise: 0, tuck: 1, scope: 0 }; this.shown = null }
+  constructor() { this.list = []; this.spare = []; this.jumps = []; this.base = null; this.late = 30; this.lag = null; this.off = { x: 0, z: 0, heading: 0 }; this.waved = -1e9; this.a = {}; this.b = {}; this.from = {}; this.s = { x: 0, z: 0, y: 0, heading: 0, speed: 0, turn: 0, gait: 0, phase: 0, lead: 1, collect: 0, near: null, air: null, landed: 99, trail: null, refuse: 0, fall: 0, look: { yaw: 0, pitch: 0 }, idle: 0, pat: 0, wave: 0, fly: 0, vy: 0, pitch: 0, roll: 0, beat: 0, work: 0, trick: false }; this.air = { t: 0, dur: 0, rise: 0, tuck: 1, scope: 0 }; this.shown = null }
   take(d, at, now) {
     const o = this.spare.pop() || {}, last = this.list.at(-1); unpackHorse(d, at, o); let t = o.t
     if (last) { const step = (o.t - last.t) & 65535, turns = Math.round((now - this.came - step) / 65536); t = last.t + step + Math.max(0, turns) * 65536; if (t === last.t) { this.spare.push(o); return } if (Math.abs(now - t - this.base) > 3000) { this.spare.push(...this.list); this.list.length = this.jumps.length = 0; this.base = null } } // its clock has started again
@@ -168,14 +168,14 @@ export class Track {
     if (o.jump) { const t0 = t - o.airT * 1000; let j = this.jumps.at(-1); if (!j || Math.abs(j.t0 - t0) > 150) { j = { t0, from: 0 }; this.jumps.push(j); if (this.jumps.length > 3) this.jumps.shift() } if (!j.from) Object.assign(j, { t0, end: t0 + o.dur * 1000, dur: o.dur, rise: o.rise, tuck: o.tuck, scope: o.scope, trail: o.trail }) }
   }
   // Where a horse would be so long after a message if nothing more were heard: on round the same curve, and after a while slowing to a stand.
-  after(a, dt, o) { const more = clamp(dt - HOLD, 0, STOP), k = 1 - more / STOP; carry(a, (clamp(dt, 0, HOLD) + more - more * more / STOP / 2) / 1000, o); for (const f of FIELDS) o[f] = a[f]; o.speed *= k; o.turn *= k; o.gait *= k; return o }
+  after(a, dt, o) { const more = clamp(dt - HOLD, 0, STOP), k = 1 - more / STOP; carry(a, (clamp(dt, 0, HOLD) + more - more * more / STOP / 2) / 1000, o); for (const f of FIELDS) o[f] = a[f]; o.trick = a.trick; o.speed *= k; o.turn *= k; o.gait *= k; o.vy *= k; return o }
   // Where the horse was at time T by its own clock.
   read(T, o) {
-    const l = this.list; let i = l.length - 1; while (i > 0 && l[i].t > T) i--; const a = l[i], b = l[i + 1], dt = T - a.t; o.lead = a.lead; o.y = a.y; o.pat = a.pat; o.wave = a.wave; o.near = a.near == null || dt > HOLD ? null : Math.max(0, a.near - dt / 1000)
-    if (!b) return this.after(a, dt, o); const w = Math.min(b.t - a.t, BLEND), t0 = b.t - w, c = this.after(a, t0 - a.t, this.from); if (T <= t0 || b.moved || Math.hypot(b.x - c.x, b.z - c.z) > 1.5 + .016 * w) return this.after(a, dt, o) // it was put somewhere else, or has been out of touch
+    const l = this.list; let i = l.length - 1; while (i > 0 && l[i].t > T) i--; const a = l[i], b = l[i + 1], dt = T - a.t; o.lead = a.lead; o.y = a.y; o.trick = a.trick; o.pat = a.pat; o.wave = a.wave; o.near = a.near == null || dt > HOLD ? null : Math.max(0, a.near - dt / 1000)
+    if (!b) return this.after(a, dt, o); const w = Math.min(b.t - a.t, BLEND), t0 = b.t - w, c = this.after(a, t0 - a.t, this.from); if (T <= t0 || b.moved || Math.hypot(b.x - c.x, b.z - c.z) > 1.5 + (b.fly ? .04 : .016) * w) return this.after(a, dt, o) // it was put somewhere else, or has been out of touch
     const u = (T - t0) / w, s = w / 1000, u2 = u * u, u3 = u2 * u, p = 2 * u3 - 3 * u2 + 1, q = (u3 - 2 * u2 + u) * s, r = 1 - p, v = (u3 - u2) * s, h = c.heading + angle(b.heading - c.heading)
     o.x = p * c.x + q * c.speed * Math.sin(c.heading) + r * b.x + v * b.speed * Math.sin(b.heading); o.z = p * c.z + q * c.speed * Math.cos(c.heading) + r * b.z + v * b.speed * Math.cos(b.heading); o.heading = p * c.heading + q * c.turn + r * h + v * b.turn; for (const f of FIELDS) o[f] = c[f] + (b[f] - c[f]) * u
-    const want = (a.rate + b.rate) / 2 * s, gone = b.phase - c.phase; o.phase = c.phase + (gone + Math.round(want - gone)) * u; o.y = a.y + (b.y - a.y) * u; if (u > .5) o.lead = b.lead; return o
+    const want = (a.rate + b.rate) / 2 * s, gone = b.phase - c.phase; o.phase = c.phase + (gone + Math.round(want - gone)) * u; o.y = a.fly || b.fly ? p * c.y + q * (a.fly ? c.vy : 0) + r * b.y + v * (b.fly ? b.vy : 0) : a.y + (b.y - a.y) * u; if (u > .5) o.lead = b.lead; return o
   }
   now(now) {
     const s = this.s, off = this.off, was = this.was || now, dt = clamp(now - was, 0, 1000), want = this.base + BEHIND + this.late; this.was = now
@@ -184,7 +184,8 @@ export class Track {
       const n = this.read(this.T, this.b); off.x = v.x - n.x; off.z = v.z - n.z; off.heading = angle(v.heading - n.heading); if (Math.hypot(off.x, off.z) > 7) off.x = off.z = off.heading = 0
     }
     this.fresh = false; this.read(T, o); const k = Math.exp(-dt / (90 + 45 * Math.min(6, Math.hypot(off.x, off.z)))); off.x *= k; off.z *= k; off.heading *= k; s.x = o.x + off.x; s.z = o.z + off.z; s.heading = angle(o.heading + off.heading); this.T = T; this.shown ||= {}; this.shown.x = s.x; this.shown.z = s.z; this.shown.heading = s.heading
-    s.y = o.y; s.speed = o.speed; s.turn = o.turn; s.gait = clamp(o.gait, 0, 4); s.phase = o.phase - Math.floor(o.phase); s.lead = o.lead; s.collect = o.collect; s.refuse = clamp(o.refuse, 0, 1); s.fall = clamp(o.fall, 0, 1); s.look.yaw = o.yaw; s.idle = Math.abs(o.speed) < .05 && Math.abs(o.turn) < .05 ? s.idle + dt / 1000 : 0
+    s.y = o.y; s.speed = o.speed; s.trick = o.trick; s.vy = o.vy; s.fly += clamp(o.fly - s.fly, -dt / 200, dt / 260); s.work += (o.work - s.work) * Math.min(1, dt / 120); { const e = o.phase - s.beat; if (s.fly > .02) s.beat = ((s.beat + e - Math.round(e)) % 1 + 1) % 1 }
+    { const k = 1 - Math.exp(-dt / 180), up = s.fly > .3; s.pitch += ((up ? clamp(Math.atan2(s.vy, Math.max(7, s.speed)), -.75, .62) : 0) - s.pitch) * k; s.roll += ((up ? clamp(-o.turn * s.speed * .042, -.72, .72) : 0) - s.roll) * k } s.turn = o.turn; s.gait = clamp(o.gait, 0, 4); s.phase = o.phase - Math.floor(o.phase); s.lead = o.lead; s.collect = o.collect; s.refuse = clamp(o.refuse, 0, 1); s.fall = clamp(o.fall, 0, 1); s.look.yaw = o.yaw; s.idle = Math.abs(o.speed) < .05 && Math.abs(o.turn) < .05 ? s.idle + dt / 1000 : 0
     s.pat += clamp(o.pat - s.pat, -dt / 250, dt / 250); const up = now - this.waved < 1700 || o.wave ? 1 : 0; s.wave += clamp(up - s.wave, -dt / 250, dt / 250); this.leap(T, s, o); return s
   }
   // A jump goes by its own clock from take-off to landing, so it is always one clean arc, whatever the messages are doing.

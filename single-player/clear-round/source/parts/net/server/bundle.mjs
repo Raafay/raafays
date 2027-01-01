@@ -91,7 +91,7 @@ function readLog(text) {
 }
 
 // parts/net/both.js
-var VERSION = 3;
+var VERSION = 4;
 var OLDEST = 2;
 var LETTERS = "CDFGHJKMNPQRTWXY34679";
 var CODE = /^[CDFGHJKMNPQRTWXY34679]{5}$/;
@@ -184,6 +184,8 @@ var AIR = 2;
 var PAT = 4;
 var WAVED = 8;
 var MOVED = 16;
+var WINGS = 32;
+var TRICK = 64;
 var NONE = 255;
 var TURN = Math.PI * 2;
 var TRAIL = [null, "fore", "hind"];
@@ -193,10 +195,12 @@ function unpackHorse(d, at, o) {
   o.pat = f & PAT ? 1 : 0;
   o.wave = f & WAVED ? 1 : 0;
   o.moved = !!(f & MOVED);
+  o.fly = f & WINGS ? 1 : 0;
+  o.trick = !!(f & TRICK);
   o.t = d.getUint16(at + 1, true);
   o.x = d.getInt32(at + 3, true) / 1e3;
   o.z = d.getInt32(at + 7, true) / 1e3;
-  o.y = d.getInt16(at + 11, true) / 100;
+  o.y = d.getInt16(at + 11, true) / (o.fly ? 50 : 100);
   o.heading = d.getUint16(at + 13, true) / 65536 * TURN;
   o.speed = d.getInt16(at + 15, true) / 1e3;
   o.turn = d.getInt16(at + 17, true) / 4e3;
@@ -209,6 +213,12 @@ function unpackHorse(d, at, o) {
   const n = d.getUint8(at + 25);
   o.near = n === NONE ? null : n / 500;
   o.yaw = d.getInt8(at + 26) / 50;
+  o.vy = o.work = 0;
+  if (o.fly) {
+    o.vy = o.collect * 25;
+    o.work = o.yaw;
+    o.collect = o.yaw = 0;
+  }
   o.jump = !!(f & AIR);
   if (!o.jump) return at + SIZE;
   o.airT = d.getUint16(at + 27, true) / 1e3;
@@ -220,11 +230,11 @@ function unpackHorse(d, at, o) {
   return at + JUMPING;
 }
 var sizeAt = (d, at) => d.getUint8(at) & AIR ? JUMPING : SIZE;
-var EDGE = 800 * 1e3;
+var EDGE = 2300 * 1e3;
 function sound(d) {
-  if (!d.byteLength || d.getUint8(0) > 31 || d.byteLength !== sizeAt(d, 0)) return false;
+  if (!d.byteLength || d.getUint8(0) > 127 || d.byteLength !== sizeAt(d, 0)) return false;
   const v = d.getInt16(15, true);
-  if (Math.abs(d.getInt32(3, true)) > EDGE || Math.abs(d.getInt32(7, true)) > EDGE || v > 16e3 || v < -4e3 || Math.abs(d.getInt16(17, true)) > 2e4) return false;
+  if (Math.abs(d.getInt32(3, true)) > EDGE || Math.abs(d.getInt32(7, true)) > EDGE || v > (d.getUint8(0) & WINGS ? 32500 : 16e3) || v < -4e3 || (d.getUint8(0) & (WINGS | AIR)) === (WINGS | AIR) || Math.abs(d.getInt16(17, true)) > 2e4) return false;
   return d.byteLength === SIZE || d.getUint16(29, true) >= 150 && d.getUint16(29, true) <= 2500 && d.getUint16(27, true) <= 2500 && d.getUint8(34) < 3;
 }
 var still = (w) => w[15] === 0 && w[16] === 0;
@@ -237,6 +247,7 @@ function carry(a, dt, o) {
     o.x = a.x + v / w * (Math.cos(h) - Math.cos(k));
     o.z = a.z + v / w * (Math.sin(k) - Math.sin(h));
   }
+  o.y = a.y + (a.fly ? a.vy * dt : 0);
   o.heading = k;
   o.phase = a.phase + a.rate * dt;
   return o;
@@ -617,6 +628,23 @@ var JACKETS = [paint("navy", "Navy", "#1a2440"), paint("black", "Black", "#16151
 var HATS = [paint("black", "Black", "#151416"), paint("navy", "Navy", "#17203a"), paint("brown", "Brown", "#3a2419"), paint("grey", "Grey", "#4b4e53"), paint("pink", "Pink", "#c85a86"), paint("white", "White", "#e4e1da")];
 var BREECHES = [paint("white", "White", "#ece8df"), paint("fawn", "Fawn", "#cdb892")];
 var SKINS = [paint("1", "Skin 1", "#f1cdb4"), paint("2", "Skin 2", "#dca985"), paint("3", "Skin 3", "#b97f58"), paint("4", "Skin 4", "#8b5a3a"), paint("5", "Skin 5", "#5a3724")];
+var ride = (id, sort, name, hex2, look2 = null, more = {}) => ({ id, sort, name, hex: hex2, look: look2, ...more });
+var RIDES = [
+  ride("own", "own", "My horse", null),
+  ride("unicorn", "unicorn", "Pearl", "#f6eef4", { kind: "unicorn", coat: "pearl", hair: "rainbow", horn: "gold", mane: "long", build: "arab", bonnet: "none" }),
+  ride("unicorn-pink", "unicorn", "Pink", "#f2a8c6", { kind: "unicorn", coat: "pink", hair: "white", horn: "crystal", mane: "long", build: "arab", bonnet: "none" }),
+  ride("unicorn-sky", "unicorn", "Sky blue", "#a9d3ee", { kind: "unicorn", coat: "sky", hair: "rainbow", horn: "pearl", mane: "long", build: "arab", bonnet: "none" }),
+  ride("pegasus", "pegasus", "White", "#ffffff", { kind: "horse", coat: "white", hair: "white", mane: "long", face: "none", bonnet: "none" }, { wings: { top: "#fbf6ee", tip: "#ffffff", small: "#f4ead8", edge: "#ffffff" } }),
+  ride("pegasus-gold", "pegasus", "Gold", "#dcae62", { kind: "horse", coat: "palomino", hair: "flaxen", mane: "long", face: "blaze", bonnet: "none" }, { wings: { top: "#f3dfb4", tip: "#fff6e2", small: "#d9a95c", edge: "#f7e3b8" } }),
+  ride("pegasus-black", "pegasus", "Black", "#2a2a33", { kind: "horse", coat: "black", hair: "own", mane: "long", face: "star", bonnet: "none" }, { wings: { top: "#2b2d3a", tip: "#8f9bb8", small: "#1b1c26", edge: "#525c78" } }),
+  ride("alicorn", "alicorn", "Lilac", "#c3aee6", { kind: "unicorn", coat: "lilac", hair: "pink", horn: "gold", mane: "long", bonnet: "none" }, { wings: { top: "#cbb6f2", tip: "#ff9fd0", small: "#b79be8", edge: "#f4d9ff" } }),
+  ride("alicorn-night", "alicorn", "Midnight", "#2b2f6b", { kind: "unicorn", coat: "midnight", hair: "blue", horn: "crystal", mane: "long", bonnet: "none" }, { wings: { top: "#23265e", tip: "#8a6bff", small: "#1b1d47", edge: "#5b62d8", stars: 1.6 } }),
+  ride("alicorn-mint", "alicorn", "Mint", "#a8dfc6", { kind: "unicorn", coat: "mint", hair: "white", horn: "rose", mane: "long", bonnet: "none" }, { wings: { top: "#b9ecd4", tip: "#ffffff", small: "#8fd6b6", edge: "#e9fff5" } }),
+  ride("dragon-fire", "dragon", "Fire", "#c0341f", null, { dragon: "fire" }),
+  ride("dragon-ice", "dragon", "Ice", "#6fb4e2", null, { dragon: "ice" }),
+  ride("dragon-forest", "dragon", "Forest", "#57a341", null, { dragon: "forest" }),
+  ride("dragon-night", "dragon", "Night", "#4a3a94", null, { dragon: "night" })
+];
 var none = { id: "none", name: "None", hex: null };
 var PARTS = [
   ["kind", KINDS],
@@ -637,10 +665,11 @@ var PARTS = [
   ["jacket", JACKETS],
   ["hat", HATS],
   ["breeches", BREECHES],
-  ["skin", SKINS]
+  ["skin", SKINS],
+  ["ride", RIDES]
 ];
 var LIST = Object.fromEntries(PARTS);
-var FIRST = { kind: "horse", build: "sport", coat: "bay", face: "blaze", socks: "0011", mane: "natural", hair: "own", horn: "pearl", saddle: "jump", leather: "havana", bridle: "havana", cloth: "white", trim: "navy", bonnet: "navy", boots: "black", jacket: "navy", hat: "navy", breeches: "white", skin: "2" };
+var FIRST = { kind: "horse", build: "sport", coat: "bay", face: "blaze", socks: "0011", mane: "natural", hair: "own", horn: "pearl", saddle: "jump", leather: "havana", bridle: "havana", cloth: "white", trim: "navy", bonnet: "navy", boots: "black", jacket: "navy", hat: "navy", breeches: "white", skin: "2", ride: "own" };
 var get = (part, id) => LIST[part].find((o) => o.id === id) || LIST[part][0];
 function tidy(look2) {
   const o = {};
@@ -1315,7 +1344,7 @@ async function parsFor(env, seed, rounds) {
   return (n) => known.get(seed + ":" + n);
 }
 async function finish(env, me, b) {
-  const all = String(b.ticket || ""), cut = all.lastIndexOf("."), text = all.slice(0, cut), [ride, week, began] = text.split("."), seed = +week, now = Date.now();
+  const all = String(b.ticket || ""), cut = all.lastIndexOf("."), text = all.slice(0, cut), [ride2, week, began] = text.split("."), seed = +week, now = Date.now();
   if (!same(await sign(env, `ride|${me}|${text}`), all.slice(cut + 1))) throw no();
   if (now - began > TICKET) throw new Say("That ride was too long ago to go on the ranking.", 403);
   const log = readLog(b.log), ends2 = log ? log.filter((e) => e[0] === "e").length : 0, rounds = ends2 + 1, took = log ? log.reduce((n, e) => n + e[1], 0) : 0;
@@ -1330,10 +1359,10 @@ async function finish(env, me, b) {
       // one more on the board if this horse is new to it, and then its best
       env.DB.prepare("INSERT INTO boards (board, n) SELECT ?1, 1 WHERE NOT EXISTS (SELECT 1 FROM scores WHERE board = ?1 AND horse = ?2) ON CONFLICT (board) DO UPDATE SET n = n + 1").bind(board, h.id),
       env.DB.prepare(`INSERT INTO scores (board, horse, points, ms, fence, at, ride, log) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) ON CONFLICT (board, horse) DO UPDATE SET points = excluded.points, ms = excluded.ms, fence = excluded.fence, at = excluded.at, ride = excluded.ride, log = excluded.log
-        WHERE excluded.points > scores.points OR (excluded.points = scores.points AND excluded.ms < scores.ms)`).bind(board, h.id, points, ms, fence, now, ride, star + write(j.card.log))
+        WHERE excluded.points > scores.points OR (excluded.points = scores.points AND excluded.ms < scores.ms)`).bind(board, h.id, points, ms, fence, now, ride2, star + write(j.card.log))
     ];
     try {
-      await env.DB.batch([env.DB.prepare("INSERT INTO used (ticket, at) VALUES (?1, ?2)").bind(ride, now), ...onto(0), ...onto(seed), ...look2 !== h.look ? [env.DB.prepare("UPDATE horses SET look = ?1 WHERE id = ?2").bind(look2, h.id)] : []]);
+      await env.DB.batch([env.DB.prepare("INSERT INTO used (ticket, at) VALUES (?1, ?2)").bind(ride2, now), ...onto(0), ...onto(seed), ...look2 !== h.look ? [env.DB.prepare("UPDATE horses SET look = ?1 WHERE id = ?2").bind(look2, h.id)] : []]);
     } catch (e) {
       if (!/UNIQUE|constraint/i.test(e.message)) throw e;
     }
@@ -1348,7 +1377,7 @@ async function finish(env, me, b) {
     ]);
   }
   const s = await standing(env, 0, h.id), w = await standing(env, seed, h.id);
-  return { points, ms, fence, place: s.me?.place ?? null, of: s.of, best: s.me?.points ?? 0, better: s.me?.ride === ride, rows: s.rows, week: { seed, place: w.me?.place ?? null, of: w.of, best: w.me?.points ?? 0, better: w.me?.ride === ride, rows: w.rows } };
+  return { points, ms, fence, place: s.me?.place ?? null, of: s.of, best: s.me?.points ?? 0, better: s.me?.ride === ride2, rows: s.rows, week: { seed, place: w.me?.place ?? null, of: w.of, best: w.me?.points ?? 0, better: w.me?.ride === ride2, rows: w.rows } };
 }
 async function standing(env, board, horse) {
   const from = "FROM scores s JOIN horses h ON h.id = s.horse WHERE s.board = ?1", cols = "s.horse, h.name, h.look, s.points, s.ms, s.fence, s.at, s.ride", q = (sql, ...a) => env.DB.prepare(sql).bind(board, ...a), key = (r) => [-r.points, r.ms, r.at, r.horse];

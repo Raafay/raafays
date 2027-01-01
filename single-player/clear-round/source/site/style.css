@@ -65,6 +65,31 @@ button[disabled]{opacity:.45}
 :is([data-kind=hack],[data-kind=gather]) :is(#tally,#plan,#clock),[data-kind=gather] #look{display:none}
 #corner{position:absolute;top:calc(12px + var(--t));right:calc(14px + var(--r));display:grid;justify-items:end;gap:9px}
 #corner .row{display:flex;gap:8px}
+/* Calling something to ride, and flying: big enough for small fingers */
+.big{position:absolute;bottom:calc(20px + var(--b));width:84px;height:84px;border-radius:50%;display:grid;place-items:center;align-content:center;gap:0;background:rgba(14,20,15,.5);color:#fff;border:2px solid rgba(255,255,255,.55);pointer-events:auto;touch-action:manipulation;box-shadow:0 4px 18px rgba(0,0,0,.28)}
+.big b{font-size:.86rem;line-height:1.1;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.big:active{transform:scale(.94)}
+#call{left:calc(16px + var(--l))}
+#call .face{width:52px;height:44px;margin-top:-5px}
+#call[aria-expanded=true]{background:#fff;color:var(--ink);border-color:#fff}
+#call[aria-expanded=true] b{text-shadow:none}
+#fly{right:calc(16px + var(--r));background:rgba(47,125,255,.82);border-color:rgba(255,255,255,.8)}
+#fly svg{width:44px;height:44px;margin-top:-4px}
+#fly.land{background:rgba(14,20,15,.5)}
+#fly.on{background:var(--green)}
+.face{display:block;background-size:400% 400%;background-repeat:no-repeat}
+#callers{position:absolute;left:calc(12px + var(--l));bottom:calc(116px + var(--b));width:min(440px,calc(100vw - 24px - var(--l) - var(--r)));padding:12px;border-radius:22px;background:var(--paper);color:var(--ink);box-shadow:0 8px 34px rgba(0,0,0,.32);pointer-events:auto;display:grid;gap:10px;animation:callers .2s ease-out}
+@keyframes callers{from{opacity:0;transform:translateY(10px)}}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.tile{display:grid;justify-items:center;padding:6px 0 8px;border-radius:15px;background:var(--shade);font-size:.8rem;min-width:0}
+.tile .face{width:100%;aspect-ratio:1.1}
+.tile b{font-weight:600;white-space:nowrap}
+.tile[aria-pressed=true]{outline:3px solid var(--green);outline-offset:-1px;background:#fff}
+.hues{display:flex;gap:14px;justify-content:center;padding:3px 0}
+.hue{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.hue[aria-pressed=true]{outline:3px solid var(--green);outline-offset:3px}
+.far{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.far .chip{min-height:44px;padding:0 13px;font-size:.9rem}
 .round{width:46px;height:46px;border-radius:50%;background:rgba(14,20,15,.42);color:#fff;display:grid;place-items:center;pointer-events:auto}
 .round svg{width:23px;height:23px}
 #plan{width:132px;display:block}
@@ -86,7 +111,7 @@ button[disabled]{opacity:.45}
 #said.on{opacity:1;transform:none}
 #said small{display:block;font:600 1.04rem/1.35 "Libre Franklin",Arial,sans-serif;letter-spacing:0;margin-top:4px}
 #said.bad{color:#ffd3d0}
-#tip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(15% + var(--b));width:max-content;max-width:min(86vw,340px);padding:11px 17px;border-radius:14px;background:rgba(12,18,13,.66);text-align:center;text-shadow:none;font-size:1.05rem;opacity:0;transition:opacity .25s}
+#tip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(15%,122px) + var(--b));width:max-content;max-width:min(86vw,340px);padding:11px 17px;border-radius:14px;background:rgba(12,18,13,.66);text-align:center;text-shadow:none;font-size:1.05rem;opacity:0;transition:opacity .25s}
 #tip.on{opacity:1}
 #gait{position:absolute;left:0;right:0;bottom:calc(7% + var(--b));text-align:center;font-size:1.12rem;opacity:0;transition:opacity .3s}
 #gait.on{opacity:1}
@@ -233,6 +258,8 @@ dialog::backdrop{background:rgba(8,14,10,.55)}
 .riders li{display:flex;gap:10px;min-height:44px;align-items:center;border-bottom:1px solid var(--shade);font-weight:600}
 .riders li span{color:var(--soft);font-weight:500;font-size:.93rem}
 
+@media (max-width:370px){.tile{font-size:.7rem}}
+@media (max-height:480px){.big{width:70px;height:70px;bottom:calc(10px + var(--b))}#call .face{width:42px;height:36px}#fly svg{width:34px;height:34px}#callers{left:calc(96px + var(--l));bottom:calc(10px + var(--b));width:min(480px,calc(100vw - 200px - var(--l) - var(--r)));max-height:calc(100vh - 20px);overflow-y:auto}.tile .face{aspect-ratio:1.5}}
 @media (max-width:350px){.choice button{padding:0 7px;font-size:.86rem}}
 @media (min-width:760px){
   .sheet{padding-left:calc(50vw - 260px);padding-right:calc(50vw - 260px)}
@@ -257,4 +284,4 @@ dialog::backdrop{background:rgba(8,14,10,.55)}
   #said small{font-size:.95rem;margin-top:1px}
   #over #total b{font-size:3rem}
 }
-@media (prefers-reduced-motion:reduce){.sheet,#points.up,#count.on.beat,#game.pop{animation:none}}
+@media (prefers-reduced-motion:reduce){.sheet,#callers,#points.up,#count.on.beat,#game.pop{animation:none}}

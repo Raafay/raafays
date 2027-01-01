@@ -26,7 +26,7 @@ export function games(g, club) { // g: what main.js shares. club: { room, others
   async function lineUp() {
     const r = club.room, n = set = r.game.n, tag = r.game.kind === 'tag', me = r.part; wait = 0; beep = 0; neighed = -1; S.ride = {}; for (const d of document.querySelectorAll('dialog[open]')) d.close(); g.go('ride')
     await ui.dip(() => {
-      if (club.room !== r || !r.playing || r.game.n !== n) return; ground(tag ? 'ring' : 'show'); horse.free = true; horse.pilot = null; horse.targets = []; horse.put(spot(), 0); eye.set(g.view()); eye.ahead(); eye.fresh = true; const late = performance.now() > r.game.at
+      if (club.room !== r || !r.playing || r.game.n !== n) return; g.ownHorse(); ground(tag ? 'ring' : 'show'); horse.free = true; horse.pilot = null; horse.targets = []; horse.put(spot(), 0); eye.set(g.view()); eye.ahead(); eye.fresh = true; const late = performance.now() > r.game.at
       if (tag) me.on ? say('You\'re it', 'Catch somebody and it\'s their turn', { ms: 2600 }) : say('Get away!', chaser(), { ms: 2600 }); else if (!me.on) say('Hide!', 'Behind a tent, or a lorry', { ms: 2600 }); else if (late) say('Help to look', '', { ms: 2600 }); if (tag && !me.on) sound.horse('snort')
     })
   }
@@ -49,7 +49,7 @@ export function games(g, club) { // g: what main.js shares. club: { room, others
     const r = club.room, game = r.game, rows = game?.rows, was = set, n = game?.n; stop(); if (!was) return club.draw(); S.ride = {}; ui.hush()
     if (rows) sound.react('cheer', 1); if (rows?.find(x => x.me)?.place === 1) sound.point(10); if (!rows) toast(game?.why === 'few' ? 'There\'s nobody left to play with' : 'The game has been stopped', 2600)
     ui.dip(() => { // everybody is back together by the gate, so nobody has to go and look for anybody
-      if (club.room !== r || r.playing || r.game?.n !== n) return; ground('all'); horse.pilot = null; horse.put(club.line(), 0); eye.ahead(); eye.fresh = true; if (rows) result(game.kind, rows); club.draw()
+      if (club.room !== r || r.playing || r.game?.n !== n) return; ground('all'); g.ownHorse(); horse.pilot = null; horse.put(club.line(), 0); eye.ahead(); eye.fresh = true; if (rows) result(game.kind, rows); club.draw()
     })
   }
   function result(kind, rows) {

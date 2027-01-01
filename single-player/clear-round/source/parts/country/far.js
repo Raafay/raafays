@@ -2,28 +2,26 @@
 import { BufferAttribute, BufferGeometry, CanvasTexture, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshStandardMaterial, NoColorSpace } from 'three'
 import { BARNS, SIZE, VILLAGE, X0, Z0, ease, noise } from './land.js'
 
-export function makeHills(L) {
-  // rings of ground from the edge of the square outwards, 660 m to 9 km
-  const cx = X0 + SIZE / 2, cz = Z0 + SIZE / 2, half = SIZE / 2, ROUND = 168, away = [], rings = [0, 18, 60, 130, 230, 360, 520, 720, 960, 1250, 1600, 2000, 2500, 3100, 3900, 4900, 6200, 8200], pos = [], col = [], idx = [], fold = (x, z, s) => 1 - Math.abs(noise(x / s, z / s))
+export function makeHills(L, { x: cx, z: cz, half }) {
+  // rings of ground from the edge of the big square outwards, 2 to 10 km
+  const X0 = cx - half, Z0 = cz - half, SIZE = half * 2, ROUND = 168, rings = [0, 18, 60, 130, 230, 360, 520, 720, 960, 1250, 1600, 2000, 2500, 3100, 3900, 4900, 6200, 8200], pos = [], col = [], idx = [], fold = (x, z, s) => 1 - Math.abs(noise(x / s, z / s))
   for (let r = 0; r < rings.length; r++) for (let i = 0; i <= ROUND; i++) {
     // start on the square itself, then turn into circles
     const a = i / ROUND * Math.PI * 2, dx = Math.sin(a), dz = Math.cos(a), sq = half / Math.max(Math.abs(dx), Math.abs(dz)), out = sq + rings[r], x = cx + dx * out, z = cz + dz * out, ex = Math.min(X0 + SIZE - 3, Math.max(X0 + 3, x)), ez = Math.min(Z0 + SIZE - 3, Math.max(Z0 + 3, z)), edge = L.plain(ex, ez), d = rings[r]
     // the dale runs east and west: fells to the north and south, lower ground along the river
-    const up = Math.abs(z + 60) / 1000, fell = (120 + 210 * noise(x / 2100 + 4, z / 1700 + 1) + 150 * fold(x + 900, z, 1500)) * ease(.7, 2.6, up + .25 * noise(x / 900, z / 900)) + 90 * ease(.6, 1.5, up) + 34 * noise(x / 420, z / 380) * ease(200, 900, d), flat = 14 + 60 * ease(900, 4200, Math.abs(x - 300)) * (.5 + .5 * noise(x / 1300, z / 1300))
+    const up = Math.abs(z + 60) / 1500, fell = (120 + 210 * noise(x / 2100 + 4, z / 1700 + 1) + 150 * fold(x + 900, z, 1500)) * ease(.7, 2.6, up + .25 * noise(x / 900, z / 900)) + 90 * ease(.6, 1.5, up) + 34 * noise(x / 420, z / 380) * ease(200, 900, d), flat = 14 + 60 * ease(900, 4200, Math.abs(x - 300)) * (.5 + .5 * noise(x / 1300, z / 1300))
     let h = Math.max(flat, fell); h = Math.round(h / 26) * 26 * .35 + h * .65 // limestone steps
-    const y = edge + (h - edge) * ease(0, 620, d) - (r === 0 ? .4 : 0); pos.push(x, y, z); away.push(1)
+    const y = edge + (h - edge) * ease(0, 620, d) - (r === 0 ? .4 : 0); pos.push(x, y, z)
     // green fields low down, rough grass, then moor
     const high = ease(110, 230, y + 40 * noise(x / 300, z / 300)), n = noise(x / 130, z / 110), f = .82 + .3 * noise(Math.floor(x / 150) * 3.3, Math.floor(z / 120) * 7.1), g = [.098 * f * 1.05, .135 * f, .034 * f], m = [.095 + .02 * n, .080 + .01 * n, .052]; for (let k = 0; k < 3; k++) col.push(g[k] + (m[k] - g[k]) * high)
     if (r && i) { const b = r * (ROUND + 1) + i, q = b - ROUND - 1; idx.push(q - 1, b - 1, b, q - 1, b, q) }
   }
   const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('color', new BufferAttribute(new Float32Array(col), 3)); g.setIndex(idx); g.computeVertexNormals()
-  // Fells beyond 1.5 km are folded in to stand at most 1.8 km from the middle, so the camera needn't see further than 2.6 km. They are shrunk to match
-  // and `away` says how much further off they really are, for the haze and for the pattern of the fields
-  { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) - cx, z = p.getZ(i) - cz, d = Math.hypot(x, z); if (d < 1500) continue; const k = (1500 + (d - 1500) * .039) / d; away[i] = 1 / k; p.setXYZ(i, cx + x * k, 10 + (p.getY(i) - 10) * k, cz + z * k) } g.setAttribute('away', new BufferAttribute(new Float32Array(away), 1)) }
+  // Whatever is more than 2.6 km from you is folded in to fit, so that the camera needn't see for ever. It keeps its size and its haze
   const m = new MeshStandardMaterial({ vertexColors: true, roughness: 1 })
   // field walls, woods and barns are drawn into the colour, by where on the ground each point is
   m.onBeforeCompile = s => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float away; varying vec3 vPlace;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvPlace = vec3(${cx.toFixed(1)}, 10., ${cz.toFixed(1)}) + (position - vec3(${cx.toFixed(1)}, 10., ${cz.toFixed(1)})) * away;`).replace('#include <fog_vertex>', '#include <fog_vertex>\n#ifdef USE_FOG\nvAir *= away;\n#endif')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nfloat away; varying vec3 vPlace;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvPlace = position; { vec3 to = position - cameraPosition; float d = length(to.xz); away = d > 2600. ? d / (2600. + (d - 2600.) * .2) : 1.; transformed = cameraPosition + to / away; }`).replace('#include <fog_vertex>', '#include <fog_vertex>\n#ifdef USE_FOG\nvAir *= away;\n#endif')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vPlace;
 float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float bump(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }`)
