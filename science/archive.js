@@ -1,7 +1,7 @@
 const archive = {
  "from": "2026-09-01",
- "until": "2026-12-30",
- "updated": "2026-12-31",
+ "until": "2026-12-31",
+ "updated": "2027-01-01",
  "items": [
   {
    "d": "2026-09-01",
@@ -344,7 +344,7 @@ const archive = {
    "next": "Knowing where these equations can fail helps researchers build better models of turbulence, the messy part of weather, flight and blood flow.",
    "you": "Tomorrow’s forecast stays the same. In the long run, better forecasts and planes that burn less fuel.",
    "when": "far",
-   "l": "This proof relies on an outside push. In November two mathematicians claimed the same without one, but key number checks had not been released when last reported. No prize has been awarded.",
+   "l": "It relies on an outside push. An October study found the computer-checked version doesn’t fully match the written proof. In November two mathematicians claimed the same with no push, but that is unconfirmed. No prize has been awarded.",
    "u": "https://openai.com/index/navier-stokes-solution/",
    "e": "Research news",
    "r": 5,
@@ -367,13 +367,17 @@ const archive = {
     [
      "Paper noting the later claim",
      "https://arxiv.org/pdf/2612.04720"
+    ],
+    [
+     "Study of the mismatch",
+     "https://arxiv.org/pdf/2610.08144"
     ]
    ],
    "p": 5,
    "m": 3,
    "rank": 4,
    "note": "A question about fluid flow that goes back almost a century now has a worked example that a computer can check. It relies on an outside push, which matters for what it proves.",
-   "watch": "2026-12-26"
+   "watch": "2027-01-01"
   },
   {
    "d": "2026-09-08",
@@ -3441,7 +3445,7 @@ const archive = {
    "next": "Hundreds of results that began with “if Riemann is right” can stand on their own, once experts have fully digested the proof.",
    "you": "Your bank details are as safe as before. The bigger news is that AI can now settle questions that beat people for 160 years.",
    "when": "know",
-   "l": "A computer has checked the formal proof. On 23 December the Clay Mathematics Institute stressed that mathematicians still need to understand the argument and reach broad agreement. It announced no prize decision.",
+   "l": "A computer has checked the proof, but people are still working through it. By 18 December, one organised human review had fully approved 3 of its 803 parts. The Clay Mathematics Institute wants broad agreement first. No prize has been awarded.",
    "u": "https://alpo.ge/remark.pdf",
    "e": "Formal proof",
    "r": 5,
@@ -3467,6 +3471,10 @@ const archive = {
     [
      "Clay update, 23 December",
      "https://www.claymath.org/news/millennium-prize-problems-update-2/"
+    ],
+    [
+     "The human review",
+     "https://arxiv.org/abs/2612.08225"
     ]
    ],
    "fig": [
@@ -3480,7 +3488,7 @@ const archive = {
    "m": 3,
    "rank": 1,
    "note": "How far can the number of primes up to a given number stray from the expected count? Riemann’s 1859 hypothesis puts a tight limit on that error. Generations of mathematicians have had to assume it to prove other results.",
-   "watch": "2026-12-26"
+   "watch": "2027-01-01"
   },
   {
    "d": "2026-11-21",
@@ -6882,6 +6890,119 @@ const archive = {
     [
      "Summary on PubMed",
      "https://pubmed.ncbi.nlm.nih.gov/43257834"
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-31",
+   "s": "Medicine",
+   "t": "A phone camera can flag high blood pressure from a fingertip, but it misses many cases",
+   "b": "You hold a fingertip over the camera for 30 seconds and an app estimates your blood pressure from the light. In 85 adults, its adjusted results met the targets set before the study. It picked up about 62% of high readings. When a reading wasn’t high, it got that right about 91% of the time.",
+   "w": "The authors say about 600 million people have high blood pressure and don’t know it. Most phone methods need setting up with a cuff first. This one doesn’t.",
+   "next": "People who never get checked could get a first warning from a phone they already own.",
+   "you": "One day your phone may hint that you need a proper check. An all-clear from it wouldn’t be enough, as it missed more than a third of high readings.",
+   "when": "soon",
+   "l": "This is a small study at one centre, no journal has reviewed it, and its lead contact works for the app’s maker. Before the results were adjusted, individual readings could be well off. A high result still needs checking with a cuff.",
+   "u": "https://doi.org/10.64898/2026.12.31.26371820",
+   "e": "Preprint",
+   "r": 3,
+   "tags": [
+    "Engineering & robotics"
+   ],
+   "aliases": [
+    "Hilo Lens",
+    "Aktiia",
+    "hypertension",
+    "photoplethysmography",
+    "PPG",
+    "smartphone",
+    "cuffless"
+   ]
+  },
+  {
+   "d": "2026-12-31",
+   "s": "Medicine",
+   "t": "In healthy children, flu fever lasts two to five days, but the cough can outlast two weeks",
+   "b": "Researchers pulled together 12 studies of healthy children who had flu and took no antiviral medicine, about 1,900 in all. Fever lasted two to five days. Most other symptoms cleared within a week. The cough often went on for more than two weeks.",
+   "w": "Most countries’ guidelines don’t spell out how flu usually runs in children who aren’t given antivirals. Doctors now have figures to share.",
+   "next": "Clearer advice could help families know what to expect, and when an illness isn’t following the usual path.",
+   "you": "If a child’s cough drags on after flu, that is common. If they seem very unwell, or you’re worried, get medical advice whatever the day count.",
+   "when": "now",
+   "l": "These are typical patterns for healthy children, not a rule for any one child. They don’t cover children at higher risk of complications. The summary we read doesn’t say how much the studies differed.",
+   "u": "https://doi.org/10.1111/jpc.70693",
+   "e": "Journal",
+   "r": 3,
+   "aliases": [
+    "influenza",
+    "systematic review",
+    "fever",
+    "paediatric",
+    "runny nose"
+   ]
+  },
+  {
+   "d": "2026-12-31",
+   "s": "Biology",
+   "t": "How a fruit protein tricks your tongue into tasting something far sweeter than sugar",
+   "b": "Thaumatin, a protein from a West African fruit, is over 100,000 times sweeter than sugar, molecule for molecule. Detailed images now show how. It is too big for the pocket where sugar fits, so it grips the taste sensor from outside and squeezes the pocket shut. The sensor reacts as if sugar were there.",
+   "w": "It shows, in close detail, how a sweet protein switches on the human sweet sensor. It does so in a different way from sugar.",
+   "next": "Scientists could use the images to design new sweet proteins that do the job in tiny amounts.",
+   "you": "Nothing new on the shelf yet. It could lead to sweeteners built from protein, needed in far smaller amounts than sugar.",
+   "when": "later",
+   "l": "The study shows how the sensor works. It didn’t create a new sweetener, or test how one would taste in food or affect health.",
+   "u": "https://doi.org/10.1016/j.cell.2026.12.019",
+   "e": "Journal",
+   "r": 4,
+   "tags": [
+    "Chemistry"
+   ],
+   "aliases": [
+    "thaumatin",
+    "sweet taste receptor",
+    "cryo-EM",
+    "katemfe",
+    "sweetener",
+    "sugar substitute"
+   ],
+   "refs": [
+    [
+     "University summary",
+     "https://www.eurekalert.org/news-releases/1157418"
+    ],
+    [
+     "Summary on PubMed",
+     "https://pubmed.ncbi.nlm.nih.gov/43263140"
+    ]
+   ]
+  },
+  {
+   "d": "2026-12-31",
+   "s": "Earth & climate",
+   "t": "Heatwaves are linked to more difficulty with daily life among over-50s in China",
+   "b": "Researchers compared heat records with health surveys of 4,648 people in China aged 50 and over. More exposure to heatwaves went with lower physical and mental capacity, and with more disability. The link was stronger in people who were already in poorer shape.",
+   "w": "Heat is often counted in deaths. This looks at whether people can still manage their lives, and hints that staying in good shape may soften the harm.",
+   "next": "Heat warnings and support could go first to older people who are already struggling.",
+   "you": "In the next hot spell, check on older relatives and neighbours, above all anyone who already finds daily tasks hard.",
+   "when": "now",
+   "l": "This is a link, not proof that heat caused the decline. Good physical and mental capacity seemed to explain less of the link in longer, fiercer heatwaves. The results come from one country.",
+   "u": "https://doi.org/10.1002/advs.79531",
+   "e": "Journal",
+   "r": 3,
+   "tags": [
+    "Medicine"
+   ],
+   "aliases": [
+    "heatwave",
+    "WHO SAGE",
+    "intrinsic capacity",
+    "disability",
+    "older adults",
+    "ageing"
+   ],
+   "refs": [
+    [
+     "Summary on PubMed",
+     "https://pubmed.ncbi.nlm.nih.gov/43262587"
     ]
    ]
   }
