@@ -1,7 +1,7 @@
 const archive = {
  "from": "2026-09-01",
- "until": "2026-12-31",
- "updated": "2027-01-01",
+ "until": "2027-01-01",
+ "updated": "2027-01-02",
  "items": [
   {
    "d": "2026-09-01",
@@ -4066,7 +4066,7 @@ const archive = {
    "m": 1,
    "rank": 6,
    "note": "A sphere in four dimensions can look normal yet behave differently once smoothness matters. This is a separate question from the three-dimensional puzzle that Grigori Perelman solved.",
-   "watch": "2026-12-27"
+   "watch": "2027-01-02"
   },
   {
    "d": "2026-12-05",
@@ -4146,7 +4146,7 @@ const archive = {
     "algebraic geometry"
    ],
    "p": 5,
-   "watch": "2026-12-27"
+   "watch": "2027-01-02"
   },
   {
    "d": "2026-12-07",
@@ -7003,6 +7003,153 @@ const archive = {
     [
      "Summary on PubMed",
      "https://pubmed.ncbi.nlm.nih.gov/43262587"
+    ]
+   ]
+  },
+  {
+   "d": "2027-01-01",
+   "s": "Medicine",
+   "t": "Robot-assisted knee replacements cost the NHS more, with no extra benefit in year one",
+   "b": "A UK trial compared knee replacements done with a robotic arm with standard ones. Over 12 months the robot added about £958 per patient. Scores that combine length and quality of life were almost the same in both groups. The chance of it being good value at the usual NHS limit came out at about 4%.",
+   "w": "Robotic surgery sounds like an obvious upgrade. A fair comparison, with patients assigned by chance, shows whether it earns its price.",
+   "next": "Hospitals can weigh up robots against other ways to spend the money, such as doing more operations.",
+   "you": "If you’re offered a standard knee replacement, this trial gives no sign you’d be worse off a year later without the robot.",
+   "when": "now",
+   "l": "This covers only the first year. A robot might still pay off if the new knees last longer, which this can’t show. The trial tested one robotic system, and its main results came out in August 2026.",
+   "u": "https://doi.org/10.1302/0301-620X.109B1.BJJ-2026-0593.R1",
+   "e": "Journal",
+   "r": 4,
+   "tags": [
+    "Engineering & robotics"
+   ],
+   "aliases": [
+    "RACER-Knee",
+    "arthroplasty",
+    "osteoarthritis",
+    "Mako",
+    "cost-effectiveness",
+    "QALY"
+   ],
+   "refs": [
+    [
+     "Summary on PubMed",
+     "https://pubmed.ncbi.nlm.nih.gov/43263186"
+    ],
+    [
+     "University summary of the trial",
+     "https://warwick.ac.uk/news/pressreleases/robotic-assisted-knee"
+    ]
+   ]
+  },
+  {
+   "d": "2027-01-01",
+   "s": "Medicine",
+   "t": "Fried and processed food in midlife is linked to Alzheimer’s decades later in women",
+   "b": "Women in New York described their diet between 1985 and 1991. Over 30 years later, researchers compared 1,865 who developed Alzheimer’s with 3,730 who hadn’t. The third whose diets leaned most towards fried food, bacon, sausages and doughnuts had 76% higher odds than the third who ate that way least.",
+   "w": "Few studies have looked at what people ate decades before Alzheimer’s appears. This one followed women for more than 30 years.",
+   "next": "Trials could test whether changing what people eat in their 40s and 50s protects the brain.",
+   "you": "One more reason to keep fry-ups and processed meat occasional. It can’t tell you whether you will get Alzheimer’s.",
+   "when": "now",
+   "l": "This is a link, not proof. Diet was recorded when women joined, and habits change. The risky pattern was picked out from the same women, so it needs testing in others. A diet designed for brain health showed only a small benefit.",
+   "u": "https://doi.org/10.1016/j.tjpad.2026.100706",
+   "e": "Journal",
+   "r": 3,
+   "tags": [
+    "Neuroscience"
+   ],
+   "aliases": [
+    "dementia",
+    "MIND diet",
+    "saturated fat",
+    "processed meat",
+    "NYU Women’s Health Study"
+   ],
+   "refs": [
+    [
+     "Summary on PubMed",
+     "https://pubmed.ncbi.nlm.nih.gov/43265542"
+    ]
+   ]
+  },
+  {
+   "d": "2027-01-01",
+   "s": "Earth & climate",
+   "t": "13 years after Japan’s 2011 earthquake, stress has barely returned to the shallow fault",
+   "b": "The magnitude 9.1 earthquake off Japan in 2011 set off a huge tsunami. Scientists measured the forces in the rock where the fault slipped most, more than 13 years later. They compared them with readings from one year after. The shallow part of the fault was still under low stress, with only slight changes.",
+   "w": "It was unclear how quickly, and where, a fault loads up again after a giant earthquake. This gives direct measurements.",
+   "next": "Better estimates of how long great faults take to recharge could improve long-range earthquake and tsunami planning.",
+   "you": "It won’t tell anyone when the next one is due. It does show that a giant fault can take far longer than a decade to reload near the top.",
+   "when": "know",
+   "l": "This is not an all-clear for Japan. The results suggest stress is building mostly at greater depth, and other faults nearby can still slip. The measurements come from one area of one fault.",
+   "u": "https://doi.org/10.1126/sciadv.aeh4793",
+   "e": "Journal",
+   "r": 4,
+   "aliases": [
+    "Tohoku",
+    "subduction zone",
+    "megathrust",
+    "tsunami",
+    "seismology"
+   ],
+   "refs": [
+    [
+     "Summary on PubMed",
+     "https://pubmed.ncbi.nlm.nih.gov/43265479"
+    ]
+   ]
+  },
+  {
+   "d": "2027-01-01",
+   "s": "Earth & climate",
+   "t": "A satellite spots 5,166 barriers and natural drops missing from maps of the world’s rivers",
+   "b": "The SWOT satellite measures the height of water along rivers. Researchers used its 2023 to 2025 readings to look for sudden steps in the surface. They found 5,166 that weren’t on existing maps. Of these, 1,281 were built by people and 3,885 were natural, such as places where the riverbed drops sharply.",
+   "w": "Barriers can cut rivers into pieces, which matters for the life in them. The count suggests rivers are more broken up than records showed.",
+   "next": "River managers could use the map to decide which barriers to study, change or take out.",
+   "you": "Nothing to do today. It’s a fuller picture of how much we’ve chopped up the rivers that fish and other wildlife depend on.",
+   "when": "soon",
+   "l": "The steps were worked out from water levels seen from space. The summary we read doesn’t say how many were checked on the ground, or how small a river the satellite can follow.",
+   "u": "https://doi.org/10.1126/sciadv.aeh4091",
+   "e": "Journal",
+   "r": 3,
+   "aliases": [
+    "SWOT",
+    "dams",
+    "weirs",
+    "waterfalls",
+    "knickpoints",
+    "river connectivity"
+   ],
+   "refs": [
+    [
+     "Summary on PubMed",
+     "https://pubmed.ncbi.nlm.nih.gov/43265453"
+    ]
+   ]
+  },
+  {
+   "d": "2027-01-01",
+   "s": "Biology",
+   "t": "Contact with microbes can reset the daily clock inside cells, lab tests show",
+   "b": "Most cells keep their own 24-hour rhythm. Researchers exposed mammal cells to a wide range of microbes and found that this reset their clocks. Dissolved substances from bacteria were enough to do it. Microbes could also shift the clocks of plants and algae.",
+   "w": "Light is the best-known signal that sets living clocks. This adds microbes to the list, and the effect spans very different kinds of life.",
+   "next": "Researchers can now test whether an infection, or the bacteria we live with, shifts the body’s own daily rhythm.",
+   "you": "Nothing to act on yet. It raises a good question: could germs be part of why your body’s timing feels off when you’re ill?",
+   "when": "know",
+   "l": "This was seen in cells, plants and algae, not in people. It doesn’t show that germs change anyone’s sleep, and the full chain of events inside the cell isn’t worked out.",
+   "u": "https://doi.org/10.1126/sciadv.aek1492",
+   "e": "Journal",
+   "r": 3,
+   "aliases": [
+    "circadian rhythm",
+    "body clock",
+    "PER2",
+    "bacteria",
+    "microbiome"
+   ],
+   "refs": [
+    [
+     "Summary on PubMed",
+     "https://pubmed.ncbi.nlm.nih.gov/43265461"
     ]
    ]
   }
