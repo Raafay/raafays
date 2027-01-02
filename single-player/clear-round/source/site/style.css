@@ -138,6 +138,12 @@ button[disabled]{opacity:.45}
 .tag.near em{bottom:32px}
 .tag.edge em{bottom:calc(var(--s)*.5);left:auto;right:calc(var(--s)/2 + 8px);transform:none}
 .tag.edge.left em{right:auto;left:calc(var(--s)/2 + 8px)}
+.tag .ring{width:calc(var(--s)*1.5);height:calc(var(--s)*1.54);min-width:74px;min-height:76px;left:0;bottom:calc(var(--l) + var(--s)*.66);transform:translate(-50%,50%)}
+.tag.edge .ring{bottom:calc(var(--s)*.66)}
+.ring .fill{stroke-dasharray:1;animation:fill .42s linear both}
+@keyframes fill{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.tag.pal .balloon{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 9px #fff);animation:bob 1.3s ease-in-out infinite alternate}
+@keyframes bob{to{translate:0 -6px}}
 .more{position:absolute;left:0;top:0;padding:2px 9px;border-radius:9px;background:rgba(12,18,13,.55)}
 #said .balloon{width:66px;height:87px;margin:0 auto 10px;filter:drop-shadow(0 3px 8px rgba(0,0,0,.35))}
 
@@ -152,6 +158,11 @@ button[disabled]{opacity:.45}
 [data-on=yes][data-at=ride] #ride:before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 5px rgba(232,38,47,.95),inset 0 0 54px rgba(232,38,47,.4)}
 #cover{position:fixed;inset:0;z-index:1;display:grid;align-content:center;justify-items:center;gap:6px;background:#14251b;color:#fff;font:700 1.7rem/1.2 Besley,Georgia,serif;letter-spacing:-.02em}
 #cover b{font-size:clamp(8rem,44vw,15rem);line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+/* who you're going along with. A tap lets go */
+#after{position:absolute;top:calc(68px + var(--t));left:calc(14px + var(--l));display:flex;align-items:center;gap:9px;min-height:50px;padding:0 15px 0 11px;border-radius:25px;background:#fff;color:var(--ink);font-weight:600;font-size:1.02rem;text-shadow:none;pointer-events:auto;box-shadow:0 3px 14px rgba(0,0,0,.28);animation:callers .2s ease-out}
+#after .balloon{width:24px;height:32px}
+#after b{font-weight:600;max-width:44vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#after i{width:15px;height:15px;background:linear-gradient(45deg,transparent 44%,currentColor 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,currentColor 44% 56%,transparent 56%);opacity:.6;margin-left:2px}
 .pair.games{margin:8px 0 6px}
 .main.game{flex-direction:column;justify-content:flex-start;gap:3px;padding:13px 10px 14px;text-align:center}
 .main.game .icon{width:40px;height:53px;margin-bottom:5px}

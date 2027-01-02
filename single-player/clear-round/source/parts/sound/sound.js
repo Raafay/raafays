@@ -247,6 +247,18 @@ export class Sound {
     note(step, .165, .02); note(step + (i % 10 === 9 ? 4 : 7), .06, .09)
   }
 
+  // ---------- sounds that the other parts bring with them ----------
+  // give({ boom: rate => samples }): each is worked out the first time it's wanted, or in a quiet moment before that. Samples go from -1 to 1. Two lists of them are left and right
+  // hear('boom', { distance: metres }): plays it, quieter and duller the further off it is. reach: how many metres away it is half as loud. Gives back { stop() }
+  give(set) { Object.assign(this.own ||= {}, set); clearTimeout(this.later); this.later = setTimeout(() => this.ahead(), 4000) }
+  ahead() { if (!this.own) return; const n = this.ready && Object.keys(this.own).find(k => !this.made?.[k]); if (n) this.fetchOwn(n); if (n || !this.ready) this.later = setTimeout(() => this.ahead(), 350) }
+  fetchOwn(n) { const made = this.made ||= {}; if (made[n] || !this.own?.[n] || !this.ready) return made[n]; try { const d = this.own[n](RATE), l = Array.isArray(d) ? d : [d]; return made[n] = this.buf(...l) } catch (e) { console.warn('sound', n, e.message); delete this.own[n] } }
+  hear(n, { gain = 1, rate = 1, pan = 0, distance = 0, wait = 0, reach = 30, loop = false, bus = this.field } = {}) {
+    if (!this.ready || !this.on) return null; const b = this.fetchOwn(n), near = 1 / (1 + distance / reach); if (!b || gain * near < .004) return null; const c = this.ctx, t = c.currentTime + wait, s = c.createBufferSource(), g = this.g(gain * near); s.buffer = b; s.loop = loop; s.playbackRate.value = rate; let q = s
+    if (distance > 12) { const f = this.f('lowpass', Math.max(500, 15000 / (1 + distance / 45)), .4); q.connect(f); q = f } q.connect(g); q = g; if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); q.connect(p); q = p } q.connect(bus); s.onended = () => q.disconnect(); s.start(t)
+    return { s, g, stop(k = .2) { try { const t = c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, k / 3); s.stop(t + k * 1.5) } catch { } } }
+  }
+
   // ---------- every frame ----------
   update(o = {}) {
     this.o = o || {}; if (!this.ready || !this.on) return; const t = this.ctx.currentTime; if (t - this.then < .04) return; const dt = Math.min(t - this.then, .1), to = (p, v, k) => this.to(p, v, k); this.then = t // twenty times a second is plenty

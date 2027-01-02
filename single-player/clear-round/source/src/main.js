@@ -53,7 +53,7 @@ const place = new Place(renderer, scene, quality), plan = new Plan($('#plan')), 
 place.busy = () => S.at === 'ride' && !S.paused
 
 /* ---------- me ---------- */
-const world = { ground: place.ground, surface: place.surface, blocks: place.blocks, airborne: place.airborne, brink: place.brink }, horse = new Horse(world); if (stride) horse.stride = stride; let mount = null, kit = null
+const world = { ground: place.ground, surface: place.surface, blocks: place.blocks, airborne: place.airborne, brink: place.brink, bank: place.bank }, horse = new Horse(world); if (stride) horse.stride = stride; let mount = null, kit = null
 const S = { at: 'load', kind: 'home', paused: false, slow: 1, clock: 0, real: 0, tab: 'horse', goals: [], ready: false, cap: 4, held: false } // kind: home, show (the high score), hack (riding about alone), gather (with friends). cap: the fastest pace I may ask for. held: stand still
 // Keeps the horse in the part of the screen that isn't covered. On the first screen that is below the title too. Where there's little room, it stands further off
 const room = () => {
@@ -65,6 +65,8 @@ const go = (at) => { S.at = at; screen(at); kind(); room(); hands.live = at === 
 const jumping = () => !!show && S.kind === 'show', kind = () => { document.body.dataset.kind = S.kind; $('#plan').hidden = S.kind !== 'show' }
 const hands = new Hands($('#pad'), (what, d) => {
   if (what === 'pause') { if (S.at === 'ride') pause(); else if (S.at === 'pause') carry(); return } if (what === 'view') { flip(); return } if (what === 'call') { call.show(); return } if (what === 'fly') { $('#fly').click(); return }
+  // A finger on somebody's balloon: lift it and you go to them, keep it there and you go along with them
+  if (what === 'press') { const id = S.kind === 'gather' && !call.open ? club.press(d.clientX, d.clientY) : 0; if (id) club.balloons.press(id, true); return id } if (what === 'loose') { club.balloons.press(d.who, false); return } if (what === 'hold') { club.balloons.press(d.who, false); club.along(d.who); return }
   if (what === 'tap') { if (call.open) { call.show(false); return } if (!(S.kind === 'gather' && club.tap(d.clientX, d.clientY))) horse.flying || (horse.free && rideOf(mount.look).dragon) ? call.trick() : horse.ask(); return } if (what === 'untap') { horse.unask(); return }
   if (what === 'look') { if (!S.blind()) eye.glance(d.dx / Math.min(W, H), d.dy / Math.min(W, H)) }
 })
@@ -81,7 +83,9 @@ const HOME = { a: .98, up: .05, far: 6.4, drift: 0 }
 function take(look, m = null) {
   const same = m === mount; on = look.ride || 'own'; if (!m) { const old = mount; m = old?.fits(look) ? old : makeMount(kit, look, { quality }); if (m !== old) { old?.dispose(); scene.add(m.group) } } if (m.look !== look) m.setLook(look); if (!same) { mount = m; mount.setLevel(0); wire(mount) } mount.rider.group.visible = true; ready2fly(); eye.big = flier(look)?.big || 1; if (on !== 'own' && !same && view() === 'saddle' && S.at === 'ride') { S.seen = 'out'; eye.set('out') } if (club.room) club.room.change({ look: rideLook() })
 }
-const roaming = () => S.kind === 'hack' || S.kind === 'gather', ready2fly = () => { horse.wings = roaming() && !club.games.active ? flier(rideLook()) : null; if (!horse.wings && horse.flying) { horse.flying = false; horse.s.fly = 0; horse.s.y = place.ground(horse.s.x, horse.s.z, horse.s.y) } }
+// Any horse can fly for as long as it's following somebody through the air, and until it's down again
+let lifted = false; const magicWings = on => { lifted = on; if (on) { horse.wings ||= flier({ ride: 'unicorn' }); S.glide = true } }, settled = () => { if (S.glide && !lifted && !horse.flying) { S.glide = false; ready2fly() } }
+const roaming = () => S.kind === 'hack' || S.kind === 'gather', ready2fly = () => { horse.wings = roaming() && !club.games.active ? flier(rideLook()) || (S.glide ? flier({ ride: 'unicorn' }) : null) : null; if (!horse.wings && horse.flying) { horse.flying = false; horse.s.fly = 0; horse.s.y = place.ground(horse.s.x, horse.s.z, horse.s.y) } }
 // Back on my own horse, for the high score, for the games, and on the first screen
 function ownHorse() { call.drop(); S.seen = ''; magic.clear(); trail.fire = 0; if (on !== 'own' || mount.look.ride !== 'own') take({ ...myLook(), ride: 'own' }); ready2fly(); eye.big = 1 }
 const trail = { fire: 0 }
@@ -255,7 +259,7 @@ function frame(now) {
 }
 function advance(real, now) {
   const dt = S.paused ? 0 : real * S.slow; S.clock += dt; if (!S.paused) { S.real += real; due() }
-  const s = horse.s; hands.air = horse.flying; hands.update(real); if (S.at === 'ride' && !horse.pilot) { horse.in.steer = S.held ? 0 : hands.steer; horse.in.pace = hands.pace; if (horse.free) horse.in.gait = S.held ? 0 : horse.flying ? hands.going ? 3 : 0 : Math.min(hands.gait, S.cap); horse.in.lift = hands.lift } else if (!horse.pilot) { horse.in.steer = horse.in.pace = horse.in.lift = 0; if (S.kind === 'gather' || S.kind === 'hack') horse.in.gait = 0 }
+  const s = horse.s; hands.air = horse.flying; hands.update(real); if (club.follow.id) club.follow.step(real, hands.mine); settled(); if (S.at === 'ride' && !horse.pilot) { horse.in.steer = S.held ? 0 : hands.steer; horse.in.pace = hands.pace; if (horse.free) horse.in.gait = S.held ? 0 : horse.flying ? hands.going ? 3 : 0 : Math.min(hands.gait, S.cap); horse.in.lift = hands.lift } else if (!horse.pilot) { horse.in.steer = horse.in.pace = horse.in.lift = 0; if (S.kind === 'gather' || S.kind === 'hack') horse.in.gait = 0 }
   if (dt) { if (jumping()) show.step(dt); else { if (S.kind === 'hack' || S.kind === 'gather') hacking(dt); horse.step(dt) } }
   const next = jumping() && ['start', 'on'].includes(show.state) ? fences() : []; let to = null
   if (next.length) { const f = next.length > 1 ? next.map(f => [Math.abs(wrap(Math.atan2(f.x - s.x, f.z - s.z) - s.heading)), f]).sort((a, b) => a[0] - b[0])[0][1] : next[0]; to = { x: f.x + Math.sin(f.heading) * f.spread / 2, y: f.kind === 'water' ? .3 : f.h * .8, z: f.z + Math.cos(f.heading) * f.spread / 2 } } else if (jumping() && show.state === 'on') to = { x: show.c.finish.x, y: 1, z: show.c.finish.z }
@@ -274,7 +278,7 @@ function riding(next) {
 
 /* ---------- riding with friends ---------- */
 S.blind = () => S.held && S.kind === 'gather' && !$('#cover').hidden // counting, with your eyes shut
-const club = friends({ rideLook, ownHorse, magic, S, horse, place, eye, sound, hands, scene, quality, set, get kit() { return kit }, go, home: still => { if (still) { S.kind = 'home'; paint(); go('home') } else dip(home) }, roam, awake, flip, view, mute, help, teach, myName: () => mount0().name || '', myLook, fields,
+const club = friends({ magicWings, saveSettings, ui, rideLook, ownHorse, magic, S, horse, place, eye, sound, hands, scene, quality, set, get kit() { return kit }, go, home: still => { if (still) { S.kind = 'home'; paint(); go('home') } else dip(home) }, roam, awake, flip, view, mute, help, teach, myName: () => mount0().name || '', myLook, fields,
   set_: what => { lay(what === 'ring' ? null : course(scores.thisWeek(), 1)); place.open = place.all } })
 const call = calls({ S, horse, place, sound, magic, set, saveSettings, scene, quality, trail, take, goTo, myLook, get kit() { return kit }, get mount() { return mount }, ride: () => on, playing: () => club.games.active || !!club.room?.playing, slide: (x, y, z) => eye.slide(x, y, z), cheer: sort => { if (sort === 'dragon') sound.roar(1); else if (sort !== undefined) sound.horse('whinny') } }) // set_: the ring with its fences, or without them for a game
 async function fields() { if (place.country) return true; toast('Opening the gate', 60000); try { await place.fields(true); await warm(); toast('', 1); return true } catch { toast('The fields wouldn\'t load. Check your signal and try again.', 3500); return false } }

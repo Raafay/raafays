@@ -28,7 +28,7 @@ export const bows = BOWS.map(([a, b, rise]) => {
   return { a: p, b: q, ax, az, bx, bz, heading: h, s, c, long, half: 3.6, x: (ax + bx) / 2, z: (az + bz) / 2, top: t => mix(ya, yb, t * t * (3 - 2 * t)) + rise * 4 * t * (1 - t) * (.35 + .65 * 4 * t * (1 - t)) } })
 export const onBow = (x, z, more = 0) => { for (const b of bows) { const dx = x - b.ax, dz = z - b.az, u = dx * b.s + dz * b.c; if (u < 0 || u > b.long) continue; if (abs(dx * b.c - dz * b.s) < b.half + more) { b.at = u / b.long; return b } } return null }
 // The surface up there under this spot, as long as it isn't above `y`. -1e9 if there's nothing
-export function aloft(x, z, y) { let h = -1e9; const o = onIsland(x, z); if (o) { const t = islandTop(o, x, z); if (t <= y) h = t } const b = onBow(x, z); if (b) { const t = b.top(b.at); if (t <= y - 1.8 && t > h) h = t } return h } // from underneath a rainbow you stay underneath
+export function aloft(x, z, y) { let h = -1e9; const o = onIsland(x, z); if (o) { const t = islandTop(o, x, z); if (t <= y) h = t } const b = onBow(x, z); if (b) { const t = b.top(b.at); if (t <= y - 2.3 && t > h) h = t } return h } // from underneath a rainbow you stay underneath
 
 /* ---------- castles ---------- */
 // Round towers, square keeps and the walls between them, in the castle's own frame. Everything solid is listed here, and castle.js draws it.
@@ -138,5 +138,7 @@ export async function makeWide(L, rest = async () => { }, { trees: many = 1 } = 
     if (y > 150) { const b = onBow(x, z); if (b && b.top(b.at) > y - 3 && b.top(b.at) < y + 3) return 'bridge'; const o = onIsland(x, z); if (o && abs(islandTop(o, x, z) - y) < 4) { const c = CASTLES[0]; return abs(x - c.x) < 19 && z > c.z - 15 && z < c.z + 17 ? 'road' : 'grass' } }
     if (mine(x, z)) return L.surface(x, z); const l = waterLevel(x, z); if (l !== null && plain(x, z) < l - .03) return 'water'; const h = plain(x, z); return h > 200 || slope(x, z) > .8 ? 'track' : h > 92 ? 'heather' : 'grass'
   }
-  return { H, N, plain, low, ground, surface, blocks, airborne, tower, waterLevel, toWater, slope, outside, mine, wild, forest, lakeEdge, wallRuns, trees, sky, barns, stones, edge: rimmed, river: [RIVER_IN, RIVER_OUT] }
+  // The nearest dry land, for somebody left hanging over the water
+  const bank = (x, z) => { for (let r = 10; r < 460; r *= 1.35) { let best = null; for (let i = 0; i < 20; i++) { const a = i / 20 * 2 * PI, s = sin(a), c = cos(a), px = x + s * r, pz = z + c * r; if (surface(px, pz) === 'water' || surface(px + s * 7, pz + c * 7) === 'water') continue; const k = slope(px, pz); if (!best || k < best.k) best = { x: px + s * 9, z: pz + c * 9, k } } if (best) return best } return null }
+  return { H, N, plain, low, ground, surface, bank, blocks, airborne, tower, waterLevel, toWater, slope, outside, mine, wild, forest, lakeEdge, wallRuns, trees, sky, barns, stones, edge: rimmed, river: [RIVER_IN, RIVER_OUT] }
 }

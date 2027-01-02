@@ -25,6 +25,7 @@ export class Place {
   surface = (x, z, y) => Math.abs(x) < 50 && Math.abs(z) < 32 ? 'sand' : this.country ? this.country.surface(x, z, y) : 'grass'
   // In the air: pushed clear of tents, towers, trees and the islands
   airborne = (x, y, z, r, out) => { let hit = false; out.x = x; out.z = z; if (y < 9 && Math.abs(x) < SHOW[0] + 3 && Math.abs(z) < SHOW[1] + 3) hit = this.blocks(x, z, r, out, -1e9, false); if (this.country?.airborne(out.x, y, out.z, r, this.o2 ||= {})) { out.x = this.o2.x; out.z = this.o2.z; hit = true } return hit }
+  bank = (x, z) => this.country?.wide.bank(x, z) || null // the nearest dry land
   // How near the edge of the world this is (0 to 1), and which way is back
   brink = (x, z) => { const q = this.near2 ||= { out: 0, x: 300, z: 0 }; q.out = Math.max(0, Math.min(1, (Math.hypot(x - 300, z) - 1560) / 190)); return q }
   // Is there a tent or a lorry at this spot? And is one of them in the way between two places?

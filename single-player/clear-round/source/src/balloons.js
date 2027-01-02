@@ -1,6 +1,8 @@
 // A balloon for every rider, so that nobody gets lost. Each has its own colour, the same on everybody's phone. It floats over its rider, and
 // when they're out of sight it waits at the side of the screen you'd have to turn to. Close by, there is a name instead. With a lot of people
 // about, only the nearest few have balloons, small ones, and everybody else is a dot.
+// The further away somebody is, the smaller their balloon. However small it looks, there's always room round it for a finger.
+// Tap a balloon to go to them. Hold it, while the ring fills, to go along with them (follow.js).
 import { Vector3 } from 'three'
 import { wrap } from './track.js'
 const NS = 'http://www.w3.org/2000/svg', clamp = (v, a, b) => v < a ? a : v > b ? b : v
@@ -23,6 +25,9 @@ function paint(e, c, mark) {
 let made = false
 function defs() { if (made) return; made = true; const e = document.createElementNS(NS, 'svg'); e.setAttribute('style', 'position:absolute;width:0;height:0'); e.setAttribute('aria-hidden', 'true'); e.innerHTML = `<defs><clipPath id="balloon-in"><path d="${BODY}"/></clipPath>${[...COLOURS.map((c, i) => [i, c]), ['r', RED]].map(([i, c]) => `<radialGradient id="balloon-${i}" cx=".33" cy=".27" r=".85"><stop offset="0" stop-color="${c[1]}"/><stop offset=".48" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[3]}"/></radialGradient>`).join('')}</defs>`; document.body.append(e) }
 
+// How big a balloon looks from so far away: half as big again as usual close by, usual at about fifty metres, half at three hundred, and a third at a kilometre
+export const shrink = far => clamp(1.95 - .56 * Math.log10(Math.max(6, far)), .33, 1.28)
+const RING = '<circle cx="50" cy="52" r="64" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="15"/><circle class="fill" cx="50" cy="52" r="64" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" pathLength="1" transform="rotate(-90 50 52)"/>'
 const v = new Vector3(), el = (t, c) => { const e = document.createElement(t); if (c) e.className = c; return e }
 export class Balloons {
   constructor(box) { this.box = box; this.all = new Map(); this.more = [el('b', 'more left'), el('b', 'more')]; for (const m of this.more) { m.hidden = true; box.append(m) } this.on = false }
@@ -30,11 +35,14 @@ export class Balloons {
   get(o) {
     let b = this.all.get(o.id); if (!b) { b = { id: o.id, el: el('div', 'tag'), line: el('i'), name: el('span'), said: el('em'), pic: picture(o.c), state: '', x: 0, y: 0, lift: 0, size: 0, since: 0 }; b.arrow = document.createElementNS(NS, 'svg'); b.arrow.setAttribute('viewBox', '0 0 12 20'); b.arrow.setAttribute('class', 'arrow'); b.arrow.innerHTML = '<path d="m2.500 2.500 7 7.500-7 7.500" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'; b.el.append(b.line, b.pic, b.arrow, b.name, b.said); this.box.append(b.el); this.all.set(o.id, b); b.c = o.c; b.mark = '' }
     if (b.c !== o.c || b.mark !== (o.mark || '')) { b.c = o.c; b.mark = o.mark || ''; paint(b.pic, b.c, b.mark); b.el.classList.toggle('red', !!b.mark); b.el.style.setProperty('--c', b.mark ? RED[2] : COLOURS[b.c % N][2]) } if (!b.set) { b.set = true; b.el.style.setProperty('--c', COLOURS[b.c % N][2]) }
+    if (b.pal !== !!o.pal) { b.pal = !!o.pal; b.el.classList.toggle('pal', b.pal) }
     if (b.called !== o.name) b.name.textContent = b.called = o.name; const said = o.said || ''; if (b.says !== said) { b.says = said; b.said.textContent = said; b.said.hidden = !said } return b
   }
   drop(id) { const b = this.all.get(id); if (b) { b.el.remove(); this.all.delete(id) } }
   clear() { for (const id of [...this.all.keys()]) this.drop(id); for (const m of this.more) m.hidden = true; this.on = false }
-  state(b, s) { if (b.state === s) return; b.was = b.state; b.state = s; b.since = 0; b.el.className = 'tag ' + s + (b.mark ? ' red' : '') }
+  state(b, s) { if (b.state === s) return; b.was = b.state; b.state = s; b.since = 0; b.el.className = 'tag ' + s + (b.mark ? ' red' : '') + (b.pal ? ' pal' : '') }
+  // A finger is on this one: a ring fills up round it until it has hold
+  press(id, on) { const b = this.all.get(id); if (!b) return; if (on && !b.ring) { b.ring = document.createElementNS(NS, 'svg'); b.ring.setAttribute('viewBox', '-25 -25 150 154'); b.ring.setAttribute('class', 'ring'); b.ring.innerHTML = RING; b.el.append(b.ring) } else if (!on && b.ring) { b.ring.remove(); b.ring = null } }
   // Puts every balloon where it belongs. `list` is in order, nearest first. Up to eight others, everybody has a balloon. In a crowd only the nearest
   // few do, and the rest are dots, so that you can still see where you're going.
   frame(list, camera, W, H, dt) {
@@ -48,11 +56,11 @@ export class Balloons {
     const at = clamp(H * .27, 84, 300), size = Math.max(30, base * .86)
     sides.forEach((side, i) => {
       const mine = i ? 'edge' : 'edge left', far = ([o, b]) => (o.mark ? -1e6 : 0) + o.far * (b.state === mine ? .7 : 1), here = side.sort((a, b) => far(a) - far(b)).slice(0, many).sort((a, b) => !!b[0].mark - !!a[0].mark || a[0].id - b[0].id); let y = at
-      for (const [o, b] of here) { const s = size * (o.mark ? 1.2 : 1); y += s * 1.32; b.seen = true; this.state(b, mine); this.put(b, i ? W - 21 - s / 2 : 21 + s / 2, y, s, dt, 1); taken.push([i ? W - 11 - s / 2 : 11 + s / 2, y, s + 22, s * 1.32]); y += 9 }
+      for (const [o, b] of here) { const s = Math.max(22 * big, size * (o.mark ? 1.2 : 1) * Math.min(1, shrink(o.far))); y += s * 1.32; b.seen = true; this.state(b, mine); this.put(b, i ? W - 21 - s / 2 : 21 + s / 2, y, s, dt, 1); taken.push([i ? W - 11 - s / 2 : 11 + s / 2, y, s + 22, s * 1.32]); y += 9 }
       const m = this.more[i], over = side.length - many; m.hidden = over < 1; if (over > 0) { const t = '+' + over; if (m.textContent !== t) m.textContent = t; m.style.transform = `translate3d(${i ? W - 12 : 12}px,${(y + 4).toFixed(0)}px,0) translateX(${i ? -100 : 0}%)` }
     })
     for (const [o, b] of seen) {
-      const x = b.px, y = b.py, close = o.far < (b.state === 'near' ? 15.5 : 13.5), size = base * (o.mark ? 1.3 : 1) * (1 - .22 * clamp((o.far - 40) / 160, 0, 1)); let s = 'far', lift = 0
+      const x = b.px, y = b.py, close = o.far < (b.state === 'near' ? 15.5 : 13.5), size = Math.max(20 * big, base * (o.mark ? 1.3 : 1) * shrink(o.far)); let s = 'far', lift = 0
       if (o.far < 2.6 && !o.mark) continue; b.seen = true; const w = size, h = size * 1.32, over = (x, y, w, h) => { let most = 0; for (const t of taken) { const a = Math.min(x + w / 2, t[0] + t[2] / 2) - Math.max(x - w / 2, t[0] - t[2] / 2), c = Math.min(y, t[1]) - Math.max(y - h, t[1] - t[3]); if (a > 0 && c > 0) most = Math.max(most, a * c / (w * h)) } return most }
       if (close && !o.mark) { const wide = 34 + o.name.length * 7.5; if (o.said || (names < (crowd ? 4 : 6) && over(x, y, wide, 24) < .2)) { s = 'near'; names++; taken.push([x, y, wide, 24]) } else s = 'speck' }
       else if (!o.mark && !o.said && ++up > most + (b.state === 'far' ? 2 : 0)) s = 'speck'
@@ -67,6 +75,6 @@ export class Balloons {
     const k = b.was === 'gone' || !b.was || b.since === 0 && b.was === undefined ? 1 : edge ? 1 - Math.exp(-dt / .07) : b.since < .3 ? 1 - Math.exp(-dt / .045) : 1; b.x += (x - b.x) * k; b.y += (y - b.y) * k; const z = Math.round(size / 2) * 2; if (z !== b.size) { b.size = z; b.el.style.setProperty('--s', z + 'px') }
     const l = Math.round(b.lift); if (l !== b.up) { b.up = l; b.el.style.setProperty('--l', 18 + l + 'px') } b.el.style.transform = `translate3d(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px,0)`; b.mid = b.y - (edge ? 0 : 18 + b.lift) - z * .75
   }
-  // Which rider's balloon is under a finger? 0 if none is.
-  at(x, y) { let best = 0, near = 1e9; if (this.on) for (const b of this.all.values()) { if (!/^(far|edge)/.test(b.state)) continue; const d = Math.hypot(x - b.x, y - b.mid); if (d < Math.max(34, b.size * .8) && d < near) { near = d; best = b.id } } return best }
+  // Which rider's balloon is under a finger? 0 if none is. A small finger needs plenty of room, even when the balloon is tiny
+  at(x, y) { let best = 0, near = 1e9; if (this.on) for (const b of this.all.values()) { if (!/^(far|edge)/.test(b.state)) continue; const d = Math.hypot(x - b.x, y - b.mid); if (d < Math.max(38, b.size * .8) && d < near) { near = d; best = b.id } } return best }
 }

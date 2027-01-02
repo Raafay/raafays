@@ -24,7 +24,7 @@ export function games(g, club) { // g: what main.js shares. club: { room, others
     if (me.on) return { x: (i - (n - 1) / 2) * 3, z: 0, heading: Math.PI / 2 }; const a = (i + .5) / n * Math.PI * 2, wide = n > 12 && i % 2 ? .66 : 1; return { x: Math.sin(a) * 34 * wide, z: Math.cos(a) * 21 * wide, heading: Math.atan2(Math.sin(a) * 34, Math.cos(a) * 21) }
   }
   async function lineUp() {
-    const r = club.room, n = set = r.game.n, tag = r.game.kind === 'tag', me = r.part; wait = 0; beep = 0; neighed = -1; S.ride = {}; for (const d of document.querySelectorAll('dialog[open]')) d.close(); g.go('ride')
+    const r = club.room, n = set = r.game.n, tag = r.game.kind === 'tag', me = r.part; wait = 0; beep = 0; neighed = -1; S.ride = {}; club.letGo(); for (const d of document.querySelectorAll('dialog[open]')) d.close(); g.go('ride')
     await ui.dip(() => {
       if (club.room !== r || !r.playing || r.game.n !== n) return; g.ownHorse(); ground(tag ? 'ring' : 'show'); horse.free = true; horse.pilot = null; horse.targets = []; horse.put(spot(), 0); eye.set(g.view()); eye.ahead(); eye.fresh = true; const late = performance.now() > r.game.at
       if (tag) me.on ? say('You\'re it', 'Catch somebody and it\'s their turn', { ms: 2600 }) : say('Get away!', chaser(), { ms: 2600 }); else if (!me.on) say('Hide!', 'Behind a tent, or a lorry', { ms: 2600 }); else if (late) say('Help to look', '', { ms: 2600 }); if (tag && !me.on) sound.horse('snort')
